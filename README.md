@@ -24,7 +24,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress project, not a finished full BBM replacement.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0001–0010 in order before using BBMate. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied.
+**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0001–0010 in order before using BBMate. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied.
 
 ## Supabase setup
 
