@@ -1,6 +1,6 @@
 {
-  "name": "B-Mate — Obrolan Klasik",
-  "short_name": "B-Mate",
+  "name": "BBMate — Obrolan Klasik",
+  "short_name": "BBMate",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#e9f0e9",
