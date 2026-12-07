@@ -10,3 +10,5 @@
 .verified{box-shadow:0 0 0 2px #f4f8f5}
 @media(max-width:700px){.app-shell{height:100dvh}.topbar{height:54px;padding:0 13px}.workspace{position:relative}.sidebar{width:100%;border:0}.chat-panel{display:none;width:100%}.workspace.chat-open .sidebar{display:none}.workspace.chat-open .chat-panel{display:flex}.mobile-back{display:inline-block}.account-chip{max-width:115px}.bubble{max-width:88%}.self-card{padding:12px 14px}.conversation{padding:14px 11px}.chat-head{padding:0 10px}.chat-actions button{padding:6px}}
 @media(min-width:701px){.mobile-back{display:none!important}}
+
+.message-action{float:right;margin-left:12px;border:0;background:transparent;color:#81918b;font-size:16px;line-height:1;padding:0 3px;min-width:28px;min-height:28px}.message-action:hover{color:var(--green)}.bubble[hidden]{display:none!important}
