@@ -5,5 +5,12 @@
   "display": "standalone",
   "background_color": "#e9f0e9",
   "theme_color": "#064c3c",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icons/bbmate.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
