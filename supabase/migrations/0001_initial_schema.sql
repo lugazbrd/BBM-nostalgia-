@@ -28,6 +28,16 @@ begin
 end;
 $$;
 
+-- Backfill profiles for accounts that existed before this migration.
+insert into public.profiles(id,email,pin,display_name)
+select
+  u.id,
+  u.email,
+  upper(substr(replace(u.id::text,'-',''),1,8)),
+  coalesce(nullif(split_part(coalesce(u.email,''),'@',1),''),'BBM User')
+from auth.users u
+on conflict (id) do update set email=excluded.email;
+
 drop trigger if exists auth_user_profile on auth.users;
 create trigger auth_user_profile after insert on auth.users
 for each row execute function public.new_profile();
