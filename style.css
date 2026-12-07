@@ -26,3 +26,31 @@
 .emoji-panel[hidden]{display:none}
 
 .auth .bm-mark{width:100%;height:100%}
+
+
+/* BBMate classic handset interface refresh */
+:root{--green:#07513d;--green2:#0a7655;--lime:#c5d83c;--ink:#263a32;--muted:#71857a;--line:#cbd9d0;--canvas:#e7eee9;--bubble:#d9eddf}
+body{background:#dce6df}
+.app-shell{max-width:1080px;background:#f8fbf8;border:1px solid #b9c9bf;box-shadow:0 8px 34px #163e2d20}
+.topbar{height:56px;background:linear-gradient(#16805d 0%,#086044 48%,#03442f 100%);border-bottom:1px solid #023b2b;padding:0 15px}
+.brand{font-size:21px;letter-spacing:.1px}.brand .bm-mark{color:#d3e65a}
+.main-tabs{height:57px;background:linear-gradient(#f7faf7,#dfe9e2);border-bottom:1px solid #b8c9be;box-shadow:inset 0 1px #fff,0 2px 4px #153b2912}
+.tab{font-size:10px;letter-spacing:.45px;color:#60776a;border-right:1px solid #d3ded6}.tab .tab-icon{font-size:20px;line-height:21px;color:#658477}
+.tab.active{color:#07513d;background:linear-gradient(#fff,#f6faf6)}.tab.active:after{height:4px;background:#c5d83c;left:8%;right:8%}
+.workspace{background:#fff}.sidebar{width:330px;background:#fdfefd;border-right:1px solid #bfcec4}
+.self-card{padding:13px 14px;background:linear-gradient(110deg,#f5f9f5,#e5efe8);border-bottom:1px solid #cbd9d0}
+.avatar{border-radius:3px;border:1px solid #afc7b7;background:linear-gradient(145deg,#e8f2eb,#c9dfd1);box-shadow:inset 0 1px #fff}
+.searchbox{padding:9px 11px;background:#f7faf7;border-bottom:1px solid #d5e0d8}.searchbox input{border-radius:3px;background:#fff;border:1px solid #cbd9d0;box-shadow:inset 0 1px 2px #183d290b}
+.list-heading{padding:12px 14px 7px;background:#f0f5f1;color:#668072;border-bottom:1px solid #e0e9e3}
+.person{padding:11px 13px;background:#fff;border-bottom:1px solid #e8efea}.person:hover,.person.selected{background:#edf6ef;border-left:3px solid #b9d438;padding-left:10px}
+.person-copy strong{font-size:13px;color:#29473a}.person-copy small{color:#7e9588}
+.chat-panel{background:#f4f8f5}.chat-head{height:62px;background:linear-gradient(#fff,#eaf2ec);border-bottom:1px solid #cbd9d0;padding:0 15px}.chat-head strong{color:#234b39}
+.conversation{padding:18px;background-color:#edf4ef;background-image:radial-gradient(#cbdccf .7px,transparent .7px);background-size:20px 20px}
+.bubble{border:1px solid #cbdccf;border-radius:3px 10px 10px 10px;background:linear-gradient(#fff,#f8fbf8);box-shadow:0 1px 2px #234b3910}
+.bubble.mine{background:linear-gradient(#e7f5e9,#d9eddf);border-color:#bdd8c4;border-radius:10px 3px 10px 10px}.bubble-meta{color:#82968a}
+.composer{padding:9px 10px;background:linear-gradient(#f7faf7,#e6eee8);border-top:1px solid #c4d3c9;gap:6px}
+.composer input{border:1px solid #c5d4ca;border-radius:3px;background:#fff;box-shadow:inset 0 1px 2px #193c290c;padding:11px}.composer button{color:#176347}
+.composer .send-btn{background:linear-gradient(#16815d,#086044);border:1px solid #07523d;border-radius:3px;min-width:62px;box-shadow:inset 0 1px #ffffff35}
+.primary{background:linear-gradient(#16815d,#086044);border:1px solid #07523d;border-radius:3px;box-shadow:inset 0 1px #ffffff30}
+.modal{border-radius:4px;border-top:4px solid #c5d83c}.auth{border-radius:4px}
+@media(max-width:700px){.app-shell{border:0;box-shadow:none}.topbar{height:53px}.main-tabs{height:58px}.sidebar{width:100%}.self-card{padding:11px 13px}.person{padding:12px 13px}.conversation{padding:13px 10px}.composer{padding:8px 7px;gap:4px}.composer .send-btn{min-width:54px;padding:10px 11px}.composer input{padding:11px 9px;font-size:14px}}
