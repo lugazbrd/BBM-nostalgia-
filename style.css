@@ -22,3 +22,5 @@
 .bbm-emot{display:inline-block;vertical-align:middle;flex:none;filter:drop-shadow(0 1px 1px #6b4a171c)}
 .inline-emot{display:inline-flex;vertical-align:middle;align-items:center;margin:0 2px}
 .message-body{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.emoji-panel[hidden]{display:none}
