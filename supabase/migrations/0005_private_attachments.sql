@@ -1,6 +1,11 @@
 -- BBM REWIND - MIGRATION 0005: PRIVATE CHAT ATTACHMENTS
 begin;
 
+alter table public.messages
+  add column if not exists attachment_path text,
+  add column if not exists attachment_name text,
+  add column if not exists attachment_type text;
+
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values (
   'chat-attachments',
