@@ -1,33 +1,51 @@
 # BBM Rewind
 
-Mobile-first nostalgic messenger web app using Supabase Auth, Postgres and Realtime.
+BBM Rewind is an independent, browser-based nostalgia messenger project by **Lugas Firdaus**. It uses original interface code and artwork inspired by the general era of classic mobile messengers. It is not affiliated with, endorsed by, or an official product of BlackBerry or BBM.
 
-## Setup
-1. Create a Supabase project.
-2. In SQL Editor run the schema below.
-3. Set project URL and publishable/anon key in config.js (publishable key is intended for client use; never put service_role here).
-4. Deploy the repository to a static host (GitHub Pages, Netlify, Cloudflare Pages). Use HTTPS.
+## Current implementation
 
-## Initial schema (starter; review and harden policies before production)
-```sql
-create table public.profiles(id uuid primary key references auth.users(id) on delete cascade,email text unique,pin text unique,display_name text,avatar_url text,status text default 'Available',created_at timestamptz default now());
-create function public.new_profile() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,email,pin,display_name) values(new.id,new.email,upper(substr(replace(new.id::text,'-',''),1,8)),split_part(new.email,'@',1)); return new; end $$;
-create trigger auth_user_profile after insert on auth.users for each row execute function public.new_profile();
-create table public.friendships(id uuid primary key default gen_random_uuid(),user_id uuid references profiles(id) on delete cascade,friend_id uuid references profiles(id) on delete cascade,status text default 'pending' check(status in ('pending','accepted','blocked')),created_at timestamptz default now(),unique(user_id,friend_id),check(user_id<>friend_id));
-create table public.messages(id uuid primary key default gen_random_uuid(),sender_id uuid references profiles(id) on delete cascade,recipient_id uuid references profiles(id) on delete cascade,body text,created_at timestamptz default now(),read_at timestamptz,check(sender_id<>recipient_id));
-alter table profiles enable row level security;
-alter table friendships enable row level security;
-alter table messages enable row level security;
-create policy "profile signed-in read" on profiles for select to authenticated using(true);
-create policy "profile self update" on profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid());
-create policy "friendship participants read" on friendships for select to authenticated using(user_id=auth.uid() or friend_id=auth.uid());
-create policy "request self" on friendships for insert to authenticated with check(user_id=auth.uid());
-create policy "participants update friendship" on friendships for update to authenticated using(user_id=auth.uid() or friend_id=auth.uid()) with check(user_id=auth.uid() or friend_id=auth.uid());
-create policy "messages participants read" on messages for select to authenticated using(sender_id=auth.uid() or recipient_id=auth.uid());
-create policy "sender inserts" on messages for insert to authenticated with check(sender_id=auth.uid());
-create policy "recipient read receipt" on messages for update to authenticated using(recipient_id=auth.uid()) with check(recipient_id=auth.uid());
-alter publication supabase_realtime add table messages;
-```
+- Supabase email/password registration and sign-in
+- Profile display name and generated PIN
+- Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
+- Contact requests with recipient acceptance
+- One-to-one text messaging through Supabase
+- Realtime message updates
+- Emoticon picker and Ping action
+- Responsive layout for phones and desktop
+- Reserved owner verification badge (requires manual activation)
 
-## Current scope
-This commit is an initial working foundation (auth, profiles/PIN, friend request table, direct text chat and realtime hook, PWA shell). It is **not yet the promised full BBM feature set**: group chats, media/voice/location, status/feed, stickers, delivery/read UI, moderation and production-grade policies still require implementation. Do not market it as complete.
+**This is an in-progress project, not a finished full BBM replacement.** Feeds, groups, media, voice notes, location sharing, delivery/read state UI, sticker packs, moderation and further security review are still pending.
+
+## Supabase setup
+
+Use the existing Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
+
+Run these SQL migrations in Supabase Dashboard → SQL Editor, in this exact order:
+
+1. `supabase/migrations/0001_initial_schema.sql`
+2. `supabase/migrations/0002_owner_verified_badge.sql`
+3. `supabase/migrations/0003_security_and_friend_lookup.sql`
+
+For new signups, Supabase's Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
+
+### Owner badge
+
+After the owner's account has been registered, follow `OWNER_BADGE.md` to activate the blue owner check. The badge is not an official BlackBerry verification.
+
+## Deploy
+
+The site is static and can be deployed to Cloudflare Pages or another HTTPS static host. For Cloudflare Pages, connect this GitHub repository and use the repository root as the build output directory; no build command is required. The supplied `config.js` already contains the public Supabase URL and publishable key for this project.
+
+## Privacy and security notes
+
+- Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
+- Profile rows are visible only to the owner and people with a friendship record.
+- Friend requests can only be created by the sender and accepted by the recipient.
+- Message inserts require an accepted friendship.
+- Review Supabase Auth, database backups, storage rules and abuse controls before inviting the public.
+
+## Project information
+
+- Author: **Lugas Firdaus**
+- Donation: optional, via [Saweria](https://saweria.co/Lugas)
+- See `DONATIONS.md`, `AUTHOR.md`, and `OWNER_BADGE.md` for details.
