@@ -46,7 +46,7 @@ grant select, insert, delete on public.status_posts to authenticated;
 drop policy if exists "groups_member_read" on public.chat_groups;
 create policy "groups_member_read" on public.chat_groups
 for select to authenticated using (
-  exists(select 1 from public.group_members gm where gm.group_id=id and gm.user_id=auth.uid())
+  owner_id=auth.uid() or exists(select 1 from public.group_members gm where gm.group_id=id and gm.user_id=auth.uid())
 );
 drop policy if exists "groups_create_self" on public.chat_groups;
 create policy "groups_create_self" on public.chat_groups
@@ -61,7 +61,7 @@ for delete to authenticated using (owner_id=auth.uid());
 drop policy if exists "group_members_read" on public.group_members;
 create policy "group_members_read" on public.group_members
 for select to authenticated using (
-  exists(select 1 from public.group_members mine where mine.group_id=public.group_members.group_id and mine.user_id=auth.uid())
+  user_id=auth.uid()
 );
 drop policy if exists "group_members_join" on public.group_members;
 create policy "group_members_join" on public.group_members
