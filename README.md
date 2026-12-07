@@ -16,6 +16,8 @@ BBM Rewind is an independent, browser-based nostalgia messenger project by **Lug
 - Owner/admin group invitations by email (requires migration 0007)
 - Realtime message updates and private-chat read receipts
 - Emoticon picker and Ping action
+- Search within the currently loaded chat history
+- Per-message copy and reply actions; forward text messages to another account by email
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
