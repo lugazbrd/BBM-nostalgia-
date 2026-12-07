@@ -1,0 +1,1 @@
+window.BBM_CONFIG={supabaseUrl:"https://ixvemxtjztenhvswmwsz.supabase.co",supabaseAnonKey:"sb_publishable_GwVYJTYP2HKkEPm7JjGNzg_DIIguP75"};
