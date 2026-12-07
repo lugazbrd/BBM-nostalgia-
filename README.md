@@ -9,12 +9,14 @@ BBM Rewind is an independent, browser-based nostalgia messenger project by **Lug
 - Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
+- 24-hour text status feed
+- Group creation, membership and realtime group text chat
 - Realtime message updates
 - Emoticon picker and Ping action
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress project, not a finished full BBM replacement.** Feeds, groups, media, voice notes, location sharing, delivery/read state UI, sticker packs, moderation and further security review are still pending.
+**This is an in-progress project, not a finished full BBM replacement.** Photo/file sharing, voice notes, location sharing, delivery/read state UI, sticker packs, moderation and further security review are still pending. Apply migration 0004 before using groups and status feed.
 
 ## Supabase setup
 
@@ -25,6 +27,7 @@ Run these SQL migrations in Supabase Dashboard → SQL Editor, in this exact ord
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_owner_verified_badge.sql`
 3. `supabase/migrations/0003_security_and_friend_lookup.sql`
+4. `supabase/migrations/0004_groups_and_status.sql`
 
 For new signups, Supabase's Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
