@@ -1,6 +1,6 @@
-# BBM Rewind
+# B-Mate
 
-BBM Rewind is an independent, browser-based nostalgia messenger project by **Lugas Firdaus**. It uses original interface code and artwork inspired by the general era of classic mobile messengers. It is not affiliated with, endorsed by, or an official product of BlackBerry or BBM.
+B-Mate is an independent, browser-based classic-messenger nostalgia project by **Lugas Firdaus**. It uses original interface code and artwork inspired by the general era of classic mobile messengers. It is not affiliated with, endorsed by, or an official product of BlackBerry or classic BBM-era messengers.
 
 ## Current implementation
 
