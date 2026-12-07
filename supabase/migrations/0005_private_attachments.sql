@@ -37,14 +37,17 @@ using (
   bucket_id='chat-attachments'
   and (
     (storage.foldername(name))[1]=auth.uid()::text
-    or exists (
-      select 1 from public.friendships f
-      where f.status='accepted'
-        and (
-          (f.user_id=auth.uid() and f.friend_id::text=(storage.foldername(name))[2])
-          or
-          (f.friend_id=auth.uid() and f.user_id::text=(storage.foldername(name))[2])
-        )
+    or (
+      (storage.foldername(name))[2]=auth.uid()::text
+      and exists (
+        select 1 from public.friendships f
+        where f.status='accepted'
+          and (
+            (f.user_id=auth.uid() and f.friend_id::text=(storage.foldername(name))[1])
+            or
+            (f.friend_id=auth.uid() and f.user_id::text=(storage.foldername(name))[1])
+          )
+      )
     )
   )
 );
