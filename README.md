@@ -16,6 +16,7 @@ BBM Rewind is an independent, browser-based nostalgia messenger project by **Lug
 - Owner/admin group invitations by email (requires migration 0007)
 - Edit own text messages within 15 minutes and retract own messages (requires migration 0008)
 - Copy, reply, and forward text messages
+- Emoji reactions on private and group messages (requires migration 0009)
 - Realtime message updates and private-chat read receipts
 - Emoticon picker and Ping action
 - Search within the currently loaded chat history
@@ -23,7 +24,7 @@ BBM Rewind is an independent, browser-based nostalgia messenger project by **Lug
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress project, not a finished full BBM replacement.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0004–0008 before using all current group, feed, attachment, read receipt and message-management features.
+**This is an in-progress project, not a finished full BBM replacement.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0004–0009 before using all current group, feed, attachment, read receipt, message-management and reaction features.
 
 ## Supabase setup
 
@@ -39,6 +40,7 @@ Run these SQL migrations in Supabase Dashboard → SQL Editor, in this exact ord
 6. `supabase/migrations/0006_read_receipts.sql`
 7. `supabase/migrations/0007_group_invites.sql`
 8. `supabase/migrations/0008_message_edit_retract.sql`
+9. `supabase/migrations/0009_message_reactions.sql`
 
 For new signups, Supabase's Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
