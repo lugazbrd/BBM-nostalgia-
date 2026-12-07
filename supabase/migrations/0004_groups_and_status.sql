@@ -61,7 +61,7 @@ for delete to authenticated using (owner_id=auth.uid());
 drop policy if exists "group_members_read" on public.group_members;
 create policy "group_members_read" on public.group_members
 for select to authenticated using (
-  exists(select 1 from public.group_members mine where mine.group_id=group_id and mine.user_id=auth.uid())
+  exists(select 1 from public.group_members mine where mine.group_id=public.group_members.group_id and mine.user_id=auth.uid())
 );
 drop policy if exists "group_members_join" on public.group_members;
 create policy "group_members_join" on public.group_members
@@ -80,7 +80,7 @@ for delete to authenticated using (user_id=auth.uid());
 drop policy if exists "group_messages_member_read" on public.group_messages;
 create policy "group_messages_member_read" on public.group_messages
 for select to authenticated using (
-  exists(select 1 from public.group_members gm where gm.group_id=group_id and gm.user_id=auth.uid())
+  exists(select 1 from public.group_members gm where gm.group_id=public.group_messages.group_id and gm.user_id=auth.uid())
 );
 drop policy if exists "group_messages_member_send" on public.group_messages;
 create policy "group_messages_member_send" on public.group_messages
