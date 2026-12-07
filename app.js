@@ -23,7 +23,7 @@ function emoticonSVG(name,size=30){
  return '<svg class="bbm-emot" width="'+size+'" height="'+size+'" viewBox="0 0 42 42" role="img" aria-label="'+(EMOTICONS.find(x=>x[0]===name)?.[1]||name)+'"><defs><radialGradient id="g-'+name+'" cx="32%" cy="25%"><stop stop-color="#fff9a9"/><stop offset=".55" stop-color="#ffdf48"/><stop offset="1" stop-color="#e9a91d"/></radialGradient></defs><circle cx="21" cy="21" r="19" fill="url(#g-'+name+')" stroke="#bd861c" stroke-width="1.5"/><path d="M8 12q7-9 17-7" fill="none" stroke="#fff8c9" stroke-width="2" opacity=".8"/>'+eyesMarkup+ (mouth[name]||mouth.smile)+extras+'</svg>';
 }
 function renderEmoticonText(node,value){
- const re=/\\[bbm:([a-z]+)\\]/g;let last=0,match;
+ const re=/\[bbm:([a-z]+)\]/g;let last=0,match;
  while((match=re.exec(String(value||'')))){if(match.index>last)node.append(document.createTextNode(value.slice(last,match.index)));const item=EMOTICONS.find(x=>x[0]===match[1]);if(item){const span=document.createElement('span');span.className='inline-emot';span.innerHTML=emoticonSVG(item[0],26);node.append(span)}else node.append(document.createTextNode(match[0]));last=re.lastIndex}
  if(last<String(value||'').length)node.append(document.createTextNode(String(value||'').slice(last)));
 }
