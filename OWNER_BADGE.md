@@ -1,8 +1,8 @@
 # Owner verified badge
 
-BBM Rewind reserves the blue verified check for its project owner/author, Lugas Firdaus.
+BBMate reserves the blue verified check for its project owner/author, Lugas Firdaus.
 
-- The badge is a project-owner identity marker, not an official BlackBerry/BBM verification.
+- The badge is a project-owner identity marker, not an official BlackBerry verification or endorsement.
 - It is separate from optional supporter/donor recognition.
 - Users cannot self-assign the badge through the client.
 - Apply `supabase/migrations/0002_owner_verified_badge.sql` in the Supabase SQL Editor.
