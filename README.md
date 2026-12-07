@@ -5,13 +5,13 @@ BBM Rewind is an independent, browser-based nostalgia messenger project by **Lug
 ## Current implementation
 
 - Supabase email/password registration and sign-in
-- Profile display name and generated PIN
+- Profile display name, editable status message and generated PIN
 - Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
 - Realtime message updates
 - Emoticon picker and Ping action
-- Responsive layout for phones and desktop
+- Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
 **This is an in-progress project, not a finished full BBM replacement.** Feeds, groups, media, voice notes, location sharing, delivery/read state UI, sticker packs, moderation and further security review are still pending.
