@@ -46,6 +46,16 @@ begin
     raise exception 'Authentication required';
   end if;
 
+  select attachment_path into removed_path
+  from public.messages
+  where id=p_message_id
+    and sender_id=auth.uid()
+    and retracted_at is null;
+
+  if not found then
+    raise exception 'Only your own active messages can be retracted';
+  end if;
+
   update public.messages
   set body='Pesan ditarik',
       retracted_at=now(),
@@ -55,12 +65,7 @@ begin
       attachment_type=null
   where id=p_message_id
     and sender_id=auth.uid()
-    and retracted_at is null
-  returning attachment_path into removed_path;
-
-  if not found then
-    raise exception 'Only your own active messages can be retracted';
-  end if;
+    and retracted_at is null;
 
   return removed_path;
 end;
