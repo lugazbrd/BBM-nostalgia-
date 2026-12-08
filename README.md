@@ -32,7 +32,7 @@ Use the Supabase project configured in `config.js`. Never put a `service_role` k
 
 **Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0015 in one transaction.
 
-**Existing database already at 0014:** do not run the all-in-one file or repeat prior migrations. Run only `supabase/NEXT_0015.sql` once to stop linked accounts from reading profile email addresses. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
+**Existing database already at 0015 (current project):** no migration needs to be run. Do not run `NEXT_0015.sql` again, the all-in-one file, or repeat prior migrations. For older databases, use only the next unapplied migration in order. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
