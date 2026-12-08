@@ -17,7 +17,8 @@ const migrations = [
   '0010_group_message_membership_fix.sql',
   '0011_profile_and_message_privacy.sql',
   '0012_group_member_role_compat.sql',
-  '0013_private_pin_lookup.sql'
+  '0013_private_pin_lookup.sql',
+  '0014_status_contact_privacy.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -66,7 +67,14 @@ if (!normalizeSql(next0013).includes(normalizeSql(migrationBody('0013_private_pi
   fail('NEXT_0013.sql is missing or out of sync with migration 0013');
 }
 if ((next0013.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one BEGIN;');
-if ((next0013.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one COMMIT;');
+if ((next0013.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one COMMIT;')
+
+const next0014 = read('supabase/NEXT_0014.sql');
+if (!normalizeSql(next0014).includes(normalizeSql(migrationBody('0014_status_contact_privacy.sql')))) {
+  fail('NEXT_0014.sql is missing or out of sync with migration 0014');
+}
+if ((next0014.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one BEGIN;');
+if ((next0014.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one COMMIT;');
 
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
@@ -83,4 +91,4 @@ for (const file of [
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
 }
 
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0013 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0014 bundle parity and upgrade-script parity.');
