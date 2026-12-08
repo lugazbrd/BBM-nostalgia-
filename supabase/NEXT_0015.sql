@@ -1,7 +1,7 @@
 -- BBMate upgrade for an existing database that has completed migration 0014.
 -- Run once. Profile email addresses are no longer readable by linked accounts.
--- BBMate migration 0015: keep profile email addresses private from linked accounts
 begin;
+-- BBMate migration 0015: keep profile email addresses private from linked accounts
 
 -- Email is used internally for account lookup and group invitations, but
 -- should not be exposed by ordinary profile reads to contacts or group peers.
@@ -15,7 +15,7 @@ language sql
 security definer
 set search_path=public
 stable
-as $$
+as $$;
   select p.id,p.display_name
   from public.profiles p
   where lower(p.email)=lower(trim(p_email))
