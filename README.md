@@ -30,7 +30,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 
 Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0013 in one transaction.
+**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0014 in one transaction.
 
 **Existing database already at 0012:** do not run the all-in-one file or repeat prior migrations. Run only `supabase/NEXT_0013.sql` once to enable the self-only PIN lookup. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, and `NEXT_0012.sql` is specifically for a database at 0011. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
 
