@@ -99,15 +99,16 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
-- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0012.
-- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, dan NEXT_0012; isi migrasi 0012 dan 0013 juga dibandingkan dengan skrip upgrade masing-masing.
+- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0013.
+- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, serta NEXT_0012 dan NEXT_0013; isi migrasi 0012 dan 0013 dibandingkan dengan skrip upgrade masing-masing.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
 - Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
 - Workflow GitHub static checks sukses pada commit `6faf6a713b67378c55125bdd13502009a15fb31a`.
 - Error SQL 0011 sempat menunjukkan `group_members.role` tidak tersedia; migrasi 0012 kemudian dilaporkan sukses dan memulihkan kolom tersebut.
 - Skrip `NEXT_0009_TO_0011.sql` disiapkan khusus untuk database yang sudah sampai 0008; tidak menyentuh migrasi 0001–0008.
-- Label identitas yang sebelumnya menampilkan potongan UUID sebagai “PIN” diubah menjadi “ID”; PIN asli tidak boleh ditebak dari UUID.
+- Label identitas kini menampilkan PIN asli melalui RPC `get_my_bbm_pin()` yang hanya mengembalikan PIN akun aktif; PIN tidak dibaca dari potongan UUID.
 
 - GitHub Actions berhasil pada commit `f00904442295490a6ef91196e5a086a629f9ca04` setelah pembaruan status migrasi 0012.
-- GitHub Actions kembali berhasil pada commit `b117127f5aecb7f49c24d1cd920f2eae4448876c` (run `47997657246`): pemeriksaan sintaks, aset, dan sinkronisasi migrasi 0012 lulus.
+- GitHub Actions berhasil pada commit `b117127f5aecb7f49c24d1cd920f2eae4448876c` (run `47997657246`): pemeriksaan sintaks, aset, dan sinkronisasi migrasi 0012 lulus.
+- Migrasi 0013 dan tampilan PIN pribadi ditambahkan. GitHub Actions berhasil pada commit `41c2258ff580aa1afc0809273dc3099f6ebf38d7` (run `47998130724`); database aktif tetap menunggu pengguna menjalankan `NEXT_0013.sql`.
