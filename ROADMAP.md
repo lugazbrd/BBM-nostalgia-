@@ -99,7 +99,7 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
 - CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0012.
-- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle dan skrip upgrade 0009–0011.
+- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, dan NEXT_0012; isi migrasi 0012 juga dibandingkan dengan kedua skrip SQL terkait.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
 - Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
@@ -109,3 +109,4 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Label identitas yang sebelumnya menampilkan potongan UUID sebagai “PIN” diubah menjadi “ID”; PIN asli tidak boleh ditebak dari UUID.
 
 - GitHub Actions berhasil pada commit `f00904442295490a6ef91196e5a086a629f9ca04` setelah pembaruan status migrasi 0012.
+- GitHub Actions kembali berhasil pada commit `b117127f5aecb7f49c24d1cd920f2eae4448876c` (run `47997657246`): pemeriksaan sintaks, aset, dan sinkronisasi migrasi 0012 lulus.
