@@ -4,7 +4,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 
 ## Posisi terakhir yang diketahui
 
-- Frontend dan skema backend untuk migrasi **0001–0012** sudah ada di repository.
+- Frontend dan skema backend untuk migrasi **0001–0013** sudah ada di repository.
 - Database Supabase dilaporkan sudah menjalankan **0001–0012** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
 - Migrasi **0009, 0010, 0011, dan 0012 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role` yang sebelumnya tidak ada pada database aktif.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
@@ -15,7 +15,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Fitur | Status kode | Catatan |
 |---|---|---|
 | Daftar akun dan login email/password | Ada | Belum diuji end-to-end |
-| Profil, nama tampilan, status | Ada | PIN pribadi belum ditampilkan melalui jalur aman |
+| Profil, nama tampilan, status, PIN pribadi | Ada di kode | PIN ditampilkan melalui RPC self-only; perlu jalankan migrasi 0013 |
 | Tambah kontak via email dan terima permintaan | Ada | Perlu uji dua akun |
 | Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
 | Ping | Ada | Dikirim sebagai pesan khusus |
@@ -46,8 +46,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Sukses menurut laporan pengguna |
 | 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Sukses menurut laporan pengguna |
 | 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
+| 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Kode siap; belum dijalankan pengguna |
 
-**Status database aktif:** migrasi 0001–0012 dilaporkan sudah sukses. Jangan jalankan ulang migrasi, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
+**Status database aktif:** migrasi 0001–0013 dilaporkan sudah sukses. Jalankan hanya `supabase/NEXT_0013.sql` satu kali untuk mengaktifkan tampilan PIN pribadi. Jangan jalankan ulang migrasi 0001–0012, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
 
 **Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Sampai 0011 diterapkan, jangan anggap PIN terlindungi dan jangan buka layanan untuk publik.
 
@@ -59,12 +60,12 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Audit statis alur grup, undangan anggota, dan reaksi telah dilanjutkan setelah migrasi 0012. Pembuatan grup menambahkan pemilik ke `group_members` tanpa mengirim kolom `role`; nilai default `member` dipakai, sementara hak pemilik tetap diverifikasi melalui `chat_groups.owner_id` pada fungsi undangan.
 - Selesaikan pemeriksaan alur login, kontak, pesan, grup, status, lampiran, dan logout.
 - Tambahkan penanganan error dan loading yang konsisten agar kegagalan tidak terlihat seperti pesan berhasil.
-- Setelah privasi PIN diamankan, implementasikan tampilan PIN milik sendiri melalui fungsi database yang hanya mengembalikan PIN akun yang sedang login; jangan membuka PIN pengguna lain.
+- Implementasi RPC `get_my_bbm_pin()` selesai: hanya mengembalikan PIN akun yang sedang login; frontend menampilkan PIN pribadi setelah migrasi 0013 dijalankan. Jangan membuka PIN pengguna lain.
 - Reaksi aktif setelah pengguna melaporkan migrasi 0009 sukses.
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Seluruh migrasi 0001–0012 dilaporkan sukses; jangan jalankan ulang. Lanjutkan pengujian RLS dan akses dari dua akun.
+- Migrasi 0001–0012 dilaporkan sukses; migrasi 0013 sudah disiapkan dan perlu dijalankan satu kali. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status, dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.
@@ -99,7 +100,7 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
 - CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0012.
-- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, dan NEXT_0012; isi migrasi 0012 juga dibandingkan dengan kedua skrip SQL terkait.
+- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, dan NEXT_0012; isi migrasi 0012 dan 0013 juga dibandingkan dengan skrip upgrade masing-masing.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
 - Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
