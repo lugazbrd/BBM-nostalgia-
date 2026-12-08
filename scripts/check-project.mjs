@@ -18,7 +18,8 @@ const migrations = [
   '0011_profile_and_message_privacy.sql',
   '0012_group_member_role_compat.sql',
   '0013_private_pin_lookup.sql',
-  '0014_status_contact_privacy.sql'
+  '0014_status_contact_privacy.sql',
+  '0015_private_profile_email.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -76,6 +77,13 @@ if (!normalizeSql(next0014).includes(normalizeSql(migrationBody('0014_status_con
 if ((next0014.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one BEGIN;');
 if ((next0014.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one COMMIT;');
 
+const next0015 = read('supabase/NEXT_0015.sql');
+if (!normalizeSql(next0015).includes(normalizeSql(migrationBody('0015_private_profile_email.sql')))) {
+  fail('NEXT_0015.sql is missing or out of sync with migration 0015');
+}
+if ((next0015.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one BEGIN;');
+if ((next0015.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one COMMIT;');
+
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
 const configAt = html.indexOf('config.js');
@@ -91,4 +99,4 @@ for (const file of [
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
 }
 
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0014 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0015 bundle parity and upgrade-script parity.');
