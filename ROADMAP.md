@@ -135,3 +135,11 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Pemeriksaan source-level mencocokkan tabel dan RPC yang dipanggil frontend dengan skema/migrasi yang tersedia. Review SQL juga memeriksa pembatasan kolom profil, pesan, status, grup, dan storage.
 - GitHub Actions pada commit deployment terakhir lulus pemeriksaan statis. Ini **belum** membuktikan runtime Supabase, realtime, upload privat, atau perilaku dua akun.
 - **Status: belum dinyatakan siap rilis publik.** Masih perlu deploy beta ke HTTPS, uji alur nyata dengan dua akun, dan cek ulang aturan Auth/RLS/storage dari browser.
+
+
+## Audit lanjutan — 8 Desember 2026
+
+- Audit akses storage menemukan bahwa aturan lama berbasis folder belum memastikan file yang dibaca penerima benar-benar terhubung ke pesan yang dikirim kepadanya.
+- Ditambahkan migration 0016 untuk mewajibkan kecocokan `attachment_path`, pengirim, dan penerima pada baris pesan sebelum penerima dapat membaca file. Akses pemilik file tetap tersedia.
+- Database aktif dilaporkan sudah di migration 0015; jalankan hanya `supabase/NEXT_0016.sql` satu kali. Jangan jalankan ulang migration sebelumnya atau bundle All-in-One.
+- Setelah migration 0016 sukses, lakukan tes upload, buka file oleh pengirim dan penerima, serta pastikan akun lain tidak bisa membaca file tersebut.
