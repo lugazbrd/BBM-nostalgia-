@@ -32,7 +32,7 @@ Use the Supabase project configured in `config.js`. Never put a `service_role` k
 
 **Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0011 in one transaction.
 
-**Existing database:** do not run the all-in-one file and do not rerun migrations already applied. Apply only the next unapplied migration, in order, from `supabase/migrations/`. The current project was last recorded at migration 0008; migrations 0009–0011 are pending and are documented in [ROADMAP.md](ROADMAP.md). Back up and verify the database state before applying pending migrations.
+**Existing database at 0008:** do not run the all-in-one file and do not rerun migrations 0001–0008. After taking a backup and confirming that 0009–0011 have not already been applied, run `supabase/NEXT_0009_TO_0011.sql` once in Supabase SQL Editor. It applies 0009 (reactions), 0010 (group membership policy fix), and 0011 (profile/message privacy hardening) in one transaction. If any of 0009–0011 has already been applied, do not run the combined file; apply only the remaining migrations individually from `supabase/migrations/` in order. See [ROADMAP.md](ROADMAP.md).
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
