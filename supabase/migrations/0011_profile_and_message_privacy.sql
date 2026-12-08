@@ -54,7 +54,7 @@ grant execute on function public.find_profile_by_email(text) to authenticated;
 revoke insert on public.friendships from authenticated;
 grant insert(user_id,friend_id,status) on public.friendships to authenticated;
 revoke insert on public.group_members from authenticated;
-grant insert(group_id,user_id,role) on public.group_members to authenticated;
+grant insert(group_id,user_id) on public.group_members to authenticated;
 
 -- Insert only client-supplied business fields; keep IDs/timestamps server-owned.
 revoke insert on public.chat_groups from authenticated;
