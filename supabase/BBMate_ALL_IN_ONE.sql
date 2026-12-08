@@ -747,7 +747,7 @@ for select to authenticated using (
 );
 
 -- ==================== 0012_group_member_role_compat.sql ====================
--- Restore the role field if an earlier deployment omitted it.
+-- BBMate migration 0012: restore group member role metadata when absent
 alter table public.group_members
   add column if not exists role text not null default 'member'
   check (role in ('owner','admin','member'));
