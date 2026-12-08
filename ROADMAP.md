@@ -4,11 +4,11 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 
 ## Posisi terakhir yang diketahui
 
-- Frontend dan skema backend untuk migrasi **0001–0015** sudah ada di repository. Database aktif dilaporkan sudah menjalankan migrasi 0001–0015 berdasarkan konfirmasi pengguna pada 8 Desember 2026.
-- Database Supabase dilaporkan sudah menjalankan **0001–0015** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
+- Frontend dan skema backend untuk migrasi **0001–0016** sudah ada di repository. Database aktif dilaporkan sudah menjalankan migrasi 0001–0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026.
+- Database Supabase dilaporkan sudah menjalankan **0001–0016** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
 - Migrasi **0009–0015 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role`; migrasi 0015 membatasi akses email profil.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
-- Database aktif sudah dilaporkan sampai 0015. Jangan jalankan ulang migrasi mana pun atau file ALL_IN_ONE pada database ini.
+- Database aktif sudah dilaporkan sampai 0016. Jangan jalankan ulang migrasi mana pun atau file ALL_IN_ONE pada database ini.
 
 ## Fitur yang sudah tersedia di kode
 
@@ -49,8 +49,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
 | 0014 | Privasi status: hanya akun sendiri dan kontak accepted | Sukses menurut laporan pengguna |
 | 0015 | Privasi email profil: email tidak lagi terbaca lewat query profil biasa | Sukses menurut laporan pengguna (8 Desember 2026) |
+| 0016 | Akses lampiran penerima dibatasi ke file yang benar-benar terhubung ke pesan untuknya | Sukses menurut laporan pengguna (8 Desember 2026) |
 
-**Status database aktif:** migrasi 0001–0015 dilaporkan sudah sukses oleh pengguna pada 8 Desember 2026. Jangan jalankan ulang `NEXT_0015.sql`, migrasi 0001–0015, atau `ALL_IN_ONE` pada database aktif.
+**Status database aktif:** migrasi 0001–0016 dilaporkan sudah sukses oleh pengguna pada 8 Desember 2026. Jangan jalankan ulang `NEXT_0016.sql`, migrasi 0001–0016, atau `ALL_IN_ONE` pada database aktif.
 
 **Catatan keamanan:** migrasi 0011 sudah menghapus PIN dari hasil `find_profile_by_email` dan membatasi kolom profil yang dapat dibaca. Migrasi 0013 menyediakan RPC self-only untuk menampilkan PIN milik akun aktif. Tetap lakukan uji dua akun untuk memastikan pembatasan ini bekerja pada runtime.
 
@@ -67,7 +68,7 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Migrasi 0001–0015 dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
+- Migrasi 0001–0016 dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status (termasuk privasi kontak di 0014), dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.
@@ -141,5 +142,5 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 - Audit akses storage menemukan bahwa aturan lama berbasis folder belum memastikan file yang dibaca penerima benar-benar terhubung ke pesan yang dikirim kepadanya.
 - Ditambahkan migration 0016 untuk mewajibkan kecocokan `attachment_path`, pengirim, dan penerima pada baris pesan sebelum penerima dapat membaca file. Akses pemilik file tetap tersedia.
-- Database aktif dilaporkan sudah di migration 0015; jalankan hanya `supabase/NEXT_0016.sql` satu kali. Jangan jalankan ulang migration sebelumnya atau bundle All-in-One.
-- Setelah migration 0016 sukses, lakukan tes upload, buka file oleh pengirim dan penerima, serta pastikan akun lain tidak bisa membaca file tersebut.
+- Database aktif dilaporkan sudah menjalankan migration 0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026. Jangan jalankan ulang migration 0016, migration sebelumnya, atau bundle All-in-One.
+- Pengguna mengonfirmasi migration 0016 sukses dijalankan. Langkah berikutnya adalah tes upload, buka file oleh pengirim dan penerima, serta pastikan akun lain tidak bisa membaca file tersebut.
