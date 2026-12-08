@@ -8,7 +8,7 @@ BBMate is a static site: no build command and no server-side runtime are require
 2. Select the private repository `lugazbrd/bbm-rewind` and branch `main`.
 3. Set **Framework preset** to **None**.
 4. Leave **Build command** empty.
-5. Set **Build output directory** to `/` (repository root).
+5. Set **Build output directory** to `.` (repository root, where `index.html` is located).
 6. Deploy. Cloudflare Pages will serve `index.html` over HTTPS and apply the root `_headers` security rules.
 
 Do not make the GitHub repository public just to deploy it. Do not add a Supabase `service_role` key anywhere in this frontend.
