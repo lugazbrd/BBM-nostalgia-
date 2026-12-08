@@ -1,7 +1,7 @@
--- BBMate consolidated Supabase setup (run once on a fresh project)
--- Generated from migrations 0001-0011 in dependency order.
--- Paste this entire file into Supabase SQL Editor and execute.
--- Do not run individual migrations separately if this consolidated script succeeds.
+-- BBMate consolidated Supabase setup (apply to the existing BBMate project or a fresh project)
+-- Includes migrations 0001-0011 in dependency order.
+-- Paste once into Supabase SQL Editor and execute as one transaction.
+-- Keep the service_role key out of frontend code.
 
 begin;
 
@@ -679,6 +679,11 @@ grant execute on function public.find_profile_by_email(text) to authenticated;
 
 
 
+revoke insert on public.friendships from authenticated;
+grant insert(user_id,friend_id,status) on public.friendships to authenticated;
+revoke insert on public.group_members from authenticated;
+grant insert(group_id,user_id,role) on public.group_members to authenticated;
+
 -- Insert only client-supplied business fields; keep IDs/timestamps server-owned.
 revoke insert on public.chat_groups from authenticated;
 grant insert(name,description,owner_id) on public.chat_groups to authenticated;
@@ -735,5 +740,5 @@ for select to authenticated using (
 
 
 
--- Owner badge: after creating your account, run the one-line UPDATE in OWNER_BADGE.md
+-- Owner badge: after account creation, follow OWNER_BADGE.md for manual activation.
 commit;
