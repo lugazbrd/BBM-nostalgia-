@@ -1,6 +1,6 @@
--- BBMate consolidated Supabase setup (fresh or existing project).
--- Generated in migration order from migrations 0001-0011.
--- Execute once in Supabase SQL Editor; transaction rolls back on error.
+-- BBMate consolidated setup for a FRESH Supabase project only.
+-- Existing projects must apply only their next unapplied migration; do not rerun this bundle.
+-- Generated in migration order from migrations 0001-0011. One transaction; errors roll back.
 -- Never expose service_role keys in frontend code.
 
 begin;
