@@ -3,6 +3,8 @@
 -- Execute once in Supabase SQL Editor; transaction rolls back on error.
 -- Never expose service_role keys in frontend code.
 
+begin;
+
 -- ==================== 0001_initial_schema.sql ====================
 -- BBM Rewind initial Supabase schema
 
@@ -745,3 +747,5 @@ for select to authenticated using (
 );
 
 -- Owner badge: after account creation, follow OWNER_BADGE.md for manual activation.
+
+commit;
