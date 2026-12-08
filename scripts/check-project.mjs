@@ -19,6 +19,8 @@ const migrations = [
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
+const normalizeSql = (value) => value.replace(/\\r\\n/g, '\\n').split('\\n').map(line => line.trimEnd()).join('\\n').replace(/\\n{2,}/g, '\\n').trim();
+const normalizedBundle = normalizeSql(bundle);
 for (const file of migrations) {
   const source = read('supabase/migrations/' + file);
   const body = source
@@ -26,7 +28,7 @@ for (const file of migrations) {
     .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
     .join('\n')
     .trim();
-  if (!bundle.includes(body)) fail('SQL bundle is out of sync with ' + file);
+  if (!normalizedBundle.includes(normalizeSql(body))) fail('SQL bundle is out of sync with ' + file);
 }
 if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one BEGIN;');
 if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
