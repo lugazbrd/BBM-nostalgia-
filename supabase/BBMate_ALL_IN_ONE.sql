@@ -3,12 +3,9 @@
 -- Execute once in Supabase SQL Editor; transaction rolls back on error.
 -- Never expose service_role keys in frontend code.
 
-begin;
-
-
 -- ==================== 0001_initial_schema.sql ====================
 -- BBM Rewind initial Supabase schema
-begin;
+
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
@@ -80,7 +77,6 @@ grant select, update on public.profiles to authenticated;
 grant select, insert, update on public.friendships to authenticated;
 grant select, insert, update on public.messages to authenticated;
 
-
 -- ==================== 0002_owner_verified_badge.sql ====================
 -- BBM Rewind: owner verification badge
 -- Run in Supabase SQL Editor after the profiles table exists.
@@ -116,11 +112,9 @@ for each row execute function public.protect_profile_verification();
 --
 -- Do not expose service_role keys in frontend code.
 
-
 -- ==================== 0003_security_and_friend_lookup.sql ====================
 -- BBM Rewind: tighten profile privacy and friend-request permissions.
 -- Apply after 0001 schema and 0002 owner badge migration.
-begin;
 
 drop policy if exists "profile signed-in read" on public.profiles;
 drop policy if exists "profile self update" on public.profiles;
@@ -224,10 +218,8 @@ begin
   end if;
 end $$;
 
-
 -- ==================== 0004_groups_and_status.sql ====================
 -- BBM REWIND - MIGRATION 0004: GROUPS AND STATUS FEED
-begin;
 
 create table if not exists public.chat_groups (
   id uuid primary key default gen_random_uuid(),
@@ -335,10 +327,8 @@ begin
   end if;
 end $$;
 
-
 -- ==================== 0005_private_attachments.sql ====================
 -- BBM REWIND - MIGRATION 0005: PRIVATE CHAT ATTACHMENTS
-begin;
 
 alter table public.messages
   add column if not exists attachment_path text,
@@ -391,10 +381,8 @@ using (
   )
 );
 
-
 -- ==================== 0006_read_receipts.sql ====================
 -- BBM REWIND - MIGRATION 0006: MESSAGE READ RECEIPTS
-begin;
 
 create or replace function public.mark_message_read(p_message_id uuid)
 returns void
@@ -420,10 +408,8 @@ begin
   end if;
 end $$;
 
-
 -- ==================== 0007_group_invites.sql ====================
 -- BBM REWIND - MIGRATION 0007: GROUP MEMBER INVITES
-begin;
 
 create or replace function public.add_group_member(p_group_id uuid,p_email text)
 returns void
@@ -465,10 +451,8 @@ $$;
 revoke all on function public.add_group_member(uuid,text) from public;
 grant execute on function public.add_group_member(uuid,text) to authenticated;
 
-
 -- ==================== 0008_message_edit_retract.sql ====================
 -- BBM REWIND - MIGRATION 0008: EDIT AND RETRACT PRIVATE MESSAGES
-begin;
 
 alter table public.messages
   add column if not exists edited_at timestamptz,
@@ -553,10 +537,8 @@ using (
   and (storage.foldername(name))[1]=auth.uid()::text
 );
 
-
 -- ==================== 0009_message_reactions.sql ====================
 -- BBM REWIND - MIGRATION 0009: MESSAGE REACTIONS
-begin;
 
 create table if not exists public.message_reactions (
   id uuid primary key default gen_random_uuid(),
@@ -618,12 +600,10 @@ for delete to authenticated using (user_id=auth.uid());
 
 grant select,insert,delete on public.message_reactions to authenticated;
 
-
 -- ==================== 0010_group_message_membership_fix.sql ====================
 -- BBMate migration 0010: tighten group message membership checks
 -- Fixes an ambiguous outer-column reference in the original group message
 -- INSERT policy. Each sender must be a member of the exact target group.
-begin;
 
 drop policy if exists "group_messages_member_send" on public.group_messages;
 
@@ -639,10 +619,8 @@ with check (
   )
 );
 
-
 -- ==================== 0011_profile_and_message_privacy.sql ====================
 -- BBMate migration 0011: least-privilege profile reads and message updates
-begin;
 
 -- Browser clients may update only read_at, never message content or metadata.
 drop policy if exists "messages_recipient_receipt" on public.messages;
@@ -691,9 +669,6 @@ $$;
 revoke all on function public.find_profile_by_email(text) from public;
 grant execute on function public.find_profile_by_email(text) to authenticated;
 
-
-
-
 revoke insert on public.friendships from authenticated;
 grant insert(user_id,friend_id,status) on public.friendships to authenticated;
 revoke insert on public.group_members from authenticated;
@@ -706,7 +681,6 @@ revoke insert on public.group_messages from authenticated;
 grant insert(group_id,sender_id,body) on public.group_messages to authenticated;
 revoke insert on public.status_posts from authenticated;
 grant insert(user_id,body) on public.status_posts to authenticated;
-
 
 -- A friendship is a single undirected relationship. Collapse any reciprocal
 -- legacy duplicates (preserving blocked/accepted state) before enforcing it.
@@ -771,4 +745,3 @@ for select to authenticated using (
 );
 
 -- Owner badge: after account creation, follow OWNER_BADGE.md for manual activation.
-commit;
