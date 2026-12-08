@@ -10,6 +10,20 @@ on public.messages for update to authenticated
 using (recipient_id = auth.uid())
 with check (recipient_id = auth.uid());
 
+-- Blocked relationships must not grant profile visibility.
+drop policy if exists "profiles_read_linked" on public.profiles;
+create policy "profiles_read_linked"
+on public.profiles for select to authenticated
+using (
+  id = auth.uid()
+  or exists (
+    select 1 from public.friendships f
+    where f.status <> 'blocked'
+      and ((f.user_id = auth.uid() and f.friend_id = profiles.id)
+        or (f.friend_id = auth.uid() and f.user_id = profiles.id))
+  )
+);
+
 -- Keep account PIN out of direct profile reads and email lookup results.
 revoke select, update on public.profiles from authenticated;
 grant update (display_name,status,avatar_url) on public.profiles to authenticated;
