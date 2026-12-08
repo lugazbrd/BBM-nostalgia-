@@ -746,6 +746,12 @@ for select to authenticated using (
   )
 );
 
+-- ==================== 0012_group_member_role_compat.sql ====================
+-- Restore the role field if an earlier deployment omitted it.
+alter table public.group_members
+  add column if not exists role text not null default 'member'
+  check (role in ('owner','admin','member'));
+
 -- Owner badge: after account creation, follow OWNER_BADGE.md for manual activation.
 
 commit;
