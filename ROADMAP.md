@@ -5,7 +5,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 ## Posisi terakhir yang diketahui
 
 - Frontend dan skema backend untuk migrasi **0001–0013** sudah ada di repository.
-- Database Supabase dilaporkan sudah menjalankan **0001–0012** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
+- Database Supabase dilaporkan sudah menjalankan **0001–0013** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
 - Migrasi **0009, 0010, 0011, dan 0012 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role` yang sebelumnya tidak ada pada database aktif.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
 - Jangan menjalankan ulang 0001–0008. Jangan menjalankan file ALL_IN_ONE pada database yang sudah berisi data.
@@ -15,7 +15,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Fitur | Status kode | Catatan |
 |---|---|---|
 | Daftar akun dan login email/password | Ada | Belum diuji end-to-end |
-| Profil, nama tampilan, status, PIN pribadi | Ada di kode | PIN ditampilkan melalui RPC self-only; perlu jalankan migrasi 0013 |
+| Profil, nama tampilan, status, PIN pribadi | Ada di kode | Pengguna melaporkan migrasi 0013 sukses; perlu uji tampilan PIN di aplikasi |
 | Tambah kontak via email dan terima permintaan | Ada | Perlu uji dua akun |
 | Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
 | Ping | Ada | Dikirim sebagai pesan khusus |
@@ -46,9 +46,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Sukses menurut laporan pengguna |
 | 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Sukses menurut laporan pengguna |
 | 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
-| 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Kode siap; belum dijalankan pengguna |
+| 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
 
-**Status database aktif:** migrasi 0001–0012 dilaporkan sudah sukses. Migrasi 0013 belum dijalankan; jalankan hanya `supabase/NEXT_0013.sql` satu kali untuk mengaktifkan tampilan PIN pribadi. Jangan jalankan ulang migrasi 0001–0012, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
+**Status database aktif:** migrasi 0001–0013 dilaporkan sudah sukses. Jangan jalankan ulang migrasi 0001–0013 atau skrip upgrade pada database ini. Jangan jalankan ulang migrasi 0001–0012, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
 
 **Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Migrasi 0011 dilaporkan sudah diterapkan; tetap lakukan uji dua akun untuk memastikan PIN tidak bisa dibaca melalui query profil atau lookup email.
 
@@ -65,7 +65,7 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Migrasi 0001–0012 dilaporkan sukses; migrasi 0013 sudah disiapkan dan perlu dijalankan satu kali. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
+- Migrasi 0001–0012 dilaporkan sukses; migrasi 0013 sudah dijalankan dan dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status, dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.
@@ -111,4 +111,4 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 - GitHub Actions berhasil pada commit `f00904442295490a6ef91196e5a086a629f9ca04` setelah pembaruan status migrasi 0012.
 - GitHub Actions berhasil pada commit `b117127f5aecb7f49c24d1cd920f2eae4448876c` (run `47997657246`): pemeriksaan sintaks, aset, dan sinkronisasi migrasi 0012 lulus.
-- Migrasi 0013 dan tampilan PIN pribadi ditambahkan. GitHub Actions berhasil pada commit `41c2258ff580aa1afc0809273dc3099f6ebf38d7` (run `47998130724`); database aktif tetap menunggu pengguna menjalankan `NEXT_0013.sql`.
+- Migrasi 0013 dan tampilan PIN pribadi ditambahkan. GitHub Actions berhasil pada commit `41c2258ff580aa1afc0809273dc3099f6ebf38d7` (run `47998130724`); pengguna kemudian melaporkan migrasi 0013 sukses dijalankan.
