@@ -42,7 +42,7 @@ After the owner's account has been registered, follow `OWNER_BADGE.md` to activa
 
 ## Deploy
 
-The site is static and can be deployed to Cloudflare Pages or another HTTPS static host. For Cloudflare Pages, connect this GitHub repository and use the repository root as the build output directory; no build command is required. The supplied `config.js` already contains the public Supabase URL and publishable key for this project.
+The site is static and can be deployed to Cloudflare Pages or another HTTPS static host. The GitHub repository should remain private; Cloudflare Pages can connect to a private repository after authorization. For Cloudflare Pages, use no build command and set the repository root (`/`) as the output directory. The root `_headers` file applies browser security headers and a Content Security Policy. The supplied `config.js` already contains the public Supabase URL and publishable key for this project. Follow `DEPLOY.md` for the exact settings and Supabase Auth redirect configuration.
 
 ## Privacy and security notes
 
