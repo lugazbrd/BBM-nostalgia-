@@ -39,7 +39,7 @@ if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must cont
 if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
 
 const upgrade = read('supabase/NEXT_0009_TO_0011.sql');
-for (const file of migrations.slice(8)) {
+for (const file of migrations.slice(8, 11)) {
   const source = read('supabase/migrations/' + file);
   const body = source
     .split('\n')
