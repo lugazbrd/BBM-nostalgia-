@@ -824,6 +824,7 @@ revoke all on function public.find_profile_by_email(text) from public;
 grant execute on function public.find_profile_by_email(text) to authenticated;
 
 -- ==================== 0016_attachment_message_access.sql ====================
+-- BBMate migration 0016: restrict recipient access to files linked to a real private message
 
 -- The old folder-based rule allowed a recipient to read every object placed
 -- under a sender/recipient folder, including orphaned or unreferenced files.
