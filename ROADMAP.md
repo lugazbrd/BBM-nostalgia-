@@ -87,6 +87,13 @@ Uji menggunakan dua akun berbeda:
 
 Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otomatis, dan fitur sosial tambahan. Tidak dikerjakan sebelum fitur inti dan keamanan lulus uji.
 
+## Catatan pekerjaan terbaru — 8 Desember 2026
+
+- Memperbaiki race condition saat berpindah kontak: hasil pemuatan riwayat chat lama tidak lagi boleh masuk ke percakapan yang baru dibuka.
+- Service worker dinaikkan ke cache **bbmate-v5**. File aplikasi utama kini memakai strategi network-first dengan cache fallback agar pembaruan app.js/style.css/config.js tidak tertahan oleh cache lama.
+- GitHub Actions berhasil pada commit `f6f31c1878e0bf0bdab38572a419e9ee6f9cfb06`: pemeriksaan sintaks JavaScript, aset, dan envelope SQL lulus.
+- Ini tetap pemeriksaan statis. Belum ada klaim bahwa Supabase, realtime, storage, atau alur dua akun sudah dites langsung.
+
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
 - CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0011.
