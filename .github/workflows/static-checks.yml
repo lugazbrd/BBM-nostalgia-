@@ -19,6 +19,7 @@ jobs:
           node --check app.js
           node --check config.js
           node --check sw.js
+          node scripts/check-project.mjs
       - name: Check required app assets
         run: |
           test -f index.html
