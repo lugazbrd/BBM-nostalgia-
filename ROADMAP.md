@@ -46,7 +46,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **wajib sebelum grup dibuka untuk publik** |
 | 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Pending; **prioritas keamanan tertinggi** |
 
-**Database yang sudah sampai 0008:** jangan jalankan ulang 0001–0008 dan jangan jalankan ALL_IN_ONE. Migrasi 0011 tidak bergantung pada tabel reaksi 0009 atau perbaikan kebijakan 0010, sehingga bisa dipertimbangkan lebih dulu setelah backup untuk menutup kebocoran PIN. Migrasi 0010 tetap wajib sebelum grup digunakan secara publik. Migrasi 0009 hanya untuk reaksi dan boleh ditunda. Jika memilih urutan nomor murni, jalankan 0009 → 0010 → 0011. Jangan jalankan SQL apa pun sebelum status database dan backup dipastikan.
+**Database yang sudah sampai 0008:** jangan jalankan ulang 0001–0008 dan jangan jalankan ALL_IN_ONE. Saya sudah menyiapkan `supabase/NEXT_0009_TO_0011.sql`, satu skrip dalam satu transaksi untuk menjalankan 0009 → 0010 → 0011 sekaligus. Jalankan hanya setelah backup dan memastikan ketiga migrasi tersebut belum pernah diterapkan. Jika salah satu sudah diterapkan, jangan gunakan skrip gabungan; jalankan hanya migrasi yang masih pending secara individual. 0009 mengaktifkan tabel reaksi, 0010 memperbaiki validasi anggota grup, dan 0011 menutup kebocoran PIN serta memperketat hak akses. Jangan jalankan SQL apa pun sebelum status dan backup dipastikan.
 
 **Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Sampai 0011 diterapkan, jangan anggap PIN terlindungi dan jangan buka layanan untuk publik.
 
@@ -97,7 +97,8 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
 - CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0011.
-- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle.
+- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle dan skrip upgrade 0009–0011.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi disembunyikan sementara karena migrasi 0009 belum terpasang.
+- Skrip `NEXT_0009_TO_0011.sql` disiapkan khusus untuk database yang sudah sampai 0008; tidak menyentuh migrasi 0001–0008.
 - Label identitas yang sebelumnya menampilkan potongan UUID sebagai “PIN” diubah menjadi “ID”; PIN asli tidak boleh ditebak dari UUID.
