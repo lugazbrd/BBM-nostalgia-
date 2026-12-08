@@ -5,8 +5,8 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 ## Posisi terakhir yang diketahui
 
 - Frontend dan skema backend untuk migrasi **0001–0011** sudah ada di repository.
-- Database Supabase milik proyek terakhir diketahui sudah dijalankan sampai **0008**. Status ini berasal dari sesi pengerjaan terakhir; belum diverifikasi langsung melalui riwayat migrasi Supabase.
-- Migrasi **0009, 0010, dan 0011 belum dianggap terpasang**.
+- Database Supabase dilaporkan sudah menjalankan **0001–0011** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
+- Migrasi **0009, 0010, dan 0011 dilaporkan sukses**. Migrasi 0012 disiapkan untuk memulihkan kolom `group_members.role` yang ternyata tidak ada pada database aktif.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
 - Jangan menjalankan ulang 0001–0008. Jangan menjalankan file ALL_IN_ONE pada database yang sudah berisi data.
 
@@ -44,7 +44,8 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0008 | Edit dan tarik pesan | Sudah dijalankan |
 | 0009 | Reaksi pesan | Pending; fitur disembunyikan sementara; opsional untuk versi inti |
 | 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **wajib sebelum grup dibuka untuk publik** |
-| 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Pending; **prioritas keamanan tertinggi** |
+| 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Sukses menurut laporan pengguna |
+| 0012 | Kompatibilitas kolom role anggota grup | Pending; perlu dijalankan karena error 0011 mengungkap kolom role tidak ada |
 
 **Database yang sudah sampai 0008:** jangan jalankan ulang 0001–0008 dan jangan jalankan ALL_IN_ONE. Saya sudah menyiapkan `supabase/NEXT_0009_TO_0011.sql`, satu skrip dalam satu transaksi untuk menjalankan 0009 → 0010 → 0011 sekaligus. Jalankan hanya setelah backup dan memastikan ketiga migrasi tersebut belum pernah diterapkan. Jika salah satu sudah diterapkan, jangan gunakan skrip gabungan; jalankan hanya migrasi yang masih pending secara individual. 0009 mengaktifkan tabel reaksi, 0010 memperbaiki validasi anggota grup, dan 0011 menutup kebocoran PIN serta memperketat hak akses. Jangan jalankan SQL apa pun sebelum status dan backup dipastikan.
 
@@ -58,7 +59,7 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Selesaikan pemeriksaan alur login, kontak, pesan, grup, status, lampiran, dan logout.
 - Tambahkan penanganan error dan loading yang konsisten agar kegagalan tidak terlihat seperti pesan berhasil.
 - Setelah privasi PIN diamankan, implementasikan tampilan PIN milik sendiri melalui fungsi database yang hanya mengembalikan PIN akun yang sedang login; jangan membuka PIN pengguna lain.
-- Aktifkan kembali reaksi hanya setelah migrasi 0009 benar-benar diterapkan.
+- Reaksi diaktifkan kembali setelah pengguna melaporkan migrasi 0009 sukses.
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
@@ -99,6 +100,8 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0011.
 - CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle dan skrip upgrade 0009–0011.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
-- Menu reaksi disembunyikan sementara karena migrasi 0009 belum terpasang.
+- Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
+- Workflow GitHub static checks sukses pada commit `6faf6a713b67378c55125bdd13502009a15fb31a`.
+- Error SQL 0011 menunjukkan `group_members.role` tidak tersedia di database aktif; migration `0012_group_member_role_compat.sql` dan `NEXT_0012.sql` disiapkan untuk menambahkan kolom tersebut secara aman.
 - Skrip `NEXT_0009_TO_0011.sql` disiapkan khusus untuk database yang sudah sampai 0008; tidak menyentuh migrasi 0001–0008.
 - Label identitas yang sebelumnya menampilkan potongan UUID sebagai “PIN” diubah menjadi “ID”; PIN asli tidak boleh ditebak dari UUID.
