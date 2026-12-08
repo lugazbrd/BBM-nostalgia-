@@ -48,9 +48,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
 | 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Kode siap; belum dijalankan pengguna |
 
-**Status database aktif:** migrasi 0001–0013 dilaporkan sudah sukses. Jalankan hanya `supabase/NEXT_0013.sql` satu kali untuk mengaktifkan tampilan PIN pribadi. Jangan jalankan ulang migrasi 0001–0012, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
+**Status database aktif:** migrasi 0001–0012 dilaporkan sudah sukses. Migrasi 0013 belum dijalankan; jalankan hanya `supabase/NEXT_0013.sql` satu kali untuk mengaktifkan tampilan PIN pribadi. Jangan jalankan ulang migrasi 0001–0012, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
 
-**Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Sampai 0011 diterapkan, jangan anggap PIN terlindungi dan jangan buka layanan untuk publik.
+**Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Migrasi 0011 dilaporkan sudah diterapkan; tetap lakukan uji dua akun untuk memastikan PIN tidak bisa dibaca melalui query profil atau lookup email.
 
 Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. Migrasi 0010 memperjelas bahwa pengirim harus menjadi anggota grup tujuan yang tepat. Sampai perbaikan itu terpasang dan dites, jangan membuka penggunaan grup untuk publik.
 
