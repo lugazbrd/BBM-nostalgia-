@@ -42,20 +42,22 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0006 | Read receipt | Sudah dijalankan |
 | 0007 | Undangan anggota grup | Sudah dijalankan |
 | 0008 | Edit dan tarik pesan | Sudah dijalankan |
-| 0009 | Reaksi pesan | Pending; fitur disembunyikan sementara |
-| 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **prioritas keamanan** |
-| 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Pending |
+| 0009 | Reaksi pesan | Pending; fitur disembunyikan sementara; opsional untuk versi inti |
+| 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **wajib sebelum grup dibuka untuk publik** |
+| 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Pending; **prioritas keamanan tertinggi** |
 
 **Urutan penerapan untuk database yang sudah sampai 0008:** jalankan hanya migrasi yang belum terpasang, satu per satu sesuai urutan 0009 → 0010 → 0011. Jangan jalankan ulang 0001–0008. Jangan jalankan ALL_IN_ONE untuk database ini. Sebelum menjalankan migrasi pending, cocokkan dahulu kondisi database dan backup.
 
-Catatan keamanan: kebijakan kirim pesan grup pada 0004 memiliki referensi kolom yang ambigu. Migrasi 0010 memperjelas bahwa pengirim harus menjadi anggota grup tujuan yang tepat. Sampai perbaikan itu terpasang dan dites, jangan membuka penggunaan grup untuk publik.
+**Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Sampai 0011 diterapkan, jangan anggap PIN terlindungi dan jangan buka layanan untuk publik.
+
+Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. Migrasi 0010 memperjelas bahwa pengirim harus menjadi anggota grup tujuan yang tepat. Sampai perbaikan itu terpasang dan dites, jangan membuka penggunaan grup untuk publik.
 
 ## Pekerjaan yang masih harus diselesaikan
 
 ### Tahap 1 — Audit dan rapikan kode
 - Selesaikan pemeriksaan alur login, kontak, pesan, grup, status, lampiran, dan logout.
 - Tambahkan penanganan error dan loading yang konsisten agar kegagalan tidak terlihat seperti pesan berhasil.
-- Implementasikan tampilan PIN milik sendiri melalui fungsi database yang hanya mengembalikan PIN akun yang sedang login; jangan membuka PIN pengguna lain.
+- Setelah privasi PIN diamankan, implementasikan tampilan PIN milik sendiri melalui fungsi database yang hanya mengembalikan PIN akun yang sedang login; jangan membuka PIN pengguna lain.
 - Aktifkan kembali reaksi hanya setelah migrasi 0009 benar-benar diterapkan.
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
