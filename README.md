@@ -9,7 +9,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
-- 24-hour text status feed (migration 0014 limits visibility to the owner and accepted contacts)
+- 24-hour text status feed (migration 0014 limits visibility to the owner and accepted contacts; migration 0015 keeps profile emails private)
 - Group creation, email-based member invitations and realtime group text chat
 - Private file and image attachments in one-to-one chats (10 MB maximum; requires migration 0005)
 - Read receipts for one-to-one messages (requires migration 0006)
@@ -30,9 +30,9 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 
 Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0014 in one transaction.
+**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0015 in one transaction.
 
-**Existing database already at 0013:** do not run the all-in-one file or repeat prior migrations. The self-only PIN lookup is already enabled. Run only `supabase/NEXT_0014.sql` once if you want status updates visible only to the owner and accepted contacts. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, and `NEXT_0012.sql` is specifically for a database at 0011. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
+**Existing database already at 0014:** do not run the all-in-one file or repeat prior migrations. Run only `supabase/NEXT_0015.sql` once to stop linked accounts from reading profile email addresses. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
@@ -49,6 +49,7 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 - Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
 - Migration 0011 limits profile columns and removes PIN from email lookup results. Migration 0013 adds a SECURITY DEFINER function that returns only the signed-in user's own PIN; do not expose the PIN through broad profile reads.
 - Migration 0014 limits status visibility to the owner and accepted contacts.
+- Migration 0015 removes direct profile-email read access and narrows the email-lookup RPC to return only account ID and display name.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
 - Group-message membership policy needs migration 0010 before public use.
