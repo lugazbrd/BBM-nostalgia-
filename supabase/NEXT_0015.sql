@@ -15,14 +15,14 @@ language sql
 security definer
 set search_path=public
 stable
-as $$;
+as $bbmate$
   select p.id,p.display_name
   from public.profiles p
   where lower(p.email)=lower(trim(p_email))
     and auth.uid() is not null
     and p.id<>auth.uid()
   limit 1;
-$$;
+$bbmate$;
 
 revoke all on function public.find_profile_by_email(text) from public;
 grant execute on function public.find_profile_by_email(text) to authenticated;
