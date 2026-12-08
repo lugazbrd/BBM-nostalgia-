@@ -5,8 +5,8 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 ## Posisi terakhir yang diketahui
 
 - Frontend dan skema backend untuk migrasi **0001–0011** sudah ada di repository.
-- Database Supabase dilaporkan sudah menjalankan **0001–0011** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
-- Migrasi **0009, 0010, dan 0011 dilaporkan sukses**. Migrasi 0012 disiapkan untuk memulihkan kolom `group_members.role` yang ternyata tidak ada pada database aktif.
+- Database Supabase dilaporkan sudah menjalankan **0001–0012** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
+- Migrasi **0009, 0010, 0011, dan 0012 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role` yang sebelumnya tidak ada pada database aktif.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
 - Jangan menjalankan ulang 0001–0008. Jangan menjalankan file ALL_IN_ONE pada database yang sudah berisi data.
 
@@ -21,13 +21,13 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Ping | Ada | Dikirim sebagai pesan khusus |
 | Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
 | Update/status 24 jam | Ada | Perlu uji RLS |
-| Buat grup dan chat grup | Ada | **Jangan dipakai untuk publik sebelum migrasi 0010** |
+| Buat grup dan chat grup | Ada | Migrasi 0010 dan kompatibilitas role 0012 dilaporkan sukses; perlu uji dua akun |
 | Undang anggota grup via email | Ada | Membutuhkan migrasi 0007 |
 | Lampiran privat maksimal 10 MB | Ada | Membutuhkan migrasi 0005; perlu uji akses storage |
 | Edit pesan sendiri (15 menit) dan tarik pesan | Ada | Membutuhkan migrasi 0008 |
 | Emoticon gambar orisinal dan Ping | Ada | Tidak membutuhkan migrasi tambahan |
 | Cari, salin, balas, teruskan pesan | Ada | Pencarian hanya pada pesan yang sudah dimuat |
-| Reaksi pesan | Kode tersedia, sementara disembunyikan | Menunggu migrasi 0009 |
+| Reaksi pesan | Ada | Migrasi 0009 dilaporkan sukses; perlu uji dua akun |
 | Tampilan responsif dan PWA | Ada | Belum diuji lintas perangkat/browser |
 
 ## Migrasi database — jangan mengulang
@@ -42,10 +42,10 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0006 | Read receipt | Sudah dijalankan |
 | 0007 | Undangan anggota grup | Sudah dijalankan |
 | 0008 | Edit dan tarik pesan | Sudah dijalankan |
-| 0009 | Reaksi pesan | Pending; fitur disembunyikan sementara; opsional untuk versi inti |
-| 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **wajib sebelum grup dibuka untuk publik** |
+| 0009 | Reaksi pesan | Sukses menurut laporan pengguna |
+| 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Sukses menurut laporan pengguna |
 | 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Sukses menurut laporan pengguna |
-| 0012 | Kompatibilitas kolom role anggota grup | Pending; perlu dijalankan karena error 0011 mengungkap kolom role tidak ada |
+| 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
 
 **Database yang sudah sampai 0008:** jangan jalankan ulang 0001–0008 dan jangan jalankan ALL_IN_ONE. Saya sudah menyiapkan `supabase/NEXT_0009_TO_0011.sql`, satu skrip dalam satu transaksi untuk menjalankan 0009 → 0010 → 0011 sekaligus. Jalankan hanya setelah backup dan memastikan ketiga migrasi tersebut belum pernah diterapkan. Jika salah satu sudah diterapkan, jangan gunakan skrip gabungan; jalankan hanya migrasi yang masih pending secara individual. 0009 mengaktifkan tabel reaksi, 0010 memperbaiki validasi anggota grup, dan 0011 menutup kebocoran PIN serta memperketat hak akses. Jangan jalankan SQL apa pun sebelum status dan backup dipastikan.
 
@@ -56,14 +56,15 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 ## Pekerjaan yang masih harus diselesaikan
 
 ### Tahap 1 — Audit dan rapikan kode
+- Audit statis alur grup, undangan anggota, dan reaksi telah dilanjutkan setelah migrasi 0012. Pembuatan grup menambahkan pemilik ke `group_members` tanpa mengirim kolom `role`; nilai default `member` dipakai, sementara hak pemilik tetap diverifikasi melalui `chat_groups.owner_id` pada fungsi undangan.
 - Selesaikan pemeriksaan alur login, kontak, pesan, grup, status, lampiran, dan logout.
 - Tambahkan penanganan error dan loading yang konsisten agar kegagalan tidak terlihat seperti pesan berhasil.
 - Setelah privasi PIN diamankan, implementasikan tampilan PIN milik sendiri melalui fungsi database yang hanya mengembalikan PIN akun yang sedang login; jangan membuka PIN pengguna lain.
-- Reaksi diaktifkan kembali setelah pengguna melaporkan migrasi 0009 sukses.
+- Reaksi aktif setelah pengguna melaporkan migrasi 0009 sukses.
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Terapkan migrasi pending secara terkontrol setelah audit dan backup.
+- Seluruh migrasi 0001–0012 dilaporkan sukses; jangan jalankan ulang. Lanjutkan pengujian RLS dan akses dari dua akun.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status, dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.
@@ -101,6 +102,7 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle dan skrip upgrade 0009–0011.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
+- Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
 - Workflow GitHub static checks sukses pada commit `6faf6a713b67378c55125bdd13502009a15fb31a`.
 - Error SQL 0011 menunjukkan `group_members.role` tidak tersedia di database aktif; migration `0012_group_member_role_compat.sql` dan `NEXT_0012.sql` disiapkan untuk menambahkan kolom tersebut secara aman.
 - Skrip `NEXT_0009_TO_0011.sql` disiapkan khusus untuk database yang sudah sampai 0008; tidak menyentuh migrasi 0001–0008.
