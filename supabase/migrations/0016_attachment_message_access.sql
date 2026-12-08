@@ -16,8 +16,8 @@ using (
       and exists (
         select 1
         from public.messages m
-        where m.attachment_path = storage.objects.name
-          and m.sender_id::text = (storage.foldername(storage.objects.name))[1]
+        where m.attachment_path = name
+          and m.sender_id::text = (storage.foldername(name))[1]
           and m.recipient_id = auth.uid()
       )
     )
