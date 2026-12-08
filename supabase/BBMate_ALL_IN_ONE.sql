@@ -806,13 +806,13 @@ revoke select (email) on public.profiles from authenticated;
 -- The browser only needs the matched account ID to send a contact request.
 drop function if exists public.find_profile_by_email(text);
 create function public.find_profile_by_email(p_email text)
-returns table(id uuid,display_name text)
+returns table(id uuid)
 language sql
 security definer
 set search_path=public
 stable
 as $bbmate$
-  select p.id,p.display_name
+  select p.id
   from public.profiles p
   where lower(p.email)=lower(trim(p_email))
     and auth.uid() is not null
