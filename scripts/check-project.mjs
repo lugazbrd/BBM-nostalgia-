@@ -19,7 +19,8 @@ const migrations = [
   '0012_group_member_role_compat.sql',
   '0013_private_pin_lookup.sql',
   '0014_status_contact_privacy.sql',
-  '0015_private_profile_email.sql'
+  '0015_private_profile_email.sql',
+  '0016_attachment_message_access.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -83,6 +84,14 @@ if (!normalizeSql(next0015).includes(normalizeSql(migrationBody('0015_private_pr
 }
 if ((next0015.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one BEGIN;');
 if ((next0015.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one COMMIT;');
+
+
+const next0016 = read('supabase/NEXT_0016.sql');
+if (!normalizeSql(next0016).includes(normalizeSql(migrationBody('0016_attachment_message_access.sql')))) {
+  fail('NEXT_0016.sql is missing or out of sync with migration 0016');
+}
+if ((next0016.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one BEGIN;');
+if ((next0016.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one COMMIT;');
 
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
