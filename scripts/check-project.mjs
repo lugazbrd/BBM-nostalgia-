@@ -38,18 +38,27 @@ for (const file of migrations) {
 if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one BEGIN;');
 if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
 
+const migrationBody = (file) => read('supabase/migrations/' + file)
+  .split('\n')
+  .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
+  .join('\n')
+  .trim();
+
 const upgrade = read('supabase/NEXT_0009_TO_0011.sql');
 for (const file of migrations.slice(8, 11)) {
-  const source = read('supabase/migrations/' + file);
-  const body = source
-    .split('\n')
-    .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
-    .join('\n')
-    .trim();
-  if (!normalizeSql(upgrade).includes(normalizeSql(body))) fail('Next-upgrade script is missing or out of sync with ' + file);
+  if (!normalizeSql(upgrade).includes(normalizeSql(migrationBody(file)))) {
+    fail('Next-upgrade script is missing or out of sync with ' + file);
+  }
 }
 if ((upgrade.match(/^begin;$/gmi) || []).length !== 1) fail('Next-upgrade script must contain exactly one BEGIN;');
 if ((upgrade.match(/^commit;$/gmi) || []).length !== 1) fail('Next-upgrade script must contain exactly one COMMIT;');
+
+const next0012 = read('supabase/NEXT_0012.sql');
+if (!normalizeSql(next0012).includes(normalizeSql(migrationBody('0012_group_member_role_compat.sql')))) {
+  fail('NEXT_0012.sql is missing or out of sync with migration 0012');
+}
+if ((next0012.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0012.sql must contain exactly one BEGIN;');
+if ((next0012.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0012.sql must contain exactly one COMMIT;');
 
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
@@ -66,4 +75,4 @@ for (const file of [
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
 }
 
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0011 bundle parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0012 bundle parity and upgrade-script parity.');
