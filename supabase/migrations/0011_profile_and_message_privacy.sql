@@ -11,7 +11,8 @@ using (recipient_id = auth.uid())
 with check (recipient_id = auth.uid());
 
 -- Keep account PIN out of direct profile reads and email lookup results.
-revoke select on public.profiles from authenticated;
+revoke select, update on public.profiles from authenticated;
+grant update (display_name,status,avatar_url) on public.profiles to authenticated;
 grant select (id,email,display_name,avatar_url,status,is_verified,created_at)
 on public.profiles to authenticated;
 
