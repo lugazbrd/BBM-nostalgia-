@@ -125,3 +125,13 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Audit status menemukan bahwa feed sebelumnya bisa dibaca semua akun login. Migrasi 0014 membatasi status hanya untuk pemilik dan kontak dengan hubungan `accepted`. Pengguna melaporkan migrasi 0014 sukses dijalankan.
 
 - GitHub Actions berhasil setelah migrasi 0014 dicatat pada commit `b2db80cafe95f2ed5ea242d73072030e38d4f2b6` (run `47999203598`): pemeriksaan statis dan sinkronisasi paket SQL lulus.
+
+
+## Audit pra-deploy — 8 Desember 2026
+
+- Repository tetap **private**. Konfigurasi deployment disiapkan untuk Cloudflare Pages: tanpa build command, output directory root, dan tanpa mengubah visibility repository.
+- Ditambahkan `_headers` untuk Content Security Policy dan header keamanan browser. Pemeriksaan proyek/CI kini memastikan file dan header penting tersebut tersedia.
+- Panduan `DEPLOY.md` diperbarui dengan langkah Cloudflare Pages serta pengaturan Supabase Auth URL. `README.md` diselaraskan dengan alur tersebut.
+- Pemeriksaan source-level mencocokkan tabel dan RPC yang dipanggil frontend dengan skema/migrasi yang tersedia. Review SQL juga memeriksa pembatasan kolom profil, pesan, status, grup, dan storage.
+- GitHub Actions pada commit deployment terakhir lulus pemeriksaan statis. Ini **belum** membuktikan runtime Supabase, realtime, upload privat, atau perilaku dua akun.
+- **Status: belum dinyatakan siap rilis publik.** Masih perlu deploy beta ke HTTPS, uji alur nyata dengan dua akun, dan cek ulang aturan Auth/RLS/storage dari browser.
