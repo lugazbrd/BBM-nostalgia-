@@ -35,6 +35,16 @@ revoke all on function public.find_profile_by_email(text) from public;
 grant execute on function public.find_profile_by_email(text) to authenticated;
 
 
+
+-- Prevent authenticated clients from changing friendship endpoints or injecting
+-- forged receipt/edit/retract metadata into message rows.
+revoke update on public.friendships from authenticated;
+grant update(status) on public.friendships to authenticated;
+
+revoke insert on public.messages from authenticated;
+grant insert(sender_id,recipient_id,body,attachment_path,attachment_name,attachment_type)
+on public.messages to authenticated;
+
 -- Group members need to see fellow participants' membership and display names.
 -- SECURITY DEFINER helpers avoid recursive RLS evaluation on group_members.
 create or replace function public.can_view_group_member(p_group_id uuid,p_target_user uuid)
