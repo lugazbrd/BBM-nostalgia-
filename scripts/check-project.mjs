@@ -15,7 +15,8 @@ const migrations = [
   '0008_message_edit_retract.sql',
   '0009_message_reactions.sql',
   '0010_group_message_membership_fix.sql',
-  '0011_profile_and_message_privacy.sql'
+  '0011_profile_and_message_privacy.sql',
+  '0012_group_member_role_compat.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
