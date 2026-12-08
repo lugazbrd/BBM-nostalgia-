@@ -34,4 +34,42 @@ $$;
 revoke all on function public.find_profile_by_email(text) from public;
 grant execute on function public.find_profile_by_email(text) to authenticated;
 
+
+-- Group members need to see fellow participants' membership and display names.
+-- SECURITY DEFINER helpers avoid recursive RLS evaluation on group_members.
+create or replace function public.can_view_group_member(p_group_id uuid,p_target_user uuid)
+returns boolean
+language sql
+security definer
+set search_path=public
+stable
+as $
+  select exists (
+    select 1 from public.group_members gm
+    where gm.group_id=p_group_id and gm.user_id=auth.uid()
+  ) and exists (
+    select 1 from public.group_members target
+    where target.group_id=p_group_id and target.user_id=p_target_user
+  );
+$;
+revoke all on function public.can_view_group_member(uuid,uuid) from public;
+grant execute on function public.can_view_group_member(uuid,uuid) to authenticated;
+
+drop policy if exists "group_members_read" on public.group_members;
+create policy "group_members_read" on public.group_members
+for select to authenticated using (
+  user_id=auth.uid()
+  or public.can_view_group_member(group_id,user_id)
+);
+
+drop policy if exists "profiles_read_group_peers" on public.profiles;
+create policy "profiles_read_group_peers" on public.profiles
+for select to authenticated using (
+  exists (
+    select 1 from public.group_members gm
+    where gm.user_id=profiles.id
+      and public.can_view_group_member(gm.group_id,gm.user_id)
+  )
+);
+
 commit;
