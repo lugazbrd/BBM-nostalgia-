@@ -101,7 +101,7 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ## Catatan audit lanjutan
 
-- Audit privasi menemukan email profil dapat dibaca akun yang terhubung. Migrasi 0015 mencabut SELECT kolom `profiles.email` dari authenticated, mempersempit hasil RPC pencarian email menjadi ID dan nama tampilan, serta frontend tidak lagi meminta email profil. Belum dijalankan pada database aktif.
+- Audit privasi menemukan email profil dapat dibaca akun yang terhubung. Migrasi 0015 mencabut SELECT kolom `profiles.email` dari authenticated, mempersempit hasil RPC pencarian email menjadi ID akun saja, serta frontend tidak lagi meminta email profil. Belum dijalankan pada database aktif.
 
 - Perapian lanjutan frontend: hasil pemuatan feed/grup tidak lagi menimpa tab yang sudah ditinggalkan; error pemuatan profil kontak/status ditampilkan; tombol undang anggota grup hanya muncul untuk pemilik/admin (otorisasi server tetap ditegakkan RPC). Syntax check dan static checks lulus pada commit `f1bde0f3ccf11c9e7770314ca04262fe3581ba26` (run `48000033203`).
 
