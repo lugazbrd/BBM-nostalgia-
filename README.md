@@ -30,9 +30,9 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 
 Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0015 in one transaction.
+**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0016 in one transaction.
 
-**Existing database already at 0015 (current project):** no migration needs to be run. Do not run `NEXT_0015.sql` again, the all-in-one file, or repeat prior migrations. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
+**Existing database already at 0015 (current project):** run `supabase/NEXT_0016.sql` once to apply the attachment-access hardening. Do not run `NEXT_0015.sql` again, the all-in-one file, or repeat prior migrations. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
@@ -50,6 +50,7 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 - Migration 0011 limits profile columns and removes PIN from email lookup results. Migration 0013 adds a SECURITY DEFINER function that returns only the signed-in user's own PIN; do not expose the PIN through broad profile reads.
 - Migration 0014 limits status visibility to the owner and accepted contacts.
 - Migration 0015 removes direct profile-email read access and narrows the email-lookup RPC to return only account ID.
+- Migration 0016 restricts recipient file access to the exact attachment path referenced by a message addressed to that recipient.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
 - Group-message membership policy needs migration 0010 before public use.
