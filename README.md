@@ -5,7 +5,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 ## Current implementation
 
 - Supabase email/password registration and sign-in
-- Profile display name, editable status message and generated PIN
+- Profile display name, editable status and private account PIN (not exposed in profile reads)
 - Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
@@ -24,26 +24,13 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0001–0011 in order before using BBMate. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied.
+**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The consolidated SQL file is prepared; perform a fresh-project and existing-project dry-run review before executing it.
 
 ## Supabase setup
 
 Use the existing Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-Run these SQL migrations in Supabase Dashboard → SQL Editor, in this exact order:
-
-1. `supabase/migrations/0001_initial_schema.sql`
-2. `supabase/migrations/0002_owner_verified_badge.sql`
-3. `supabase/migrations/0003_security_and_friend_lookup.sql`
-4. `supabase/migrations/0004_groups_and_status.sql`
-5. `supabase/migrations/0005_private_attachments.sql`
-6. `supabase/migrations/0006_read_receipts.sql`
-7. `supabase/migrations/0007_group_invites.sql`
-8. `supabase/migrations/0008_message_edit_retract.sql`
-9. `supabase/migrations/0009_message_reactions.sql`
-10. `supabase/migrations/0010_group_message_membership_fix.sql`
-11. `supabase/migrations/0011_profile_and_message_privacy.sql`
-
+Run the consolidated setup script `supabase/BBMate_ALL_IN_ONE.sql` in Supabase Dashboard → SQL Editor. It includes migrations 0001–0011 in dependency order as a single transaction. The individual migration files remain available for controlled incremental deployments; do not run the consolidated script and individual migrations in the same setup sequence.
 For new signups, Supabase's Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
 ### Owner badge
@@ -57,7 +44,7 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 ## Privacy and security notes
 
 - Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
-- Profile rows are visible only to the owner and people with a friendship record.
+- Profile columns are limited; profiles are readable by the owner, friendship-linked users, and fellow group participants.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
 - Review Supabase Auth, database backups, storage rules and abuse controls before inviting the public.
