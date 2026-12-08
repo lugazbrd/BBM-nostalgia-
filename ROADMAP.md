@@ -20,7 +20,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
 | Ping | Ada | Dikirim sebagai pesan khusus |
 | Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
-| Update/status 24 jam | Ada | Perlu uji RLS |
+| Update/status 24 jam | Ada | Migrasi 0014 membatasi visibilitas ke pemilik dan kontak accepted; perlu uji RLS |
 | Buat grup dan chat grup | Ada | Migrasi 0010 dan kompatibilitas role 0012 dilaporkan sukses; perlu uji dua akun |
 | Undang anggota grup via email | Ada | Membutuhkan migrasi 0007 |
 | Lampiran privat maksimal 10 MB | Ada | Membutuhkan migrasi 0005; perlu uji akses storage |
@@ -49,9 +49,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
 | 0014 | Privasi status: hanya akun sendiri dan kontak accepted | Kode siap; belum dijalankan pengguna |
 
-**Status database aktif:** migrasi 0001–0014 dilaporkan sudah sukses. Migrasi 0014 belum dijalankan; jalankan hanya `supabase/NEXT_0014.sql` satu kali untuk membatasi status ke kontak yang sudah diterima. Jangan jalankan ulang migrasi 0001–0013 atau skrip upgrade sebelumnya. Jangan jalankan ulang migrasi 0001–0012, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
+**Status database aktif:** migrasi 0001–0013 dilaporkan sudah sukses. Migrasi 0014 belum dijalankan; jalankan hanya `supabase/NEXT_0014.sql` satu kali untuk membatasi status ke kontak yang sudah diterima. Jangan jalankan ulang migrasi 0001–0013, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, `NEXT_0013.sql`, atau `ALL_IN_ONE` pada database ini.
 
-**Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Migrasi 0011 dilaporkan sudah diterapkan; tetap lakukan uji dua akun untuk memastikan PIN tidak bisa dibaca melalui query profil atau lookup email.
+**Catatan keamanan:** migrasi 0011 sudah menghapus PIN dari hasil `find_profile_by_email` dan membatasi kolom profil yang dapat dibaca. Migrasi 0013 menyediakan RPC self-only untuk menampilkan PIN milik akun aktif. Tetap lakukan uji dua akun untuk memastikan pembatasan ini bekerja pada runtime.
 
 Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. Migrasi 0010 memperjelas bahwa pengirim harus menjadi anggota grup tujuan yang tepat. Sampai perbaikan itu terpasang dan dites, jangan membuka penggunaan grup untuk publik.
 
