@@ -4,7 +4,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 
 ## Posisi terakhir yang diketahui
 
-- Frontend dan skema backend untuk migrasi **0001–0014** sudah ada di repository.
+- Frontend dan skema backend untuk migrasi **0001–0015** sudah ada di repository. Database aktif dilaporkan sampai 0014; migrasi 0015 baru disiapkan dan belum dijalankan.
 - Database Supabase dilaporkan sudah menjalankan **0001–0014** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
 - Migrasi **0009, 0010, 0011, dan 0012 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role` yang sebelumnya tidak ada pada database aktif.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
@@ -48,8 +48,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
 | 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
 | 0014 | Privasi status: hanya akun sendiri dan kontak accepted | Sukses menurut laporan pengguna |
+| 0015 | Privasi email profil: email tidak lagi terbaca lewat query profil biasa | Kode dan SQL siap; belum dijalankan |
 
-**Status database aktif:** migrasi 0001–0014 dilaporkan sudah sukses. Jangan jalankan ulang migrasi lama, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, `NEXT_0013.sql`, `NEXT_0014.sql`, atau `ALL_IN_ONE` pada database ini.
+**Status database aktif:** migrasi 0001–0014 dilaporkan sudah sukses. Migrasi 0015 belum dijalankan. Setelah audit kode selesai, jalankan hanya `supabase/NEXT_0015.sql` satu kali. Jangan jalankan ulang migrasi 0001–0014 atau `ALL_IN_ONE` pada database aktif.
 
 **Catatan keamanan:** migrasi 0011 sudah menghapus PIN dari hasil `find_profile_by_email` dan membatasi kolom profil yang dapat dibaca. Migrasi 0013 menyediakan RPC self-only untuk menampilkan PIN milik akun aktif. Tetap lakukan uji dua akun untuk memastikan pembatasan ini bekerja pada runtime.
 
@@ -66,7 +67,7 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Migrasi 0001–0014 dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
+- Migrasi 0001–0014 dilaporkan sukses; migrasi 0015 disiapkan untuk membatasi email profil dan masih menunggu dijalankan. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun setelah 0015.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status (termasuk privasi kontak di 0014), dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.
@@ -100,12 +101,14 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ## Catatan audit lanjutan
 
+- Audit privasi menemukan email profil dapat dibaca akun yang terhubung. Migrasi 0015 mencabut SELECT kolom `profiles.email` dari authenticated, mempersempit hasil RPC pencarian email menjadi ID dan nama tampilan, serta frontend tidak lagi meminta email profil. Belum dijalankan pada database aktif.
+
 - Perapian lanjutan frontend: hasil pemuatan feed/grup tidak lagi menimpa tab yang sudah ditinggalkan; error pemuatan profil kontak/status ditampilkan; tombol undang anggota grup hanya muncul untuk pemilik/admin (otorisasi server tetap ditegakkan RPC). Syntax check dan static checks lulus pada commit `f1bde0f3ccf11c9e7770314ca04262fe3581ba26` (run `48000033203`).
 
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
-- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0014.
-- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, serta NEXT_0012, NEXT_0013, dan NEXT_0014; isi migrasi 0012, 0013, dan 0014 dibandingkan dengan skrip upgrade masing-masing.
+- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0015.
+- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, serta NEXT_0012, NEXT_0013, NEXT_0014, dan NEXT_0015; isi migrasi 0012–0015 dibandingkan dengan skrip upgrade masing-masing.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
 - Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
