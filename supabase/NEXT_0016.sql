@@ -1,6 +1,7 @@
 -- BBMate upgrade for an existing database that has completed migration 0015.
 -- Run once. Recipients can read only files linked to messages addressed to them.
 begin;
+-- BBMate migration 0016: restrict recipient access to files linked to a real private message
 
 -- The old folder-based rule allowed a recipient to read every object placed
 -- under a sender/recipient folder, including orphaned or unreferenced files.
