@@ -24,14 +24,17 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The consolidated SQL file is prepared; perform a fresh-project and existing-project dry-run review before executing it.
+**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). This is not yet production-ready.
 
 ## Supabase setup
 
-Use the existing Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
+Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-Run the consolidated setup script `supabase/BBMate_ALL_IN_ONE.sql` in Supabase Dashboard → SQL Editor. It includes migrations 0001–0011 in dependency order as a single transaction. The individual migration files remain available for controlled incremental deployments; do not run the consolidated script and individual migrations in the same setup sequence.
-For new signups, Supabase's Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
+**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0011 in one transaction.
+
+**Existing database:** do not run the all-in-one file and do not rerun migrations already applied. Apply only the next unapplied migration, in order, from `supabase/migrations/`. The current project was last recorded at migration 0008; migrations 0009–0011 are pending and are documented in [ROADMAP.md](ROADMAP.md). Back up and verify the database state before applying pending migrations.
+
+For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
 ### Owner badge
 
@@ -53,4 +56,4 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 
 - Author: **Lugas Firdaus**
 - Donation: optional, via [Saweria](https://saweria.co/Lugas)
-- See `DONATIONS.md`, `AUTHOR.md`, and `OWNER_BADGE.md` for details.
+- See `DONATIONS.md`, `AUTHOR.md`, `OWNER_BADGE.md`, and [ROADMAP.md](ROADMAP.md) for details.
