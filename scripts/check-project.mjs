@@ -1,0 +1,48 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const fail = (message) => { console.error('FAIL:', message); process.exitCode = 1; };
+const migrations = [
+  '0001_initial_schema.sql',
+  '0002_owner_verified_badge.sql',
+  '0003_security_and_friend_lookup.sql',
+  '0004_groups_and_status.sql',
+  '0005_private_attachments.sql',
+  '0006_read_receipts.sql',
+  '0007_group_invites.sql',
+  '0008_message_edit_retract.sql',
+  '0009_message_reactions.sql',
+  '0010_group_message_membership_fix.sql',
+  '0011_profile_and_message_privacy.sql'
+];
+
+const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
+for (const file of migrations) {
+  const source = read('supabase/migrations/' + file);
+  const body = source
+    .replace(/^\\s*begin;\\s*/i, '')
+    .replace(/\\s*commit;\\s*$/i, '')
+    .trim();
+  if (!bundle.includes(body)) fail('SQL bundle is out of sync with ' + file);
+}
+if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one BEGIN;');
+if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
+
+const html = read('index.html');
+const supabaseAt = html.indexOf('supabase-js');
+const configAt = html.indexOf('config.js');
+const appAt = html.indexOf('app.js');
+if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
+  fail('index.html script order must be Supabase SDK, config.js, then app.js');
+}
+
+for (const file of [
+  'index.html', 'style.css', 'app.js', 'config.js',
+  'manifest.webmanifest', 'sw.js', 'icons/bbmate.svg'
+]) {
+  if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
+}
+
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0011 bundle parity.');
