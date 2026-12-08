@@ -98,7 +98,7 @@ language sql
 security definer
 set search_path=public
 stable
-as $
+as $$
   select exists (
     select 1 from public.group_members gm
     where gm.group_id=p_group_id and gm.user_id=auth.uid()
@@ -106,7 +106,7 @@ as $
     select 1 from public.group_members target
     where target.group_id=p_group_id and target.user_id=p_target_user
   );
-$;
+$$;
 revoke all on function public.can_view_group_member(uuid,uuid) from public;
 grant execute on function public.can_view_group_member(uuid,uuid) to authenticated;
 
