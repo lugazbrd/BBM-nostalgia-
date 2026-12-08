@@ -4,7 +4,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 
 ## Posisi terakhir yang diketahui
 
-- Frontend dan skema backend untuk migrasi **0001–0011** sudah ada di repository.
+- Frontend dan skema backend untuk migrasi **0001–0012** sudah ada di repository.
 - Database Supabase dilaporkan sudah menjalankan **0001–0012** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
 - Migrasi **0009, 0010, 0011, dan 0012 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role` yang sebelumnya tidak ada pada database aktif.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
@@ -47,7 +47,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Sukses menurut laporan pengguna |
 | 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
 
-**Database yang sudah sampai 0008:** jangan jalankan ulang 0001–0008 dan jangan jalankan ALL_IN_ONE. Saya sudah menyiapkan `supabase/NEXT_0009_TO_0011.sql`, satu skrip dalam satu transaksi untuk menjalankan 0009 → 0010 → 0011 sekaligus. Jalankan hanya setelah backup dan memastikan ketiga migrasi tersebut belum pernah diterapkan. Jika salah satu sudah diterapkan, jangan gunakan skrip gabungan; jalankan hanya migrasi yang masih pending secara individual. 0009 mengaktifkan tabel reaksi, 0010 memperbaiki validasi anggota grup, dan 0011 menutup kebocoran PIN serta memperketat hak akses. Jangan jalankan SQL apa pun sebelum status dan backup dipastikan.
+**Status database aktif:** migrasi 0001–0012 dilaporkan sudah sukses. Jangan jalankan ulang migrasi, `NEXT_0009_TO_0011.sql`, `NEXT_0012.sql`, atau `ALL_IN_ONE` pada database ini.
 
 **Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Sampai 0011 diterapkan, jangan anggap PIN terlindungi dan jangan buka layanan untuk publik.
 
@@ -98,12 +98,14 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
-- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0011.
+- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0012.
 - CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle dan skrip upgrade 0009–0011.
 - CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
 - Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
 - Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
 - Workflow GitHub static checks sukses pada commit `6faf6a713b67378c55125bdd13502009a15fb31a`.
-- Error SQL 0011 menunjukkan `group_members.role` tidak tersedia di database aktif; migration `0012_group_member_role_compat.sql` dan `NEXT_0012.sql` disiapkan untuk menambahkan kolom tersebut secara aman.
+- Error SQL 0011 sempat menunjukkan `group_members.role` tidak tersedia; migrasi 0012 kemudian dilaporkan sukses dan memulihkan kolom tersebut.
 - Skrip `NEXT_0009_TO_0011.sql` disiapkan khusus untuk database yang sudah sampai 0008; tidak menyentuh migrasi 0001–0008.
 - Label identitas yang sebelumnya menampilkan potongan UUID sebagai “PIN” diubah menjadi “ID”; PIN asli tidak boleh ditebak dari UUID.
+
+- GitHub Actions berhasil pada commit `f00904442295490a6ef91196e5a086a629f9ca04` setelah pembaruan status migrasi 0012.
