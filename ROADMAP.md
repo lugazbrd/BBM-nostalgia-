@@ -98,6 +98,10 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - GitHub Actions berhasil pada commit `f6f31c1878e0bf0bdab38572a419e9ee6f9cfb06`: pemeriksaan sintaks JavaScript, aset, dan envelope SQL lulus.
 - Ini tetap pemeriksaan statis. Belum ada klaim bahwa Supabase, realtime, storage, atau alur dua akun sudah dites langsung.
 
+## Catatan audit lanjutan
+
+- Perapian lanjutan frontend: hasil pemuatan feed/grup tidak lagi menimpa tab yang sudah ditinggalkan; error pemuatan profil kontak/status ditampilkan; tombol undang anggota grup hanya muncul untuk pemilik/admin (otorisasi server tetap ditegakkan RPC). Syntax check dan static checks lulus pada commit `f1bde0f3ccf11c9e7770314ca04262fe3581ba26` (run `48000033203`).
+
 ## Perbaikan anti-pengulangan yang sudah ditambahkan
 
 - CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0014.
