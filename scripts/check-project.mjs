@@ -41,9 +41,9 @@ const upgrade = read('supabase/NEXT_0009_TO_0011.sql');
 for (const file of migrations.slice(8)) {
   const source = read('supabase/migrations/' + file);
   const body = source
-    .split('\\n')
-    .filter(line => !/^\\s*(?:begin|commit);\\s*$/i.test(line))
-    .join('\\n')
+    .split('\n')
+    .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
+    .join('\n')
     .trim();
   if (!normalizeSql(upgrade).includes(normalizeSql(body))) fail('Next-upgrade script is missing or out of sync with ' + file);
 }
