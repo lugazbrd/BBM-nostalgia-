@@ -46,7 +46,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **wajib sebelum grup dibuka untuk publik** |
 | 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Pending; **prioritas keamanan tertinggi** |
 
-**Urutan penerapan untuk database yang sudah sampai 0008:** jalankan hanya migrasi yang belum terpasang, satu per satu sesuai urutan 0009 → 0010 → 0011. Jangan jalankan ulang 0001–0008. Jangan jalankan ALL_IN_ONE untuk database ini. Sebelum menjalankan migrasi pending, cocokkan dahulu kondisi database dan backup.
+**Database yang sudah sampai 0008:** jangan jalankan ulang 0001–0008 dan jangan jalankan ALL_IN_ONE. Migrasi 0011 tidak bergantung pada tabel reaksi 0009 atau perbaikan kebijakan 0010, sehingga bisa dipertimbangkan lebih dulu setelah backup untuk menutup kebocoran PIN. Migrasi 0010 tetap wajib sebelum grup digunakan secara publik. Migrasi 0009 hanya untuk reaksi dan boleh ditunda. Jika memilih urutan nomor murni, jalankan 0009 → 0010 → 0011. Jangan jalankan SQL apa pun sebelum status database dan backup dipastikan.
 
 **Risiko keamanan yang ditemukan:** fungsi `find_profile_by_email` pada migrasi 0003 masih mengembalikan kolom `pin` kepada setiap pengguna yang sudah login. Migrasi 0011 menghapus PIN dari hasil lookup dan membatasi kolom profil yang dapat dibaca. Sampai 0011 diterapkan, jangan anggap PIN terlindungi dan jangan buka layanan untuk publik.
 
