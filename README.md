@@ -24,7 +24,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0001–0010 in order before using BBMate. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied.
+**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and further security review are still pending. Apply migrations 0001–0011 in order before using BBMate. Migration 0010 tightens group-message membership checks; run it even if earlier migrations were already applied.
 
 ## Supabase setup
 
@@ -42,6 +42,7 @@ Run these SQL migrations in Supabase Dashboard → SQL Editor, in this exact ord
 8. `supabase/migrations/0008_message_edit_retract.sql`
 9. `supabase/migrations/0009_message_reactions.sql`
 10. `supabase/migrations/0010_group_message_membership_fix.sql`
+11. `supabase/migrations/0011_profile_and_message_privacy.sql`
 
 For new signups, Supabase's Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
