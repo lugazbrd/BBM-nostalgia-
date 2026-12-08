@@ -26,7 +26,7 @@ After Cloudflare gives you the production `*.pages.dev` URL:
 
 - `config.js` already contains this project's Supabase URL and public publishable key.
 - The publishable key is intended for browser use; never substitute a secret or `service_role` key.
-- The database is reported by the owner to be at migrations 0001–0015. Do not rerun SQL during deployment.
+- The database is reported by the owner to be at migrations 0001–0016. Do not rerun SQL during deployment.
 - Static checks do not prove live authentication, RLS, realtime, storage, or two-account behavior. Run those tests before inviting other users.
 
 ## Before public launch
