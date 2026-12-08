@@ -1,0 +1,36 @@
+-- BBMate migration 0011: least-privilege profile reads and message updates
+begin;
+
+-- Browser clients may update only read_at, never message content or metadata.
+drop policy if exists "messages_recipient_receipt" on public.messages;
+revoke update on public.messages from authenticated;
+grant update(read_at) on public.messages to authenticated;
+create policy "messages_recipient_receipt"
+on public.messages for update to authenticated
+using (recipient_id = auth.uid())
+with check (recipient_id = auth.uid());
+
+-- Keep account PIN out of direct profile reads and email lookup results.
+revoke select on public.profiles from authenticated;
+grant select (id,email,display_name,avatar_url,status,is_verified,created_at)
+on public.profiles to authenticated;
+
+drop function if exists public.find_profile_by_email(text);
+create function public.find_profile_by_email(p_email text)
+returns table(id uuid,email text,display_name text)
+language sql
+security definer
+set search_path=public
+stable
+as $$
+  select p.id,p.email,p.display_name
+  from public.profiles p
+  where lower(p.email)=lower(trim(p_email))
+    and auth.uid() is not null
+    and p.id<>auth.uid()
+  limit 1;
+$$;
+revoke all on function public.find_profile_by_email(text) from public;
+grant execute on function public.find_profile_by_email(text) to authenticated;
+
+commit;
