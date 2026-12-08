@@ -5,7 +5,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 ## Current implementation
 
 - Supabase email/password registration and sign-in
-- Profile display name and editable status; PIN privacy hardening was applied in migration 0011 (user-reported)
+- Profile display name and editable status; private PIN lookup is restricted to the signed-in account (requires migration 0013)
 - Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
@@ -30,9 +30,9 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 
 Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0012 in one transaction.
+**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0013 in one transaction.
 
-**Existing database already at 0011:** do not run the all-in-one file or repeat prior migrations. The compatibility upgrade `supabase/NEXT_0012.sql` restores the `group_members.role` column if missing. It applies 0009 (reactions), 0010 (group membership policy fix), and 0011 (profile/message privacy hardening) in one transaction. If any of 0009–0011 has already been applied, do not run the combined file; apply only the remaining migrations individually from `supabase/migrations/` in order. See [ROADMAP.md](ROADMAP.md).
+**Existing database already at 0012:** do not run the all-in-one file or repeat prior migrations. Run only `supabase/NEXT_0013.sql` once to enable the self-only PIN lookup. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, and `NEXT_0012.sql` is specifically for a database at 0011. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
@@ -47,7 +47,7 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 ## Privacy and security notes
 
 - Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
-- Migration 0011 limits profile columns and removes PIN from email lookup results. User reports successful application; verify with a separate-account test before public launch.
+- Migration 0011 limits profile columns and removes PIN from email lookup results. Migration 0013 adds a SECURITY DEFINER function that returns only the signed-in user's own PIN; do not expose the PIN through broad profile reads.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
 - Group-message membership policy needs migration 0010 before public use.
