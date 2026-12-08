@@ -8,7 +8,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 - Database Supabase dilaporkan sudah menjalankan **0001–0015** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
 - Migrasi **0009–0015 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role`; migrasi 0015 membatasi akses email profil.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
-- Jangan menjalankan ulang 0001–0008. Jangan menjalankan file ALL_IN_ONE pada database yang sudah berisi data.
+- Database aktif sudah dilaporkan sampai 0015. Jangan jalankan ulang migrasi mana pun atau file ALL_IN_ONE pada database ini.
 
 ## Fitur yang sudah tersedia di kode
 
