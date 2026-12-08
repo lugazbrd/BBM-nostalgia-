@@ -22,8 +22,9 @@ const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
 for (const file of migrations) {
   const source = read('supabase/migrations/' + file);
   const body = source
-    .replace(/^\s*begin;\s*/i, '')
-    .replace(/\s*commit;\s*$/i, '')
+    .split('\n')
+    .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
+    .join('\n')
     .trim();
   if (!bundle.includes(body)) fail('SQL bundle is out of sync with ' + file);
 }
