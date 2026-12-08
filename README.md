@@ -49,7 +49,7 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 - Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
 - Migration 0011 limits profile columns and removes PIN from email lookup results. Migration 0013 adds a SECURITY DEFINER function that returns only the signed-in user's own PIN; do not expose the PIN through broad profile reads.
 - Migration 0014 limits status visibility to the owner and accepted contacts.
-- Migration 0015 removes direct profile-email read access and narrows the email-lookup RPC to return only account ID and display name.
+- Migration 0015 removes direct profile-email read access and narrows the email-lookup RPC to return only account ID.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
 - Group-message membership policy needs migration 0010 before public use.
