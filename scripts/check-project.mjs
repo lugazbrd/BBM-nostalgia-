@@ -94,9 +94,13 @@ if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
 
 for (const file of [
   'index.html', 'style.css', 'app.js', 'config.js',
-  'manifest.webmanifest', 'sw.js', 'icons/bbmate.svg'
+  'manifest.webmanifest', 'sw.js', '_headers', 'icons/bbmate.svg'
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
 }
 
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, SQL transaction, and migrations 0001-0015 bundle parity and upgrade-script parity.');
+const headers = read('_headers');
+for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
+  if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
+}
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0015 bundle parity and upgrade-script parity.');
