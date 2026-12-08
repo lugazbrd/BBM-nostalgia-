@@ -1,7 +1,7 @@
--- BBMate consolidated Supabase setup (apply to the existing BBMate project or a fresh project)
--- Includes migrations 0001-0011 in dependency order.
--- Paste once into Supabase SQL Editor and execute as one transaction.
--- Keep the service_role key out of frontend code.
+-- BBMate consolidated Supabase setup (existing BBMate project or fresh project)
+-- Includes migrations 0001-0011 in dependency order. Execute once in SQL Editor.
+-- A single transaction: any SQL error rolls back the complete setup.
+-- Never expose a service_role key in frontend code.
 
 begin;
 
@@ -691,6 +691,23 @@ revoke insert on public.group_messages from authenticated;
 grant insert(group_id,sender_id,body) on public.group_messages to authenticated;
 revoke insert on public.status_posts from authenticated;
 grant insert(user_id,body) on public.status_posts to authenticated;
+
+
+-- A friendship is a single undirected relationship. Collapse any reciprocal
+-- legacy duplicates (preserving blocked/accepted state) before enforcing it.
+with ranked as (
+  select id,row_number() over (
+    partition by least(user_id,friend_id),greatest(user_id,friend_id)
+    order by case status when 'blocked' then 0 when 'accepted' then 1 else 2 end,
+             created_at asc,id asc
+  ) as rn
+  from public.friendships
+)
+delete from public.friendships f using ranked r
+where f.id=r.id and r.rn>1;
+
+create unique index if not exists friendships_undirected_pair_unique
+on public.friendships(least(user_id,friend_id),greatest(user_id,friend_id));
 
 -- Prevent authenticated clients from changing friendship endpoints or injecting
 -- forged receipt/edit/retract metadata into message rows.
