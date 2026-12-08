@@ -19,7 +19,13 @@ const migrations = [
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
-const normalizeSql = (value) => value.replace(/\\r\\n/g, '\\n').split('\\n').map(line => line.trimEnd()).join('\\n').replace(/\\n{2,}/g, '\\n').trim();
+const normalizeSql = (value) => {
+  const compact = [];
+  for (const line of value.split(String.fromCharCode(10)).map(item => item.trimEnd())) {
+    if (line !== '' || compact[compact.length - 1] !== '') compact.push(line);
+  }
+  return compact.join(String.fromCharCode(10)).trim();
+};
 const normalizedBundle = normalizeSql(bundle);
 for (const file of migrations) {
   const source = read('supabase/migrations/' + file);
