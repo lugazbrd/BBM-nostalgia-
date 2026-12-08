@@ -70,3 +70,16 @@ body{background:#dce6df}
  .person-copy small{font-size:11px}
  .accept-btn{padding:8px 9px!important}
 }
+
+
+/* BBMate classic AutoText picker */
+.emoji-panel{display:block;max-height:260px;overflow:auto;padding:9px;background:#fff;border-top:1px solid #cbd9d0}
+.emoji-modebar{display:flex;gap:6px;margin-bottom:9px;border-bottom:1px solid #e1e9e3;padding-bottom:8px}
+.emoji-modebar button{border:1px solid #cbd9d0;background:#f5f8f5;color:#547064;padding:7px 11px;border-radius:3px;font-size:12px}
+.emoji-modebar button.active{background:#e2efe6;border-color:#8db49a;color:#07513d;font-weight:700}
+.emoticon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:5px}
+.autotext-category{margin:0 0 11px}
+.autotext-category>strong{display:block;color:#547064;font-size:11px;letter-spacing:.25px;padding:4px 2px 7px}
+.autotext-grid{display:flex;flex-wrap:wrap;gap:5px}
+.autotext-item{border:1px solid #dce7df!important;background:#f8faf8!important;color:#29483a!important;border-radius:3px;padding:7px 9px!important;font-size:13px!important;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.autotext-item:hover,.autotext-item:focus{background:#e6f2e9!important;border-color:#9fbea9!important;outline:0}
