@@ -83,8 +83,3 @@ body{background:#dce6df}
 .autotext-grid{display:flex;flex-wrap:wrap;gap:5px}
 .autotext-item{border:1px solid #dce7df!important;background:#f8faf8!important;color:#29483a!important;border-radius:3px;padding:7px 9px!important;font-size:13px!important;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
 .autotext-item:hover,.autotext-item:focus{background:#e6f2e9!important;border-color:#9fbea9!important;outline:0}
-
-.google-login{width:100%;margin-top:18px;background:#fff;color:#263b35;border:1px solid #d6e1db;display:flex;align-items:center;justify-content:center;gap:10px}
-.google-login span{font-weight:800;font-size:18px;color:#4285f4}
-.google-login:disabled{opacity:.65;cursor:wait}
-.auth-divider{margin:14px 0 2px!important;color:#8b9a93!important}
