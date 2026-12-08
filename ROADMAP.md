@@ -1,0 +1,94 @@
+# BBMate — Roadmap dan status proyek
+
+Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah setup tidak diulang tanpa alasan.
+
+## Posisi terakhir yang diketahui
+
+- Frontend dan skema backend untuk migrasi **0001–0011** sudah ada di repository.
+- Database Supabase milik proyek terakhir diketahui sudah dijalankan sampai **0008**. Status ini berasal dari sesi pengerjaan terakhir; belum diverifikasi langsung melalui riwayat migrasi Supabase.
+- Migrasi **0009, 0010, dan 0011 belum dianggap terpasang**.
+- Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
+- Jangan menjalankan ulang 0001–0008. Jangan menjalankan file ALL_IN_ONE pada database yang sudah berisi data.
+
+## Fitur yang sudah tersedia di kode
+
+| Fitur | Status kode | Catatan |
+|---|---|---|
+| Daftar akun dan login email/password | Ada | Belum diuji end-to-end |
+| Profil, nama tampilan, status | Ada | PIN pribadi belum ditampilkan melalui jalur aman |
+| Tambah kontak via email dan terima permintaan | Ada | Perlu uji dua akun |
+| Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
+| Ping | Ada | Dikirim sebagai pesan khusus |
+| Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
+| Update/status 24 jam | Ada | Perlu uji RLS |
+| Buat grup dan chat grup | Ada | **Jangan dipakai untuk publik sebelum migrasi 0010** |
+| Undang anggota grup via email | Ada | Membutuhkan migrasi 0007 |
+| Lampiran privat maksimal 10 MB | Ada | Membutuhkan migrasi 0005; perlu uji akses storage |
+| Edit pesan sendiri (15 menit) dan tarik pesan | Ada | Membutuhkan migrasi 0008 |
+| Emoticon gambar orisinal dan Ping | Ada | Tidak membutuhkan migrasi tambahan |
+| Cari, salin, balas, teruskan pesan | Ada | Pencarian hanya pada pesan yang sudah dimuat |
+| Reaksi pesan | Kode tersedia, sementara disembunyikan | Menunggu migrasi 0009 |
+| Tampilan responsif dan PWA | Ada | Belum diuji lintas perangkat/browser |
+
+## Migrasi database — jangan mengulang
+
+| Migrasi | Fungsi | Status terakhir |
+|---|---|---|
+| 0001 | Skema akun, kontak, pesan | Sudah dijalankan |
+| 0002 | Badge pemilik | Sudah dijalankan |
+| 0003 | RLS dasar dan pencarian kontak | Sudah dijalankan |
+| 0004 | Grup dan status | Sudah dijalankan |
+| 0005 | Lampiran privat | Sudah dijalankan |
+| 0006 | Read receipt | Sudah dijalankan |
+| 0007 | Undangan anggota grup | Sudah dijalankan |
+| 0008 | Edit dan tarik pesan | Sudah dijalankan |
+| 0009 | Reaksi pesan | Pending; fitur disembunyikan sementara |
+| 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Pending; **prioritas keamanan** |
+| 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Pending |
+
+**Urutan penerapan untuk database yang sudah sampai 0008:** jalankan hanya migrasi yang belum terpasang, satu per satu sesuai urutan 0009 → 0010 → 0011. Jangan jalankan ulang 0001–0008. Jangan jalankan ALL_IN_ONE untuk database ini. Sebelum menjalankan migrasi pending, cocokkan dahulu kondisi database dan backup.
+
+Catatan keamanan: kebijakan kirim pesan grup pada 0004 memiliki referensi kolom yang ambigu. Migrasi 0010 memperjelas bahwa pengirim harus menjadi anggota grup tujuan yang tepat. Sampai perbaikan itu terpasang dan dites, jangan membuka penggunaan grup untuk publik.
+
+## Pekerjaan yang masih harus diselesaikan
+
+### Tahap 1 — Audit dan rapikan kode
+- Selesaikan pemeriksaan alur login, kontak, pesan, grup, status, lampiran, dan logout.
+- Tambahkan penanganan error dan loading yang konsisten agar kegagalan tidak terlihat seperti pesan berhasil.
+- Implementasikan tampilan PIN milik sendiri melalui fungsi database yang hanya mengembalikan PIN akun yang sedang login; jangan membuka PIN pengguna lain.
+- Aktifkan kembali reaksi hanya setelah migrasi 0009 benar-benar diterapkan.
+- Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
+
+### Tahap 2 — Database dan keamanan
+- Terapkan migrasi pending secara terkontrol setelah audit dan backup.
+- Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status, dan storage.
+- Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
+- Uji upload, unduh, dan penghapusan lampiran privat.
+
+### Tahap 3 — Uji fungsi nyata
+Uji menggunakan dua akun berbeda:
+1. Daftar, login, logout, dan login kembali.
+2. Cari kontak, kirim permintaan, terima permintaan.
+3. Kirim pesan dua arah, Ping, read receipt, edit, dan tarik pesan.
+4. Upload dan buka lampiran dari kedua akun; pastikan orang luar tidak bisa membukanya.
+5. Buat grup, undang anggota, kirim pesan, dan cek akses anggota.
+6. Buat status dan cek masa aktif 24 jam.
+7. Uji koneksi putus, refresh halaman, dan buka ulang dari ponsel.
+
+### Tahap 4 — Siap rilis
+- Review keamanan final dan aturan Supabase Auth.
+- Atur URL redirect, domain HTTPS, backup, serta batas penggunaan/anti-spam.
+- Uji deploy pada hosting statis.
+- Siapkan ZIP final yang berisi file siap upload dan panduan setup yang sesuai kondisi database; bukan ZIP setengah jadi.
+
+## Fitur setelah versi inti stabil
+
+Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otomatis, dan fitur sosial tambahan. Tidak dikerjakan sebelum fitur inti dan keamanan lulus uji.
+
+## Perbaikan anti-pengulangan yang sudah ditambahkan
+
+- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0011.
+- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle.
+- CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
+- Menu reaksi disembunyikan sementara karena migrasi 0009 belum terpasang.
+- Label identitas yang sebelumnya menampilkan potongan UUID sebagai “PIN” diubah menjadi “ID”; PIN asli tidak boleh ditebak dari UUID.
