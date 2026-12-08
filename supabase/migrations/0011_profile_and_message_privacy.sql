@@ -36,6 +36,15 @@ grant execute on function public.find_profile_by_email(text) to authenticated;
 
 
 
+
+-- Insert only client-supplied business fields; keep IDs/timestamps server-owned.
+revoke insert on public.chat_groups from authenticated;
+grant insert(name,description,owner_id) on public.chat_groups to authenticated;
+revoke insert on public.group_messages from authenticated;
+grant insert(group_id,sender_id,body) on public.group_messages to authenticated;
+revoke insert on public.status_posts from authenticated;
+grant insert(user_id,body) on public.status_posts to authenticated;
+
 -- Prevent authenticated clients from changing friendship endpoints or injecting
 -- forged receipt/edit/retract metadata into message rows.
 revoke update on public.friendships from authenticated;
