@@ -4,9 +4,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 
 ## Posisi terakhir yang diketahui
 
-- Frontend dan skema backend untuk migrasi **0001–0015** sudah ada di repository. Database aktif dilaporkan sampai 0014; migrasi 0015 baru disiapkan dan belum dijalankan.
-- Database Supabase dilaporkan sudah menjalankan **0001–0014** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
-- Migrasi **0009, 0010, 0011, dan 0012 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role` yang sebelumnya tidak ada pada database aktif.
+- Frontend dan skema backend untuk migrasi **0001–0015** sudah ada di repository. Database aktif dilaporkan sudah menjalankan migrasi 0001–0015 berdasarkan konfirmasi pengguna pada 8 Desember 2026.
+- Database Supabase dilaporkan sudah menjalankan **0001–0015** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
+- Migrasi **0009–0015 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role`; migrasi 0015 membatasi akses email profil.
 - Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
 - Jangan menjalankan ulang 0001–0008. Jangan menjalankan file ALL_IN_ONE pada database yang sudah berisi data.
 
@@ -48,9 +48,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
 | 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
 | 0014 | Privasi status: hanya akun sendiri dan kontak accepted | Sukses menurut laporan pengguna |
-| 0015 | Privasi email profil: email tidak lagi terbaca lewat query profil biasa | Kode dan SQL siap; belum dijalankan |
+| 0015 | Privasi email profil: email tidak lagi terbaca lewat query profil biasa | Sukses menurut laporan pengguna (8 Desember 2026) |
 
-**Status database aktif:** migrasi 0001–0014 dilaporkan sudah sukses. Migrasi 0015 belum dijalankan. Setelah audit kode selesai, jalankan hanya `supabase/NEXT_0015.sql` satu kali. Jangan jalankan ulang migrasi 0001–0014 atau `ALL_IN_ONE` pada database aktif.
+**Status database aktif:** migrasi 0001–0015 dilaporkan sudah sukses oleh pengguna pada 8 Desember 2026. Jangan jalankan ulang `NEXT_0015.sql`, migrasi 0001–0015, atau `ALL_IN_ONE` pada database aktif.
 
 **Catatan keamanan:** migrasi 0011 sudah menghapus PIN dari hasil `find_profile_by_email` dan membatasi kolom profil yang dapat dibaca. Migrasi 0013 menyediakan RPC self-only untuk menampilkan PIN milik akun aktif. Tetap lakukan uji dua akun untuk memastikan pembatasan ini bekerja pada runtime.
 
@@ -67,7 +67,7 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Migrasi 0001–0014 dilaporkan sukses; migrasi 0015 disiapkan untuk membatasi email profil dan masih menunggu dijalankan. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun setelah 0015.
+- Migrasi 0001–0015 dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status (termasuk privasi kontak di 0014), dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.
@@ -101,7 +101,7 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ## Catatan audit lanjutan
 
-- Audit privasi menemukan email profil dapat dibaca akun yang terhubung. Migrasi 0015 mencabut SELECT kolom `profiles.email` dari authenticated, mempersempit hasil RPC pencarian email menjadi ID akun saja, serta frontend tidak lagi meminta email profil. Belum dijalankan pada database aktif.
+- Audit privasi menemukan email profil dapat dibaca akun yang terhubung. Migrasi 0015 mencabut SELECT kolom `profiles.email` dari authenticated, mempersempit hasil RPC pencarian email menjadi ID akun saja, serta frontend tidak lagi meminta email profil. Pengguna melaporkan migrasi 0015 sukses dijalankan.
 
 - Perapian lanjutan frontend: hasil pemuatan feed/grup tidak lagi menimpa tab yang sudah ditinggalkan; error pemuatan profil kontak/status ditampilkan; tombol undang anggota grup hanya muncul untuk pemilik/admin (otorisasi server tetap ditegakkan RPC). Refresh daftar kontak juga tidak lagi menimpa tampilan tab update/grup saat prosesnya selesai terlambat. Syntax check dan static checks lulus pada commit `f1bde0f3ccf11c9e7770314ca04262fe3581ba26` (run `48000033203`).
 
