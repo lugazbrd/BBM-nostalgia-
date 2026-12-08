@@ -5,7 +5,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 ## Current implementation
 
 - Supabase email/password registration and sign-in
-- Profile display name, editable status and private account PIN (not exposed in profile reads)
+- Profile display name and editable status; PIN privacy hardening is pending migration 0011
 - Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
@@ -47,9 +47,10 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 ## Privacy and security notes
 
 - Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
-- Profile columns are limited; profiles are readable by the owner, friendship-linked users, and fellow group participants.
+- Migration 0011 limits profile columns and removes PIN from email lookup results. Until it is applied, the lookup function from migration 0003 exposes PIN to authenticated callers; do not treat PIN as private or launch publicly.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
+- Group-message membership policy needs migration 0010 before public use.
 - Review Supabase Auth, database backups, storage rules and abuse controls before inviting the public.
 
 ## Project information
