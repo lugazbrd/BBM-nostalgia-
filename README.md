@@ -6,7 +6,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 
 - Supabase email/password registration and sign-in
 - Profile display name and editable status; private PIN lookup is restricted to the signed-in account (requires migration 0013)
-- Classic-inspired green navigation and Chats / Contacts / Feeds / Groups tabs
+- Classic BBM-era inspired blue interface with Chats / Contacts / Feeds / Groups navigation
 - Contact requests with recipient acceptance
 - One-to-one text messaging through Supabase
 - 24-hour text status feed (migration 0014 limits visibility to the owner and accepted contacts; migration 0015 keeps profile emails private)
