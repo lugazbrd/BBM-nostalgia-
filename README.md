@@ -61,3 +61,7 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 - Author: **Lugas Firdaus**
 - Donation: optional, via [Saweria](https://saweria.co/Lugas)
 - See `DONATIONS.md`, `AUTHOR.md`, `OWNER_BADGE.md`, and [ROADMAP.md](ROADMAP.md) for details.
+
+## ZIP export
+
+A GitHub Actions workflow named **Export BBMate ZIP** creates a downloadable source archive on pushes to `main`.
