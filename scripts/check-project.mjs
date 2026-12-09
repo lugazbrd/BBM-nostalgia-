@@ -135,7 +135,7 @@ if ((read('style.css') + read('ui-modes.css')).includes('Temporary authentic BBM
 
 function appSourceFallbackCheck() {
   const app = read('app.js');
-  return app.includes('./assets-local/bbmate.svg') && app.includes("this.src='./icons/bbmate.svg'");
+  return app.includes('./assets-local/bbmate.svg') && app.includes("this.src=\\'./icons/bbmate.svg\\'");
 }
 
 const appSource = read('app.js');
