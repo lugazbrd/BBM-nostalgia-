@@ -25,3 +25,5 @@ alter function public.find_profile_by_pin(text) set search_path = '';
 alter function public.get_my_bbm_pin() set search_path = '';
 alter function public.mark_message_read(uuid) set search_path = '';
 alter function public.retract_message(uuid) set search_path = '';
+
+alter function public.protect_profile_verification() set search_path = '';
