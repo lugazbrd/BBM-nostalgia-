@@ -1,6 +1,8 @@
 -- Apply only if migrations 0001-0017 are already installed.
 begin;
 
+-- Keep this upgrade script byte-for-byte aligned with migration 0018 body.
+-- Profile avatars are private; reads are governed by storage.objects RLS.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('profile-avatars', 'profile-avatars', false, 3145728,
         array['image/jpeg','image/png','image/webp','image/gif'])
