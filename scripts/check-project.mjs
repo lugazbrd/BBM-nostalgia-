@@ -145,6 +145,17 @@ if (!uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .sideba
   fail('BBM Original handheld navigation styles are missing');
 }
 
+const appHtml = read('index.html') + appSource;
+if (appHtml.includes('upload.wikimedia.org/wikipedia/commons/4/46/Blackberry-Messenger-Logo.png')) {
+  fail('BBMate logo must be served locally, not loaded from an external Wikimedia URL');
+}
+if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('./icons/bbmate.svg')) {
+  fail('Local BBMate logo asset must be used by both boot and authentication screens');
+}
+if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.match(/const FRESH=\\[([^\\]]+)\\]/)?.[1].includes("'./ui-modes.css'")) {
+  fail('Service worker must precache and refresh ui-modes.css');
+}
+
 const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
