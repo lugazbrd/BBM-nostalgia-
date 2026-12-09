@@ -20,7 +20,8 @@ const migrations = [
   '0013_private_pin_lookup.sql',
   '0014_status_contact_privacy.sql',
   '0015_private_profile_email.sql',
-  '0016_attachment_message_access.sql'
+  '0016_attachment_message_access.sql',
+  '0017_friend_lookup_by_email_or_pin.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -93,6 +94,14 @@ if (!normalizeSql(next0016).includes(normalizeSql(migrationBody('0016_attachment
 if ((next0016.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one BEGIN;');
 if ((next0016.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one COMMIT;');
 
+
+const next0017 = read('supabase/NEXT_0017.sql');
+if (!normalizeSql(next0017).includes(normalizeSql(migrationBody('0017_friend_lookup_by_email_or_pin.sql')))) {
+  fail('NEXT_0017.sql is missing or out of sync with migration 0017');
+}
+if ((next0017.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one BEGIN;');
+if ((next0017.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one COMMIT;');
+
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
 const configAt = html.indexOf('config.js');
@@ -112,4 +121,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0016 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0017 bundle parity and upgrade-script parity.');
