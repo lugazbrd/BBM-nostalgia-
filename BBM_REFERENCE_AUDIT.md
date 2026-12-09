@@ -84,3 +84,32 @@ The Android 1.0 guide describes the main navigation and behaviors: Chats open by
 - BlackBerry press release, BBM cross-platform launch/features (2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000120/pr102213.htm
 - BlackBerry press release, BBM for Android/iPhone launch (2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000100/pr091813b.htm
 - BlackBerry release describing BBM Feeds and profile updates (2014): https://www.sec.gov/Archives/edgar/data/1070235/000107023514000104/pr073114.htm
+
+
+## Two selectable UI generations — research baseline
+
+The UI switch is a presentation preference, not a second messaging system. Both modes use the same Supabase Auth session, profile/PIN, friendship records, private messages, groups, attachments, and Realtime subscriptions.
+
+### BBM Original — BlackBerry handheld era
+
+Reference the BlackBerry OS-era BBM experience (roughly BBM 5–7): compact list rows, profile/availability at the top, PIN-based identity, contact list, one-to-one chat, delivery/read feedback, Ping, and groups. This mode is intentionally a visual interpretation for the web; it does not claim to emulate BlackBerry OS APIs or reproduce proprietary artwork.
+
+### BBM Android — first cross-platform era
+
+Reference the initial BBM for Android release in 2013: Chats, Contacts, Groups, Updates, Invites, profile/PIN, swipe/menu-style navigation, broadcast and multi-person chat entry points, and BBM Groups. Later additions such as BBM Voice, Channels, stickers, and later Material Design are not treated as baseline 1.0 features.
+
+### Cross-mode compatibility rules
+
+- Both modes share one account, PIN, contacts, message history, and group membership.
+- A message sent in either mode is stored once in the existing common message tables and is visible in the other mode through the same Realtime channel.
+- Mode switching must never create a second account, duplicate a message, reset a chat, or change authorization.
+- A capability absent from one era must degrade gracefully in that UI; it must not block delivery of the underlying message.
+- The current implementation adds a local UI preference only. It does not store credentials or add a database migration.
+
+### Primary historical sources
+
+- BlackBerry official cross-platform availability announcement (18 September 2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000100/pr091813b.htm
+- BlackBerry official cross-platform launch/features (22 October 2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000120/pr102213.htm
+- BBM for Android 1.0 guide coverage and navigation summary: https://techcrunch.com/2013/08/22/blackberry-posts-user-guides-for-ios-android-versions-of-bbm-ahead-of-launch/
+- Contemporary Indonesian hands-on description of BBM Android 2013 navigation: https://www.liputan6.com/amp/726435/asyiknya-bbm-an-di-android
+- BlackBerry OS-era BBM user guide summary: https://manuals.plus/m/20df191a1a10133aa75bb4aab43507e66447a6a2d960bdb161c7adf00e06f731.pdf
