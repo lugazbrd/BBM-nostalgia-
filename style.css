@@ -135,6 +135,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .modal h3{margin:0 0 15px;color:#086e98;font-size:18px}
 .modal input,.modal textarea{margin:0 0 9px}
 .modal .primary{width:100%;margin-top:8px}
+.message-menu{max-height:80vh;overflow:auto}.message-menu .primary{text-align:left}
 .mobile-back{display:none}
 
 /* Classic bottom navigation — Chats, Contacts, Updates and Groups */
