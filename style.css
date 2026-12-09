@@ -216,3 +216,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .profile-label{display:block;margin:12px 0 5px;color:#607680;font-size:12px;font-weight:700}
 .profile-modal select,.profile-modal textarea{width:100%;min-height:42px;padding:10px 11px;border:1px solid #c7d1d6;border-radius:2px;background:#fff;color:#27343a;font:inherit}
 .profile-modal textarea{resize:vertical;line-height:1.4}
+
+/* Remember-login preference */
+.remember-session{display:flex;align-items:center;gap:10px;margin:2px 0 5px;padding:10px 11px;border:1px solid #d5e0e5;background:#f6fafb;text-align:left;cursor:pointer}
+.remember-session input{width:17px;height:17px;min-height:0;flex:none;margin:0;accent-color:#087fae}
+.remember-session span{display:flex;flex-direction:column;gap:3px}
+.remember-session strong{color:#365663;font-size:12px}
+.remember-session small{margin:0!important;color:#7b8d95!important;font-size:11px!important}
