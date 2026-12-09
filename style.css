@@ -94,7 +94,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .bubble.ping-message,.bubble.mine.ping-message{background:#fff4c8;border-color:#e4c55d;color:#70520b;font-weight:700}
 .bubble.ping-message:after{background:#fff4c8;border-color:#e4c55d}
 .message-body{white-space:pre-wrap;overflow-wrap:anywhere}
-.bubble-meta{display:block;margin-top:5px;text-align:right;color:#87959b;font-size:10px;letter-spacing:.05px;white-space:nowrap}
+.bubble-meta{display:block;margin-top:5px;text-align:right;color:#87959b;font-size:10px;letter-spacing:.05px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .load-older{align-self:center;margin:4px 0 8px;padding:7px 14px;border:1px solid #b9c8ce;border-radius:16px;background:#f7fbfc;color:#087fae;font-size:12px;font-weight:700;cursor:pointer}
 .load-older:disabled{opacity:.65;cursor:wait}
 .bubble.mine .bubble-meta{color:#668998}
