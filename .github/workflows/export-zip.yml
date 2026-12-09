@@ -15,9 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Package source
-        run: zip -r BBMate-main.zip . -x ".git/*" ".github/*"
+        run: zip -r /tmp/BBMate-main.zip . -x ".git/*" ".github/*"
       - uses: actions/upload-artifact@v4
         with:
           name: BBMate-main
-          path: BBMate-main.zip
+          path: /tmp/BBMate-main.zip
           retention-days: 7
