@@ -24,7 +24,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). This is not yet production-ready.
+**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). The classic BBM feature comparison is documented in [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md). This is not yet production-ready.
 
 ## Supabase setup
 
@@ -36,7 +36,11 @@ Use the Supabase project configured in `config.js`. Never put a `service_role` k
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
-### Owner badge
+### Current security/profile migrations
+
+The development branch includes migrations 0017–0020 for contact lookup, private profile avatars, security hardening, and profile personal-message permissions. The active Supabase project has the corresponding changes applied; do not run the fresh-database bundle on it. See [ROADMAP.md](ROADMAP.md) for the latest database state and verification notes.
+
+## Owner badge
 
 After the owner's account has been registered, follow `OWNER_BADGE.md` to activate the blue owner check. The badge is not an official BlackBerry verification.
 
