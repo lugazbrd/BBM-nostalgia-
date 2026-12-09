@@ -21,7 +21,8 @@ const migrations = [
   '0014_status_contact_privacy.sql',
   '0015_private_profile_email.sql',
   '0016_attachment_message_access.sql',
-  '0017_friend_lookup_by_email_or_pin.sql'
+  '0017_friend_lookup_by_email_or_pin.sql',
+  '0018_profile_avatars.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -102,6 +103,13 @@ if (!normalizeSql(next0017).includes(normalizeSql(migrationBody('0017_friend_loo
 if ((next0017.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one BEGIN;');
 if ((next0017.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one COMMIT;');
 
+const next0018 = read('supabase/NEXT_0018.sql');
+if (!normalizeSql(next0018).includes(normalizeSql(migrationBody('0018_profile_avatars.sql')))) {
+  fail('NEXT_0018.sql is missing or out of sync with migration 0018');
+}
+if ((next0018.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one BEGIN;');
+if ((next0018.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one COMMIT;');
+
 const appSource = read('app.js');
 for (const required of [
   "document.querySelectorAll('[data-tab]').forEach",
@@ -129,10 +137,10 @@ for (const file of [
 }
 
 const serviceWorker = read('sw.js');
-if (!serviceWorker.includes("const C='bbmate-v10';")) fail('Service worker cache version must be bumped after client code changes');
+if (!serviceWorker.includes("const C='bbmate-v11';")) fail('Service worker cache version must be bumped after client code changes');
 
 const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0017 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0018 bundle parity and upgrade-script parity.');
