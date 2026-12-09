@@ -128,6 +128,9 @@ for (const file of [
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
 }
 
+const serviceWorker = read('sw.js');
+if (!serviceWorker.includes("const C='bbmate-v10';")) fail('Service worker cache version must be bumped after client code changes');
+
 const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
