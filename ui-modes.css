@@ -82,3 +82,114 @@ html[data-bbm-ui="original"] .original-symbol{background:#e1eadc;color:#527b40}
 .bbm-original-logo{display:block;object-fit:contain;flex:none;width:34px;height:34px;padding:2px;border-radius:5px;background:#fff;box-shadow:0 1px 3px #0002}
 .auth .bbm-original-logo{width:58px;height:58px;margin:0 auto 8px;padding:3px;border-radius:9px}
 html[data-bbm-ui="original"] .bbm-original-logo{border-radius:3px;box-shadow:0 1px 2px #0003}
+
+
+/* BBM Original handheld navigation: one portrait screen at a time.
+   Android keeps the wider split-pane layout defined in style.css. */
+html[data-bbm-ui="original"] body{
+ background:radial-gradient(ellipse at 50% 0%,#59645e 0,#252d2b 68%);
+}
+html[data-bbm-ui="original"] .app-shell{
+ width:min(100%,480px);
+ height:100dvh;
+ max-width:480px;
+ margin:0 auto;
+ border:7px solid #171d1b;
+ border-radius:15px;
+ overflow:hidden;
+ box-shadow:0 12px 42px #0008,inset 0 0 0 1px #89918b;
+}
+html[data-bbm-ui="original"] .topbar{
+ flex:none;
+ height:45px;
+ padding:0 9px;
+}
+html[data-bbm-ui="original"] .brand{gap:7px}
+html[data-bbm-ui="original"] .brand .bbm-original-logo{width:25px;height:25px}
+html[data-bbm-ui="original"] .account-chip{max-width:105px;font-size:10px}
+html[data-bbm-ui="original"] .workspace{
+ position:relative;
+ order:2;
+ flex:1;
+ min-height:0;
+ display:flex;
+ overflow:hidden;
+}
+html[data-bbm-ui="original"] .main-tabs{
+ order:1;
+ flex:none;
+ height:51px;
+ display:flex;
+ overflow-x:auto;
+ overflow-y:hidden;
+}
+html[data-bbm-ui="original"] .tab{
+ flex:1 0 20%;
+ min-width:0;
+ flex-direction:column;
+ justify-content:center;
+ gap:2px;
+ padding:3px 2px;
+ border-right:1px solid #596165;
+ font-size:8px;
+ line-height:1.1;
+ letter-spacing:0;
+ white-space:nowrap;
+}
+html[data-bbm-ui="original"] .tab .tab-icon{
+ display:block;
+ height:20px;
+ font-size:17px;
+ line-height:20px;
+}
+html[data-bbm-ui="original"] .tab .tab-icon svg{width:17px;height:17px}
+html[data-bbm-ui="original"] .sidebar{
+ display:flex;
+ width:100%;
+ min-width:0;
+ flex:1;
+ border:0;
+}
+html[data-bbm-ui="original"] .chat-panel{
+ display:none;
+ width:100%;
+ min-width:0;
+ flex:1;
+}
+html[data-bbm-ui="original"] .workspace.chat-open .sidebar{display:none}
+html[data-bbm-ui="original"] .workspace.chat-open .chat-panel{display:flex}
+html[data-bbm-ui="original"] .mobile-back{display:inline-flex}
+html[data-bbm-ui="original"] .self-card{min-height:69px}
+html[data-bbm-ui="original"] .person{min-height:62px}
+html[data-bbm-ui="original"] .chat-head{
+ flex:none;
+ height:54px;
+ padding:0 7px;
+}
+html[data-bbm-ui="original"] .conversation{
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+}
+html[data-bbm-ui="original"] .composer{
+ flex:none;
+ padding:5px;
+}
+html[data-bbm-ui="original"] .composer-input{min-height:38px}
+html[data-bbm-ui="original"] .main-tabs::-webkit-scrollbar{display:none}
+@media(max-width:700px){
+ html[data-bbm-ui="original"] .app-shell{
+  width:100%;
+  height:100dvh;
+  max-width:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+ }
+ html[data-bbm-ui="original"] .main-tabs{height:51px}
+ html[data-bbm-ui="original"] .tab .tab-icon{display:block}
+}
+@media(min-width:701px){
+ html[data-bbm-ui="original"] .app-shell{height:min(900px,100dvh);margin:0 auto}
+ html[data-bbm-ui="original"] .mobile-back{display:inline-flex!important}
+}
