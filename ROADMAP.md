@@ -144,3 +144,22 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Ditambahkan migration 0016 untuk mewajibkan kecocokan `attachment_path`, pengirim, dan penerima pada baris pesan sebelum penerima dapat membaca file. Akses pemilik file tetap tersedia.
 - Database aktif dilaporkan sudah menjalankan migration 0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026. Jangan jalankan ulang migration 0016, migration sebelumnya, atau bundle All-in-One.
 - Pengguna mengonfirmasi migration 0016 sukses dijalankan. Langkah berikutnya adalah tes upload, buka file oleh pengirim dan penerima, serta pastikan akun lain tidak bisa membaca file tersebut.
+
+
+## Catatan audit terbaru — 9 Desember 2026
+
+- Ditemukan izin kolom `profiles.status_text` belum diberikan, padahal frontend memakainya pada pemuatan profil/kontak dan penyimpanan profil. Kondisi ini dapat menggagalkan pemuatan daftar kontak serta penyimpanan perubahan profil (termasuk foto). Migrasi **0020_profile_status_text_permissions.sql** sudah diterapkan pada database aktif dan dicatat di branch pengembangan. Izin hanya diberikan untuk kolom `status_text`; kebijakan RLS profil tetap berlaku.
+- Bucket `profile-avatars` terverifikasi privat, batas 3 MB, dengan format JPEG/PNG/WebP/GIF. Kebijakan storage untuk pemilik dan kontak terhubung sudah ada di database aktif.
+- Audit fungsi menemukan delapan RPC `SECURITY DEFINER` yang memang dipakai frontend dan tetap memerlukan audit otorisasi per fungsi. Pemeriksaan body menunjukkan pemeriksaan identitas/pemilik pada fungsi edit/tarik pesan, penerima pada read receipt, dan anggota grup pada fungsi akses grup. Lookup PIN masih perlu ditinjau dari sisi pembatasan percobaan.
+- Supabase Security Advisor saat ini masih memperingatkan delapan RPC `SECURITY DEFINER` yang dapat dipanggil role authenticated dan fitur perlindungan kata sandi bocor yang belum aktif. Jangan mencabut akses RPC aplikasi secara membabi buta karena akan mematikan fitur.
+- Ini audit kode/database dan perbaikan backend; belum merupakan uji end-to-end dua akun dan belum berarti frontend branch sudah terpasang di situs produksi.
+
+
+## Catatan pekerjaan — dua generasi UI BBM (9 Desember 2026)
+
+- Riset membedakan BBM Original pada perangkat BlackBerry OS dari BBM Android lintas platform generasi awal (2013). BBM 10 / Hub tidak dijadikan pilihan ketiga agar lingkup tetap fokus.
+- Ditambahkan pilihan **BBM Original** dan **BBM Android** pada halaman masuk, serta tombol ganti tampilan setelah login.
+- Kedua mode memakai satu Supabase Auth session, satu PIN, tabel pesan/kontak/grup yang sama, dan channel Realtime yang sama. Preferensi tampilan disimpan lokal terpisah dari kredensial/login.
+- Skin Original memakai nuansa handheld BlackBerry klasik; skin Android mempertahankan antarmuka biru BBMate yang sudah ada sebagai basis BBM Android awal.
+- Tidak ada migrasi database dan tidak ada perubahan pada kebijakan RLS.
+- Status verifikasi: perubahan kode sudah ditulis ke branch pengembangan. Tetap perlu pemeriksaan sintaks/CI dan uji dua akun nyata untuk memastikan pesan lintas mode, pergantian mode saat chat aktif, serta tampilan ponsel. Belum di-merge dan belum di-deploy ke produksi.

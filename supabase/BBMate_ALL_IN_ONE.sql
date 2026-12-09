@@ -852,4 +852,105 @@ using (
 
 -- Owner badge: after account creation, follow OWNER_BADGE.md for manual activation.
 
+-- ==================== 0017_friend_lookup_by_email_or_pin.sql ====================
+-- BBMate migration 0017: reliable friend lookup by email or PIN
+
+-- Read the canonical email from Supabase Auth rather than relying on a
+-- potentially stale profiles.email copy.
+drop function if exists public.find_profile_by_email(text);
+create function public.find_profile_by_email(p_email text)
+returns table(id uuid)
+language sql
+security definer
+set search_path=public
+stable
+as $bbmate$
+  select p.id
+  from auth.users u
+  join public.profiles p on p.id=u.id
+  where lower(u.email)=lower(trim(p_email))
+    and auth.uid() is not null
+    and p.id<>auth.uid()
+  limit 1;
+$bbmate$;
+
+revoke all on function public.find_profile_by_email(text) from public;
+grant execute on function public.find_profile_by_email(text) to authenticated;
+
+-- PIN lookup returns only the account ID; PINs and email addresses stay private.
+create or replace function public.find_profile_by_pin(p_pin text)
+returns table(id uuid)
+language sql
+security definer
+set search_path=public
+stable
+as $bbmate$
+  select p.id
+  from public.profiles p
+  where upper(p.pin)=upper(trim(p_pin))
+    and auth.uid() is not null
+    and p.id<>auth.uid()
+  limit 1;
+$bbmate$;
+
+revoke all on function public.find_profile_by_pin(text) from public;
+grant execute on function public.find_profile_by_pin(text) to authenticated;
+
+-- ==================== 0018_profile_avatars.sql ====================
+-- BBMate profile avatars: private images readable by the owner and linked contacts.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('profile-avatars', 'profile-avatars', false, 3145728,
+        array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update
+set public = false,
+    file_size_limit = 3145728,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists profile_avatars_read_linked on storage.objects;
+create policy profile_avatars_read_linked
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'profile-avatars'
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or exists (
+      select 1 from public.friendships f
+      where f.status <> 'blocked'
+        and (
+          (f.user_id = auth.uid() and f.friend_id::text = (storage.foldername(name))[1])
+          or
+          (f.friend_id = auth.uid() and f.user_id::text = (storage.foldername(name))[1])
+        )
+    )
+  )
+);
+
+drop policy if exists profile_avatars_insert_own on storage.objects;
+create policy profile_avatars_insert_own
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'profile-avatars'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists profile_avatars_update_own on storage.objects;
+create policy profile_avatars_update_own
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'profile-avatars'
+  and (storage.foldername(name))[1] = auth.uid()::text
+)
+with check (
+  bucket_id = 'profile-avatars'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists profile_avatars_delete_own on storage.objects;
+create policy profile_avatars_delete_own
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'profile-avatars'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
 commit;

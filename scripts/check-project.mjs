@@ -20,7 +20,9 @@ const migrations = [
   '0013_private_pin_lookup.sql',
   '0014_status_contact_privacy.sql',
   '0015_private_profile_email.sql',
-  '0016_attachment_message_access.sql'
+  '0016_attachment_message_access.sql',
+  '0017_friend_lookup_by_email_or_pin.sql',
+  '0018_profile_avatars.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -93,6 +95,32 @@ if (!normalizeSql(next0016).includes(normalizeSql(migrationBody('0016_attachment
 if ((next0016.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one BEGIN;');
 if ((next0016.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one COMMIT;');
 
+
+const next0017 = read('supabase/NEXT_0017.sql');
+if (!normalizeSql(next0017).includes(normalizeSql(migrationBody('0017_friend_lookup_by_email_or_pin.sql')))) {
+  fail('NEXT_0017.sql is missing or out of sync with migration 0017');
+}
+if ((next0017.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one BEGIN;');
+if ((next0017.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one COMMIT;');
+
+const next0018 = read('supabase/NEXT_0018.sql');
+if (!normalizeSql(next0018).includes(normalizeSql(migrationBody('0018_profile_avatars.sql')))) {
+  fail('NEXT_0018.sql is missing or out of sync with migration 0018');
+}
+if ((next0018.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one BEGIN;');
+if ((next0018.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one COMMIT;');
+
+const appSource = read('app.js');
+for (const required of [
+  "document.querySelectorAll('[data-tab]').forEach",
+  "$('menuBtn').onclick=showMenu",
+  "$('profileBtn').onclick=editProfile",
+  "$('filter').oninput=renderPeople",
+  "$('sendBtn').onclick=sendMsg"
+]) {
+  if (!appSource.includes(required)) fail('Missing core UI event binding: ' + required);
+}
+
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
 const configAt = html.indexOf('config.js');
@@ -102,14 +130,34 @@ if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
 }
 
 for (const file of [
-  'index.html', 'style.css', 'app.js', 'config.js',
+  'index.html', 'style.css', 'ui-modes.css', 'app.js', 'config.js',
   'manifest.webmanifest', 'sw.js', '_headers', 'icons/bbmate.svg'
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
+}
+
+const serviceWorker = read('sw.js');
+const cacheVersion = serviceWorker.match(/const C='bbmate-v(\d+)';/);
+if (!cacheVersion || Number(cacheVersion[1]) < 14) fail('Service worker cache version must be at least bbmate-v14 after the current UI asset changes');
+
+const uiModes = read('ui-modes.css');
+if (!uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .sidebar') && !uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .chat-panel')) {
+  fail('BBM Original handheld navigation styles are missing');
+}
+
+const appHtml = read('index.html') + appSource;
+if (appHtml.includes('upload.wikimedia.org/wikipedia/commons/4/46/Blackberry-Messenger-Logo.png')) {
+  fail('BBMate logo must be served locally, not loaded from an external Wikimedia URL');
+}
+if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('./icons/bbmate.svg')) {
+  fail('Local BBMate logo asset must be used by both boot and authentication screens');
+}
+if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.includes("const FRESH=['./','./index.html','./style.css','./ui-modes.css'")) {
+  fail('Service worker must precache and refresh ui-modes.css');
 }
 
 const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0016 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0018 bundle parity and upgrade-script parity.');
