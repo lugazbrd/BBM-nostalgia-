@@ -102,6 +102,17 @@ if (!normalizeSql(next0017).includes(normalizeSql(migrationBody('0017_friend_loo
 if ((next0017.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one BEGIN;');
 if ((next0017.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one COMMIT;');
 
+const appSource = read('app.js');
+for (const required of [
+  "document.querySelectorAll('[data-tab]').forEach",
+  "$('menuBtn').onclick=showMenu",
+  "$('profileBtn').onclick=editProfile",
+  "$('filter').oninput=renderPeople",
+  "$('sendBtn').onclick=sendMsg"
+]) {
+  if (!appSource.includes(required)) fail('Missing core UI event binding: ' + required);
+}
+
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
 const configAt = html.indexOf('config.js');
