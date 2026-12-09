@@ -180,3 +180,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   .main-tabs{height:63px}
   .tab{font-size:10px}
 }
+
+/* Inline classic emoticons in the editable composer */
+.composer-input{flex:1;min-width:0;min-height:42px;max-height:110px;overflow-y:auto;padding:10px 11px;border:1px solid #bdcbd2;border-radius:2px;background:#fff;color:#27343a;font-size:14px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere;outline:0}
+.composer-input:empty:before{content:attr(data-placeholder);color:#87949a;pointer-events:none}
+.composer-input:focus{border-color:#168ab8;box-shadow:0 0 0 2px #168ab81c}
+.composer-emot,.preview-emot{display:inline-flex;align-items:center;vertical-align:middle}
+.composer-emot{margin:0 1px}
+.preview-emot{margin:0 1px}
+@media(max-width:700px){.composer-input{min-height:40px;padding:9px 8px;font-size:14px}}
