@@ -110,7 +110,24 @@ function emoticonHTML(value,size=16){
 }
 function toast(s){const n=document.createElement('div');n.className='toast';n.textContent=s;document.body.append(n);setTimeout(()=>n.remove(),2600)}
 function avatar(name,url=''){return url?'<img src="'+esc(url)+'" alt="Foto profil" loading="lazy">':esc((name||'?').trim().charAt(0).toUpperCase())}
-async function start(){try{const {data,error}=await sb.auth.getSession();if(error)throw error;if(data?.session){me=data.session.user;await renderHome()}else renderAuth()}catch(error){renderAuth();const note=$('authNote');if(note)note.textContent='Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba masuk kembali. '+(error?.message||'')}}
+let passwordRecoveryMode=false;
+function isPasswordRecoveryRoute(){
+ const query=new URLSearchParams(window.location.search);
+ const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+ return query.get('reset')==='1'||hash.get('type')==='recovery';
+}
+async function start(){
+ try{
+  const {data,error}=await sb.auth.getSession();if(error)throw error;
+  if(passwordRecoveryMode||isPasswordRecoveryRoute()){
+   if(data?.session){passwordRecoveryMode=true;me=data.session.user;renderPasswordReset();return}
+   if(isPasswordRecoveryRoute()){
+    renderAuth();const note=$('authNote');if(note)note.textContent='Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan reset baru.';return;
+   }
+  }
+  if(data?.session){me=data.session.user;await renderHome()}else renderAuth()
+ }catch(error){renderAuth();const note=$('authNote');if(note)note.textContent='Tidak dapat memeriksa sesi. Periksa koneksi internet lalu coba masuk kembali. '+(error?.message||'')}
+}
 
 function renderPasswordReset(){
  app.innerHTML=`<main class="auth-wrap"><section class="auth"><div class="logo">🔐</div><h1>Atur password baru</h1><p>Buat password baru untuk akun BBMate.</p><form id="resetPasswordForm"><input id="newPassword" type="password" placeholder="Password baru (min. 6 karakter)" minlength="6" autocomplete="new-password" required><input id="confirmPassword" type="password" placeholder="Ulangi password baru" minlength="6" autocomplete="new-password" required><button class="primary" type="submit" id="saveNewPassword">Simpan password</button></form><small id="resetNote">Gunakan password unik yang tidak dipakai di akun lain.</small></section></main>`;
@@ -123,7 +140,7 @@ function renderPasswordReset(){
   try{
    const {data,error}=await sb.auth.updateUser({password});
    if(error)throw error;
-   me=data.user;note.textContent='Password berhasil diperbarui. Membuka BBMate…';
+   me=data.user;passwordRecoveryMode=false;history.replaceState({},document.title,window.location.pathname);note.textContent='Password berhasil diperbarui. Membuka BBMate…';
    await renderHome();
   }catch(error){note.textContent='Gagal memperbarui password: '+(error?.message||'Tautan mungkin kedaluwarsa. Minta tautan reset baru.');button.disabled=false;button.textContent='Simpan password'}
  };
@@ -140,7 +157,7 @@ $('forgotPasswordBtn').onclick=async()=>{
  if(!email||!email.includes('@')){$('authNote').textContent='Masukkan email akun terlebih dahulu.';return}
  const button=$('forgotPasswordBtn');button.disabled=true;button.textContent='Mengirim tautan…';
  try{
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname+'?reset=1'});
   if(error)throw error;
   $('authNote').textContent='Jika email terdaftar, tautan reset password akan dikirim. Periksa Inbox dan folder Spam.';
  }catch(error){$('authNote').textContent='Gagal mengirim tautan reset: '+(error?.message||'Coba lagi.')}
@@ -292,4 +309,4 @@ function editProfile(){
   }catch(error){toast('Gagal menyimpan profil: '+(error?.message||'coba lagi'));button.disabled=false;button.textContent='Simpan perubahan'}
  };
 }
-sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){me=null;renderAuth()}else if(event==='PASSWORD_RECOVERY'){me=session?.user||null;renderPasswordReset()}});start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){passwordRecoveryMode=false;me=null;renderAuth()}else if(event==='PASSWORD_RECOVERY'){passwordRecoveryMode=true;me=session?.user||null;renderPasswordReset()}});start();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
