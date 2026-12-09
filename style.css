@@ -30,18 +30,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .brand-mark{width:42px;height:42px;padding:7px;box-shadow:0 2px 7px #102b381c}
 .bm-mark{display:block;width:100%;height:100%}
 
-/* Sign in / registration */
-.auth-wrap{min-height:100%;display:grid;place-items:center;padding:20px;background:linear-gradient(155deg,#05668f 0%,#0a8fba 58%,#35acd0 100%)}
-.auth{width:min(390px,100%);padding:28px 25px 23px;background:#fff;border:1px solid #b8c8d0;border-top:5px solid #39b2d3;border-radius:3px;box-shadow:0 15px 45px #002d4650;text-align:center}
-.auth .logo{width:76px;height:76px;margin:0 auto 15px;padding:13px;border-radius:5px;background:linear-gradient(#168db9,#05658f);color:#fff}
-.auth h1{margin:0;color:#086f9a;font-size:25px;font-weight:600;letter-spacing:.1px}
-.auth p{margin:6px 0 0;color:#78858c;font-size:14px}
-.auth form{display:grid;gap:10px;margin-top:23px}
-.auth input,.compose input,.searchbox input,.modal input,.modal textarea{width:100%;min-height:44px;padding:11px 12px;border:1px solid #c7d1d6;border-radius:2px;background:#fff;color:#27343a;outline:0}
+/* Sign in / registration — classic BBM-era composition */
+.auth-wrap{min-height:100%;display:grid;place-items:center;padding:18px 14px;background:linear-gradient(180deg,#087eaa 0%,#05658f 100%)}
+.auth{width:min(390px,100%);padding:0 0 17px;background:#eef2f4;border:1px solid #034f72;border-radius:2px;box-shadow:0 5px 18px #002d4650;text-align:center;overflow:hidden}
+.auth-brand{padding:22px 16px 18px;background:linear-gradient(#168fba,#0874a2);border-bottom:1px solid #045a80;color:#fff}
+.auth-mark{width:62px;height:62px;margin:0 auto 7px}
+.auth-brand-name{font-size:24px;font-weight:700;letter-spacing:.2px;text-shadow:0 1px 1px #064b6a}
+.auth-tagline{margin-top:4px;color:#e5f7fc;font-size:12px}
+.auth-panel{margin:15px 14px 0;padding:15px 14px 12px;background:#fff;border:1px solid #c5d0d5;border-radius:2px;box-shadow:inset 0 1px #fff}
+.auth-panel-title{padding-bottom:12px;border-bottom:1px solid #e0e6e9;color:#42616e;font-size:14px;font-weight:700;text-align:left}
+.auth form{display:grid;gap:9px;margin-top:13px}
+.auth input,.compose input,.searchbox input,.modal input,.modal textarea{width:100%;min-height:43px;padding:10px 11px;border:1px solid #c7d1d6;border-radius:2px;background:#fff;color:#27343a;outline:0}
 .auth input:focus,.compose input:focus,.searchbox input:focus,.modal input:focus,.modal textarea:focus{border-color:#168ab8;box-shadow:0 0 0 2px #168ab81c}
-.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .primary{min-height:42px;padding:10px 15px;border:1px solid #075f87;border-radius:2px;background:linear-gradient(#1998c2,#0874a2);box-shadow:inset 0 1px #ffffff55;color:#fff;font-weight:700}
-.auth small{display:block;margin-top:14px;color:#7b898f;font-size:11px;line-height:1.5}
+.auth .primary{width:100%;margin-top:2px}
+.auth-link{display:block;width:100%;margin:0;padding:7px 8px;border:0;background:transparent;color:#087ba7;font-size:12px;text-decoration:underline;cursor:pointer}
+.auth-register{display:flex;justify-content:center;align-items:center;gap:4px;padding-top:9px;border-top:1px solid #e5eaed;color:#74838a;font-size:12px}
+.auth-register button{padding:5px 2px;border:0;background:transparent;color:#087ba7;font-size:12px;font-weight:700}
+.auth small{display:block;margin:11px 17px 0;color:#7b898f;font-size:11px;line-height:1.5}
+.auth-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 13px;margin:13px 14px 0;padding-top:10px;border-top:1px solid #d6dfe3;color:#6d818a;font-size:10px}
+.auth-footer div{width:100%;color:#829198;font-size:10px}
+.auth-link:disabled{opacity:.6;cursor:wait}
 
 /* App frame and BBM-blue title bar */
 .app-shell{height:100dvh;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#fff;border-left:1px solid #bac6cc;border-right:1px solid #bac6cc;box-shadow:0 2px 18px #152b381c}
