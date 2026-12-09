@@ -4,3 +4,5 @@
 /scripts/
 /*.md
 /.assetsignore
+/assets-local/
+**/assets-local/**

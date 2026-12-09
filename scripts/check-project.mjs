@@ -110,6 +110,34 @@ if (!normalizeSql(next0018).includes(normalizeSql(migrationBody('0018_profile_av
 if ((next0018.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one BEGIN;');
 if ((next0018.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one COMMIT;');
 
+// Upgrade scripts for migrations 0019 and 0020 must remain in parity with their source migrations.
+for (const [version, file] of [
+  ['0019', '0019_security_hardening.sql'],
+  ['0020', '0020_profile_status_text_permissions.sql']
+]) {
+  const upgrade = read('supabase/NEXT_' + version + '.sql');
+  if (!normalizeSql(upgrade).includes(normalizeSql(migrationBody(file)))) {
+    fail('NEXT_' + version + '.sql is missing or out of sync with migration ' + version);
+  }
+  if ((upgrade.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_' + version + '.sql must contain exactly one BEGIN;');
+  if ((upgrade.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_' + version + '.sql must contain exactly one COMMIT;');
+}
+
+const avatarHardening = read('supabase/migrations/0021_profile_avatar_accepted_contacts.sql');
+if (!avatarHardening.includes("f.status = 'accepted'") || !avatarHardening.includes("b.status = 'blocked'")) {
+  fail('Migration 0021 must require accepted contact status and explicitly deny blocked relationships');
+}
+const ignore = read('.assetsignore');
+if (!ignore.includes('/assets-local/') || !ignore.includes('**/assets-local/**')) fail('.assetsignore must exclude local-only asset overrides');
+if (!read('.gitignore').includes('/assets-local/')) fail('.gitignore must exclude local-only asset overrides');
+if (!read('index.html').includes('./assets-local/bbmate.svg') || !appSourceFallbackCheck()) fail('Local brand override with committed fallback is missing');
+if ((read('style.css') + read('ui-modes.css')).includes('Temporary authentic BBM brand asset')) fail('Remove misleading temporary authentic-BBM asset comment');
+
+function appSourceFallbackCheck() {
+  const app = read('app.js');
+  return app.includes('./assets-local/bbmate.svg') && app.includes("this.src=\\'./icons/bbmate.svg\\'");
+}
+
 const appSource = read('app.js');
 for (const required of [
   "document.querySelectorAll('[data-tab]').forEach",
@@ -160,4 +188,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0018 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, migrations 0001-0018 bundle parity, and upgrade parity through 0020.');

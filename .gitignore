@@ -1,0 +1,13 @@
+# Local-only asset overrides; never commit or deploy these.
+/assets-local/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
