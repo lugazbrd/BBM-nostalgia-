@@ -953,4 +953,83 @@ using (
   and (storage.foldername(name))[1] = auth.uid()::text
 );
 
+-- ==================== 0019_security_hardening.sql ====================
+-- BBMate security hardening: close an unintended group-join policy and
+-- remove public RPC access to trigger-only SECURITY DEFINER functions.
+-- Keep the group_members_join policy, which requires an existing group member
+-- or owner to add their own membership row.
+
+drop policy if exists "Users join groups" on public.group_members;
+
+-- This helper is called by the trusted profile-creation trigger. It is not an
+-- application RPC and must not be callable by browser roles.
+alter function public.generate_bbm_pin() set search_path = '';
+
+revoke execute on function public.generate_bbm_pin() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.new_profile() from public, anon, authenticated;
+revoke execute on function public.protect_profile_verification() from public, anon, authenticated;
+
+-- Pin search_path for every remaining exposed SECURITY DEFINER RPC.
+-- These functions retain their intended authenticated access; their bodies
+-- enforce the caller's identity and ownership before returning or changing data.
+alter function public.add_group_member(uuid,text) set search_path = '';
+alter function public.can_view_group_member(uuid,uuid) set search_path = '';
+alter function public.edit_message(uuid,text) set search_path = '';
+alter function public.find_profile_by_email(text) set search_path = '';
+alter function public.find_profile_by_pin(text) set search_path = '';
+alter function public.get_my_bbm_pin() set search_path = '';
+alter function public.mark_message_read(uuid) set search_path = '';
+alter function public.retract_message(uuid) set search_path = '';
+
+alter function public.protect_profile_verification() set search_path = '';
+
+-- ==================== 0020_profile_status_text_permissions.sql ====================
+-- Restore the profile personal-message field used by the BBMate profile and contact UI.
+-- RLS still limits SELECT to the signed-in user and linked profiles, and UPDATE to the owner's row.
+grant select (status_text), update (status_text) on table public.profiles to authenticated;
+
+-- ==================== 0021_delivered_and_realtime.sql ====================
+-- BBMate migration 0021: delivered receipts and realtime publication tables
+create or replace function public.mark_message_delivered(p_ids uuid[])
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_ids is null or cardinality(p_ids) = 0 then
+    return;
+  end if;
+  if cardinality(p_ids) > 200 then
+    raise exception 'too many ids';
+  end if;
+  update public.messages m
+  set delivered_at = now()
+  where m.id = any(p_ids)
+    and m.recipient_id = auth.uid()
+    and m.delivered_at is null;
+end;
+$$;
+
+revoke all on function public.mark_message_delivered(uuid[]) from public, anon;
+grant execute on function public.mark_message_delivered(uuid[]) to authenticated;
+
+do $$
+declare
+  table_name text;
+begin
+  foreach table_name in array array['friendships','message_reactions','status_posts','group_members'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = table_name
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', table_name);
+    end if;
+  end loop;
+end;
+$$;
+
 commit;
