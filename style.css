@@ -189,3 +189,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .composer-emot{margin:0 1px}
 .preview-emot{margin:0 1px}
 @media(max-width:700px){.composer-input{min-height:40px;padding:9px 8px;font-size:14px}}
+
+.auth-link{display:block;width:100%;margin-top:9px;padding:9px 12px;border:0;background:transparent;color:#356d9b;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.auth-link:disabled{opacity:.6;cursor:wait}
