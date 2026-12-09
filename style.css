@@ -201,3 +201,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 .auth-link{display:block;width:100%;margin-top:9px;padding:9px 12px;border:0;background:transparent;color:#356d9b;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .auth-link:disabled{opacity:.6;cursor:wait}
+
+
+/* BBM-style profile photo and personal message */
+.avatar{overflow:hidden}
+.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
+.status.busy:before{background:#d89b32}
+.personal-message{margin-top:4px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6f7f86;font-size:11px;font-style:italic}
+.profile-modal{max-height:90dvh;overflow:auto}
+.profile-avatar-editor{display:flex;align-items:center;gap:14px;margin:0 0 15px;padding:12px;background:#f0f5f7;border:1px solid #d5e0e4}
+.profile-avatar-preview{width:76px;height:76px;font-size:30px}
+.profile-avatar-editor small,.profile-hint{display:block;margin-top:7px;color:#7b8b92;font-size:11px;line-height:1.45}
+.avatar-pick{display:inline-flex;min-height:38px;align-items:center;padding:8px 12px;text-decoration:none;font-size:12px;cursor:pointer}
+.profile-label{display:block;margin:12px 0 5px;color:#607680;font-size:12px;font-weight:700}
+.profile-modal select,.profile-modal textarea{width:100%;min-height:42px;padding:10px 11px;border:1px solid #c7d1d6;border-radius:2px;background:#fff;color:#27343a;font:inherit}
+.profile-modal textarea{resize:vertical;line-height:1.4}
