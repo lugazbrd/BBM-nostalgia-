@@ -998,6 +998,12 @@ security definer
 set search_path = public
 as $$
 begin
+  if p_ids is null or cardinality(p_ids) = 0 then
+    return;
+  end if;
+  if cardinality(p_ids) > 200 then
+    raise exception 'too many ids';
+  end if;
   update public.messages m
   set delivered_at = now()
   where m.id = any(p_ids)
