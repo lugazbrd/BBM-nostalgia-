@@ -1,4 +1,4 @@
-const C='bbmate-v12';
+const C='bbmate-v13';
 const ASSETS=['./','./index.html','./style.css','./ui-modes.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg'];
 const FRESH=['./','./index.html','./style.css','./app.js','./config.js','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
