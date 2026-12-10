@@ -1036,7 +1036,7 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
    select.onclick=()=>picker.click();
    picker.onchange=()=>{
     const file=picker.files?.[0];if(!file)return;
-    if(!file.type.startsWith('image/')){toast('Pilih file gambar.');picker.value='';return}
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){toast('Gunakan gambar JPG, PNG, WebP, atau GIF.');picker.value='';return}
     if(file.size>10*1024*1024){toast('Ukuran gambar maksimal 10 MB.');picker.value='';return}
     if(previewUrl)URL.revokeObjectURL(previewUrl);selectedFile=file;previewUrl=URL.createObjectURL(file);
     const art=panel.querySelector('.bbm13-subpage-art');art.replaceChildren();const image=document.createElement('img');image.src=previewUrl;image.alt='Picture preview';art.append(image);
