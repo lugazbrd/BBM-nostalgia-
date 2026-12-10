@@ -888,6 +888,42 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
    body='<div class="bbm13-settings-list"><div class="bbm13-settings-row"><span><strong>Allow members to invite</strong><small>Let group members invite other people.</small></span><input type="checkbox" checked disabled></div><button type="button" data-hub-admins>Administrators <span>›</span></button><button type="button" data-hub-password>Admin password <span>›</span></button><button type="button" data-hub-members>Manage members <span>›</span></button></div>';
   }
   back.innerHTML=header(title,section==='lobby'?'BBM Group':'')+'<main class="bbm13-hub-content">'+body+'</main>';
+  if(section==='events'||section==='lists'||section==='updates'){
+   const content=back.querySelector('.bbm13-hub-content');
+   const loader=document.createElement('div');loader.className='bbm13-hub-loading';loader.textContent='Memuat aktivitas grup…';content.append(loader);
+   (async()=>{
+    try{
+     const result=await sb.from('group_messages').select('id,body,sender_id,created_at').eq('group_id',groupId).order('created_at',{ascending:false}).limit(100);
+     if(!back.isConnected||back.dataset.section!==section)return;
+     loader.remove();
+     if(result.error)throw result.error;
+     const messages=(result.data||[]).slice().reverse();
+     if(section==='events'||section==='lists'){
+      const prefix=section==='events'?'BBMATE_EVENT::':'BBMATE_LIST::';
+      const patchPrefix='BBMATE_LIST_PATCH::';
+      const entries=new Map();
+      for(const message of messages){
+       if(typeof message.body!=='string')continue;
+       if(section==='events'&&message.body.startsWith(prefix)){
+        const data=parseGroupPayload(message.body,prefix);if(data?.id)entries.set(data.id,{...data,_messageId:message.id});
+       }else if(section==='lists'&&message.body.startsWith(prefix)){
+        const data=parseGroupPayload(message.body,prefix);if(data?.id)entries.set(data.id,{...data,_messageId:message.id});
+       }else if(section==='lists'&&message.body.startsWith(patchPrefix)){
+        const patchData=parseGroupPayload(message.body,patchPrefix),current=patchData?.id?entries.get(patchData.id):null;
+        if(current&&Number.isInteger(patchData.index)&&current.items?.[patchData.index])current.items[patchData.index]={...current.items[patchData.index],done:!!patchData.done};
+       }
+      }
+      const values=[...entries.values()].reverse();
+      if(values.length){const heading=document.createElement('h4');heading.textContent=section==='events'?'UPCOMING AND PAST EVENTS':'SHARED LISTS';content.append(heading);values.forEach(item=>content.append(section==='events'?renderGroupEvent(item):renderGroupList(item)))}
+      else{const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent=section==='events'?'Belum ada acara yang dibagikan di chat grup.':'Belum ada daftar yang dibagikan di chat grup.';content.append(empty)}
+     }else{
+      const activity=messages.filter(message=>String(message.body||'').trim()&&!String(message.body).startsWith('BBMATE_LIST_PATCH::'));
+      if(activity.length){const heading=document.createElement('h4');heading.textContent='RECENT GROUP ACTIVITY';content.append(heading);activity.slice(-20).reverse().forEach(message=>{const row=document.createElement('div');row.className='bbm13-hub-activity-row';const body=String(message.body||'');row.textContent=(groupNames[message.sender_id]|| (message.sender_id===me.id?'You':'Member'))+' · '+(body.startsWith('BBMATE_EVENT::')?'Shared an event':body.startsWith('BBMATE_LIST::')?'Shared a list':body.startsWith('BBMATE_RSVP::')?'Responded to an event':body.slice(0,110));content.append(row)})}
+      else{const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent='Belum ada aktivitas grup.';content.append(empty)}
+     }
+    }catch(error){if(loader.isConnected)loader.textContent='Aktivitas belum dapat dimuat: '+(error.message||'Unknown error')}
+   })();
+  }
   back.querySelector('[data-hub-back]').onclick=()=>{if(section==='lobby')back.remove();else nav('lobby')};
   back.querySelector('[data-hub-more]').onclick=()=>nav('settings');
   back.querySelectorAll('[data-hub-route]').forEach(b=>b.onclick=()=>{const route=b.dataset.hubRoute;if(route==='chat'){back.remove();openGroup(groupId)}else nav(route)});
