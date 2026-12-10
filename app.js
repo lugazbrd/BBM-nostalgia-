@@ -912,6 +912,11 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
       const content=back.querySelector('.bbm13-hub-content'),grid=content.querySelector('.bbm13-picture-grid');
       const pictureMessages=messages.filter(message=>String(message.body||'').startsWith('BBMATE_PICTURE::'));
       const pictures=pictureMessages.map(message=>({message,data:parseGroupPayload(message.body,'BBMATE_PICTURE::')})).filter(item=>item.data?.path);
+      const commentMap=new Map();
+      messages.filter(message=>String(message.body||'').startsWith('BBMATE_PICTURE_COMMENT::')).forEach(message=>{
+       const data=parseGroupPayload(message.body,'BBMATE_PICTURE_COMMENT::');if(!data?.pictureId||!data.text)return;
+       const list=commentMap.get(data.pictureId)||[];list.push({message,data});commentMap.set(data.pictureId,list);
+      });
       const resolved=await Promise.all(pictures.map(async item=>{
        const signed=await sb.storage.from('chat-attachments').createSignedUrl(item.data.path,3600);
        return {...item,url:signed.data?.signedUrl||null,error:signed.error||null};
@@ -924,7 +929,10 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
         const card=document.createElement('article');card.className='bbm13-group-picture-card';
         if(item.url){const open=document.createElement('button');open.type='button';open.className='bbm13-picture-open';open.setAttribute('aria-label','View '+(item.data.name||'group picture'));const image=document.createElement('img');image.src=item.url;image.alt=item.data.name||'Group picture';image.loading='lazy';open.append(image);open.onclick=()=>{const viewer=document.createElement('div');viewer.className='bbm13-picture-viewer';viewer.innerHTML='<button type="button" aria-label="Close" class="bbm13-picture-viewer-close">×</button><img alt=""><div class="bbm13-picture-viewer-caption"></div>';viewer.querySelector('img').src=item.url;viewer.querySelector('img').alt=item.data.name||'Group picture';viewer.querySelector('.bbm13-picture-viewer-caption').textContent=(item.data.name||'Group picture')+' · '+new Date(item.data.createdAt||item.message.created_at).toLocaleString('id-ID');viewer.querySelector('button').onclick=()=>viewer.remove();viewer.onclick=event=>{if(event.target===viewer)viewer.remove()};back.append(viewer)};card.append(open)}
         else{const unavailable=document.createElement('div');unavailable.className='bbm13-picture-unavailable';unavailable.textContent='Picture unavailable';card.append(unavailable)}
-        const caption=document.createElement('small');caption.textContent=(item.data.name||'Group picture')+' · '+new Date(item.data.createdAt||item.message.created_at).toLocaleDateString('id-ID');card.append(caption);grid.append(card);
+        const caption=document.createElement('small');caption.textContent=(item.data.name||'Group picture')+' · '+new Date(item.data.createdAt||item.message.created_at).toLocaleDateString('id-ID');card.append(caption);
+        const comments=document.createElement('div');comments.className='bbm13-picture-comments';
+        (commentMap.get(item.data.id)||[]).forEach(({message,data})=>{const line=document.createElement('p');line.textContent=(groupNames[message.sender_id]||(message.sender_id===me.id?'You':'Member'))+': '+data.text;comments.append(line)});
+        const composer=document.createElement('div');composer.className='bbm13-picture-comment-compose';const field=document.createElement('input');field.type='text';field.maxLength=240;field.placeholder='Write a comment…';const send=document.createElement('button');send.type='button';send.textContent='Post';send.onclick=async()=>{const textValue=field.value.trim();if(!textValue)return;send.disabled=true;const data={id:bbmFeatureId(),pictureId:item.data.id,text:textValue,createdBy:me.id,createdAt:new Date().toISOString()};const saved=await sb.from('group_messages').insert({group_id:groupId,sender_id:me.id,body:groupFeatureBody('PICTURE_COMMENT',data)});if(saved.error){send.disabled=false;toast('Comment gagal dikirim: '+saved.error.message);return}nav('pictures')};field.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();send.click()}});composer.append(field,send);comments.append(composer);card.append(comments);grid.append(card);
        });
       }else if(empty){empty.querySelector('strong').textContent='No pictures yet';empty.querySelector('span').textContent='Share a picture with your group.'}
       return;
