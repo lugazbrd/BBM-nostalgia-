@@ -21,6 +21,25 @@
     "emoticon": "emoticon/emoticon_001.png",
     "pingSound": "android2013/res/raw/notification_bbm.wav",
     "notificationSound": "android2013/res/raw/notification_bbm.wav",
-    "messageSound": "android2013/res/raw/beep.ogg"
+    "messageSound": "android2013/res/raw/beep.ogg",
+    "event": "android2013/res/drawable-mdpi-v4/ic_groups_add_event.png",
+    "list": "android2013/res/drawable-mdpi-v4/ic_groups_add_list.png",
+    "groupPicture": "android2013/res/drawable-mdpi-v4/ic_groups_add_picture.png",
+    "groupMember": "android2013/res/drawable-mdpi-v4/ic_groups_invite_to_group_big.png",
+    "profile": "android2013/res/drawable-mdpi-v4/ic_navigationbar_profile.png",
+    "settings": "android2013/res/drawable-mdpi-v4/ic_navigationbar_settings.png",
+    "invite": "android2013/res/drawable-mdpi-v4/ic_navigationbar_invites.png",
+    "barcode": "android2013/res/drawable-mdpi-v4/qrcode.png",
+    "camera": "android2013/res/drawable-mdpi-v4/ic_camera.png",
+    "location": "android2013/res/drawable-mdpi-v4/ic_attach_location.png",
+    "voice": "android2013/res/drawable-mdpi-v4/ic_attach_voicenote.png",
+    "history": "android2013/res/drawable-mdpi-v4/ic_overflow_chat_history.png",
+    "broadcast": "android2013/res/drawable-mdpi-v4/ic_overflow_broadcast.png",
+    "file": "android2013/res/drawable-mdpi-v4/ic_attach_file.png",
+    "comments": "android2013/res/drawable-mdpi-v4/ic_tab_view_comments.png",
+    "addContact": "android2013/res/drawable-mdpi-v4/ic_contact_add_category.png",
+    "status": "android2013/res/drawable-mdpi-v4/ic_busy_grey.png",
+    "search": "android2013/res/drawable-mdpi-v4/ic_menu_search.png",
+    "admin": "android2013/res/drawable-mdpi-v4/admin_key.png"
   }
 }
