@@ -905,7 +905,7 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
      if(section==='events'||section==='lists'){
       const prefix=section==='events'?'BBMATE_EVENT::':'BBMATE_LIST::';
       const patchPrefix='BBMATE_LIST_PATCH::';
-      const entries=new Map();
+      const entries=new Map(),responses=new Map();
       for(const message of messages){
        if(typeof message.body!=='string')continue;
        if(section==='events'&&message.body.startsWith(prefix)){
@@ -915,10 +915,13 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
        }else if(section==='lists'&&message.body.startsWith(patchPrefix)){
         const patchData=parseGroupPayload(message.body,patchPrefix),current=patchData?.id?entries.get(patchData.id):null;
         if(current&&Number.isInteger(patchData.index)&&current.items?.[patchData.index])current.items[patchData.index]={...current.items[patchData.index],done:!!patchData.done};
+       }else if(section==='events'&&message.body.startsWith('BBMATE_RSVP::')){
+        const response=parseGroupPayload(message.body,'BBMATE_RSVP::');
+        if(response?.eventId&&response.userId){const list=responses.get(response.eventId)||new Map();list.set(response.userId,response);responses.set(response.eventId,list)}
        }
       }
       const values=[...entries.values()].reverse();
-      if(values.length){content.querySelector('.bbm13-hub-empty')?.remove();const heading=document.createElement('h4');heading.textContent=section==='events'?'UPCOMING AND PAST EVENTS':'SHARED LISTS';content.append(heading);values.forEach(item=>content.append(section==='events'?renderGroupEvent(item):renderGroupList(item)))}
+      if(values.length){content.querySelector('.bbm13-hub-empty')?.remove();const heading=document.createElement('h4');heading.textContent=section==='events'?'UPCOMING AND PAST EVENTS':'SHARED LISTS';content.append(heading);values.forEach(item=>{const card=section==='events'?renderGroupEvent(item):renderGroupList(item);if(section==='events'){const list=card.querySelector('.event-rsvp-list'),attendees=[...(responses.get(item.id)?.values()||[])];attendees.forEach(response=>list.append(renderGroupRsvp(response)));const summary=card.querySelector('.event-rsvp-summary');if(summary)summary.textContent=attendees.length?attendees.length+' anggota sudah merespons':'Belum ada respons kehadiran'}content.append(card)})}
       else{const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent=section==='events'?'Belum ada acara yang dibagikan di chat grup.':'Belum ada daftar yang dibagikan di chat grup.';content.append(empty)}
      }else{
       const activity=messages.filter(message=>String(message.body||'').trim()&&!String(message.body).startsWith('BBMATE_LIST_PATCH::'));
