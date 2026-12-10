@@ -73,3 +73,19 @@ Status: APK archive validation and apktool decode succeeded. Original resource-t
 - Not every native Android capability has a direct web equivalent.
 - The current BBMate shell still has a top horizontal five-category rail and a desktop-style split workspace; this is a structural mismatch to be corrected.
 - No claim of 100% web-port completion is made by this audit.
+
+## Work completed in the current port pass
+
+- The decoded `res/` tree is now committed under `assets-reserve/bbm-2013/res/` as a source archive and under `assets/bbm/android2013/res/` for the browser port. Git tree verification counted 2,016 files (2,077 total entries including 61 directories); the tree was not truncated.
+- The original `assets/` tree is retained in the reserved source folder and copied to the browser asset tree.
+- Original 1.0.0.72 tab icons, action-bar background, default avatar, message receipt/status icons, attachment icons, raw sounds, layouts, values, and emoticon data are available under the versioned resource path.
+- The app now loads a dedicated `skin-android-2013.css`, uses the source bottom navigation arrangement (left menu, Chats, Contacts, Groups, right overflow), and exposes Updates/Invites from overflow. A dark navigation drawer and 3-column contact/group presentation were added without deleting the existing realtime/backend feature paths.
+- The asset manifest now points the main navigation, message status, attachment, emoticon affordance, and audio slots to the 1.0.0.72 resources. Service-worker cache was advanced to include the new skin and versioned resource manifest.
+- GitHub static-check workflow runs for the JavaScript, CSS, asset-manifest, and service-worker changes returned success in the current pass. This validates automated checks only; it is not a physical Android browser acceptance test.
+
+## Remaining verification
+
+- Verify exact visual geometry and colors against a running 1.0.0.72 client at matching Android density and screen size. The layout XML and source values are mapped, but no side-by-side device screenshot comparison has yet been performed.
+- Audit every menu/action and each screen (chat, contact grid/list, groups, updates, received/sent invites, profile, group features, setup, settings, attachment picker, emoticon picker, voice notes, dialogs) against its original source behavior.
+- Android-only capabilities such as SMS, phone contacts, NFC, telephony, native widgets, account manager, background services and Android system intents require browser-safe equivalents or must be explicitly marked unsupported. They cannot be claimed identical.
+- Run the full two-account regression checklist and manual mobile-browser testing before calling the web port complete.
