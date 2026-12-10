@@ -135,7 +135,11 @@ for (const required of [
   "d.classList.toggle('ping-message',m.body==='📣 PING!')",
   "Belum ada update dari kontakmu.",
   "function loadOlderMessages",
-  "function playPingSound(){playAssetSound('pingSound',BBM_ORIGINAL_PING_AUDIO)}"
+  "function playPingSound(){playAssetSound('pingSound')}",
+  "function playNotificationSound(){playAssetSound('notificationSound')}",
+  "function playMessageSound(){playAssetSound('messageSound')}",
+  "BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap",
+  "await bbmEmoticonMapReady"
 ]) {
   if (!appSource.includes(required)) fail('Missing BBMate regression guard: ' + required);
 }
