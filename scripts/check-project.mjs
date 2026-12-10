@@ -121,6 +121,13 @@ if ((next0021.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0021.sql must
 if ((next0021.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0021.sql must contain exactly one COMMIT;');
 
 const appSource = read('app.js');
+if (!appSource.includes('Ruang nostalgia BBM independen · Buat seru-seruan')) {
+  fail('Menu copy must describe BBMate as a playful nostalgia project, not a serious messenger service');
+}
+const projectReadme = read('README.md');
+if (!projectReadme.includes('not to compete with WhatsApp') || !projectReadme.includes('not enterprise scale')) {
+  fail('README must preserve the nostalgia-first, casual-use project scope');
+}
 for (const required of [
   "document.querySelectorAll('[data-tab]').forEach",
   "$('menuBtn').onclick=showMenu",
