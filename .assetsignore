@@ -23,3 +23,10 @@ wrangler*
 !_headers
 !icons/**
 !assets/bbm/**
+
+# Keep the complete extracted APK res/ tree publicly addressable for faithful asset porting.
+!/assets-reserve/
+!/assets-reserve/bbm-all/
+/assets-reserve/bbm-all/*
+!/assets-reserve/bbm-all/res/
+!/assets-reserve/bbm-all/res/**
