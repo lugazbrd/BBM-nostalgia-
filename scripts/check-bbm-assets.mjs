@@ -26,7 +26,7 @@ for (const slot of required) {
 if (['pingSound', 'notificationSound', 'messageSound'].some(slot => Object.prototype.hasOwnProperty.call(slots, slot))) {
   fail('Original BBM sound files must not be included in the deployable asset manifest.');
 }
-if (!fs.readFileSync(path.join(root, 'app.js'), 'utf8').includes('function playBbmSound(kind)')) {
+if (!fs.readFileSync(path.join(root, 'app.js'), 'utf8').includes('async function playBbmSound(kind)')) {
   fail('Custom Web Audio notification sounds are missing.');
 }
 let checked = 0;
