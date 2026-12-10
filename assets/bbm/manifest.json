@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "source": "Original BBM Android 1.0.0.72 UI icons, message status indicators and notification sounds.",
   "slots": {
     "logo": "android2013/res/drawable-mdpi-v4/ic_launcher.png",
