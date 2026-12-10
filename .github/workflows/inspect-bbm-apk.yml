@@ -28,7 +28,7 @@ jobs:
           test -f work/package/AndroidManifest.xml
           test -f work/package/resources.arsc
           echo "APK archive valid; package structure detected."
-      - name: Decode Android resources
+      - name: Decode and stage original Android resources
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -55,28 +55,40 @@ jobs:
             echo "## Asset inventory"
             cat work/asset-files.txt
           } > work/BBM_APK_INSPECTION.md
+          # Keep a complete private decoded source tree for future reference/audit.
           mkdir -p assets-reserve/bbm-2013
           cp -a work/decoded/res assets-reserve/bbm-2013/
           if [[ -d work/decoded/assets ]]; then cp -a work/decoded/assets assets-reserve/bbm-2013/; fi
-          cp work/decoded/AndroidManifest.xml assets-reserve/bbm-2013/
-          cp work/decoded/apktool.yml assets-reserve/bbm-2013/
-          cp work/BBM_APK_INSPECTION.md assets-reserve/bbm-2013/
-          cp work/badging.txt assets-reserve/bbm-2013/
-          cp work/resource-files.txt assets-reserve/bbm-2013/
-          cp work/asset-files.txt assets-reserve/bbm-2013/
+          cp work/decoded/AndroidManifest.xml work/decoded/apktool.yml work/BBM_APK_INSPECTION.md work/badging.txt work/resource-files.txt work/asset-files.txt assets-reserve/bbm-2013/
+          # Publish the supplied version's full original resource tree for use by the web port.
+          mkdir -p assets/bbm/android2013
+          cp -a work/decoded/res assets/bbm/android2013/
+          if [[ -d work/decoded/assets ]]; then cp -a work/decoded/assets assets/bbm/android2013/; fi
+          cp work/BBM_APK_INSPECTION.md assets/bbm/android2013/
+          cat > assets/bbm/android2013/PORTING_MANIFEST.json <<'JSON'
+          {
+            "source": "BBM Android 1.0.0.72",
+            "package": "com.bbm",
+            "versionCode": 72,
+            "versionName": "1.0.0.72",
+            "sourcePath": "incoming-apk/BBM_elqy 1.0.0.72.zip",
+            "resourceRoot": "res/",
+            "note": "Original decoded Android resources. Android Java/native runtime is not bundled or executed by the web app."
+          }
+          JSON
           cp work/BBM_APK_INSPECTION.md work/decoded/
           cp work/badging.txt work/decoded/
           cp work/resource-files.txt work/decoded/
           cp work/asset-files.txt work/decoded/
           cd work && zip -qr ../BBM_1.0.0.72_decoded.zip decoded
-      - name: Commit original decoded resource tree (private/reserved)
+      - name: Commit source archive and web-port resource tree
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets-reserve/bbm-2013
+          git add assets-reserve/bbm-2013 assets/bbm/android2013
           if git diff --cached --quiet; then echo "No resource changes."; else
-            git commit -m "Add decoded original BBM 1.0.0.72 resources"
+            git commit -m "Port original BBM 1.0.0.72 resources into web asset tree"
             git push origin HEAD:${{ github.ref_name }}
           fi
       - uses: actions/upload-artifact@v4
