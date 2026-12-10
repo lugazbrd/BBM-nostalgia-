@@ -165,6 +165,7 @@ for (const required of [
   "data-profile-view",
   "function showContactProfile(friend)",
   "const profileButton=f.status==='accepted'&&(tab==='chats'||tab==='contacts')",
+  "$('profileHead').onclick=()=>{const contact=friends.find(item=>item.id===id);if(contact)showContactProfile(contact)}",
   "const BBM_SOUND_SLOT={ping:'pingSound',notification:'notificationSound',message:'messageSound'}",
   "if(tab==='contacts')showContactProfile(friend)",
   "async function playBbmSound(kind){",
