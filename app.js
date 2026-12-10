@@ -1107,6 +1107,7 @@ function showBBM2013ResourceGallery(){
    [/activity_setup_(complete|error|in_progress|loading|switch_devices|upgrade_needed|for_all)/,'setup'],
    [/activity_admin/,'admin'],
 
+   [/ping|vibrate/,'ping'],
    [/message_location|location_timezone/,'location'],
    [/message_picture|image_viewer|picture_viewer/,'imageViewer'],
    [/message_(outgoing|incoming|other|not_available|non_existent|invite_request|reinvite_request)/,'chat'],
@@ -1180,6 +1181,21 @@ function showBBM2013ResourceGallery(){
    admin:['♙','Group administrators',['Current admins','Select member','Admin role','Confirmation dialog'],'Find member','Manage'],
    setup:['◆','BBM Setup',['Welcome','Create profile','Choose display name','PIN assignment','Setup complete'],'Display name','Continue'],
    pictures:['▧','Group Pictures',['Recent pictures','Picture grid','Comments','Share picture'],'Choose picture','Upload'],
+   ping:['◉','PING!',['Send attention ping','PING animation','Vibration preference','Received PING state','Sent PING state'],'PING!','Send PING'],
+   voice:['♫','Voice note',['Record control','Recording timer','Playback preview','Discard recording','Send voice note'],'Record voice note','Record'],
+   location:['⌖','Share location',['Location permission','Map preview','Current location','Sharing duration','Recipient preview'],'Choose location','Share location'],
+   camera:['▧','Camera and media',['Camera capture','Gallery picker','Image preview','Crop and rotate','Send media'],'Choose picture','Continue'],
+   emoticons:['☺','Emoticon picker',['Recent emoticons','Smileys','People','Gestures','Objects','AutoText','Send selection'],'Search emoticons','Insert'],
+   contacts:['♙','BBM Contacts',['Contact avatar','Display name','Availability indicator','Personal message','PIN details','Contact actions'],'Search contacts','Open contact'],
+   profile:['♙','BBM Profile',['Profile picture','Display name','BBM PIN','Personal message','Availability'],'Edit profile','Save'],
+   groupMembers:['♙','Group members',['Member avatar','Display name','Owner role','Administrator role','Invite member'],'Search members','View members'],
+   groupSettings:['⚙','Group settings',['Group name','Group description','Group picture','Member invitations','Administrators','Leave group confirmation'],'Group name','Save settings'],
+   comments:['☷','Comments',['Member avatar','Comment thread','Reply composer','Delete comment confirmation'],'Write a comment','Post comment'],
+   listItem:['☑','List item editor',['Item text','Assigned member','Due date','Completion state','Delete confirmation'],'Item name','Save item'],
+   eventEditor:['▦','Event editor',['Event title','Date picker','Time picker','Location','Invitees','Reminder'],'Event title','Save event'],
+   imageViewer:['▧','Image viewer',['Full-screen image','Zoom controls','Previous / next','Comments','Share'],'Image','Open image'],
+   profilePicture:['▧','Profile picture',['Choose from gallery','Take photo','Crop image','Preview avatar','Remove picture confirmation'],'Choose picture','Set picture'],
+   statusHistory:['◷','Status history',['Previous status','Edit status','Delete status','Clear history confirmation'],'Personal message','Save status'],
    generic:['▣',title,['Screen content','Primary action','Secondary action','Overflow menu'],'Search','Open']
   };
   const data=surfaces[kind]||surfaces.generic;
