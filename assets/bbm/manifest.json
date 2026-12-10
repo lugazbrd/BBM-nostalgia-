@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "source": "Mixed asset bundle: BBMate-authored SVGs plus legacy BBM drawable raster references; confirm redistribution rights. Audio, avatar and emoticon slots remain BBMate-owned fallbacks.",
+  "version": 5,
+  "source": "BBM 2.13.1.14 reference APK asset extraction. Public redistribution rights for proprietary BBM resources must be confirmed. Slot paths resolve only within deployable assets/bbm; reserve archive is excluded from hosting.",
   "slots": {
     "logo": "drawable-xhdpi-v4/bbm_logo_splash.png",
     "chats": "drawable-xhdpi-v4/ic_nav_chats.png",
@@ -13,13 +13,27 @@
     "send": "drawable-xhdpi-v4/ic_qs_send.png",
     "attach": "drawable-xhdpi-v4/ic_attach_picture.png",
     "emoji": "drawable-xhdpi-v4/ic_qs_emoticons.png",
-    "avatar": null,
+    "avatar": "default_avatars/default_avatar_00.jpg",
     "receiptSent": "drawable-xhdpi-v4/ic_item_message_sent.png",
     "receiptDelivered": "drawable-xhdpi-v4/ic_item_message_delivered.png",
     "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
     "pingSound": "raw/bbm_notification.wav",
     "messageSound": "raw/beep.ogg",
-    "emoticon": "emoticon/emoticon_001.png"
+    "emoticon": "emoticon/emoticon_001.png",
+    "avatar01": "default_avatars/default_avatar_01.jpg",
+    "avatar02": "default_avatars/default_avatar_02.jpg",
+    "avatar03": "default_avatars/default_avatar_03.jpg",
+    "avatar04": "default_avatars/default_avatar_04.jpg",
+    "avatar05": "default_avatars/default_avatar_05.jpg",
+    "avatar06": "default_avatars/default_avatar_06.jpg",
+    "avatar07": "default_avatars/default_avatar_07.jpg",
+    "avatar08": "default_avatars/default_avatar_08.jpg",
+    "avatar09": "default_avatars/default_avatar_09.jpg",
+    "avatar10": "default_avatars/default_avatar_10.jpg",
+    "avatar11": "default_avatars/default_avatar_11.jpg",
+    "avatar12": "default_avatars/default_avatar_12.jpg",
+    "avatar13": "default_avatars/default_avatar_13.jpg",
+    "avatar14": "default_avatars/default_avatar_14.jpg"
   }
 }
