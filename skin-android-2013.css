@@ -210,3 +210,5 @@ html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(
 html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .avatar{position:relative;inset:auto;width:55px;height:55px;min-width:55px;flex:0 0 55px}
 html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy{position:static;flex:1;min-width:0;padding:0 10px;background:transparent}
 html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy strong{color:#111;font-size:17px}
+
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar{grid-column:1/-1}
