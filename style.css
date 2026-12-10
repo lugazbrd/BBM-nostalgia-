@@ -85,6 +85,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .person-time{display:flex;flex-direction:column;align-items:flex-end;gap:5px;align-self:flex-start;padding-top:3px;color:#829098;font-size:10px;white-space:nowrap}
 .unread-count{min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px;border-radius:10px;background:#168db8;color:#fff;font-size:10px;font-style:normal;font-weight:700}
 .accept-btn{min-height:34px;padding:6px 10px;border:1px solid #07658e;border-radius:2px;background:linear-gradient(#1598c3,#0875a2);color:#fff;font-size:11px;font-weight:700}
+.contact-profile-trigger{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:1px solid #b9cbd3;border-radius:50%;background:#f3f9fb;color:#087ba7;font-size:20px;font-weight:700}
+.contact-profile-trigger:active{background:#d9eff7}
 .empty-list{padding:19px 15px;color:#85939a;font-size:13px;line-height:1.55}
 
 /* Conversation */
