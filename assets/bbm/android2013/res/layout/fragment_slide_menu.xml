@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:gravity="center_vertical" android:orientation="vertical" android:background="@color/slide_menu_background" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@id/slide_menu_bottom_item_layout" android:layout_width="fill_parent" android:layout_height="55.0dip" android:layout_alignParentBottom="true" layout="@layout/list_item_bottom_slide_menu" />
+    <include android:id="@id/slide_menu_top_item" android:layout_width="fill_parent" android:layout_height="55.0dip" android:layout_alignParentTop="true" layout="@layout/list_item_top_slide_menu" />
+    <View android:id="@id/slide_menu_divider_top" android:background="@color/slide_menu_divider" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_above="@id/slide_menu_list" />
+    <ListView android:id="@id/slide_menu_list" android:scrollbars="none" android:layout_width="fill_parent" android:layout_height="wrap_content" android:listSelector="#ff000000" android:divider="@color/slide_menu_divider" android:dividerHeight="1.0dip" android:layout_centerInParent="true" />
+    <View android:id="@id/slide_menu_divider_bottom" android:background="@color/slide_menu_divider" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_below="@id/slide_menu_list" />
+</RelativeLayout>

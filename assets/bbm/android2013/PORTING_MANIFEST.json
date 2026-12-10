@@ -1,0 +1,9 @@
+{
+  "source": "BBM Android 1.0.0.72",
+  "package": "com.bbm",
+  "versionCode": 72,
+  "versionName": "1.0.0.72",
+  "sourcePath": "incoming-apk/BBM_elqy 1.0.0.72.zip",
+  "resourceRoot": "res/",
+  "note": "Original decoded Android resources. Android Java/native runtime is not bundled or executed by the web app."
+}

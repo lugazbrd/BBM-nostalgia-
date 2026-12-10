@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="horizontal" android:background="@drawable/chat_message_divider" android:paddingLeft="@dimen/conversation_other_message_padding_horizontal" android:paddingTop="@dimen/conversation_other_message_padding_top" android:paddingRight="@dimen/conversation_other_message_padding_horizontal" android:paddingBottom="@dimen/conversation_other_message_padding_bottom" android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.bbm.ui.InlineImageTextView android:textSize="15.0sp" android:textColor="@color/message" android:id="@id/message_body" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_marginRight="10.0dip" android:layout_weight="1.0" android:textIsSelectable="false" />
+    <TextView android:textSize="12.0sp" android:textColor="@color/message" android:gravity="center_vertical" android:id="@id/message_date" android:layout_width="wrap_content" android:layout_height="fill_parent" android:textIsSelectable="false" />
+</LinearLayout>

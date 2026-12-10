@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s Aktiewe kletse</item>
+        <item quantity="one">1 Aktiewe klets</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s Kontakte</item>
+        <item quantity="one">1 Kontak</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s Groepe</item>
+        <item quantity="one">1 Groep</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s Nuwe bywerkings</item>
+        <item quantity="one">1 Nuwe bywerking</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s Nuwe uitnodigings</item>
+        <item quantity="one">1 Nuwe uitnodiging</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Uitsaai-boodskap na %1$s kontakte gestuur</item>
+        <item quantity="one">Uitsaai-boodskap na 1 kontak gestuur</item>
+    </plurals>
+</resources>

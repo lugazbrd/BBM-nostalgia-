@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="group_admin_actions_list">
+        <item>Memperbarui deskripsi grup</item>
+        <item>Membuat orang lain sebagai admin</item>
+        <item>Mencegah anggota mengundang orang lain</item>
+        <item>Menghapus obrolan dan gambar</item>
+        <item>Mengganti detail gambar</item>
+        <item>Menghapus grup (dan semua data)</item>
+    </string-array>
+    <string-array name="invite_activity_security_title">
+        <item>Tidak Ada</item>
+        <item>Ulang Tahun</item>
+        <item>Hewan Peliharaan</item>
+        <item>Sekolah</item>
+        <item>Kota</item>
+        <item>Khusus</item>
+    </string-array>
+    <string-array name="invite_activity_security_question">
+        <item></item>
+        <item>Pada bulan apa saya berulang tahun?</item>
+        <item>Jenis hewan peliharaan apa yang saya miliki?</item>
+        <item>Di mana sekolah dasar saya?</item>
+        <item>Di kota mana saya sekarang tinggal?</item>
+        <item></item>
+    </string-array>
+</resources>

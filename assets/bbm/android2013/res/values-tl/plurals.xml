@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s (na) Aktibong Chat</item>
+        <item quantity="one">1 Aktibong Chat</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s (na) Contact</item>
+        <item quantity="one">1 Contact</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s (na) Grupo</item>
+        <item quantity="one">1 Grupo</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s (na) Bagong Update</item>
+        <item quantity="one">1 Bagong Update</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s (na) Bagong Imbitasyon</item>
+        <item quantity="one">1 Bagong Imbitasyon</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Ipinadala ang Mensahe sa Pag-broadcast sa %1$s contact</item>
+        <item quantity="one">Ipinadala ang Mensahe sa Pag-broadcast sa 1 contact</item>
+    </plurals>
+</resources>

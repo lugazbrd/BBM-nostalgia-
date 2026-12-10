@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pref_led_notifications_colours">
+        <item>@string/pref_led_notifications_red</item>
+        <item>@string/pref_led_notifications_white</item>
+        <item>@string/pref_led_notifications_yellow</item>
+        <item>@string/pref_led_notifications_green</item>
+        <item>@string/pref_led_notifications_cyan</item>
+        <item>@string/pref_led_notifications_blue</item>
+        <item>@string/pref_led_notifications_purple</item>
+        <item>Nenhuma</item>
+    </string-array>
+    <string-array name="group_list_item_sort">
+        <item>Data prevista</item>
+        <item>Prioridade</item>
+        <item>Categoria</item>
+        <item>Atribuído a</item>
+    </string-array>
+    <string-array name="group_admin_actions_list">
+        <item>Atualizar a descrição do grupo</item>
+        <item>Atribuir o cargo de administrador a outra pessoa</item>
+        <item>Impedir que os membros convidem outras pessoas</item>
+        <item>Eliminar chats e imagens</item>
+        <item>Alterar detalhes de imagens</item>
+        <item>Eliminar o grupo (e todos os dados)</item>
+    </string-array>
+    <string-array name="invite_activity_security_title">
+        <item>Nenhuma</item>
+        <item>Data de nascimento</item>
+        <item>Animal</item>
+        <item>Escola</item>
+        <item>Cidade</item>
+        <item>Personalizar</item>
+    </string-array>
+    <string-array name="invite_activity_security_question">
+        <item></item>
+        <item>Qual é o mês do meu aniversário?</item>
+        <item>Que tipo de animal de estimação é que tenho?</item>
+        <item>Que escola primária frequentei?</item>
+        <item>Em que cidade moro atualmente?</item>
+        <item></item>
+    </string-array>
+    <string-array name="settings_activity_contacts_layout_values">
+        <item>Grelha</item>
+        <item>Lista</item>
+    </string-array>
+    <string-array name="legal_option_list_label">
+        <item>Licenças de código aberto</item>
+        <item>Política de privacidade</item>
+        <item>Termo do serviço</item>
+    </string-array>
+    <string-array name="legal_option_list_url">
+        <item>http://www.blackberry.com/bbmthirdparty</item>
+        <item>http://www.blackberry.com/legal/privacy</item>
+        <item>http://www.blackberry.com/legal/bbm-tos</item>
+    </string-array>
+</resources>

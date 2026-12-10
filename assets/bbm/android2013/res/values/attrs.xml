@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="hasOverflowAction" format="boolean" />
+    <attr name="label" format="string" />
+    <attr name="count" format="string" />
+    <attr name="showCount" format="boolean" />
+    <attr name="drawableLeftTop" format="reference" />
+    <attr name="drawableLeftBottom" format="reference" />
+    <attr name="drawableRightTop" format="reference" />
+    <attr name="drawableRightBottom" format="reference" />
+    <attr name="textSize" format="dimension" />
+    <attr name="leftOption" format="string" />
+    <attr name="rightOption" format="string" />
+    <attr name="segmentLeftOption" format="string" />
+    <attr name="segmentMiddleOption" format="string" />
+    <attr name="segmentRightOption" format="string" />
+    <attr name="dateLabel" format="string" />
+    <attr name="type" format="integer">
+        <enum name="dateTime" value="0" />
+        <enum name="dateOnly" value="1" />
+        <enum name="timeOnly" value="2" />
+    </attr>
+    <attr name="hint" format="string" />
+    <attr name="cancelText" format="string" />
+    <attr name="mode">
+        <enum name="left" value="0" />
+        <enum name="right" value="1" />
+    </attr>
+    <attr name="viewAbove" format="reference" />
+    <attr name="viewBehind" format="reference" />
+    <attr name="behindOffset" format="dimension" />
+    <attr name="behindWidth" format="dimension" />
+    <attr name="behindScrollScale" format="float" />
+    <attr name="touchModeAbove">
+        <enum name="margin" value="0" />
+        <enum name="fullscreen" value="1" />
+    </attr>
+    <attr name="touchModeBehind">
+        <enum name="margin" value="0" />
+        <enum name="fullscreen" value="1" />
+    </attr>
+    <attr name="shadowDrawable" format="reference" />
+    <attr name="shadowWidth" format="dimension" />
+    <attr name="fadeEnabled" format="boolean" />
+    <attr name="fadeDegree" format="float" />
+    <attr name="selectorEnabled" format="boolean" />
+    <attr name="selectorDrawable" format="reference" />
+    <attr name="showSplat" format="boolean" />
+    <attr name="text" format="string" />
+    <attr name="icon" format="reference" />
+    <attr name="showBack" format="boolean" />
+    <attr name="backText" format="string" />
+    <attr name="showOverflow" format="boolean" />
+</resources>
