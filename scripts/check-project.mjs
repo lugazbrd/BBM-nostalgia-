@@ -162,8 +162,9 @@ if (appHtml.includes('upload.wikimedia.org/wikipedia/commons/4/46/Blackberry-Mes
 if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('./icons/bbmate.svg')) {
   fail('Local BBMate logo asset must be used by both boot and authentication screens');
 }
-if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.includes("'./skin-nostalgia.css'") || !serviceWorker.includes("const FRESH=['./','./index.html','./style.css','./ui-modes.css','./skin-nostalgia.css'")) {
-  fail('Service worker must precache and refresh ui-modes.css');
+const freshAssets = (serviceWorker.match(/const FRESH=\[([^\]]+)\]/) || [,''])[1];
+if (!freshAssets.includes("'./ui-modes.css'") || !freshAssets.includes("'./skin-nostalgia.css'")) {
+  fail('Service worker must precache and refresh ui-modes.css and skin-nostalgia.css');
 }
 
 const headers = read('_headers');
