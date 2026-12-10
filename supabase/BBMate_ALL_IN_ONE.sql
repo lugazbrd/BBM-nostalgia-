@@ -1070,5 +1070,30 @@ alter table public.group_messages
   add constraint group_messages_group_id_fkey
   foreign key (group_id) references public.chat_groups(id) on delete cascade;
 
+-- ==================== 0023_group_picture_storage_access.sql ====================
+-- Group picture uploads live under <uploader UUID>/groups/<group UUID>/<filename>.
+-- A group member can read only files referenced by a picture metadata message.
+drop policy if exists "group_picture_files_read_members" on storage.objects;
+create policy "group_picture_files_read_members"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[2] = 'groups'
+  and exists (
+    select 1
+    from public.group_messages gm
+    join public.group_members viewer
+      on viewer.group_id = gm.group_id
+     and viewer.user_id = auth.uid()
+    where gm.group_id::text = (storage.foldername(name))[3]
+      and gm.sender_id::text = (storage.foldername(name))[1]
+      and strpos(
+        gm.body,
+        '%22path%22%3A%22' || replace(name, '/', '%2F') || '%22'
+      ) > 0
+      and gm.body like 'BBMATE_PICTURE::%'
+  )
+);
+
 
 commit;
