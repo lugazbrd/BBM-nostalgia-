@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppBaseTheme" parent="@android:style/Theme.Black" />
+    <style name="AppTheme" parent="@style/AppBaseTheme">
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:actionBarStyle">@style/ActionBarStyle</item>
+        <item name="android:actionModeBackground">@color/actionmode_background</item>
+        <item name="android:actionModeCloseButtonStyle">@style/NoCloseButton</item>
+    </style>
+    <style name="ActionBarButton" parent="@android:style/TextAppearance">
+        <item name="android:textSize">@dimen/fontSizeActionBarButton</item>
+        <item name="android:textColor">@drawable/selector_header_action_text_color</item>
+    </style>
+    <style name="ActionBarTitle" parent="@android:style/TextAppearance">
+        <item name="android:textSize">@dimen/fontSizeActionBarTitle</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+    <style name="ActionBarStyle" parent="@android:style/Widget.ActionBar">
+        <item name="android:background">@drawable/actionbar_background</item>
+        <item name="android:divider">@drawable/actionbar_divider</item>
+        <item name="android:height">@dimen/avatar_size</item>
+        <item name="android:titleTextStyle">@style/ActionBarTitleTextStyle</item>
+        <item name="android:showDividers">beginning</item>
+    </style>
+    <style name="ActionBarTitleTextStyle" parent="@android:style/TextAppearance.WindowTitle">
+        <item name="android:textSize">19.0sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">#ffffffff</item>
+    </style>
+    <style name="ContactsSearchFont" parent="@android:style/TextAppearance.WindowTitle">
+        <item name="android:textSize">15.0sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">#ffffffff</item>
+    </style>
+    <style name="ContactsHeaderFont" parent="@android:style/TextAppearance.WindowTitle">
+        <item name="android:textSize">12.0sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#ffffffff</item>
+    </style>
+    <style name="ContactsCountFont" parent="@android:style/TextAppearance.WindowTitle">
+        <item name="android:textSize">10.0sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">#ffffffff</item>
+    </style>
+    <style name="BB10EditNoBox" parent="@android:style/Widget.EditText">
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textColorHint">#ff83888e</item>
+        <item name="android:background">@android:color/white</item>
+        <item name="android:paddingLeft">5.0dip</item>
+        <item name="android:paddingTop">5.0dip</item>
+        <item name="android:paddingRight">5.0dip</item>
+        <item name="android:paddingBottom">5.0dip</item>
+        <item name="android:textCursorDrawable">@drawable/cursor</item>
+    </style>
+    <style name="BB10EditBoxActivated" parent="@style/BB10EditNoBox">
+        <item name="android:background">@drawable/edit_background_box_activated</item>
+    </style>
+    <style name="BB10Edit" parent="@style/BB10EditNoBox">
+        <item name="android:background">@drawable/edit_background</item>
+    </style>
+    <style name="BB10EditMood" parent="@android:style/Widget.EditText">
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textColorHint">#ff83888e</item>
+        <item name="android:background">@drawable/edit_background</item>
+        <item name="android:paddingLeft">5.0dip</item>
+        <item name="android:paddingTop">10.0dip</item>
+        <item name="android:paddingRight">5.0dip</item>
+        <item name="android:paddingBottom">10.0dip</item>
+        <item name="android:textCursorDrawable">@drawable/cursor</item>
+    </style>
+    <style name="InviteContactSuggestionStyle" parent="@android:style/Widget.TextView">
+        <item name="android:textSize">16.0sp</item>
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:paddingTop">10.0dip</item>
+        <item name="android:paddingRight">5.0dip</item>
+        <item name="android:paddingBottom">10.0dip</item>
+        <item name="android:textIsSelectable">false</item>
+    </style>
+    <style name="InviteSuggestionStyle" parent="@style/InviteContactSuggestionStyle">
+        <item name="android:background">@drawable/invite_suggestion_background</item>
+        <item name="android:paddingLeft">5.0dip</item>
+        <item name="android:visibility">gone</item>
+    </style>
+    <style name="NoCloseButton" parent="@android:style/Widget.ActionButton.CloseMode">
+        <item name="android:textSize">@dimen/actionmode_closeButtonSize</item>
+        <item name="android:textColor">@color/actionmode_closeButtonColor</item>
+        <item name="android:background">@drawable/header_action_bar_button_background</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:src">@android:color/transparent</item>
+        <item name="android:text">@string/cancel</item>
+    </style>
+    <style name="ListItemSelectionBorder">
+        <item name="android:background">@drawable/selection_border</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:layout_width">fill_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_alignParentLeft">true</item>
+        <item name="android:layout_alignParentTop">true</item>
+        <item name="android:layout_alignParentRight">true</item>
+        <item name="android:layout_alignParentBottom">true</item>
+    </style>
+    <style name="ListItemMultiSelectionBorder" parent="@style/ListItemSelectionBorder">
+        <item name="android:background">@drawable/multi_selection_border</item>
+    </style>
+    <style name="ListItemTitleField">
+        <item name="android:textSize">@dimen/fontSizeListItemTitle</item>
+        <item name="android:textColor">@color/listItemTitle</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:layout_width">fill_parent</item>
+        <item name="android:layout_height">@dimen/contact_list_item_title_height</item>
+        <item name="android:lines">1</item>
+        <item name="android:drawablePadding">2.0dip</item>
+        <item name="android:textIsSelectable">false</item>
+    </style>
+    <style name="ListItemSubtitleField">
+        <item name="android:textSize">@dimen/fontSizeListItemSubTitle</item>
+        <item name="android:textColor">@color/listItemSubtitle</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:layout_width">fill_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:lines">1</item>
+        <item name="android:drawablePadding">2.0dip</item>
+        <item name="android:textIsSelectable">false</item>
+    </style>
+    <style name="ListItemAvatar">
+        <item name="android:layout_width">@dimen/avatar_size</item>
+        <item name="android:layout_height">@dimen/avatar_size</item>
+        <item name="android:layout_marginRight">3.0dip</item>
+    </style>
+    <style name="CascadesButton">
+        <item name="android:textSize">15.0sp</item>
+        <item name="android:textColor">@drawable/selector_cascades_button_text_color</item>
+        <item name="android:background">@drawable/selector_cascades_button_bg</item>
+        <item name="android:paddingLeft">@dimen/cascades_button_padding_left</item>
+        <item name="android:paddingRight">@dimen/cascades_button_padding_right</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/cascades_narrow_button_height</item>
+        <item name="android:minWidth">50.0dip</item>
+        <item name="android:minHeight">40.0dip</item>
+    </style>
+    <style name="CascadesButton.Narrow" parent="@style/CascadesButton">
+        <item name="android:textSize">@dimen/fontSizeMedium</item>
+        <item name="android:paddingLeft">@dimen/cascades_narrow_button_padding_left</item>
+        <item name="android:paddingTop">0.0dip</item>
+        <item name="android:paddingRight">@dimen/cascades_narrow_button_padding_right</item>
+        <item name="android:paddingBottom">0.0dip</item>
+        <item name="android:minWidth">0.0dip</item>
+        <item name="android:minHeight">0.0dip</item>
+    </style>
+    <style name="EmptyViewButton" parent="@style/CascadesButton">
+        <item name="android:paddingLeft">40.0dip</item>
+        <item name="android:paddingRight">40.0dip</item>
+        <item name="android:layout_height">@dimen/empty_view_button_height</item>
+    </style>
+    <style name="SettingsButton" parent="@style/CascadesButton">
+        <item name="android:minWidth">120.0dip</item>
+    </style>
+    <style name="SettingsDrillDown">
+        <item name="android:background">@null</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:src">@drawable/drill_down_button</item>
+    </style>
+    <style name="MessagePictureProgressBar" parent="@android:style/Widget.ProgressBar">
+        <item name="android:maxHeight">20.0dip</item>
+        <item name="android:indeterminateOnly">false</item>
+        <item name="android:progressDrawable">@drawable/progress_horizontal</item>
+        <item name="android:minHeight">20.0dip</item>
+    </style>
+    <style name="CascadesProgressBar" parent="@android:style/Widget.ProgressBar">
+        <item name="android:maxHeight">10.0dip</item>
+        <item name="android:indeterminateOnly">false</item>
+        <item name="android:progressDrawable">@drawable/cascades_progress_horizontal</item>
+        <item name="android:minHeight">10.0dip</item>
+    </style>
+    <style name="Common" />
+    <style name="Common.Label" parent="@style/Common">
+        <item name="android:textSize">@dimen/fontSizeMedium</item>
+        <item name="android:textColor">@color/lableColor</item>
+    </style>
+    <style name="Common.Label.Small" parent="@style/Common.Label">
+        <item name="android:textSize">@dimen/fontSizeSmall</item>
+    </style>
+    <style name="Common.Switch" parent="@style/Common.Label">
+        <item name="android:paddingLeft">@dimen/settings_item_padding_left</item>
+        <item name="android:paddingTop">@dimen/settings_item_padding_top</item>
+        <item name="android:paddingRight">@dimen/settings_item_padding_right</item>
+        <item name="android:paddingBottom">@dimen/settings_item_padding_bottom</item>
+    </style>
+    <style name="BottomActionBar" parent="@android:style/TextAppearance">
+        <item name="android:textSize">10.0sp</item>
+        <item name="android:textColor">@drawable/selector_footer_action_text_color</item>
+        <item name="android:shadowColor">#ff000000</item>
+        <item name="android:shadowDy">1.0</item>
+        <item name="android:shadowRadius">1.0</item>
+    </style>
+    <style name="ConversationSender" parent="@android:style/TextAppearance">
+        <item name="android:textSize">17.0sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">#ff262626</item>
+    </style>
+    <style name="ConversationDate" parent="@android:style/TextAppearance">
+        <item name="android:textSize">13.0sp</item>
+        <item name="android:textColor">#ff686868</item>
+    </style>
+    <style name="Theme.DateTimePickerView" parent="@android:style/Theme.Holo.NoActionBar">
+        <item name="android:editTextStyle">@style/Widget.EditText.Black</item>
+    </style>
+    <style name="Widget.EditText.Black" parent="@android:style/Widget.EditText">
+        <item name="android:textColor">@color/black</item>
+    </style>
+    <style name="BlackAndNormalSizeTextView" parent="@android:style/Widget.TextView">
+        <item name="android:textSize">@dimen/black_and_normal_size_text_view_text_size</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textIsSelectable">false</item>
+    </style>
+    <style name="SlideMenuTitle" parent="@android:style/TextAppearance">
+        <item name="android:textSize">22.0sp</item>
+        <item name="android:textColor">@drawable/selector_footer_action_text_color</item>
+    </style>
+    <style name="SlideMenuSubtitle" parent="@android:style/TextAppearance">
+        <item name="android:textSize">14.0sp</item>
+        <item name="android:textColor">@color/slide_menu_subtitle_text</item>
+    </style>
+    <style name="MainTabBarLabel" parent="@android:style/TextAppearance">
+        <item name="android:textSize">10.0sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+    <style name="InvitePinLabel" parent="@android:style/TextAppearance">
+        <item name="android:textSize">16.0sp</item>
+        <item name="android:textColor">@android:color/darker_gray</item>
+    </style>
+</resources>

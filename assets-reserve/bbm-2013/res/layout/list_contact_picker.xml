@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="13.0sp" android:textColor="#ff000000" android:id="@id/list_contact_picker_index" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_alignParentTop="true" android:textIsSelectable="false" />
+    <ImageView android:id="@id/list_contact_picker_border" android:layout_width="fill_parent" android:layout_height="wrap_content" android:src="@drawable/divider_blue_4_px" android:scaleType="fitXY" android:layout_below="@id/list_contact_picker_index" android:layout_alignParentLeft="true" android:contentDescription="@string/blank" />
+    <RelativeLayout android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_below="@id/list_contact_picker_border" android:layout_alignParentLeft="true">
+        <ImageView android:id="@id/list_contact_picker_avatar" android:layout_width="@dimen/avatar_size" android:layout_height="@dimen/avatar_size" android:layout_marginRight="20.0dip" android:layout_alignParentLeft="true" android:layout_alignParentTop="true" android:contentDescription="@string/blank" />
+        <TextView android:textSize="18.0sp" android:textColor="#ff000000" android:gravity="center" android:id="@id/list_contact_picker_name" android:paddingTop="15.0dip" android:layout_width="wrap_content" android:layout_height="fill_parent" android:singleLine="true" android:layout_toRightOf="@id/list_contact_picker_avatar" android:textIsSelectable="false" />
+        <com.bbm.ui.SquaredObservingImageView android:id="@id/list_contact_picker_selection_border" android:background="@drawable/selection_border" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent" android:scaleType="centerCrop" android:layout_alignBottom="@id/list_contact_picker_avatar" android:layout_alignParentTop="true" />
+    </RelativeLayout>
+    <ImageView android:layout_width="fill_parent" android:layout_height="wrap_content" android:src="@drawable/divider_one_px" android:scaleType="fitXY" android:layout_below="@id/list_contact_picker_avatar" android:layout_alignParentLeft="true" android:contentDescription="@string/blank" />
+</RelativeLayout>

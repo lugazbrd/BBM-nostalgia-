@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/list_item_default_background" android:paddingRight="@dimen/contact_list_item_padding_right" android:paddingBottom="@dimen/contact_list_item_padding_bottom" android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.bbm.ui.MpcAvatarView android:id="@id/chat_photo" app:textSize="16.0sp" style="@style/ListItemAvatar" />
+    <com.bbm.ui.ObservingImageView android:id="@id/chat_show_busy" android:visibility="invisible" android:layout_width="@dimen/chats_busy_icon_size" android:layout_height="@dimen/chats_busy_icon_size" android:layout_marginTop="@dimen/chats_show_busy_margin_top" android:src="@drawable/ic_busy_tiny" android:scaleType="centerCrop" android:layout_toRightOf="@id/chat_photo" android:layout_alignParentTop="true" android:contentDescription="@string/blank" />
+    <com.bbm.ui.InlineImageTextView android:id="@id/chat_title" android:layout_toLeftOf="@id/chat_date" android:layout_toRightOf="@id/chat_photo" android:layout_alignParentTop="true" style="@style/ListItemTitleField" />
+    <TextView android:textSize="@dimen/contact_list_date_text_size" android:textColor="@color/listItemDate" android:gravity="center_vertical" android:id="@id/chat_date" android:layout_width="wrap_content" android:layout_height="@dimen/contact_list_item_title_height" android:layout_marginLeft="@dimen/contact_list_date_margin_left" android:layout_marginTop="@dimen/contact_list_date_margin_top" android:layout_alignParentRight="true" android:textIsSelectable="false" />
+    <com.bbm.ui.InlineImageTextView android:id="@id/chat_message" android:layout_toRightOf="@id/chat_photo" android:layout_below="@id/chat_title" style="@style/ListItemSubtitleField" />
+</RelativeLayout>

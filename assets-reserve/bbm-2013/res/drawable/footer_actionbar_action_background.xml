@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item android:drawable="@drawable/actions_bar" />
+            <item>
+                <bitmap android:gravity="bottom|center" android:src="@drawable/actions_bar" />
+            </item>
+            <item>
+                <bitmap android:gravity="center|top" android:src="@drawable/actionbar_highlight" />
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape>
+                    <gradient android:startColor="#ff000000" android:endColor="#ff000000" android:angle="90.0" />
+                </shape>
+            </item>
+            <item android:drawable="@drawable/actions_bar" />
+        </layer-list>
+    </item>
+</selector>
