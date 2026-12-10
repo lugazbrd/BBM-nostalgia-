@@ -396,3 +396,20 @@ html[data-bbm-ui="android"] .bbm13-picture-comments>p{margin:0;padding:5px 1px;b
 html[data-bbm-ui="android"] .bbm13-picture-comment-compose{display:flex;gap:4px;margin-top:7px}
 html[data-bbm-ui="android"] .bbm13-picture-comment-compose input{width:0;min-width:0;flex:1;height:32px;padding:4px 7px;border:1px solid #ccc;background:#fff;font-size:12px}
 html[data-bbm-ui="android"] .bbm13-picture-comment-compose button{min-width:48px;border:1px solid #1689c5;background:#fff;color:#0875b4;font-size:12px}
+
+html[data-bbm-ui="android"] .bbm13-preview-phone[data-layout-type="dialog"] .bbm13-preview-content{position:relative;display:flex;align-items:center;justify-content:center;padding:20px 12px;background:#0007}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface{width:100%;max-width:330px;padding:14px;background:#f7f7f7;border:1px solid #aaa;box-shadow:0 8px 24px #0006}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface .bbm13-preview-avatar{display:none}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #ddd;text-align:left;font-size:18px}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface>p{margin:0 0 10px;text-align:left;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-preview-phone[data-layout-type="list-item"] .bbm13-preview-content{padding:0;background:#fff}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface .bbm13-preview-avatar{display:inline-grid;float:left;width:44px;height:44px;margin:10px;border-radius:0;background:#eee;font-size:22px}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface h3{margin:10px 10px 3px;text-align:left;font-size:16px}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface>p{margin:0 10px 10px;text-align:left;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface .bbm13-port-panel{clear:both;margin:0}
+html[data-bbm-ui="android"] .bbm13-preview-phone[data-layout-type="component"] .bbm13-preview-content{padding:12px;background:#ececec}
+html[data-bbm-ui="android"] .bbm13-native-component-surface .bbm13-preview-avatar{display:none}
+html[data-bbm-ui="android"] .bbm13-native-component-surface h3{margin:5px 0 8px;text-align:left;font-size:15px}
+html[data-bbm-ui="android"] .bbm13-native-fragment-tabs{display:grid;grid-template-columns:repeat(5,1fr);min-height:38px;background:#333}
+html[data-bbm-ui="android"] .bbm13-native-fragment-tabs span{display:grid;place-items:center;padding:4px 1px;color:#ddd;font-size:9px;border-right:1px solid #555}
+html[data-bbm-ui="android"] .bbm13-native-fragment-tabs span.active{color:#fff;border-bottom:2px solid #1689c5;background:#444}
