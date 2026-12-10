@@ -192,11 +192,35 @@ if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
 }
 
 for (const file of [
-  'index.html', 'style.css', 'ui-modes.css', 'skin-nostalgia.css', 'app.js', 'config.js',
+  'index.html', 'style.css', 'ui-modes.css', 'skin-nostalgia.css', 'skin-android-2013.css', 'app.js', 'config.js',
   'manifest.webmanifest', 'sw.js', '_headers', 'icons/bbmate.svg'
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
 }
+
+const bbm2013Required = [
+  'assets/bbm/android2013/res/drawable-mdpi-v4/actionbar_background.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/ic_tab_chats.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/ic_tab_contacts.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/ic_tab_groups.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/ic_tab_actionoverflow_centered.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/default_avatar.png',
+  'assets/bbm/android2013/res/drawable/emoticon_0x01.png',
+  'assets/bbm/android2013/res/raw/notification_bbm.wav',
+  'assets/bbm/android2013/res/raw/beep.ogg',
+  'assets-reserve/bbm-2013/res/layout/activity_main.xml',
+  'assets-reserve/bbm-2013/res/layout/view_main_tab_bar.xml'
+];
+for (const file of bbm2013Required) {
+  if (!fs.existsSync(path.join(root, file))) fail('Missing original BBM 1.0.0.72 source/port resource: ' + file);
+}
+if (!read('index.html').includes('skin-android-2013.css')) fail('2013 source-based skin must be loaded after the legacy skins');
+if (!read('skin-android-2013.css').includes('62.5px')) fail('2013 native bottom tab-bar height must remain mapped from 62.5dip');
+if (!appSource.includes('id="leftMenuBtn"') || !appSource.includes('id="rightOverflowBtn"') || !appSource.includes('BBM2013_EMOTICONS')) {
+  fail('2013 bottom navigation and original emoticon mapping must remain wired');
+}
+if (!read('.assetsignore').includes('!assets/bbm/**')) fail('Versioned BBM web assets must be included in static asset deployment');
+if (!read('.assetsignore').includes('/assets-reserve/')) fail('Reserved source APK resources must stay excluded from static deployment');
 
 const serviceWorker = read('sw.js');
 const cacheVersion = serviceWorker.match(/const C='bbmate-v(\d+)';/);
@@ -215,7 +239,7 @@ if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('.
   fail('Local BBMate logo asset must be used by both boot and authentication screens');
 }
 const freshAssets = (serviceWorker.match(/const FRESH=\[([^\]]+)\]/) || [,''])[1];
-if (!freshAssets.includes("'./ui-modes.css'") || !freshAssets.includes("'./skin-nostalgia.css'")) {
+if (!freshAssets.includes("'./ui-modes.css'") || !freshAssets.includes("'./skin-nostalgia.css'") || !freshAssets.includes("'./skin-android-2013.css'")) {
   fail('Service worker must precache and refresh ui-modes.css and skin-nostalgia.css');
 }
 
