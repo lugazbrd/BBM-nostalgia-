@@ -106,3 +106,23 @@ html[data-bbm-ui="android"] .composer #pingBtn{order:4}
 html[data-bbm-ui="android"] .composer #sendBtn{order:5}
 html[data-bbm-ui="android"] .composer-input{border-radius:3px}
 html[data-bbm-ui="android"] .chat-head{background:#1683c7}
+
+/* Layout hardening: keep the action bar, category rail and content in deterministic
+   vertical order on narrow Android browsers (including safe-area devices). */
+html[data-bbm-ui="android"] .app-shell{display:flex;flex-direction:column;height:100dvh;height:100svh;min-height:0}
+html[data-bbm-ui="android"] .topbar{order:0;flex:0 0 56px;min-height:56px;background:#1683c7;border-bottom:1px solid #0b6ca8;box-shadow:0 2px 3px #0002}
+html[data-bbm-ui="android"] .main-tabs{order:1;flex:0 0 52px;min-height:52px}
+html[data-bbm-ui="android"] .workspace{order:2;flex:1 1 auto;min-height:0}
+html[data-bbm-ui="android"] .sidebar,html[data-bbm-ui="android"] .chat-panel{min-height:0;overflow:hidden}
+html[data-bbm-ui="android"] .people-list,html[data-bbm-ui="android"] .conversation{min-height:0;overscroll-behavior:contain}
+html[data-bbm-ui="android"] .topbar .brand span:after{content:"Chats";font-size:20px;font-weight:500;letter-spacing:0}
+html[data-bbm-ui="android"] .tab .tab-icon img{filter:none;opacity:.68}
+html[data-bbm-ui="android"] .tab.active .tab-icon img{opacity:1}
+@media(max-width:360px){
+ html[data-bbm-ui="android"] .topbar{padding-inline:9px}
+ html[data-bbm-ui="android"] .person{gap:9px;padding-inline:10px}
+ html[data-bbm-ui="android"] .person .avatar,html[data-bbm-ui="android"] .person .avatar.small{width:46px;height:46px;min-width:46px;flex-basis:46px}
+ html[data-bbm-ui="android"] .composer{gap:2px;padding-inline:3px}
+ html[data-bbm-ui="android"] .composer button{min-width:32px;padding:4px}
+ html[data-bbm-ui="android"] .composer .send-btn{min-width:46px}
+}
