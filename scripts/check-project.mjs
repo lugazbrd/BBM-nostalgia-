@@ -153,6 +153,8 @@ for (const required of [
   "const visibleLinks=(data||[]).filter(x=>x.status!=='blocked');",
   "data-profile-view",
   "function showContactProfile(friend)",
+  "const profileButton=f.status==='accepted'&&(tab==='chats'||tab==='contacts')",
+  "const BBM_SOUND_SLOT={ping:'pingSound',notification:'notificationSound',message:'messageSound'}",
   "if(tab==='contacts')showContactProfile(friend)",
   "async function playBbmSound(kind){",
   "BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap",
