@@ -898,7 +898,7 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
      loader.remove();
      if(result.error)throw result.error;
      if(section==='profile'){
-      const content=back.querySelector('.bbm13-hub-content');
+      const content=back.querySelector('.bbm13-hub-content');content.querySelector('.bbm13-hub-loading')?.remove();
       const groupResult=await sb.from('chat_groups').select('id,name,owner_id').eq('id',groupId).maybeSingle();
       const membersResult=await sb.from('group_members').select('user_id,role').eq('group_id',groupId);
       if(!back.isConnected||back.dataset.section!==section)return;
