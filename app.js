@@ -1295,6 +1295,26 @@ function showBBM2013ResourceGallery(){
   const data=surfaces[kind]||surfaces.generic;
   const rows=data[2].map((x,i)=>'<div class="bbm13-port-row"><span class="bbm13-port-row-icon">'+(i===0?'●':i===1?'◉':'›')+'</span><span>'+x+'</span><span class="bbm13-port-chevron">›</span></div>').join('');
   detail.innerHTML='<div class="bbm13-preview-top"><button data-back>‹ All layouts</button><span>Native UI placeholder · backend deferred</span></div><div class="bbm13-preview-phone"><div class="bbm13-preview-status">9:41　●●●　▰</div><div class="bbm13-preview-bar"><span>‹</span><strong>'+data[1]+'</strong><span>⋮</span></div><div class="bbm13-preview-content"><div class="bbm13-preview-avatar">'+data[0]+'</div><h3>'+data[1]+'</h3><p>BBM for Android · 1.0.0.72 visual port</p><div class="bbm13-port-panel">'+rows+'</div><label class="bbm13-port-field">'+data[3]+'<input placeholder="'+data[3]+'"></label><button type="button" class="bbm13-port-primary">'+data[4]+'</button><button type="button" class="secondary bbm13-port-secondary">Cancel</button><small class="bbm13-port-note">UI placeholder — server action intentionally not connected.</small></div></div>';
+  const previewLayoutType=id.startsWith('dialog_')?'dialog':id.startsWith('list_item_')?'list-item':id.startsWith('view_')?'component':id.startsWith('fragment_')?'fragment':'activity';
+  const previewPhone=detail.querySelector('.bbm13-preview-phone');
+  if(previewPhone){
+   previewPhone.dataset.layoutType=previewLayoutType;
+   const previewContent=previewPhone.querySelector('.bbm13-preview-content');
+   if(previewLayoutType==='dialog'&&previewContent){
+    const modal=document.createElement('section');modal.className='bbm13-native-dialog-surface';
+    while(previewContent.firstChild)modal.append(previewContent.firstChild);
+    previewContent.append(modal);
+   }else if(previewLayoutType==='list-item'&&previewContent){
+    previewContent.classList.add('bbm13-native-list-item-surface');
+    const avatarNode=previewContent.querySelector('.bbm13-preview-avatar');if(avatarNode)avatarNode.textContent='♙';
+   }else if(previewLayoutType==='component'&&previewContent){
+    previewContent.classList.add('bbm13-native-component-surface');
+   }else if(previewLayoutType==='fragment'){
+    const tabs=document.createElement('div');tabs.className='bbm13-native-fragment-tabs';
+    ['Chats','Contacts','Groups','Updates','Invites'].forEach((name,index)=>{const tab=document.createElement('span');tab.textContent=name;tab.className=index===1?'active':'';tabs.append(tab)});
+    previewPhone.querySelector('.bbm13-preview-bar').after(tabs);
+   }
+  }
   const nativeAssetSets={
    chat:['chat_bubble_incoming_middle.9.png','chat_bubble_outgoing_middle.9.png','chat_input_background.9.png','send_message.png','ic_item_message_delivered.png','ic_item_message_read.png'],
    contacts:['default_avatar.png','ic_busy_grey.png','ic_busy_red.png','ic_navigationbar_contacts.png','ic_tab_add.png'],
