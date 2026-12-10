@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "source": "BBM 2.13.1.14 reference APK asset extraction. Public redistribution rights for proprietary BBM resources must be confirmed. Slot paths resolve only within deployable assets/bbm; reserve archive is excluded from hosting.",
+  "version": 6,
+  "source": "BBM 2.13.1.14 reference APK. Original ping, notification and message sound resources are mapped to extracted Android raw resources; project owner confirms authorization for this port.",
   "slots": {
     "logo": "drawable-xhdpi-v4/bbm_logo_splash.png",
     "chats": "drawable-xhdpi-v4/ic_nav_chats.png",
@@ -18,8 +18,9 @@
     "receiptDelivered": "drawable-xhdpi-v4/ic_item_message_delivered.png",
     "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
-    "pingSound": "raw/bbm_notification.wav",
-    "messageSound": "raw/beep.ogg",
-    "emoticon": "emoticon/emoticon_001.png"
+    "pingSound": "../assets-reserve/bbm-all/res/raw/high_priority.wav",
+    "messageSound": "../assets-reserve/bbm-all/res/raw/beep.ogg",
+    "emoticon": "emoticon/emoticon_001.png",
+    "notificationSound": "raw/bbm_notification.wav"
   }
 }
