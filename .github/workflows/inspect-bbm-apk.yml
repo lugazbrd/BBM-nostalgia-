@@ -1,0 +1,72 @@
+name: Inspect BBM Android 1.0.0.72
+
+on:
+  push:
+    branches: [feat/fase5-assets]
+    paths:
+      - "incoming-apk/**"
+      - ".github/workflows/inspect-bbm-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Validate APK archive
+        run: |
+          set -euo pipefail
+          APK_ZIP="incoming-apk/BBM_elqy 1.0.0.72.zip"
+          test -s "$APK_ZIP"
+          unzip -t "$APK_ZIP"
+          mkdir -p work
+          unzip -q "$APK_ZIP" -d work/package
+          test -f work/package/AndroidManifest.xml
+          test -f work/package/resources.arsc
+          echo "APK archive valid; package structure detected."
+      - name: Decode Android resources
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y apktool aapt zip
+          apktool d -f "incoming-apk/BBM_elqy 1.0.0.72.zip" -o work/decoded
+          aapt dump badging "incoming-apk/BBM_elqy 1.0.0.72.zip" > work/badging.txt
+          find work/decoded/res -type f | sort > work/resource-files.txt
+          find work/decoded/assets -type f 2>/dev/null | sort > work/asset-files.txt || true
+          find work/decoded -type f | sort > work/all-files.txt
+          {
+            echo "# BBM Android 1.0.0.72 APK inspection"
+            echo
+            echo "## Package metadata"
+            cat work/badging.txt
+            echo
+            echo "## Counts"
+            echo "- Resource files: $(wc -l < work/resource-files.txt)"
+            echo "- Asset files: $(wc -l < work/asset-files.txt)"
+            echo "- Decoded files: $(wc -l < work/all-files.txt)"
+            echo
+            echo "## Resource inventory"
+            cat work/resource-files.txt
+            echo
+            echo "## Asset inventory"
+            cat work/asset-files.txt
+          } > work/BBM_APK_INSPECTION.md
+          cp work/BBM_APK_INSPECTION.md work/decoded/
+          cp work/badging.txt work/decoded/
+          cp work/resource-files.txt work/decoded/
+          cp work/asset-files.txt work/decoded/
+          cd work && zip -qr ../BBM_1.0.0.72_decoded.zip decoded
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBM-1.0.0.72-decoded-source
+          path: |
+            BBM_1.0.0.72_decoded.zip
+            work/BBM_APK_INSPECTION.md
+            work/badging.txt
+            work/resource-files.txt
+            work/asset-files.txt
+          retention-days: 14
