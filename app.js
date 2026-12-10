@@ -611,14 +611,14 @@ async function sendPing(){if(!active){toast('Pilih kontak dulu');return}const {d
 function show2013NavigationDrawer(){
  if(document.querySelector('.bbm-2013-drawer-back'))return;
  const routes=[['chats','ic_mainmenu_chats','Chats'],['contacts','ic_mainmenu_contacts','Contacts'],['groups','ic_mainmenu_groups','Groups'],['feeds','ic_mainmenu_updates','Updates'],['invites','ic_mainmenu_invite','Invites']];
- const rows=routes.map(([tab,icon,label])=>'<button type="button" class="bbm-2013-drawer-item" data-nav-tab="'+tab+'"><img src="./assets/bbm/android2013/res/drawable-mdpi-v4/'+icon+'.png" alt=""><span>'+label+'</span></button>').join('');
+ const rows=routes.map(([tab,icon,label])=>'<button type="button" class="bbm-2013-drawer-item" data-nav-tab="'+tab+'"><img src="./assets/bbm/android2013/res/drawable-mdpi-v4/'+icon+'.png" alt=""><span>'+label+'</span></button>').join('')+'<button type="button" class="bbm-2013-drawer-item" data-nav-help><img src="./assets/bbm/android2013/res/drawable-mdpi-v4/ic_navigationbar_help.png" alt=""><span>Help</span></button><button type="button" class="bbm-2013-drawer-item" data-nav-settings><img src="./assets/bbm/android2013/res/drawable-mdpi-v4/ic_navigationbar_settings.png" alt=""><span>Settings</span></button>';
  const back=document.createElement('div');back.className='bbm-2013-drawer-back';
  const name=profile?.display_name||me?.email||'BBM User';
- back.innerHTML='<aside class="bbm-2013-drawer" role="dialog" aria-label="BBM navigation"><div class="bbm-2013-drawer-head"><div class="avatar">'+avatar(name,profile?.avatar_signed_url||'')+'</div><div><strong>'+esc(name)+'</strong><small>BBM</small></div></div><div class="bbm-2013-drawer-list">'+rows+'</div><div class="bbm-2013-drawer-foot"><button type="button" class="bbm-2013-drawer-item" data-nav-settings><img src="./assets/bbm/android2013/res/drawable-mdpi-v4/ic_mainmenu_settings.png" alt=""><span>Settings</span></button></div></aside>';
+ back.innerHTML='<aside class="bbm-2013-drawer" role="dialog" aria-label="BBM navigation"><div class="bbm-2013-drawer-head"><div class="avatar">'+avatar(name,profile?.avatar_signed_url||'')+'</div><div><strong>'+esc(name)+'</strong><small>BBM</small></div></div><div class="bbm-2013-drawer-list">'+rows+'</div></aside>';
  const close=()=>back.remove();
  back.addEventListener('click',e=>{if(e.target===back)close()});
  back.querySelectorAll('[data-nav-tab]').forEach(button=>button.addEventListener('click',()=>{const route=button.dataset.navTab;close();switchTab(route)}));
- back.querySelector('[data-nav-settings]').addEventListener('click',()=>{close();showMenu()});
+ back.querySelector('[data-nav-settings]').addEventListener('click',()=>{close();showMenu()});back.querySelector('[data-nav-help]').addEventListener('click',()=>{close();window.open('https://docs.blackberry.com/bbm/android/en-us','_blank','noopener')});
  document.body.append(back);
 }
 function show2013OverflowMenu(){
