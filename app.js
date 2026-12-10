@@ -493,7 +493,10 @@ function drawGroup(m){const c=$('conversation');if(!c)return;if(m.id&&c.querySel
    const bubble=document.createElement('div');bubble.className='bubble '+(m.sender_id===me.id?'mine':'');if(m.id)bubble.dataset.messageId=m.id;
    if(m.sender_id!==me.id){const sender=document.createElement('small');sender.className='group-sender';sender.textContent=groupNames[m.sender_id]||'Anggota';bubble.append(sender)}
    const caption=document.createElement('div');caption.className='group-picture-caption';caption.textContent=data.name||'Group picture';bubble.append(caption);
-   const image=document.createElement('img');image.className='group-picture-message';image.alt=data.name||'Group picture';image.loading='lazy';image.src='./assets/bbm/android2013/res/drawable-mdpi-v4/ic_nopic.png';bubble.append(image);
+   const image=document.createElement('img');image.className='group-picture-message';image.alt=data.name||'Group picture';image.loading='lazy';image.src='./assets/bbm/android2013/res/drawable-mdpi-v4/ic_nopic.png';image.tabIndex=0;image.setAttribute('role','button');image.setAttribute('aria-label','Open group picture');
+   const openPicture=()=>{if(!image.src||image.src.endsWith('ic_nopic.png'))return;const viewer=document.createElement('div');viewer.className='bbm13-picture-viewer';viewer.innerHTML='<button type="button" aria-label="Close" class="bbm13-picture-viewer-close">×</button><img alt=""><div class="bbm13-picture-viewer-caption"></div>';viewer.querySelector('img').src=image.src;viewer.querySelector('img').alt=data.name||'Group picture';viewer.querySelector('.bbm13-picture-viewer-caption').textContent=data.name||'Group picture';viewer.querySelector('button').onclick=()=>viewer.remove();viewer.onclick=event=>{if(event.target===viewer)viewer.remove()};document.body.append(viewer)};
+   image.onclick=openPicture;image.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openPicture()}};
+   bubble.append(image);
    c.append(bubble);c.scrollTop=c.scrollHeight;
    sb.storage.from('chat-attachments').createSignedUrl(data.path,3600).then(({data:signed,error})=>{if(signed?.signedUrl&&image.isConnected)image.src=signed.signedUrl;else if(error&&image.isConnected)image.alt='Picture unavailable'});
    return;
