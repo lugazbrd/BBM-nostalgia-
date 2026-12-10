@@ -19,7 +19,7 @@
     "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
     "pingSound": "../assets-reserve/bbm-all/res/raw/high_priority.wav",
-    "messageSound": "../assets-reserve/bbm-all/res/raw/beep.ogg",
+    "messageSound": "raw/beep.ogg",
     "emoticon": "emoticon/emoticon_001.png",
     "notificationSound": "raw/bbm_notification.wav"
   }
