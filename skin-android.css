@@ -126,3 +126,37 @@ html[data-bbm-ui="android"] .tab.active .tab-icon img{opacity:1}
  html[data-bbm-ui="android"] .composer button{min-width:32px;padding:4px}
  html[data-bbm-ui="android"] .composer .send-btn{min-width:46px}
 }
+
+/* Port pass: Android BBM 2.13-era chat-list chrome and navigation interactions. */
+html[data-bbm-ui="android"] .app-shell{position:relative;isolation:isolate;background:#fff}
+html[data-bbm-ui="android"] .topbar{height:56px;flex-basis:56px;background:#1683c7;color:#fff;padding-inline:16px;box-shadow:0 2px 4px #0002}
+html[data-bbm-ui="android"] .topbar .brand{font-size:20px;font-weight:500;text-shadow:none}
+html[data-bbm-ui="android"] .topbar .brand span:after{content:none}
+html[data-bbm-ui="android"] .topbar .brand span{font-size:20px;line-height:normal}
+html[data-bbm-ui="android"] .topbar .icon-btn{color:#fff;font-size:23px}
+html[data-bbm-ui="android"] .main-tabs{height:56px;flex-basis:56px;min-height:56px;background:#fff;border-bottom:1px solid #e2e5e7}
+html[data-bbm-ui="android"] .tab{height:56px;background:#fff;color:#818b91;border-right:0;font-size:0}
+html[data-bbm-ui="android"] .tab .tab-icon{height:52px;display:grid;place-items:center}
+html[data-bbm-ui="android"] .tab .tab-icon img{width:24px;height:24px;filter:none;opacity:.62}
+html[data-bbm-ui="android"] .tab.active{background:#fff;color:#1683c7}
+html[data-bbm-ui="android"] .tab.active .tab-icon img{opacity:1}
+html[data-bbm-ui="android"] .tab.active:after{height:3px;background:#1683c7}
+html[data-bbm-ui="android"] .self-card{display:none}
+html[data-bbm-ui="android"] .main-tabs:has(.tab[data-tab="contacts"].active)~.workspace .self-card,
+html[data-bbm-ui="android"] .main-tabs:has(.tab[data-tab="invites"].active)~.workspace .self-card{display:flex}
+html[data-bbm-ui="android"] .searchbox{padding:9px 12px;background:#f5f6f7;border-bottom:1px solid #e4e7e9}
+html[data-bbm-ui="android"] .searchbox input{border:1px solid #d9dfe2;border-radius:3px;background:#fff;min-height:40px}
+html[data-bbm-ui="android"] .list-heading{padding:8px 16px;background:#f3f5f6;color:#899399;font-size:10px;letter-spacing:.5px}
+html[data-bbm-ui="android"] .person{min-height:72px;padding:9px 16px;background:#fff;border-bottom:1px solid #edf0f2}
+html[data-bbm-ui="android"] .person .avatar,html[data-bbm-ui="android"] .person .avatar.small{width:52px;height:52px;min-width:52px;flex-basis:52px;border-radius:50%;border:0;background:#e8edf0}
+html[data-bbm-ui="android"] .person-copy strong{font-size:15px;font-weight:500;color:#30383d}
+html[data-bbm-ui="android"] .person-copy small{font-size:12px;color:#7d878c}
+html[data-bbm-ui="android"] .person-time{font-size:11px;color:#8b959a}
+html[data-bbm-ui="android"] .android-fab{position:absolute;z-index:8;right:18px;bottom:22px;width:56px;height:56px;border:0;border-radius:50%;display:grid;place-items:center;background:#1683c7;color:white;font:300 32px/1 Roboto,Arial,sans-serif;box-shadow:0 3px 8px #0003;cursor:pointer}
+html[data-bbm-ui="android"] .android-fab:active{transform:scale(.96);box-shadow:0 1px 3px #0003}
+html[data-bbm-ui="android"] .workspace.chat-open~.android-fab{display:none}
+html[data-bbm-ui="android"] .chat-head{background:#1683c7}
+html[data-bbm-ui="android"] .composer{padding:7px 8px;background:#f6f7f8}
+html[data-bbm-ui="android"] .composer-input{border-radius:4px}
+html[data-bbm-ui="android"] .composer .send-btn{border-radius:3px}
+@media(max-width:360px){html[data-bbm-ui="android"] .android-fab{right:14px;bottom:18px;width:52px;height:52px}}
