@@ -1280,6 +1280,38 @@ function showBBM2013ResourceGallery(){
   const data=surfaces[kind]||surfaces.generic;
   const rows=data[2].map((x,i)=>'<div class="bbm13-port-row"><span class="bbm13-port-row-icon">'+(i===0?'●':i===1?'◉':'›')+'</span><span>'+x+'</span><span class="bbm13-port-chevron">›</span></div>').join('');
   detail.innerHTML='<div class="bbm13-preview-top"><button data-back>‹ All layouts</button><span>Native UI placeholder · backend deferred</span></div><div class="bbm13-preview-phone"><div class="bbm13-preview-status">9:41　●●●　▰</div><div class="bbm13-preview-bar"><span>‹</span><strong>'+data[1]+'</strong><span>⋮</span></div><div class="bbm13-preview-content"><div class="bbm13-preview-avatar">'+data[0]+'</div><h3>'+data[1]+'</h3><p>BBM for Android · 1.0.0.72 visual port</p><div class="bbm13-port-panel">'+rows+'</div><label class="bbm13-port-field">'+data[3]+'<input placeholder="'+data[3]+'"></label><button type="button" class="bbm13-port-primary">'+data[4]+'</button><button type="button" class="secondary bbm13-port-secondary">Cancel</button><small class="bbm13-port-note">UI placeholder — server action intentionally not connected.</small></div></div>';
+  const nativeAssetSets={
+   chat:['chat_bubble_incoming_middle.9.png','chat_bubble_outgoing_middle.9.png','chat_input_background.9.png','chat_send_button.png','ic_item_message_delivered.png','ic_item_message_read.png'],
+   contacts:['default_avatar.png','ic_busy_grey.png','ic_busy_red.png','ic_navigationbar_contacts.png','ic_tab_add.png'],
+   group:['grouplobby_chat_tile_defaultpic.png','grouplobby_pictures_tile_background.png','grouplobby_events_tile_bkgd.png','grouplobby_list_tile_bkgd.png','ic_groups_settings.png'],
+   events:['no_events.png','ic_groups_add_event.png','cal_160x160.png','ic_tab_view_comments.png'],
+   lists:['no_lists.png','ic_groups_add_list.png','mark_complete.png','mark_incomplete.png','list_folder_comment.png'],
+   pictures:['no_events.png','ic_groups_add_picture.png','ic_nopic.png','share_picture.png','ic_group_picture_favorite.png'],
+   emoticons:['emoticon_button.png','emoticon_picker_background.9.png','emoticon_page_selected.png','emoticon_page_unselected.png','emoticon_divider.9.png'],
+   ping:['ic_overflow_ping.png','ic_item_message_ping.png','ic_notification.png'],
+   voice:['voicenote_record.png','voicenote_stop.png','voicenote_play.png','voicenote_send.png','voicenote_cancel.png'],
+   attach:['chat_attachment_button.png','ic_attach_picture.png','ic_attach_voicenote.png','ic_attach_location.png','ic_attach_file.png','ic_attach_contacts.png'],
+   invite:['invite_by_pin.png','invite_by_barcode.png','invite_by_email.png','invite_by_sms.png','ic_tab_accept.png','ic_tab_ignore.png'],
+   barcode:['qrcode.png','invite_by_barcode.png','ic_tab_scan_to_invite.png'],
+   setup:['setup_icon.png','setup_button.9.png','setup_complete.png','setup_error.png'],
+   profile:['default_avatar.png','own_profile_status_current_background_normal.9.png','ic_navigationbar_profile.png','ic_set_as_bbm_picture.png'],
+   settings:['ic_navigationbar_settings.png','ic_groups_settings.png','checkbox_checked.png','checkbox_unchecked.png','radio_button_on.png'],
+   admin:['admin_key.png','ic_group_badge.png','ic_groups_invite_to_group.png','ic_tab_accept.png'],
+   camera:['ic_camera.png','ic_attach_picture.png','ic_addpic.png','pic_160x160.png'],
+   transfer:['generic_160x160.png','doc_160x160.png','pdf_160x160.png','xls_160x160.png','ppt_160x160.png'],
+   imageViewer:['ic_navigationbar_save_image.png','ic_navigationbar_share_image.png','ic_navigationbar_view_comments.png','ic_group_picture_favorite.png'],
+   status:['ic_busy_grey.png','ic_busy_red.png','high_priority.png','low_priority.png'],
+   updates:['no_updates_image.png','ic_tab_updates.png','ic_hide_updates.png'],
+   groupMembers:['ic_groups_invite_to_group_big.png','default_avatar.png','ic_group_badge.png']
+  };
+  const sourceAssets=nativeAssetSets[kind]||[];
+  if(sourceAssets.length){
+   const strip=document.createElement('section');strip.className='bbm13-native-resource-strip';
+   const heading=document.createElement('strong');heading.textContent='ORIGINAL BBM RESOURCES';strip.append(heading);
+   const grid=document.createElement('div');grid.className='bbm13-native-resource-grid';
+   sourceAssets.forEach(file=>{const figure=document.createElement('figure');const image=document.createElement('img');image.src='./assets/bbm/android2013/res/drawable-mdpi-v4/'+file;image.alt=file;image.loading='lazy';image.onerror=()=>figure.remove();const caption=document.createElement('figcaption');caption.textContent=file.replace(/\.9\.png$|\.png$/,'').replace(/_/g,' ');figure.append(image,caption);grid.append(figure)});
+   strip.append(grid);detail.querySelector('.bbm13-preview-content').append(strip);
+  }
   if(kind==='emoticons'&&Array.isArray(EMOTICONS)){
    const grid=document.createElement('div');grid.className='bbm13-native-emoticon-grid';
    EMOTICONS.slice(0,24).forEach(([key,label])=>{const button=document.createElement('button');button.type='button';button.title=label;button.setAttribute('aria-label',label);button.innerHTML=emoticonHTMLImage(key,30);button.onclick=()=>toast(label+' · emoticon dipilih');grid.append(button)});
