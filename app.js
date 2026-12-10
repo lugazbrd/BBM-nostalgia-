@@ -927,13 +927,15 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
       const byId={};(people.data||[]).forEach(person=>byId[person.id]=person);
       loader?.remove();content.querySelector('.bbm13-hub-empty')?.remove();
       const heading=document.createElement('h4');heading.textContent='GROUP MEMBERS · '+ids.length;content.append(heading);
-      for(const member of membersResult.data||[]){
+      const memberRows=await Promise.all((membersResult.data||[]).map(async member=>{
        const person=byId[member.user_id]||{},name=member.user_id===me.id?'You':person.display_name||'BBMate member';
        const row=document.createElement('div');row.className='bbm13-hub-member-row';
        const image=person.avatar_url?await sb.storage.from('profile-avatars').createSignedUrl(person.avatar_url,1800):{data:null};
        const photo=document.createElement('div');photo.className='bbm13-hub-member-avatar';photo.innerHTML=avatar(name,image.data?.signedUrl||'');
-       const copy=document.createElement('div');copy.className='bbm13-hub-member-copy';const title=document.createElement('strong');title.textContent=name;const role=document.createElement('small');role.textContent=member.role==='owner'?'Owner':member.role==='admin'?'Administrator':'Member';copy.append(title,role);row.append(photo,copy);content.append(row);
-      }
+       const copy=document.createElement('div');copy.className='bbm13-hub-member-copy';const title=document.createElement('strong');title.textContent=name;const role=document.createElement('small');role.textContent=member.role==='owner'?'Owner':member.role==='admin'?'Administrator':'Member';copy.append(title,role);row.append(photo,copy);return row;
+      }));
+      if(!back.isConnected||back.dataset.section!==section)return;
+      content.append(...memberRows);
       if(!ids.length){const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent='No members found.';content.append(empty)}
       return;
      }
