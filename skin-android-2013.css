@@ -120,3 +120,11 @@ html[data-bbm-ui="android"] .topbar #menuBtn{display:none}
 html[data-bbm-ui="android"] .bbm-2013-drawer-head{width:100%;border:0;border-radius:0;color:#fff;text-align:left;cursor:pointer}
 html[data-bbm-ui="android"] .bbm-2013-drawer-head:active{background:#404040}
 html[data-bbm-ui="android"] .bbm-2013-drawer-chevron{margin-left:auto;color:#aaa;font-size:25px}
+
+
+/* BBM 2013 blocked-contact management */
+html[data-bbm-ui="android"] .blocked-contact-list{display:flex;flex-direction:column;gap:0;max-height:min(58vh,520px);overflow:auto}
+html[data-bbm-ui="android"] .blocked-contact-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:7px 0;border-bottom:1px solid #ddd}
+html[data-bbm-ui="android"] .blocked-contact-row .avatar{flex:0 0 40px;width:40px;height:40px}
+html[data-bbm-ui="android"] .blocked-contact-row strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-bbm-ui="android"] .blocked-contact-row button{flex:0 0 auto;border:1px solid #999;border-radius:2px;background:#eee;color:#222;padding:7px 9px;font-size:12px}
