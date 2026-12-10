@@ -26,6 +26,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - BBM PIN QR sharing and camera scanning where the browser supports BarcodeDetector
 - Group member roster and multi-person group-chat creation
 - Location sharing in private and group chats via browser geolocation
+- Group event cards with attendance responses and shared checklists using existing group_messages
 - Search within the currently loaded chat history
 - Per-message copy and reply actions; forward text messages to another account by email
 - Responsive classic-inspired layout for phones and desktop
