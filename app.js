@@ -45,9 +45,9 @@ function playTones(list){
  if(!soundEnabled()||!fxCtx)return;
  try{const t=fxCtx.currentTime;list.forEach(([delay,freq,len,type,vol])=>{const o=fxCtx.createOscillator(),g=fxCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0.0001,t+delay);g.gain.exponentialRampToValueAtTime(vol,t+delay+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+delay+len);o.connect(g);g.connect(fxCtx.destination);o.start(t+delay);o.stop(t+delay+len+0.02)})}catch(e){}
 }
-function playAssetSound(slot){const src=bbmAsset(slot);if(!src)return false;try{const audio=new Audio(src);audio.volume=.75;const result=audio.play();if(result?.catch)result.catch(()=>{});return true}catch{return false}}
-function playPingSound(){if(!playAssetSound('pingSound'))playTones([[0,880,.15,'square',.2],[0,1320,.15,'triangle',.12],[.18,880,.15,'square',.2],[.18,1320,.15,'triangle',.12],[.36,1175,.2,'square',.22],[.36,1760,.2,'triangle',.12]])}
-function playMessageSound(){if(!playAssetSound('pingSound'))playTones([[0,988,.09,'triangle',.18],[.1,1319,.12,'triangle',.18]])}
+function playAssetSound(slot,fallbackTones){const src=bbmAsset(slot);if(!src){if(fallbackTones)playTones(fallbackTones);return false}try{const audio=new Audio(src);audio.volume=.75;const result=audio.play();if(result?.catch)result.catch(()=>{if(fallbackTones)playTones(fallbackTones)});return true}catch(error){if(fallbackTones)playTones(fallbackTones);return false}}
+function playPingSound(){playAssetSound('pingSound',[[0,880,.15,'square',.2],[0,1320,.15,'triangle',.12],[.18,880,.15,'square',.2],[.18,1320,.15,'triangle',.12],[.36,1175,.2,'square',.22],[.36,1760,.2,'triangle',.12]])}
+function playMessageSound(){playAssetSound('pingSound',[[0,988,.09,'triangle',.18],[.1,1319,.12,'triangle',.18]])}
 function shakeScreen(){const el=document.querySelector('.app-shell')||document.body;el.classList.remove('ping-shake');void el.offsetWidth;el.classList.add('ping-shake');setTimeout(()=>el.classList.remove('ping-shake'),700)}
 function doPingEffects(){playPingSound();shakeScreen();try{if(navigator.vibrate)navigator.vibrate([200,80,200,80,300])}catch(e){}}
 
