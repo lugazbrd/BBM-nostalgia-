@@ -989,6 +989,14 @@ function showBBM2013ResourceGallery(){
   const title=label(key);
   const kind=(()=>{
   const rules=[
+   [/activity_legal|^legal/,'legal'],
+   [/fragment_contacts|view_main_tab_bar|view_self_header|view_appwidget/,'contacts'],
+   [/^capture$/,'camera'],
+   [/dialog_info_and_checkboxes|dialog_info_and_input/,'settings'],
+   [/view_segmented_control|view_three_segment_control|view_back_button|view_custom_action_mode/,'chatSettings'],
+   [/view_list_header/,'lists'],
+   [/divider_common|view_custom_toast|^help$/,'generic'],
+
    [/admin_(add|edit|password)|select_new_admin/,'admin'],
    [/group_picture_comments|picture_comments|lists_comment|comments/,'comments'],
    [/edit_list_item|list_item_editor/,'listItem'],
