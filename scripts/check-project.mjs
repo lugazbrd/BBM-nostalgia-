@@ -140,7 +140,7 @@ if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
 }
 
 for (const file of [
-  'index.html', 'style.css', 'ui-modes.css', 'app.js', 'config.js',
+  'index.html', 'style.css', 'ui-modes.css', 'skin-nostalgia.css', 'app.js', 'config.js',
   'manifest.webmanifest', 'sw.js', '_headers', 'icons/bbmate.svg'
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
@@ -162,7 +162,7 @@ if (appHtml.includes('upload.wikimedia.org/wikipedia/commons/4/46/Blackberry-Mes
 if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('./icons/bbmate.svg')) {
   fail('Local BBMate logo asset must be used by both boot and authentication screens');
 }
-if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.includes("const FRESH=['./','./index.html','./style.css','./ui-modes.css'")) {
+if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.includes("'./skin-nostalgia.css'") || !serviceWorker.includes("const FRESH=['./','./index.html','./style.css','./ui-modes.css','./skin-nostalgia.css'")) {
   fail('Service worker must precache and refresh ui-modes.css');
 }
 
