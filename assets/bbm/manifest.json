@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "source_archive": "BBM 2.13.1.14(cara.my.id).zip.apk",
   "slots": {
     "logo": "drawable-xhdpi-v4/bbm_logo_splash.png",
@@ -215,6 +215,11 @@
     "emoticon_197": "emoticon/emoticon_197.png",
     "emoticon_198": "emoticon/emoticon_198.png",
     "emoticon_199": "emoticon/emoticon_199.png",
-    "emoticon_200": "emoticon/emoticon_200.png"
+    "emoticon_200": "emoticon/emoticon_200.png",
+    "receiptSent": "ui/receipt_sent.png",
+    "receiptDelivered": "ui/receipt_delivered.png",
+    "receiptRead": "ui/receipt_read.png",
+    "availability": "ui/availability.png",
+    "pingMessage": "ui/ping_message.png"
   }
 }
