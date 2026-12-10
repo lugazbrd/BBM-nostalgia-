@@ -239,3 +239,5 @@ html[data-bbm-ui="original"] .bubble.mine{border-radius:3px}
 .profile-actions{display:grid;gap:9px}
 .profile-actions .danger{background:#b53b43}
 .profile-open-avatar{cursor:pointer}
+
+html[data-bbm-ui="android"] .tab{text-transform:uppercase;letter-spacing:.35px}html[data-bbm-ui="android"] .tab.active{border-bottom:3px solid var(--skin-accent);box-shadow:none}
