@@ -57,12 +57,10 @@ const BBM_ORIGINAL_PING_AUDIO='data:audio/ogg;base64,T2dnUwACAAAAAAAAAADfNEMtAAA
 let bbmOriginalPingPlayer=null;
 function playPingSound(){
  if(!soundEnabled())return;
- try{
-  if(!bbmOriginalPingPlayer){bbmOriginalPingPlayer=new Audio(BBM_ORIGINAL_PING_AUDIO);bbmOriginalPingPlayer.preload='auto';bbmOriginalPingPlayer.volume=.85}
-  bbmOriginalPingPlayer.currentTime=0;
-  const playing=bbmOriginalPingPlayer.play();
-  if(playing?.catch)playing.catch(()=>playTones([[0,880,.15,'square',.2],[0,1320,.15,'triangle',.12],[.18,880,.15,'square',.2],[.18,1320,.15,'triangle',.12],[.36,1175,.2,'square',.22],[.36,1760,.2,'triangle',.12]]));
- }catch(error){playTones([[0,880,.15,'square',.2],[0,1320,.15,'triangle',.12],[.18,880,.15,'square',.2],[.18,1320,.15,'triangle',.12],[.36,1175,.2,'square',.22],[.36,1760,.2,'triangle',.12]])}
+ const fallback=()=>{try{if(!bbmOriginalPingPlayer){bbmOriginalPingPlayer=new Audio(BBM_ORIGINAL_PING_AUDIO);bbmOriginalPingPlayer.preload='auto';bbmOriginalPingPlayer.volume=.85}bbmOriginalPingPlayer.currentTime=0;const p=bbmOriginalPingPlayer.play();if(p?.catch)p.catch(()=>playTones([[0,880,.15,'square',.2],[0,1320,.15,'triangle',.12],[.18,880,.15,'square',.2],[.18,1320,.15,'triangle',.12],[.36,1175,.2,'square',.22],[.36,1760,.2,'triangle',.12]]))}catch(e){playTones([[0,880,.15,'square',.2],[0,1320,.15,'triangle',.12],[.18,880,.15,'square',.2],[.18,1320,.15,'triangle',.12],[.36,1175,.2,'square',.22],[.36,1760,.2,'triangle',.12]])}};
+ const src=bbmAsset('pingSound');
+ if(!src){fallback();return}
+ try{const audio=new Audio(src);audio.preload='auto';audio.volume=.85;const p=audio.play();if(p?.catch)p.catch(fallback)}catch(e){fallback()}
 }
 function playMessageSound(){playAssetSound('messageSound',[[0,988,.09,'triangle',.18],[.1,1319,.12,'triangle',.18]])}
 function shakeScreen(){const el=document.querySelector('.app-shell')||document.body;el.classList.remove('ping-shake');void el.offsetWidth;el.classList.add('ping-shake');setTimeout(()=>el.classList.remove('ping-shake'),700)}
