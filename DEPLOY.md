@@ -1,55 +1,54 @@
-# Deploy BBMate (Cloudflare Pages)
+# Deploy BBMate — Cloudflare Workers Static Assets
 
-BBMate is a static site: no build command and no server-side runtime are required. Keep the GitHub repository **private**; Cloudflare Pages can connect to a private GitHub repository after you authorize the Cloudflare GitHub app.
+## Hosting yang sedang dipakai
 
-## Cloudflare Pages settings
+BBMate saat ini berjalan sebagai **Cloudflare Worker `bbmate` dengan Workers Static Assets**, bukan Cloudflare Pages. URL uji yang aktif:
 
-1. In Cloudflare Dashboard, open **Workers & Pages → Create → Pages → Connect to Git**.
-2. Select the private repository `lugazbrd/bbm-rewind` and branch `main`.
-3. Set **Framework preset** to **None**.
-4. Leave **Build command** empty.
-5. Set **Build output directory** to `.` (repository root, where `index.html` is located).
-6. Deploy. Cloudflare Pages will serve `index.html` over HTTPS and apply the root `_headers` security rules.
+- https://bbmate.lugas-firdaus01.workers.dev/
 
-Do not make the GitHub repository public just to deploy it. Do not add a Supabase `service_role` key anywhere in this frontend.
+Konfigurasi Worker yang terakhir diperiksa: static assets dilayani langsung (`serve_directly`), base path `/`, tanpa service binding. Repository GitHub tetap private. Jangan membuat project Pages baru untuk menggantikan Worker yang sudah aktif.
 
-## Supabase Auth URL configuration
+## Cara menerbitkan pembaruan
 
-After Cloudflare gives you the production `*.pages.dev` URL:
+1. Gunakan lingkungan deployment Cloudflare yang sudah memiliki akses ke akun dan Worker `bbmate`.
+2. Deploy isi repository dari root sebagai **Workers Static Assets**. Jangan menjalankan build command; `index.html` berada di root.
+3. Pastikan aturan `.assetsignore` ikut dipakai. Jangan menghapus aturan yang mengecualikan file arsip, SQL, skrip internal, dan file lokal. Dua file suara asli yang direferensikan manifest memang di-allowlist secara eksplisit.
+4. Jangan mengubah binding atau database hanya untuk menerbitkan file statis. Worker saat ini tidak memerlukan service binding.
+5. Setelah deploy, pastikan deployment baru melayani 100% traffic sebelum menyebutnya live.
 
-1. Open Supabase Dashboard → Authentication → URL Configuration.
-2. Set **Site URL** to the exact production URL, for example `https://your-project.pages.dev`.
-3. Add the production URL and any intended custom domain to **Redirect URLs**. If you use Cloudflare preview deployments, add only the preview pattern you actually need.
-4. Save. Test signup confirmation and password login using the production domain.
+## Pemeriksaan setelah deploy
 
-## Current project configuration
+Buka URL Worker dan periksa:
 
-- `config.js` already contains this project's Supabase URL and public publishable key.
-- The publishable key is intended for browser use; never substitute a secret or `service_role` key.
-- The database is reported by the owner to be at migrations 0001–0016. Do not rerun SQL during deployment.
-- Static checks do not prove live authentication, RLS, realtime, storage, or two-account behavior. Run those tests before inviting other users.
+- `/` — halaman utama tampil.
+- `/assets/bbm/manifest.json` — manifest aset termuat dan versi yang diharapkan muncul.
+- `/assets-reserve/bbm-all/res/raw/high_priority.wav` — aset suara PING tersedia.
+- `/assets-reserve/bbm-all/res/raw/beep.ogg` — aset suara notifikasi/pesan tersedia.
+- `/app.js`, `/style.css`, dan `/sw.js` — file aplikasi termuat tanpa 404.
 
-## Before public launch
+Lalu jalankan checklist dua akun di `TESTING.md`. Pemeriksaan GitHub Actions hanya membuktikan pemeriksaan statis; itu bukan pengganti tes audio, realtime, storage, dan UI pada HP.
 
-- Confirm the production URL and Supabase Auth redirects.
-- Test account creation, confirmation email, login, logout, contact request/acceptance, private chat, status visibility, groups, reactions, and private attachments with two accounts.
-- Review Supabase email deliverability, rate limits, backups, abuse controls, and project billing/quotas.
-- Keep the project marked as beta until the runtime and security checks pass.
+## Supabase Auth
 
+Di Supabase Dashboard → Authentication → URL Configuration:
 
-## Fase uji vs rilis publik
+- Site URL: `https://bbmate.lugas-firdaus01.workers.dev`
+- Redirect URLs: tambahkan URL Worker tersebut dan URL callback yang benar-benar digunakan aplikasi.
 
-**Fase uji:** situs boleh memakai aset asli untuk pengujian pribadi sesuai pernyataan izin pemilik. Disarankan membatasi akses (misalnya Cloudflare Access) dan jangan membuka deploy secara publik sebelum checklist berikut lulus.
+`config.js` berisi Supabase URL dan publishable key untuk browser. Jangan pernah memasukkan `service_role` atau secret key ke frontend.
 
-**Checklist rilis publik — centang satu per satu:**
+## Database aktif
 
-- [ ] Aset yang tidak diizinkan sudah diganti atau dihapus; jalankan `node scripts/check-public-assets.mjs --public`.
-- [ ] Salinan bukti izin tanpa data pribadi tersimpan di `docs/permission/`.
-- [ ] Tulisan “Independen, tidak berafiliasi dengan BlackBerry” tampil di aplikasi.
-- [ ] Fase 3 keamanan selesai dan hasilnya diverifikasi.
-- [ ] Leaked password protection aktif pada Supabase Auth.
-- [ ] CAPTCHA aktif pada Supabase Auth.
-- [ ] SMTP milik sendiri sudah dipasang dan diuji.
-- [ ] Tes dengan 3 akun berbeda lulus, termasuk kontrol akses antar-akun.
+Database live telah diverifikasi memiliki kolom `profiles.avatar_url`, `profiles.status_text`, `messages.delivered_at`, RPC delivery/read receipt, dan foreign key `group_members.group_id` serta `group_messages.group_id` ke `chat_groups(id)`. Migrasi 0021 dan 0022 sudah diterapkan. **Jangan jalankan `BBMate_ALL_IN_ONE.sql`, `NEXT_0021.sql`, atau `NEXT_0022.sql` lagi pada database aktif.** Untuk perubahan selanjutnya, periksa migration history dan skema aktual terlebih dahulu.
 
-Jangan menyatakan siap rilis publik sebelum semua item terpenuhi.
+## Uji pribadi vs rilis publik
+
+Untuk penggunaan nostalgia pribadi, uji dengan akun yang dikenal dan jangan masukkan data sensitif. Sebelum membuka akses publik:
+
+- Jalankan `node scripts/check-public-assets.mjs --public`.
+- Lengkapi izin untuk setiap aset yang dipublikasikan; izin pemilik proyek untuk memakai file yang diunggah tidak otomatis menjadi bukti hak publikasi atas semua aset pihak ketiga.
+- Pastikan disclaimer independen tampil.
+- Audit Supabase Auth, CAPTCHA, rate limit, RLS, backup, dan penyalahgunaan.
+- Luluskan tes dengan sedikitnya tiga akun berbeda.
+
+Jangan menyatakan siap rilis publik sebelum semua pemeriksaan tersebut lulus.
