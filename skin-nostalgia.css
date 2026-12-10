@@ -63,3 +63,10 @@ html[data-bbm-ui="original"] .group-feature-card{border-radius:2px}
 @media(prefers-reduced-motion:reduce){
  html[data-bbm-ui="android"] *,html[data-bbm-ui="original"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+html[data-bbm-ui="android"] .emoticon-pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 10px;border-top:1px solid #e8edf0;background:#f8fafb;color:#63727a;font-size:12px}
+html[data-bbm-ui="android"] .emoticon-pager button{width:34px;height:30px;border:1px solid #d8e1e5;border-radius:4px;background:#fff;color:#1683c7;font-size:20px;line-height:1}
+html[data-bbm-ui="android"] .emoticon-pager button:disabled{opacity:.35}
+html[data-bbm-ui="original"] .emoticon-pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:7px;border-top:1px solid #b9c5bb;background:#edf1ed;color:#52616a;font-size:12px}
+html[data-bbm-ui="original"] .emoticon-pager button{width:34px;height:29px;border:1px solid #b9c5bb;border-radius:2px;background:#fff;color:#557d40;font-size:20px}
+html[data-bbm-ui="original"] .emoticon-pager button:disabled{opacity:.35}
