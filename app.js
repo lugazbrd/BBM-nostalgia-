@@ -1139,11 +1139,11 @@ function showBBM2013FeaturePlaceholder(feature){
  document.body.append(back);
 }
 function showBBM2013ResourceGallery(){
- const back=document.createElement('div');back.className='bbm13-gallery-back';back.innerHTML='<section class="bbm13-gallery"><header><button data-close aria-label="Back">‹</button><div><strong>BBM Android 2013</strong><small>Source layouts and drawable assets</small></div><span class="bbm13-gallery-count">181</span></header><div class="bbm13-gallery-modes"><button type="button" class="active" data-gallery-mode="layouts">Layouts · 181</button><button type="button" data-gallery-mode="drawables">Drawables · 302</button></div><div class="bbm13-gallery-search"><input type="search" placeholder="Search screens, dialogs, components…" aria-label="Search BBM 2013 resources"></div><div class="bbm13-gallery-list"></div><div class="bbm13-gallery-detail" hidden></div></section>';
+ const back=document.createElement('div');back.className='bbm13-gallery-back';back.innerHTML='<section class="bbm13-gallery"><header><button data-close aria-label="Back">‹</button><div><strong>BBM Android 2013</strong><small>Source layouts and drawable assets</small></div><span class="bbm13-gallery-count">181</span></header><div class="bbm13-gallery-modes"><button type="button" class="active" data-gallery-mode="layouts">Layouts · 181</button><button type="button" data-gallery-mode="drawables">Drawables · 302</button><button type="button" data-gallery-mode="all">All res · 2,016</button></div><div class="bbm13-gallery-search"><input type="search" placeholder="Search screens, dialogs, components…" aria-label="Search BBM 2013 resources"></div><div class="bbm13-gallery-list"></div><div class="bbm13-gallery-detail" hidden></div></section>';
  const list=back.querySelector('.bbm13-gallery-list'),search=back.querySelector('input'),detail=back.querySelector('.bbm13-gallery-detail');
- let galleryMode='layouts',drawableCatalog=null,drawableLoad=null;
+ let galleryMode='layouts',drawableCatalog=null,drawableLoad=null,allCatalog=null,allLoad=null;
  const modeButtons=[...back.querySelectorAll('[data-gallery-mode]')];
- const setGalleryMode=mode=>{galleryMode=mode;modeButtons.forEach(button=>button.classList.toggle('active',button.dataset.galleryMode===mode));back.querySelector('.bbm13-gallery-count').textContent=mode==='layouts'?'181':'302';detail.hidden=true;search.placeholder=mode==='layouts'?'Search screens, dialogs, components…':'Search original drawable filenames…';draw(search.value.trim())};
+ const setGalleryMode=mode=>{galleryMode=mode;modeButtons.forEach(button=>button.classList.toggle('active',button.dataset.galleryMode===mode));back.querySelector('.bbm13-gallery-count').textContent=mode==='layouts'?'181':mode==='drawables'?'302':'2,016';detail.hidden=true;search.placeholder=mode==='layouts'?'Search screens, dialogs, components…':mode==='drawables'?'Search original drawable filenames…':'Search all Android resources…';draw(search.value.trim())};
  modeButtons.forEach(button=>button.onclick=()=>setGalleryMode(button.dataset.galleryMode));
  const label=id=>id.replace(/^(activity|fragment|view|list_item|dialog)_?/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const group=id=>id.startsWith('activity_')?'Activities':id.startsWith('fragment_')?'Main fragments':id.startsWith('dialog_')?'Dialogs':id.startsWith('view_')?'Reusable views':id.startsWith('list_item_')?'List row components':'Other resources';
@@ -1161,12 +1161,48 @@ function showBBM2013ResourceGallery(){
    filtered.forEach(file=>{const card=document.createElement('button');card.type='button';card.className='bbm13-drawable-browser-card';const image=document.createElement('img');image.src='./assets/bbm/android2013/res/drawable-mdpi-v4/'+file;image.alt=file;image.loading='lazy';const name=document.createElement('small');name.textContent=file;card.append(image,name);card.onclick=()=>previewDrawable(file);grid.append(card)});
    list.append(grid);if(!filtered.length)list.innerHTML='<p class="bbm13-gallery-empty">No matching drawable assets.</p>';return;
   }
+  if(galleryMode==='all'){
+   if(!allCatalog){
+    list.innerHTML='<p class="bbm13-gallery-empty">Loading all 2,016 Android resources…</p>';
+    if(!allLoad)allLoad=fetch('./assets/bbm/android2013/resources.catalog.json').then(response=>{if(!response.ok)throw new Error('Resource catalog unavailable');return response.json()}).then(data=>{allCatalog=data.resources||[];return allCatalog}).catch(error=>{allLoad=null;list.innerHTML='<p class="bbm13-gallery-empty">Could not load resource catalog: '+esc(error.message)+'</p>';return []});
+    allLoad.then(()=>{if(galleryMode==='all')draw(search.value.trim())});return;
+   }
+   const filtered=allCatalog.filter(resource=>(resource.path+' '+resource.name).toLowerCase().includes(q.toLowerCase()));
+   const groups={};filtered.forEach(resource=>(groups[resource.type]??=[]).push(resource));
+   Object.entries(groups).sort(([a],[b])=>a.localeCompare(b)).forEach(([type,resources])=>{
+    const heading=document.createElement('h4');heading.textContent=type+' · '+resources.length;list.append(heading);
+    resources.forEach(resource=>{
+     const row=document.createElement('button');row.type='button';row.className='bbm13-gallery-row';
+     const visual=document.createElement('span');visual.className='bbm13-gallery-icon';visual.textContent=/\.(png|jpe?g|webp)$/i.test(resource.name)?'▧':/\.xml$/i.test(resource.name)?'⌘':/\.(wav|ogg|mp3)$/i.test(resource.name)?'♫':'◫';
+     const copy=document.createElement('span');const strong=document.createElement('strong');strong.textContent=resource.name;const small=document.createElement('small');small.textContent=resource.path;copy.append(strong,small);const arrow=document.createElement('span');arrow.textContent='›';row.append(visual,copy,arrow);row.onclick=()=>previewResource(resource);list.append(row);
+    });
+   });
+   if(!filtered.length)list.innerHTML='<p class="bbm13-gallery-empty">No matching Android resources.</p>';return;
+  }
   const filtered=BBM2013_LAYOUT_CATALOG.filter(id=>id.includes(q.toLowerCase()));
   const menuFiltered=BBM2013_MENU_CATALOG.filter(id=>id.includes(q.toLowerCase()));
   const groups={};filtered.forEach(id=>(groups[group(id)]??=[]).push(id));
   Object.entries(groups).forEach(([g,ids])=>{const h=document.createElement('h4');h.textContent=g+' · '+ids.length;list.append(h);ids.forEach(id=>{const b=document.createElement('button');b.className='bbm13-gallery-row';b.innerHTML='<span class="bbm13-gallery-icon">'+(id.startsWith('activity')?'▣':id.startsWith('fragment')?'▤':id.startsWith('dialog')?'▢':'◫')+'</span><span><strong>'+label(id)+'</strong><small>'+id+'.xml</small></span><span>›</span>';b.onclick=()=>preview(id);list.append(b)})});
   if(menuFiltered.length){const h=document.createElement('h4');h.textContent='Android menus · '+menuFiltered.length;list.append(h);menuFiltered.forEach(id=>{const b=document.createElement('button');b.className='bbm13-gallery-row';b.innerHTML='<span class="bbm13-gallery-icon">⋮</span><span><strong>'+label(id)+'</strong><small>res/menu/'+id+'.xml</small></span><span>›</span>';b.onclick=()=>preview(id+'_menu');list.append(b)})}
   if(!filtered.length&&!menuFiltered.length)list.innerHTML='<p class="bbm13-gallery-empty">No matching APK resources.</p>';
+ }
+ function previewResource(resource){
+  detail.hidden=false;
+  const path='./assets/bbm/android2013/res/'+resource.path;
+  detail.innerHTML='<div class="bbm13-preview-top"><button type="button" data-back>‹ All resources</button><span>Original Android resource</span></div><section class="bbm13-drawable-detail"><h3></h3><div class="bbm13-drawable-detail-image"></div><small></small></section>';
+  detail.querySelector('h3').textContent=resource.name;detail.querySelector('small').textContent='res/'+resource.path;
+  const stage=detail.querySelector('.bbm13-drawable-detail-image');
+  if(/\.(png|jpe?g|webp|gif)$/i.test(resource.name)){
+   const image=document.createElement('img');image.src=path;image.alt=resource.name;stage.append(image);
+  }else if(/\.(wav|ogg|mp3)$/i.test(resource.name)){
+   const audio=document.createElement('audio');audio.controls=true;audio.src=path;stage.append(audio);
+  }else if(/\.xml$/i.test(resource.name)){
+   stage.classList.add('bbm13-resource-source');stage.textContent='Loading XML source…';
+   fetch(path).then(response=>{if(!response.ok)throw new Error('Source unavailable');return response.text()}).then(source=>{if(stage.isConnected)stage.textContent=source}).catch(error=>{if(stage.isConnected)stage.textContent=error.message});
+  }else{
+   stage.textContent='Imported resource · '+(resource.size||0)+' bytes · '+resource.type;
+  }
+  detail.querySelector('[data-back]').onclick=()=>{detail.hidden=true;draw(search.value.trim())};detail.scrollIntoView({behavior:'smooth',block:'start'});
  }
  function previewDrawable(file){
   detail.hidden=false;detail.innerHTML='<div class="bbm13-preview-top"><button type="button" data-back>‹ All resources</button><span>Original BBM drawable</span></div><section class="bbm13-drawable-detail"><h3></h3><div class="bbm13-drawable-detail-image"><img alt=""></div><small></small></section>';
