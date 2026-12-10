@@ -20,20 +20,6 @@
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
     "pingSound": "raw/bbm_notification.wav",
     "messageSound": "raw/beep.ogg",
-    "emoticon": "emoticon/emoticon_001.png",
-    "avatar01": "default_avatars/default_avatar_01.jpg",
-    "avatar02": "default_avatars/default_avatar_02.jpg",
-    "avatar03": "default_avatars/default_avatar_03.jpg",
-    "avatar04": "default_avatars/default_avatar_04.jpg",
-    "avatar05": "default_avatars/default_avatar_05.jpg",
-    "avatar06": "default_avatars/default_avatar_06.jpg",
-    "avatar07": "default_avatars/default_avatar_07.jpg",
-    "avatar08": "default_avatars/default_avatar_08.jpg",
-    "avatar09": "default_avatars/default_avatar_09.jpg",
-    "avatar10": "default_avatars/default_avatar_10.jpg",
-    "avatar11": "default_avatars/default_avatar_11.jpg",
-    "avatar12": "default_avatars/default_avatar_12.jpg",
-    "avatar13": "default_avatars/default_avatar_13.jpg",
-    "avatar14": "default_avatars/default_avatar_14.jpg"
+    "emoticon": "emoticon/emoticon_001.png"
   }
 }
