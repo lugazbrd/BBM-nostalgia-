@@ -19,3 +19,5 @@ html[data-bbm-ui="android"] .person.selected{background:var(--skin-selected);bor
 html[data-bbm-ui="android"] .bubble{background:var(--skin-bubble);border-color:var(--skin-bubble-border)}
 html[data-bbm-ui="android"] .bubble.mine{background:var(--skin-bubble-out);border-color:var(--skin-accent-light)}
 html[data-bbm-ui="android"] .bubble-meta{color:var(--skin-meta)}
+
+html[data-bbm-ui="android"]{--and-bg:#f1f3f5;--and-chrome:#202326;--and-tab-active:#168fd5;--and-in:#f5f7f8;--and-out:#d9efff;--skin-accent:#168fd5;--skin-header-top:#34383c;--skin-header-bottom:#202326;--skin-tab-bg:#f7f9fa;--skin-tab-text:#52616a;--skin-row:#fff;--skin-row-border:#e0e5e8}
