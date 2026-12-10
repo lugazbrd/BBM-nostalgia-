@@ -48,11 +48,14 @@ for (const file of migrations) {
 if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one BEGIN;');
 if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
 
-const migrationBody = (file) => read('supabase/migrations/' + file)
-  .split('\n')
-  .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
-  .join('\n')
-  .trim();
+const migrationBody = (file) => {
+  const lines = read('supabase/migrations/' + file).split('\n');
+  const outerBegin = lines.findIndex(line => /^\s*begin;\s*$/i.test(line));
+  if (outerBegin >= 0) lines.splice(outerBegin, 1);
+  const outerCommit = lines.findLastIndex(line => /^\s*commit;\s*$/i.test(line));
+  if (outerCommit >= 0) lines.splice(outerCommit, 1);
+  return lines.join('\n').trim();
+};
 
 const upgrade = read('supabase/NEXT_0009_TO_0011.sql');
 for (const file of migrations.slice(8, 11)) {
