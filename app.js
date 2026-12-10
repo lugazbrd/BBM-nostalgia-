@@ -33,11 +33,18 @@ async function fetchBBMAssetWithTimeout(url,options={}){
  try{return await fetch(url,{...options,signal:controller.signal})}
  finally{clearTimeout(timer)}
 }
+async function fetchBBMAssetManifest(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),2000);
+ try{
+  const response=await fetch('./assets/bbm/manifest.json',{cache:'no-store',signal:controller.signal});
+  return response.ok?await response.json():null;
+ }finally{clearTimeout(timer)}
+}
 async function initBBMAssets(){
  try{
-  const response=await fetchBBMAssetWithTimeout('./assets/bbm/manifest.json',{cache:'no-store'});
-  if(!response.ok)return;
-  const manifest=await response.json();
+  const manifest=await fetchBBMAssetManifest();
+  if(!manifest)return;
   BBM_ASSET_MAP=manifest.slots||manifest;
   const entries=Object.entries(BBM_ASSET_MAP);
   // Optional asset probes run in parallel and never gate app startup or first render.
