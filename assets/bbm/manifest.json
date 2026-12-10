@@ -220,6 +220,9 @@
     "receiptDelivered": "ui/receipt_delivered.png",
     "receiptRead": "ui/receipt_read.png",
     "availability": "ui/availability.png",
-    "pingMessage": "ui/ping_message.png"
+    "pingMessage": "ui/ping_message.png",
+    "bubbleIncoming": null,
+    "bubbleOutgoing": null,
+    "messageSound": null
   }
 }
