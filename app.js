@@ -29,7 +29,7 @@ const BBM_ASSET_FALLBACKS={logo:'./icons/bbmate.svg',chats:'./icons/bbmate.svg',
 let BBM_ASSET_MAP={};
 async function fetchBBMAssetManifest(){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);try{const response=await fetch('./assets/bbm/manifest.json',{cache:'no-store',signal:controller.signal});return response.ok?await response.json():null}finally{clearTimeout(timer)}}
 async function initBBMAssets(){try{const manifest=await fetchBBMAssetManifest();if(manifest)BBM_ASSET_MAP=manifest.slots||manifest}catch{}finally{applyBBMAssets()}}
-function bbmAsset(slot){const file=BBM_ASSET_MAP[slot];return typeof file==='string'&&file?'./assets/bbm/'+file.replace(/^\/+|\.\./g,''):(BBM_ASSET_FALLBACKS[slot]??null)}
+function bbmAsset(slot){const file=BBM_ASSET_MAP[slot];if(typeof file!=='string'||!file)return BBM_ASSET_FALLBACKS[slot]??null;const clean=file.replace(/^\/+/, '');if(clean.startsWith('../assets-reserve/'))return './'+clean.slice(3);return './assets/bbm/'+clean.replace(/\.\./g,'')}
 function applyBBMAssets(){document.querySelectorAll('[data-bbm-asset]').forEach(img=>{const fallback=BBM_ASSET_FALLBACKS[img.dataset.bbmAsset]??'';img.onerror=()=>{img.onerror=null;if(fallback)img.src=fallback;else img.remove()};const src=bbmAsset(img.dataset.bbmAsset);if(src)img.src=src;else img.remove()})}
 const bbmAssetsReady=initBBMAssets();
 const app=document.getElementById('app');
