@@ -10,6 +10,7 @@ Reference archive: `BBM 2.13.1.14(cara.my.id).zip.apk` supplied by the project o
 - Corrected `assets/bbm/manifest.json` to version 6; mapped original BBM ping (`high_priority.wav`), notification (`bbm_notification.wav`) and message (`beep.ogg`) sounds separately, alongside original navigation, receipt, availability, avatar and emoticon resources.
 - Replaced the synthetic ping fallback with direct playback of the extracted original high-priority ping audio; incoming ordinary messages now use the original notification sound.
 - Loaded the original `res/raw/emoticons.json` map before opening the app, mapped all 200 text emoticon definitions to the original numbered PNG collection, and populated the picker with the original emoticon names.
+- Loaded the original `res/raw/flags.json` token map and added message/composer rendering for flag tokens using native Unicode flags (a functional fallback, not the original flag PNG artwork).
 - Fixed ping bubble state refresh, empty Updates state and one-line message timestamps; bumped the service-worker cache and corrected its handling of `../assets-reserve/` audio paths.
 - Added regression checks for original sound slots, emoticon-map loading, and the affected chat UI behavior.
 - Removed manifest entries for avatar variants that are not staged under the active web asset directory; no dangling manifest paths remain.
@@ -34,11 +35,11 @@ Reference archive: `BBM 2.13.1.14(cara.my.id).zip.apk` supplied by the project o
 
 ## Verification / remaining gaps
 
-- Manifest path validation: 20 slots, zero missing referenced files in the repository tree. GitHub Actions static checks passed on the latest validated commit.
+- Manifest path validation: 20 slots, zero missing referenced files in the repository tree. GitHub Actions static checks passed on the latest validated commit (run #446).
 - APK ZIP integrity: passed.
 - No browser visual regression, screenshot overlay, Android runtime launch, or full end-to-end test was run in this pass.
 - Exposing the extracted `res/` files makes the original drawable/layout/resource corpus addressable; it does **not** automatically wire every resource into the BBMate UI.
-- APK `assets/` namespace is only partially promoted: the deployable web tree currently has the first default avatar, the numbered 001–200 emoticon PNGs, and selected original drawable/audio files. The remaining 14 default-avatar JPGs, 230 flag PNGs, 9 auxiliary images, and localized HTML help pages have not yet been copied into deployable paths or wired into the UI. The original flag-token map is available in the reserve resource tree, but flag rendering is not integrated.
+- APK `assets/` namespace is only partially promoted: the deployable web tree currently has the first default avatar, the numbered 001–200 emoticon PNGs, and selected original drawable/audio files. The remaining 14 default-avatar JPGs, 230 flag PNGs, 9 auxiliary images, and localized HTML help pages have not yet been copied into deployable paths or wired into the UI. The original flag-token map is now integrated, but flag rendering uses Unicode emoji rather than the original 230 PNG flag assets.
 - Exact colors/dimensions still need resolution from `resources.arsc`/typed resource references and screenshot-level comparison before claiming pixel fidelity.
 - The project owner confirmed permission to use the supplied original BBM assets for this project; this confirmation is recorded as project authorization, not as an independent legal verification.
 
