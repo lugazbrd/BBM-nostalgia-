@@ -139,7 +139,11 @@ for (const required of [
   "function playNotificationSound(){playAssetSound('notificationSound')}",
   "function playMessageSound(){playAssetSound('messageSound')}",
   "BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap",
-  "await bbmEmoticonMapReady"
+  "await bbmEmoticonMapReady",
+  "await bbmFlagMapReady",
+  "BBM_ORIGINAL_FLAG_TOKENS=entries.flatMap",
+  "function bbmFlagEmoji(code)",
+  "[bbmflag:"+item.code+"]"
 ]) {
   if (!appSource.includes(required)) fail('Missing BBMate regression guard: ' + required);
 }
