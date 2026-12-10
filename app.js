@@ -1085,6 +1085,9 @@ function showBBM2013ResourceGallery(){
    [/view_list_header/,'lists'],
    [/divider_common|view_custom_toast|^help$/,'generic'],
 
+   [/divider_common/,'divider'],
+   [/view_custom_toast/,'toast'],
+   [/^help$/,'help'],
    [/admin_(add|edit|password)|select_new_admin/,'admin'],
    [/group_picture_comments|picture_comments|lists_comment|comments/,'comments'],
    [/edit_list_item|list_item_editor/,'listItem'],
@@ -1202,6 +1205,9 @@ function showBBM2013ResourceGallery(){
    imageViewer:['▧','Image viewer',['Full-screen image','Zoom controls','Previous / next','Comments','Share'],'Image','Open image'],
    profilePicture:['▧','Profile picture',['Choose from gallery','Take photo','Crop image','Preview avatar','Remove picture confirmation'],'Choose picture','Set picture'],
    statusHistory:['◷','Status history',['Previous status','Edit status','Delete status','Clear history confirmation'],'Personal message','Save status'],
+   divider:['—','Native divider component',['List divider','Section separator','Inset divider','Full-width divider'],'Divider style','Preview'],
+   toast:['▣','Native toast notification',['Short message','Icon and label','Dismiss timeout','Action feedback'],'Toast message','Show toast'],
+   help:['ⓘ','BBM Help',['Help topics','Search help','Frequently asked questions','Support information'],'Search help','Open help'],
    generic:['▣',title,['Screen content','Primary action','Secondary action','Overflow menu'],'Search','Open']
   };
   const data=surfaces[kind]||surfaces.generic;
