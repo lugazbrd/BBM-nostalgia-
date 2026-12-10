@@ -1143,7 +1143,7 @@ function showBBM2013ResourceGallery(){
  const list=back.querySelector('.bbm13-gallery-list'),search=back.querySelector('input'),detail=back.querySelector('.bbm13-gallery-detail');
  let galleryMode='layouts',drawableCatalog=null,drawableLoad=null;
  const modeButtons=[...back.querySelectorAll('[data-gallery-mode]')];
- const setGalleryMode=mode=>{galleryMode=mode;modeButtons.forEach(button=>button.classList.toggle('active',button.dataset.galleryMode===mode));detail.hidden=true;search.placeholder=mode==='layouts'?'Search screens, dialogs, components…':'Search original drawable filenames…';draw(search.value.trim())};
+ const setGalleryMode=mode=>{galleryMode=mode;modeButtons.forEach(button=>button.classList.toggle('active',button.dataset.galleryMode===mode));back.querySelector('.bbm13-gallery-count').textContent=mode==='layouts'?'181':'302';detail.hidden=true;search.placeholder=mode==='layouts'?'Search screens, dialogs, components…':'Search original drawable filenames…';draw(search.value.trim())};
  modeButtons.forEach(button=>button.onclick=()=>setGalleryMode(button.dataset.galleryMode));
  const label=id=>id.replace(/^(activity|fragment|view|list_item|dialog)_?/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
  const group=id=>id.startsWith('activity_')?'Activities':id.startsWith('fragment_')?'Main fragments':id.startsWith('dialog_')?'Dialogs':id.startsWith('view_')?'Reusable views':id.startsWith('list_item_')?'List row components':'Other resources';
