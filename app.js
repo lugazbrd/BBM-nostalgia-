@@ -889,7 +889,7 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
   back.innerHTML=header(title,section==='lobby'?'BBM Group':'')+'<main class="bbm13-hub-content">'+body+'</main>';
   back.querySelector('[data-hub-back]').onclick=()=>{if(section==='lobby')back.remove();else nav('lobby')};
   back.querySelector('[data-hub-more]').onclick=()=>nav('settings');
-  back.querySelectorAll('[data-hub-route]').forEach(b=>b.onclick=()=>nav(b.dataset.hubRoute));
+  back.querySelectorAll('[data-hub-route]').forEach(b=>b.onclick=()=>{const route=b.dataset.hubRoute;if(route==='chat'){back.remove();openGroup(groupId)}else nav(route)});
   const members=back.querySelector('[data-hub-members]');if(members)members.onclick=()=>{back.remove();showGroupMembers(groupId)};
   const event=back.querySelector('[data-hub-create-event]');if(event)event.onclick=()=>{back.remove();createGroupEventDialog(groupId)};
   const list=back.querySelector('[data-hub-create-list]');if(list)list.onclick=()=>{back.remove();createGroupListDialog(groupId)};
