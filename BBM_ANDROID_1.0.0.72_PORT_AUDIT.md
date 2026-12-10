@@ -96,3 +96,12 @@ Status: APK archive validation and apktool decode succeeded. Original resource-t
 - Added explicit static checks that all required 1.0.0.72 manifest slots point into the versioned source resource tree, and that the private decoded source archive exists.
 - Corrected the Cloudflare static-asset ignore rules so `assets-reserve/bbm-2013/` is not published as a public static directory. The web-port copy remains available under `assets/bbm/android2013/`.
 - Automated syntax and required-asset validation steps completed successfully for the hardening pass. This still does not replace manual mobile-browser testing or pixel comparison against the original Android app.
+
+## Resumed implementation pass — blocked contacts
+
+- Replaced the contact-profile "Hapus kontak" dead-end notice with a real BBMate block action using the existing `public.blocks` table and its existing insert policy.
+- The contact loader now excludes IDs blocked by the current user, without changing friendships rows or deleting conversation history.
+- Added a "Kontak diblokir" management entry in the existing settings/menu flow, with profile lookup and unblock action using the existing `blocks` DELETE policy.
+- Added responsive styling for the blocked-contact list.
+- No database schema, migration, existing account, message, or storage data was changed.
+- Automated validation is pending for this resumed pass. Manual Android-browser testing remains outstanding.
