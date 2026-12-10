@@ -24,7 +24,7 @@ The Android 1.0 guide describes the main navigation and behaviors: Chats open by
 | Emoticons / AutoText | 20 original vector emoticons and a categorized AutoText picker | Partial. Not the original BlackBerry asset set. |
 | Broadcast message | No broadcast composer or recipient selection flow found | Missing. |
 | Multi-person chat | No ad-hoc multi-person chat flow found | Missing. Persistent groups are a different feature. |
-| BBM Groups | Create group, email-based add-member RPC, realtime text chat, reactions, member roster | Partial. No group albums, shared calendar/events, lists/tasks, or group activity feed. Current invitation adds members directly rather than a pending accept flow. |
+| BBM Groups | Create group, email-based add-member RPC, realtime text chat, reactions, member roster, event cards/RSVP and shared checklists encoded as group_messages | Partial. No group albums/picture comments or dedicated group activity feed. Current invitation adds members directly rather than a pending accept flow. |
 | Updates / Feeds | 24-hour text status_posts feed | Partial. Classic BBM Updates also surfaced contact profile-picture and personal-message changes; those event types are not implemented. |
 | Contact management | Contacts and invitations tabs | Partial. No contact categories, custom per-contact names, delete/block UI, or hidden-update controls. |
 | Chat history | Persistent server history, 50-message paging, search among loaded messages | Partial. No per-user save-history setting. |
