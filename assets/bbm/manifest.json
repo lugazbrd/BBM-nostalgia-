@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "source": "BBMate custom audio is generated with Web Audio. No original BBM sound files are referenced.",
+  "version": 8,
+  "source": "Original BBM ping and beep audio routed through mobile-unlocked HTMLAudio with Web Audio fallback.",
   "slots": {
     "logo": "drawable-xhdpi-v4/bbm_logo_splash.png",
     "chats": "drawable-xhdpi-v4/ic_nav_chats.png",
@@ -18,6 +18,9 @@
     "receiptDelivered": "drawable-xhdpi-v4/ic_item_message_delivered.png",
     "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
-    "emoticon": "emoticon/emoticon_001.png"
+    "emoticon": "emoticon/emoticon_001.png",
+    "pingSound": "../assets-reserve/bbm-all/res/raw/high_priority.wav",
+    "notificationSound": "../assets-reserve/bbm-all/res/raw/beep.ogg",
+    "messageSound": "../assets-reserve/bbm-all/res/raw/beep.ogg"
   }
 }
