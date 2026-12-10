@@ -179,3 +179,17 @@ html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bubble-meta{g
 html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .attachment-link,html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .voice-note-player{grid-row:3}
 html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .message-reactions{grid-row:4}
 html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .message-action{grid-row:4}
+
+/* Native-style attachment preview row shown before sending a selected file. */
+html[data-bbm-ui="android"] .attachment-preview{flex:none;padding:7px 9px;background:#252525;border-top:1px solid #111}
+html[data-bbm-ui="android"] .attachment-preview[hidden]{display:none!important}
+html[data-bbm-ui="android"] .attachment-preview-card{display:flex;align-items:center;gap:9px;min-width:0;color:#fff}
+html[data-bbm-ui="android"] .attachment-preview-image{width:54px;height:54px;flex:0 0 54px;object-fit:cover;background:#444;border:1px solid #555}
+html[data-bbm-ui="android"] .attachment-preview-icon{width:54px;height:54px;display:grid;place-items:center;flex:0 0 54px;background:#444;color:#fff;font-size:27px}
+html[data-bbm-ui="android"] .attachment-preview-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+html[data-bbm-ui="android"] .attachment-preview-details strong{overflow:hidden;font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+html[data-bbm-ui="android"] .attachment-preview-details small{color:#bbb;font-size:11px}
+html[data-bbm-ui="android"] .attachment-preview-actions{display:flex;gap:5px}
+html[data-bbm-ui="android"] .attachment-preview-actions button{min-height:36px;padding:0 10px;border:1px solid #666;border-radius:2px;background:#444;color:#fff;font-size:12px}
+html[data-bbm-ui="android"] .attachment-preview-actions .attachment-preview-send{border-color:#075f94;background:#1689c5}
+html[data-bbm-ui="android"] .attachment-preview-actions button:disabled{opacity:.55}
