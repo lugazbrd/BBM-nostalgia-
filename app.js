@@ -987,7 +987,54 @@ function showBBM2013ResourceGallery(){
   detail.hidden=false;
   const key=id.replace(/_menu$/,'');
   const title=label(key);
-  const kind=key.includes('message_location')?'location':key.includes('message_picture')?'camera':key.includes('message_outgoing')||key.includes('message_incoming')||key.includes('message_other')?'chat':key.includes('voice_note')||key.includes('playback_progress')?'voice':key.includes('emoticon')?'emoticons':key.includes('datetime')||key.includes('date_time')?'eventEditor':key.includes('security_question')?'setup':key.includes('slide_menu')?'settings':key.includes('actionbar')?'chatSettings':key.includes('contact_grid')||key.includes('contact_list')||key.includes('contact_picker')?'contacts':key.includes('group_pic')||key.includes('picture')?'pictures':key.includes('group_event')?'events':key.includes('group_list')?'lists':key.includes('group_member')||key.includes('members')?'groupMembers':key.includes('group_settings')?'groupSettings':key.includes('new_group')?'newGroup':key.includes('contact_add')||key.includes('add_contact')?'contactAdd':key.includes('contact_request')||key.includes('request')?'contactRequest':key.includes('chat_settings')?'chatSettings':key.includes('notification')?'notification':key.includes('privacy')?'privacy':key.includes('search')?'search':key.includes('transfer')||key.includes('file')?'transfer':key.includes('profile_picture')||key.includes('avatar')?'profilePicture':key.includes('status_history')?'statusHistory':key.includes('group_member')||key.includes('members')?'groupMembers':key.includes('attach')||key.includes('share')?'attach':key.includes('broadcast')?'broadcast':key.includes('blocked')?'blocked':key.includes('audio')||key.includes('voice')?'audio':key.includes('barcode')||key.includes('encode')?'barcode':key.includes('select_contact')?'selectContact':key.includes('history')?'history':key.includes('change_status')?'status':key.includes('report')?'report':key.includes('setup')||key.includes('first_launch')?'setup':key.includes('group_settings')?'groupSettings':key.includes('group_member')||key.includes('members')?'groupMembers':key.includes('group_invite')?'groupInvite':key.includes('invite')?'invite':key.includes('group')?'group':key.includes('conversation')||key.includes('chat')?'chat':key.includes('profile')?'profile':key.includes('setting')?'settings':key.includes('attach')||key.includes('share')?'attach':key.includes('invite')?'invite':key.includes('event')?'events':key.includes('list')?'lists':key.includes('update')?'updates':key.includes('blocked')?'blocked':key.includes('broadcast')?'broadcast':key.includes('audio')||key.includes('voice')?'audio':key.includes('barcode')||key.includes('encode')?'pin':key.includes('admin')?'admin':key.includes('setup')||key.includes('launch')?'setup':key.includes('picture')||key.includes('image')?'pictures':'generic';
+  const kind=(()=>{
+  const rules=[
+   [/message_location|location_timezone/,'location'],
+   [/message_picture|image_viewer|picture_viewer/,'imageViewer'],
+   [/message_(outgoing|incoming|other|not_available|non_existent|invite_request|reinvite_request)/,'chat'],
+   [/voice_note|playback_progress/,'voice'],
+   [/emoticon/,'emoticons'],
+   [/datetime|date_time|event_editor/,'eventEditor'],
+   [/security_question|first_launch|setup/,'setup'],
+   [/slide_menu|slidingmenu/,'settings'],
+   [/actionbar/,'chatSettings'],
+   [/contact_(grid|list|picker)|select_contact/,'contacts'],
+   [/group_pic|group_picture|picture_grid|pictures/,'pictures'],
+   [/group_event|event/,'events'],
+   [/group_list|shared_list|list_item/,'lists'],
+   [/group_member|members|select_new_admin/,'groupMembers'],
+   [/group_settings/,'groupSettings'],
+   [/new_group/,'newGroup'],
+   [/contact_add|add_contact/,'contactAdd'],
+   [/contact_request|request/,'contactRequest'],
+   [/chat_settings/,'chatSettings'],
+   [/notification/,'notification'],
+   [/privacy/,'privacy'],
+   [/search/,'search'],
+   [/transfer|file/,'transfer'],
+   [/profile_picture|avatar/,'profilePicture'],
+   [/status_history/,'statusHistory'],
+   [/attach|share/,'attach'],
+   [/broadcast/,'broadcast'],
+   [/blocked/,'blocked'],
+   [/audio|voice/,'audio'],
+   [/barcode|encode/,'barcode'],
+   [/history/,'history'],
+   [/change_status|status/,'status'],
+   [/report/,'report'],
+   [/group_invite/,'groupInvite'],
+   [/invite/,'invite'],
+   [/group/,'group'],
+   [/conversation|chat/,'chat'],
+   [/profile/,'profile'],
+   [/setting/,'settings'],
+   [/update/,'updates'],
+   [/admin/,'admin'],
+   [/picture|image/,'pictures']
+  ];
+  for(const [pattern,screen] of rules)if(pattern.test(key))return screen;
+  return 'generic';
+})();
   const surfaces={
    newGroup:['♧','New Group',['Group name','Group description','Choose group picture','Invite contacts','Privacy options'],'Group name','Create group'],
    attach:['▧','Share / Attach',['Pictures','Camera','Voice note','Location','File','Contact'],'Choose attachment','Continue'],
