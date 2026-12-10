@@ -1,0 +1,41 @@
+# APK-to-Web UI Port Audit — 2026-12-10
+
+Reference archive: `BBM 2.13.1.14(cara.my.id).zip.apk` supplied by the project owner.
+
+## Work actually performed in this pass
+
+- Materialized and re-checked the original APK archive: ZIP integrity is valid.
+- Parsed Android binary XML layout chunks directly from the APK (without modifying the APK).
+- Audited the current `feat/fase5-assets` Git tree and asset manifest.
+- Corrected `assets/bbm/manifest.json` to version 5; added the original deployed default avatar slot and preserved explicit mappings for original sent/delivered/read/availability icons and BBM notification/beep audio.
+- Removed manifest entries for avatar variants that are not staged under the active web asset directory; no dangling manifest paths remain.
+- Updated `.assetsignore` to expose the already-extracted `assets-reserve/bbm-all/res/` resource tree to static hosting while leaving its adjacent checksum/README excluded. The resource subtree is 4,563 files / 11,175,543 bytes in the current branch.
+
+## Android hierarchy observed in compiled APK XML
+
+- `activity_main.xml`: Android `DrawerLayout` root; vertical main container; toolbar include; content `FrameLayout`; hidden image; include; navigation `ListView`.
+- `fragment_main_activity.xml`: vertical `LinearLayout`, custom `BbmTablayout` followed by `ViewPager`.
+- `fragment_chats.xml`: `FrameLayout`, vertical content, several included states, `ListView`, and a `FloatingActionButton`.
+- `fragment_contacts.xml`: vertical content with a `StickyGridHeadersGridView` and floating action button; not a simple flat list.
+- `list_item_chat.xml`: horizontal row with multi-avatar widget, title/subtitle text and trailing state/time/status widgets.
+- `view_private_chat_titlebar.xml`: horizontal title row with avatar and stacked title/status.
+- `chat_bubble_text.xml`: horizontal message row with image and linkified message text.
+
+## Web implementation observed (static source inspection)
+
+- BBMate uses a top bar and responsive flex workspace with a 340px desktop sidebar.
+- Contact rows are CSS-driven (minimum 65px); chat header is 62px; conversation background is `#dfe2e3`; web bubbles use 3px corners.
+- The original skin currently has a charcoal header/tab treatment and selected blue accent. This is not a pixel-derived match to the APK yet.
+- The web contacts implementation is list-oriented; APK contacts use a sticky-header grid. APK navigation is a custom tab layout + ViewPager inside a drawer-based activity.
+
+## Verification / remaining gaps
+
+- Manifest path validation: 19 slots, zero missing referenced files in the repository tree.
+- APK ZIP integrity: passed.
+- No browser visual regression, screenshot overlay, Android runtime launch, or full end-to-end test was run in this pass.
+- Exposing the extracted `res/` files makes the original drawable/layout/resource corpus addressable; it does **not** automatically wire every resource into the BBMate UI.
+- APK `assets/` namespace (all 15 avatar images, 230 flags, auxiliary images/HTML) has not been fully promoted into the deployable web asset tree. The active web emoticon set currently contains the numbered 001–200 collection plus its extra -01 image.
+- Exact colors/dimensions still need resolution from `resources.arsc`/typed resource references and screenshot-level comparison before claiming pixel fidelity.
+- Public redistribution of proprietary BBM assets needs rights review.
+
+**Conclusion:** resource availability and a first source-level structural comparison have advanced; complete feature/UI port and pixel fidelity are not certified.
