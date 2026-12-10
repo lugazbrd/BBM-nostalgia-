@@ -23,6 +23,8 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Realtime typing indicator using ephemeral Supabase Broadcast (no schema changes)
 - Voice-note recording and playback in private chats using the existing private attachment bucket
 - Broadcast messages to selected accepted contacts as separate private messages
+- BBM PIN QR sharing and camera scanning where the browser supports BarcodeDetector
+- Group member roster
 - Search within the currently loaded chat history
 - Per-message copy and reply actions; forward text messages to another account by email
 - Responsive classic-inspired layout for phones and desktop
