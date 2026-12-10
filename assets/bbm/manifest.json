@@ -216,13 +216,13 @@
     "emoticon_198": "emoticon/emoticon_198.png",
     "emoticon_199": "emoticon/emoticon_199.png",
     "emoticon_200": "emoticon/emoticon_200.png",
-    "receiptSent": "../assets-reserve/bbm-all/res/drawable-xhdpi-v4/ic_item_message_sent.png",
-    "receiptDelivered": "../assets-reserve/bbm-all/res/drawable-xhdpi-v4/ic_item_message_delivered.png",
-    "receiptRead": "../assets-reserve/bbm-all/res/drawable-xhdpi-v4/ic_item_message_read.png",
-    "availability": "../assets-reserve/bbm-all/res/drawable-xhdpi-v4/ic_item_message_available.png",
-    "pingMessage": "../assets-reserve/bbm-all/res/drawable-xhdpi-v4/ic_item_message_ping.png",
+    "receiptSent": "drawable-xhdpi-v4/ic_item_message_sent.png",
+    "receiptDelivered": "drawable-xhdpi-v4/ic_item_message_delivered.png",
+    "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
+    "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
+    "pingMessage": "drawable-xhdpi-v4/ic_item_message_ping.png",
     "bubbleIncoming": null,
     "bubbleOutgoing": null,
-    "messageSound": "../assets-reserve/bbm-all/res/raw/beep.ogg"
+    "messageSound": "raw/beep.ogg"
   }
 }
