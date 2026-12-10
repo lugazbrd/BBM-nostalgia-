@@ -153,6 +153,8 @@ for (const required of [
   "const visibleLinks=(data||[]).filter(x=>x.status!=='blocked');",
   "data-profile-view",
   "function showContactProfile(friend)",
+  "if(tab==='contacts')showContactProfile(f)",
+  "async function playBbmSound(kind){",
   "BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap",
   "await bbmEmoticonMapReady",
   "await bbmFlagMapReady",
@@ -162,6 +164,7 @@ for (const required of [
 ]) {
   if (!appSource.includes(required)) fail('Missing BBMate regression guard: ' + required);
 }
+if (!read('style.css').includes('.contact-profile .profile-large-avatar img{width:100%;height:100%;object-fit:cover}')) fail('Contact profile avatar layout is missing');
 if (!read('style.css').includes('white-space:nowrap;overflow-wrap:normal')) {
   fail('Message timestamps must stay on one line');
 }
