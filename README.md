@@ -1,6 +1,6 @@
 # BBMate
 
-BBMate is an independent, browser-based classic-messenger nostalgia project by **Lugas Firdaus**. It uses original interface code and artwork inspired by the general look and feel of classic mobile messengers. It is not affiliated with, endorsed by, or an official product of BlackBerry or classic BBM-era messengers.
+BBMate is an independent, browser-based BBM nostalgia hangout by **Lugas Firdaus**: a playful place to revisit the classic BBM look, sounds, emoticons, PING and social features with friends. It is made for fun and nostalgia, not to compete with WhatsApp or operate as a mission-critical messaging service. It is not affiliated with, endorsed by, or an official product of BlackBerry.
 
 ## Current implementation
 
@@ -32,7 +32,7 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). The classic BBM feature comparison is documented in [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md). This is not yet production-ready.
+**This is an in-progress nostalgia project for casual use and fun with friends.** The priority is faithful BBM-era presentation, original assets and enjoyable core interactions—not enterprise scale or WhatsApp-level service guarantees. Existing chat and social features remain part of the experience; they are not a promise of mission-critical delivery. Voice notes, location sharing, sticker packs and final visual/device testing remain in progress. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). The classic BBM feature comparison is documented in [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md).
 
 ## Supabase setup
 
