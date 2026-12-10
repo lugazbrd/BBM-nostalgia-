@@ -325,3 +325,16 @@ html[data-bbm-ui="android"] .bbm13-contact-options button{border:0;background:tr
 .bbm13-port-row[role="button"]:focus-visible{outline:2px solid #2b78c5}
 .bbm13-port-row.selected,.bbm13-port-row[aria-pressed="true"]{background:#e4f1fb;border-color:#8bbce3;color:#174b75}
 .bbm13-port-row.selected .bbm13-port-chevron{color:#1675bd;font-weight:700}
+
+/* Group hub live content surfaces */
+html[data-bbm-ui="android"] .bbm13-hub-loading{margin:14px;padding:16px;background:#fff;border:1px solid #d6d6d6;color:#777;font-size:13px;text-align:center}
+html[data-bbm-ui="android"] .bbm13-hub-content>h4{margin:14px 12px 7px;padding:0 0 6px;border-bottom:1px solid #d8d8d8;color:#777;font-size:11px;font-weight:700;letter-spacing:.5px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-card{margin:8px 10px;padding:12px;background:#fff;border:1px solid #d2d2d2;border-radius:2px;box-shadow:0 1px 1px #0000000a}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-card>strong{display:block;margin-bottom:7px;color:#222;font-size:16px;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-meta{display:block;margin:4px 0;color:#777;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #eee;font-size:14px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item input{width:17px;height:17px;accent-color:#1689c5}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item .done{text-decoration:line-through;color:#999}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-actions{display:flex;gap:8px;margin-top:10px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-actions button{flex:1;min-height:34px;border:1px solid #1689c5;border-radius:2px;background:#fff;color:#0875b4;font-size:13px}
+html[data-bbm-ui="android"] .bbm13-hub-activity-row{padding:11px 13px;border-bottom:1px solid #ddd;background:#fff;color:#444;font-size:13px}
