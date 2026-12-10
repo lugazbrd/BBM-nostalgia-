@@ -19,11 +19,13 @@ try {
   process.exit(1);
 }
 const slots = manifest.slots || manifest;
-const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'pingSound', 'emoticon'];
+const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'pingSound', 'notificationSound', 'messageSound', 'emoticon'];
 for (const slot of required) {
   if (!Object.prototype.hasOwnProperty.call(slots, slot)) fail('Required asset slot is missing: ' + slot);
 }
-if (slots.pingSound === null || slots.messageSound === null || slots.emoticon === null) fail('Bundled notification audio, message audio and emoticon assets must be mapped in the manifest.');
+if (slots.pingSound === null || slots.notificationSound === null || slots.messageSound === null || slots.emoticon === null) {
+  fail('Original BBM ping, notification, message audio and emoticon assets must be mapped.');
+}
 let checked = 0;
 for (const [slot, file] of Object.entries(slots)) {
   if (file === null) continue;
@@ -31,15 +33,25 @@ for (const [slot, file] of Object.entries(slots)) {
     fail('Asset slot must be a relative path or null: ' + slot);
     continue;
   }
-  if (path.isAbsolute(file) || file.split(/[\\/]/).includes('..')) {
-    fail('Unsafe asset path in slot ' + slot + ': ' + file);
-    continue;
+  let full;
+  if (file.startsWith('../assets-reserve/')) {
+    const relative = file.slice('../assets-reserve/'.length);
+    if (!relative || relative.split(/[\\/]/).includes('..')) {
+      fail('Unsafe reserved asset path in slot ' + slot + ': ' + file);
+      continue;
+    }
+    full = path.join(root, 'assets-reserve', relative);
+  } else {
+    if (path.isAbsolute(file) || file.split(/[\\/]/).includes('..')) {
+      fail('Unsafe asset path in slot ' + slot + ': ' + file);
+      continue;
+    }
+    full = path.join(root, 'assets/bbm', file);
   }
-  const full = path.join(root, 'assets/bbm', file);
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
     fail('Asset file not found for slot ' + slot + ': ' + file);
     continue;
   }
   checked++;
 }
-if (!process.exitCode) console.log('BBMate asset checks passed: ' + checked + ' original BBMate vector assets; emoticons and sound are generated locally.');
+if (!process.exitCode) console.log('BBMate asset checks passed: ' + checked + ' mapped assets including original BBM audio resources.');
