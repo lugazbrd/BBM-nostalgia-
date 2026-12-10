@@ -161,7 +161,7 @@ for (const required of [
   "async function playBbmSound(kind){",
   "document.addEventListener('pointerdown',()=>{unlockAudio()}",
   "if(tab==='contacts')showContactProfile(friend)",
-  "const visibleLinks=(data||[]).filter(x=>x.status!=='blocked');",
+  "const blockedResult=await sb.from('blocks').select('blocked_id').eq('blocker_id',me.id);",\n  "function showBlockedContacts()",\n  "await sb.from('blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id)",
   "data-profile-view",
   "function showContactProfile(friend)",
   "const profileButton=f.status==='accepted'&&(tab==='chats'||tab==='contacts')",
