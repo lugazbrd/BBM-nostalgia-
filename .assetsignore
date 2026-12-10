@@ -30,3 +30,8 @@ wrangler*
 /assets-reserve/bbm-all/*
 !/assets-reserve/bbm-all/res/
 !/assets-reserve/bbm-all/res/**
+
+# Original BBM sound resources are excluded until written permission is granted.
+/assets-reserve/bbm-all/res/raw/high_priority.wav
+/assets/bbm/raw/bbm_notification.wav
+/assets/bbm/raw/beep.ogg
