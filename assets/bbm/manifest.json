@@ -13,13 +13,13 @@
     "send": "drawable-xhdpi-v4/ic_qs_send.png",
     "attach": "drawable-xhdpi-v4/ic_attach_picture.png",
     "emoji": "drawable-xhdpi-v4/ic_qs_emoticons.png",
-    "avatar": "default_avatars/default_avatar_00.jpg",
+    "avatar": null,
     "receiptSent": "drawable-xhdpi-v4/ic_item_message_sent.png",
     "receiptDelivered": "drawable-xhdpi-v4/ic_item_message_delivered.png",
     "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
-    "pingSound": "raw/bbm_notification.wav",
-    "messageSound": "raw/beep.ogg",
-    "emoticon": "emoticon/emoticon_001.png"
+    "pingSound": null,
+    "messageSound": null,
+    "emoticon": null
   }
 }
