@@ -2,13 +2,17 @@
 
 Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah setup tidak diulang tanpa alasan.
 
-## Posisi terakhir yang diketahui
+## Posisi terakhir yang diketahui — diperbarui 10 Desember 2026
 
-- Frontend dan skema backend untuk migrasi **0001–0016** sudah ada di repository. Database aktif dilaporkan sudah menjalankan migrasi 0001–0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026.
-- Database Supabase dilaporkan sudah menjalankan **0001–0016** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
-- Migrasi **0009–0015 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role`; migrasi 0015 membatasi akses email profil.
-- Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
-- Database aktif sudah dilaporkan sampai 0016. Jangan jalankan ulang migrasi mana pun atau file ALL_IN_ONE pada database ini.
+- Repository aktif: branch `feat/fase5-assets`, PR #10 masih terbuka. Jangan menganggap perubahan branch ini sudah masuk ke branch produksi.
+- Pemeriksaan GitHub Actions untuk kode aplikasi pada commit `4bffe3a` lulus. Setelah itu ada perubahan dokumentasi dan koreksi komentar SQL bundle; CI untuk commit dokumentasi terbaru masih harus dikonfirmasi.
+- Database live diperiksa langsung: RLS aktif pada tabel publik yang diaudit; kolom `profiles.avatar_url`, `profiles.status_text`, dan `messages.delivered_at` tersedia; RPC `mark_message_delivered`, `mark_message_read`, `get_my_bbm_pin`, `find_profile_by_email`, dan `find_profile_by_pin` tersedia.
+- Migrasi 0021 (delivery receipt/realtime) dan 0022 (foreign key grup) telah diterapkan. Foreign key `group_members.group_id` dan `group_messages.group_id` telah diverifikasi mengarah ke `chat_groups(id)`. Jangan jalankan ulang migrasi ini atau bundle All-in-One pada database aktif.
+- Audit izin fungsi menemukan fungsi SECURITY DEFINER di schema public tidak dapat dieksekusi oleh role `anon`; fungsi yang memang dipakai aplikasi dapat dieksekusi oleh `authenticated`.
+- `supabase/BBMate_ALL_IN_ONE.sql` berisi migrasi 0001–0022 untuk database baru. Komentar rentang migrasinya sudah diperbaiki agar tidak lagi menyebut 0001–0011.
+- Hosting live adalah Cloudflare Worker `bbmate` dengan Workers Static Assets, bukan Pages. Versi Worker 217 terakhir terlihat aktif pada 100% traffic; perubahan kode setelah pemeriksaan deployment tersebut belum dikonfirmasi ter-deploy.
+- Audit ulang pohon APK menemukan 4.563 file resource (11.175.543 byte). Tidak ditemukan paket 230 PNG bendera negara, 14 JPG avatar tambahan, atau halaman bantuan HTML seperti yang tertulis pada inventaris lama; tersedia `flags.json`, variasi density `default_avatar.png`, ikon bantuan, dan `help.xml`.
+- Uji dua akun pada HP fisik, audio pada browser Android, realtime, storage, dan tampilan visual masih harus dilakukan. Pemeriksaan CI/static bukan pengganti uji runtime.
 
 ## Fitur yang sudah tersedia di kode
 
