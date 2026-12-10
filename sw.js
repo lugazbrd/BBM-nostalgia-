@@ -1,7 +1,7 @@
 const C='bbmate-v19';
 const ASSETS=['./','./index.html','./style.css','./ui-modes.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg','./assets/bbm/manifest.json'];
 const FRESH=['./','./index.html','./style.css','./ui-modes.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg','./assets/bbm/manifest.json'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.addAll(ASSETS);try{const r=await fetch('./assets/bbm/manifest.json');if(r.ok){const m=await r.json();const files=Object.values(m.slots||m).filter(v=>typeof v==='string').map(v=>'./assets/bbm/'+v.replace(/^\\/+|\\.\\./g,''));await Promise.allSettled(files.map(url=>c.add(url)))}}catch{} }).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.addAll(ASSETS);try{const r=await fetch('./assets/bbm/manifest.json');if(r.ok){const m=await r.json();const files=Object.values(m.slots||m).filter(v=>typeof v==='string').map(v=>'./assets/bbm/'+v.replace(/^\/+|\.\./g,''));await Promise.allSettled(files.map(url=>c.add(url)))}}catch{} }).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('bbm')||k.startsWith('bbmate'))&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
