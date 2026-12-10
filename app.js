@@ -115,7 +115,9 @@ function playPingSound(){return playBbmSound('ping')}
 function playNotificationSound(){return playBbmSound('notification')}
 function playMessageSound(){return playBbmSound('message')}
 function shakeScreen(){const el=document.querySelector('.app-shell')||document.body;el.classList.remove('ping-shake');void el.offsetWidth;el.classList.add('ping-shake');setTimeout(()=>el.classList.remove('ping-shake'),700)}
-function doPingEffects(){playPingSound();shakeScreen();try{if(navigator.vibrate)navigator.vibrate([200,80,200,80,300])}catch(e){}}
+function vibrateEnabled(){try{return localStorage.getItem('bbmate-vibrate')!=='off'}catch(error){return true}}
+function setVibrateEnabled(on){try{localStorage.setItem('bbmate-vibrate',on?'on':'off')}catch(error){}}
+function doPingEffects(){playPingSound();shakeScreen();if(vibrateEnabled())try{if(navigator.vibrate)navigator.vibrate([200,80,200,80,300])}catch(e){}}
 // ===== Dialog buatan sendiri: pengganti prompt()/confirm() bawaan browser =====
 function askDialog({title,message='',input=false,value='',placeholder='',okText='OK',cancelText='Batal'}){
  return new Promise(resolve=>{
@@ -700,7 +702,28 @@ function show2013OverflowMenu(){
  panel.querySelector('[data-overflow-close]').addEventListener('click',close);
  back.append(panel);document.body.append(back);
 }
-function showMenu(){const html='<div class="modal-back" id="modalBack"><div class="modal"><h3>BBMate</h3><button class="primary" id="addFriendBtn">＋ Tambah kontak · PIN / email</button><button class="primary" id="broadcastBtn">⇧ Siarkan pesan</button><button class="primary" id="blockedBtn">Kontak diblokir</button><button class="primary" id="soundBtn" style="background:#71827a">Suara notifikasi: '+(soundEnabled()?'nyala':'mati')+'</button><button class="primary" id="soundTestBtn" style="background:#1686b5">▶ Tes suara PING</button><button class="primary" id="logoutBtn" style="background:#71827a">Keluar</button><p style="font-size:12px;color:#81918b">Ruang nostalgia BBM independen · Buat seru-seruan · Tidak berafiliasi dengan BlackBerry · Pembuat: Lugas Firdaus</p></div></div>';document.body.insertAdjacentHTML('beforeend',html);$('modalBack').onclick=e=>{if(e.target.id==='modalBack')$('modalBack').remove()};$('addFriendBtn').onclick=()=>{ $('modalBack').remove();addFriendDialog()};$('broadcastBtn').onclick=()=>{$('modalBack').remove();broadcastDialog()};$('blockedBtn').onclick=()=>{$('modalBack').remove();showBlockedContacts()};$('soundBtn').onclick=()=>{setSoundEnabled(!soundEnabled());$('modalBack').remove();toast('Suara notifikasi '+(soundEnabled()?'dinyalakan':'dimatikan'))};$('soundTestBtn').onclick=async()=>{if(!soundEnabled()){toast('Aktifkan suara notifikasi dulu');return}const played=await playPingSound();toast(played?'Tes suara PING berhasil diputar':'Audio belum aktif. Ketuk layar sekali, lalu coba lagi.')};$('logoutBtn').onclick=()=>sb.auth.signOut().then(()=>{stopInbox();me=null;renderAuth()})}
+function showMenu(){
+ const html='<div class="modal-back" id="modalBack"><div class="modal"><h3>BBMate</h3><button class="primary" id="addFriendBtn">＋ Tambah kontak · PIN / email</button><button class="primary" id="broadcastBtn">⇧ Siarkan pesan</button><button class="primary" id="settingsBtn">⚙ Pengaturan</button><button class="primary" id="blockedBtn">Kontak diblokir</button><button class="primary" id="soundBtn" style="background:#71827a">Suara notifikasi: '+(soundEnabled()?'nyala':'mati')+'</button><button class="primary" id="soundTestBtn" style="background:#1686b5">▶ Tes suara PING</button><button class="primary" id="logoutBtn" style="background:#71827a">Keluar</button><p style="font-size:12px;color:#81918b">Ruang nostalgia BBM independen · Buat seru-seruan · Tidak berafiliasi dengan BlackBerry · Pembuat: Lugas Firdaus</p></div></div>';
+ document.body.insertAdjacentHTML('beforeend',html);
+ $('modalBack').onclick=e=>{if(e.target.id==='modalBack')$('modalBack').remove()};
+ $('addFriendBtn').onclick=()=>{$('modalBack').remove();addFriendDialog()};
+ $('broadcastBtn').onclick=()=>{$('modalBack').remove();broadcastDialog()};
+ $('settingsBtn').onclick=()=>{$('modalBack').remove();settingsDialog()};
+ $('blockedBtn').onclick=()=>{$('modalBack').remove();showBlockedContacts()};
+ $('soundBtn').onclick=()=>{setSoundEnabled(!soundEnabled());$('modalBack').remove();toast('Suara notifikasi '+(soundEnabled()?'dinyalakan':'dimatikan'))};
+ $('soundTestBtn').onclick=async()=>{if(!soundEnabled()){toast('Aktifkan suara notifikasi dulu');return}const played=await playPingSound();toast(played?'Tes suara PING berhasil diputar':'Audio belum aktif. Ketuk layar sekali, lalu coba lagi.')};
+ $('logoutBtn').onclick=()=>sb.auth.signOut().then(()=>{stopInbox();me=null;renderAuth()});
+}
+function settingsDialog(){
+ const back=document.createElement('div');back.className='modal-back';back.id='settingsModal';
+ const panel=document.createElement('section');panel.className='modal settings-modal';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+ panel.innerHTML='<h3>Pengaturan BBMate</h3><label class="settings-option"><input type="checkbox" id="settingsSound"><span><strong>Suara notifikasi</strong><small>Putar suara pesan masuk dan PING.</small></span></label><label class="settings-option"><input type="checkbox" id="settingsVibrate"><span><strong>Getar saat PING</strong><small>Menggunakan getaran perangkat jika didukung browser.</small></span></label><div class="settings-field"><strong>Tampilan daftar kontak</strong><div class="settings-choice"><label><input type="radio" name="settingsContactLayout" value="grid"> Grid</label><label><input type="radio" name="settingsContactLayout" value="list"> Daftar</label></div></div><p class="settings-note">Riwayat chat, akun, kontak, dan file tetap tersimpan di database BBMate. Pengaturan tampilan dan notifikasi ini disimpan di perangkat/peramban.</p><button type="button" class="primary" id="saveSettings">Simpan pengaturan</button><button type="button" class="primary ask-cancel" id="closeSettings">Tutup</button>';
+ back.append(panel);document.body.append(back);
+ $('settingsSound').checked=soundEnabled();$('settingsVibrate').checked=vibrateEnabled();
+ const choice=panel.querySelector('input[name="settingsContactLayout"][value="'+(contactLayout==='list'?'list':'grid')+'"]');if(choice)choice.checked=true;
+ const close=()=>back.remove();$('closeSettings').onclick=close;back.onclick=e=>{if(e.target===back)close()};
+ $('saveSettings').onclick=()=>{setSoundEnabled($('settingsSound').checked);setVibrateEnabled($('settingsVibrate').checked);const selected=panel.querySelector('input[name="settingsContactLayout"]:checked');if(selected){contactLayout=selected.value;try{localStorage.setItem('bbmate-contact-layout',contactLayout)}catch(error){}}close();if(tab==='contacts')renderPeople();toast('Pengaturan disimpan')};
+}
 async function showBlockedContacts(){
  const back=document.createElement('div');back.className='modal-back';back.id='blockedContactsModal';
  const panel=document.createElement('section');panel.className='modal';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
