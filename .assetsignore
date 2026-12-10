@@ -1,4 +1,9 @@
 # Files and folders excluded from Cloudflare static asset deployment
+# Never upload Git metadata; Wrangler scans the whole assets directory.
+.git/
+.git/**
+/.git/
+/.git/**
 *.zip
 /incoming/
 /assets-reserve/
@@ -25,7 +30,6 @@ wrangler*
 !assets/bbm/**
 
 # Keep the complete extracted APK res/ tree publicly addressable for faithful asset porting.
-!/assets-reserve/
 /assets-reserve/bbm-2013/
 !/assets-reserve/bbm-all/
 /assets-reserve/bbm-all/*
