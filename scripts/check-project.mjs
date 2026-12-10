@@ -25,7 +25,8 @@ const migrations = [
   '0018_profile_avatars.sql',
   '0019_security_hardening.sql',
   '0020_profile_status_text_permissions.sql',
-  '0021_delivered_and_realtime.sql'
+  '0021_delivered_and_realtime.sql',
+  '0022_group_chat_foreign_keys.sql'
 ];
 
 const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
@@ -120,6 +121,13 @@ if (!normalizeSql(next0021).includes(normalizeSql(migrationBody('0021_delivered_
 if ((next0021.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0021.sql must contain exactly one BEGIN;');
 if ((next0021.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0021.sql must contain exactly one COMMIT;');
 
+const next0022 = read('supabase/NEXT_0022.sql');
+if (!normalizeSql(next0022).includes(normalizeSql(migrationBody('0022_group_chat_foreign_keys.sql')))) {
+  fail('NEXT_0022.sql is missing or out of sync with migration 0022');
+}
+if ((next0022.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0022.sql must contain exactly one BEGIN;');
+if ((next0022.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0022.sql must contain exactly one COMMIT;');
+
 const appSource = read('app.js');
 if (!appSource.includes('Ruang nostalgia BBM independen · Buat seru-seruan')) {
   fail('Menu copy must describe BBMate as a playful nostalgia project, not a serious messenger service');
@@ -211,4 +219,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0021 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0022 bundle parity and upgrade-script parity.');
