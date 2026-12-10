@@ -78,7 +78,7 @@ html[data-bbm-ui="original"] .original-symbol{background:#e1eadc;color:#527b40}
  html[data-bbm-ui="original"] .chat-head{height:54px}
 }
 
-/* Temporary authentic BBM brand asset; replace with BBMate's original artwork later. */
+/* Logo slot: use BBMate own artwork; user-supplied local assets live in assets-local/ (never committed). */
 .bbm-original-logo{display:block;object-fit:contain;flex:none;width:34px;height:34px;padding:2px;border-radius:5px;background:#fff;box-shadow:0 1px 3px #0002}
 .auth .bbm-original-logo{width:58px;height:58px;margin:0 auto 8px;padding:3px;border-radius:9px}
 html[data-bbm-ui="original"] .bbm-original-logo{border-radius:3px;box-shadow:0 1px 2px #0003}

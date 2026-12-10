@@ -1,0 +1,3 @@
+# Local-only reference assets: never commit or deploy
+/assets-local/*
+!/assets-local/README.md
