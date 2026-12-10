@@ -335,3 +335,15 @@ html[data-bbm-ui="original"] .location-message-link{border-radius:2px;background
 .group-list-item .done{text-decoration:line-through;color:#87949a}
 html[data-bbm-ui="original"] .group-feature-card{border-radius:2px;background:#fff;border-color:#b9c5bb}
 html[data-bbm-ui="original"] .group-feature-actions button{border-radius:2px}
+
+/* Contact profile card */
+.contact-profile{position:relative;width:min(360px,calc(100vw - 36px));max-height:88dvh;overflow:auto;padding:24px 20px 20px;text-align:center;border-top-color:#168bb7}
+.contact-profile .profile-close{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;background:transparent;color:#60747d;font-size:28px;line-height:1}
+.contact-profile .profile-large-avatar{width:92px;height:92px;margin:8px auto 14px;border-radius:50%;overflow:hidden;font-size:36px}
+.contact-profile .profile-large-avatar img{width:100%;height:100%;object-fit:cover}
+.contact-profile h2{margin:0 0 7px;color:#263b45;font-size:20px;overflow-wrap:anywhere}
+.contact-profile .profile-status{margin:0 auto 7px;color:#607680;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.contact-profile .profile-presence{margin:0 0 18px;color:#168653;font-size:12px;font-weight:700}
+.contact-profile .profile-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.contact-profile .profile-actions .primary{margin:0}
+.contact-profile .profile-actions .danger{border-color:#9d3434;background:linear-gradient(#c75a5a,#a83c3c)}
