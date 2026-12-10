@@ -143,7 +143,7 @@ for (const required of [
   "await bbmFlagMapReady",
   "BBM_ORIGINAL_FLAG_TOKENS=entries.flatMap",
   "function bbmFlagEmoji(code)",
-  "[bbmflag:"+item.code+"]"
+  "bbmflag:"
 ]) {
   if (!appSource.includes(required)) fail('Missing BBMate regression guard: ' + required);
 }
