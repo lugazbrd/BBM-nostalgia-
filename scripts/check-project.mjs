@@ -181,7 +181,7 @@ for (const file of [
 
 const serviceWorker = read('sw.js');
 const cacheVersion = serviceWorker.match(/const C='bbmate-v(\d+)';/);
-if (!cacheVersion || Number(cacheVersion[1]) < 31) fail('Service worker cache version must be at least bbmate-v31 after the current UI asset changes');
+if (!cacheVersion || Number(cacheVersion[1]) < 32) fail('Service worker cache version must be at least bbmate-v32 after the current UI asset changes');
 
 const uiModes = read('ui-modes.css');
 if (!uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .sidebar') && !uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .chat-panel')) {
