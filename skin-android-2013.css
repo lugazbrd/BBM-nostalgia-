@@ -361,3 +361,5 @@ html[data-bbm-ui="android"] .bbm13-native-emoticon-grid{display:grid;grid-templa
 html[data-bbm-ui="android"] .bbm13-native-emoticon-grid button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:4px;border:1px solid #ddd;background:#fff}
 html[data-bbm-ui="android"] .bbm13-native-emoticon-grid img{width:30px;height:30px;object-fit:contain}
 html[data-bbm-ui="android"] .bbm13-native-ping-preview{margin:10px 0;padding:12px;background:#f0f0f0;border:1px solid #ddd}
+
+html[data-bbm-ui="android"] .bbm13-subpage-art img{display:block;width:100%;max-height:240px;object-fit:contain;background:#eee}
