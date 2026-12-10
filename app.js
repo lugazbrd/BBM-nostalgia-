@@ -1,3 +1,20 @@
+// Report fatal runtime errors on-screen so they are diagnosable on mobile without DevTools.
+(function installBBMErrorScreen(){
+ const show=(kind,message,line)=>{
+  try{
+   const root=document.getElementById('app')||document.body;
+   if(!root)return;
+   let panel=document.getElementById('bbm-runtime-error');
+   if(!panel){panel=document.createElement('main');panel.id='bbm-runtime-error';panel.setAttribute('role','alert');panel.style.cssText='min-height:100vh;box-sizing:border-box;padding:24px;background:#f5f7f8;color:#18232b;font:14px/1.5 system-ui, sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';root.replaceChildren(panel)}
+   const heading=document.createElement('h2');heading.textContent='BBMate mengalami error';heading.style.cssText='margin:0 0 12px;font-size:20px';
+   const detail=document.createElement('pre');detail.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:0';
+   detail.textContent=kind+': '+String(message||'Error tidak diketahui')+(line?'\nBaris: '+line:'');
+   panel.replaceChildren(heading,detail);
+  }catch(_){}
+ };
+ window.addEventListener('error',event=>show('JavaScript error',event.message||event.error?.message,event.lineno));
+ window.addEventListener('unhandledrejection',event=>show('Promise rejection',event.reason?.message||event.reason));
+})();
 const {createClient}=supabase;
 const BBM_REMEMBER_KEY='bbmate-remember-session';
 function rememberSessionEnabled(){try{return localStorage.getItem(BBM_REMEMBER_KEY)!=='false'}catch(error){return true}}
@@ -10,14 +27,39 @@ const sb=createClient(BBM_CONFIG.supabaseUrl,BBM_CONFIG.supabaseAnonKey,{auth:{s
 // User-overridable local asset slots. Missing files resolve to authored BBMate fallbacks without console noise.
 const BBM_ASSET_FALLBACKS={logo:'./icons/bbmate.svg',chats:'./icons/bbmate.svg',contacts:'./icons/bbmate.svg',groups:'./icons/bbmate.svg',updates:'./icons/bbmate.svg',invites:'./icons/bbmate.svg',ping:'./icons/bbmate.svg',send:'./icons/bbmate.svg',avatar:null,emoticon:null,pingSound:null};
 let BBM_ASSET_MAP={},BBM_ASSET_READY={};
+async function fetchBBMAssetWithTimeout(url,options={}){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),2000);
+ try{return await fetch(url,{...options,signal:controller.signal})}
+ finally{clearTimeout(timer)}
+}
+async function fetchBBMAssetManifest(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),2000);
+ try{
+  const response=await fetch('./assets/bbm/manifest.json',{cache:'no-store',signal:controller.signal});
+  return response.ok?await response.json():null;
+ }finally{clearTimeout(timer)}
+}
 async function initBBMAssets(){
- try{const response=await fetch('./assets/bbm/manifest.json',{cache:'no-store'});if(!response.ok)return;const manifest=await response.json();BBM_ASSET_MAP=manifest.slots||manifest;const entries=Object.entries(BBM_ASSET_MAP);
- await Promise.all(entries.map(async([slot,file])=>{if(typeof file!=='string'||!file)return;const url='./assets/bbm/'+file.replace(/^\/+|\.\./g,'');try{const probe=await fetch(url,{method:'HEAD',cache:'no-store'});BBM_ASSET_READY[slot]=probe.ok}catch{BBM_ASSET_READY[slot]=false}}));
- }catch{/* optional asset manifest/files are intentionally silent */}applyBBMAssets();
+ try{
+  const manifest=await fetchBBMAssetManifest();
+  if(!manifest)return;
+  BBM_ASSET_MAP=manifest.slots||manifest;
+  const entries=Object.entries(BBM_ASSET_MAP);
+  // Optional asset probes run in parallel and never gate app startup or first render.
+  await Promise.allSettled(entries.map(async([slot,file])=>{
+   if(typeof file!=='string'||!file)return;
+   const url='./assets/bbm/'+file.replace(/^\/+|\.\./g,'');
+   try{const probe=await fetchBBMAssetWithTimeout(url,{method:'HEAD',cache:'no-store'});BBM_ASSET_READY[slot]=probe.ok}
+   catch{BBM_ASSET_READY[slot]=false}
+  }));
+ }catch{/* Optional manifest/probes must never block the application. */}
+ finally{applyBBMAssets()}
 }
 function bbmAsset(slot){const file=BBM_ASSET_MAP[slot];return file&&BBM_ASSET_READY[slot]?'./assets/bbm/'+String(file).replace(/^\/+|\.\./g,''):(BBM_ASSET_FALLBACKS[slot]??null)}
 function applyBBMAssets(){document.querySelectorAll('[data-bbm-asset]').forEach(img=>{const src=bbmAsset(img.dataset.bbmAsset);if(src)img.src=src})}
-initBBMAssets();
+void initBBMAssets();
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -272,7 +314,7 @@ async function loadFriends(){const {data,error}=await sb.from('friendships').sel
 async function loadRecentChats(){recentChats={};const {data,error}=await sb.from('messages').select('sender_id,recipient_id,body,created_at,read_at,retracted_at,attachment_name').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('created_at',{ascending:false}).limit(500);if(error)return;(data||[]).forEach(m=>{const id=m.sender_id===me.id?m.recipient_id:m.sender_id;if(!recentChats[id])recentChats[id]={message:m,unread:0};if(m.recipient_id===me.id&&!m.read_at&&!m.retracted_at)recentChats[id].unread++})}
 function chatTime(value){if(!value)return '';const d=new Date(value),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})}
 async function refreshChatList(){await loadRecentChats();if(tab==='chats'&&$('peopleList'))renderPeople()}
-async async function loadFeed(){const box=$('peopleList');box.innerHTML='<div class="empty-list">Memuat update…</div>';const ids=friends.filter(f=>f.status==='accepted').map(f=>f.id);const compose='<div class="story-compose"><label for="storyStatus">Perbarui status</label><textarea id="storyStatus" maxlength="1000" placeholder="Apa kabar hari ini?"></textarea><button class="primary" id="publishStory">Bagikan status (24 jam)</button></div>';const publish=()=>{const b=$('publishStory');if(b)b.onclick=async()=>{const body=normalizeBBMEmoticons($('storyStatus').value.trim());if(!body)return;const result=await sb.from('status_posts').insert({user_id:me.id,body});if(result.error){toast(result.error.message);return}toast('Status dibagikan');loadFeed()}};if(!ids.length){box.innerHTML=compose+'<div class="empty-list">Belum ada kontak untuk update.</div>';publish();return}const result=await sb.from('status_posts').select('id,user_id,body,created_at,expires_at').in('user_id',ids).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(50);if(result.error){box.innerHTML='<div class="empty-list">Feed gagal dimuat: '+esc(result.error.message)+'</div>';return}if(tab!=='feeds')return;const posts=result.data||[];const ids2=[...new Set(posts.map(x=>x.user_id))];const p=ids2.length?await sb.from('profiles').select('id,display_name,avatar_url').in('id',ids2):{data:[]};const names={},avatars={};await Promise.all((p.data||[]).map(async x=>{names[x.id]=x.display_name||'BBMate user';const u=x.avatar_url?await sb.storage.from('profile-avatars').createSignedUrl(x.avatar_url,3600):{data:null};avatars[x.id]=u.data?.signedUrl||''}));box.innerHTML=compose+posts.map(x=>'<article class="story-row"><div class="avatar story-avatar">'+avatar(names[x.user_id]||'BBMate user',avatars[x.user_id]||'')+'</div><div class="story-copy"><strong>'+esc(names[x.user_id]||'BBMate user')+'</strong><small>'+new Date(x.created_at).toLocaleString('id-ID')+'</small><div class="story-text">'+emoticonHTML(normalizeBBMEmoticons(x.body),20)+'</div></div></article>').join('');publish()}
+async function loadFeed(){const box=$('peopleList');box.innerHTML='<div class="empty-list">Memuat update…</div>';const ids=friends.filter(f=>f.status==='accepted').map(f=>f.id);const compose='<div class="story-compose"><label for="storyStatus">Perbarui status</label><textarea id="storyStatus" maxlength="1000" placeholder="Apa kabar hari ini?"></textarea><button class="primary" id="publishStory">Bagikan status (24 jam)</button></div>';const publish=()=>{const b=$('publishStory');if(b)b.onclick=async()=>{const body=normalizeBBMEmoticons($('storyStatus').value.trim());if(!body)return;const result=await sb.from('status_posts').insert({user_id:me.id,body});if(result.error){toast(result.error.message);return}toast('Status dibagikan');loadFeed()}};if(!ids.length){box.innerHTML=compose+'<div class="empty-list">Belum ada kontak untuk update.</div>';publish();return}const result=await sb.from('status_posts').select('id,user_id,body,created_at,expires_at').in('user_id',ids).gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(50);if(result.error){box.innerHTML='<div class="empty-list">Feed gagal dimuat: '+esc(result.error.message)+'</div>';return}if(tab!=='feeds')return;const posts=result.data||[];const ids2=[...new Set(posts.map(x=>x.user_id))];const p=ids2.length?await sb.from('profiles').select('id,display_name,avatar_url').in('id',ids2):{data:[]};const names={},avatars={};await Promise.all((p.data||[]).map(async x=>{names[x.id]=x.display_name||'BBMate user';const u=x.avatar_url?await sb.storage.from('profile-avatars').createSignedUrl(x.avatar_url,3600):{data:null};avatars[x.id]=u.data?.signedUrl||''}));box.innerHTML=compose+posts.map(x=>'<article class="story-row"><div class="avatar story-avatar">'+avatar(names[x.user_id]||'BBMate user',avatars[x.user_id]||'')+'</div><div class="story-copy"><strong>'+esc(names[x.user_id]||'BBMate user')+'</strong><small>'+new Date(x.created_at).toLocaleString('id-ID')+'</small><div class="story-text">'+emoticonHTML(normalizeBBMEmoticons(x.body),20)+'</div></div></article>').join('');publish()}
 function statusDialog(){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="statusModal"><div class="modal"><h3>Bagikan status</h3><textarea id="statusBody" maxlength="1000" placeholder="Apa yang sedang kamu pikirkan?" style="width:100%;min-height:110px;padding:12px;border:1px solid #d6e1db;font:inherit"></textarea><button class="primary" id="publishStatus">Bagikan (24 jam)</button><button class="primary" id="cancelStatus" style="background:#71827a">Batal</button></div></div>');$('cancelStatus').onclick=()=>$('statusModal').remove();$('publishStatus').onclick=async()=>{const body=$('statusBody').value.trim();if(!body)return;const {error}=await sb.from('status_posts').insert({user_id:me.id,body:normalizeBBMEmoticons(body)});if(error){toast(error.message);return}$('statusModal').remove();toast('Status dibagikan');loadFeed()}}
 async function loadGroups(){const box=$('peopleList');box.innerHTML='<div style="padding:12px"><button class="primary" id="newGroup" style="width:100%">＋ Buat grup</button></div><div class="empty-list">Memuat grup…</div>';$('newGroup').onclick=groupDialog;const {data,error}=await sb.from('group_members').select('group_id,role,chat_groups(id,name,description,owner_id)').eq('user_id',me.id);if(error){box.innerHTML='<div style="padding:12px"><button class="primary" id="newGroup">＋ Buat grup</button></div><div class="empty-list">Grup gagal dimuat: '+esc(error.message)+'<br>Periksa migrasi 0004 dan 0012 serta akses database.</div>';$('newGroup').onclick=groupDialog;return}if(tab!=='groups')return;const groups=(data||[]).filter(x=>x.chat_groups);box.innerHTML='<div style="padding:12px"><button class="primary" id="newGroup" style="width:100%">＋ Buat grup</button></div>'+(groups.length?groups.map(x=>'<div class="person" data-group="'+esc(x.group_id)+'"><div class="avatar small">♧</div><div class="person-copy"><strong>'+esc(x.chat_groups.name)+'</strong><small>Group chat</small></div></div>').join(''):'<div class="empty-list">Belum ada grup. Buat grup pertamamu.</div>');$('newGroup').onclick=groupDialog;box.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>openGroup(el.dataset.group))}
 function groupDialog(){document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="groupModal"><div class="modal"><h3>Buat grup baru</h3><input id="groupName" maxlength="60" placeholder="Nama grup"><input id="groupDesc" maxlength="160" placeholder="Deskripsi (opsional)" style="margin-top:9px"><button class="primary" id="createGroup">Buat grup</button><button class="primary" id="cancelGroup" style="background:#71827a">Batal</button></div></div>');$('cancelGroup').onclick=()=>$('groupModal').remove();$('createGroup').onclick=async()=>{const name=$('groupName').value.trim();if(!name)return;const {data,error}=await sb.from('chat_groups').insert({name,description:$('groupDesc').value.trim(),owner_id:me.id}).select().single();if(error){toast(error.message);return}const joined=await sb.from('group_members').insert({group_id:data.id,user_id:me.id});if(joined.error){await sb.from('chat_groups').delete().eq('id',data.id);toast('Gagal menambahkan pemilik ke grup: '+joined.error.message);return}$('groupModal').remove();toast('Grup berhasil dibuat');loadGroups()}}
