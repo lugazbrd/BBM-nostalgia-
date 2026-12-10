@@ -221,3 +221,13 @@ Sumber yang diproses: `BBM 2.13.1.14(cara.my.id).zip.apk` (APK archive). Klasifi
 | reserve (4.936 file) | semua nama/path internal sumber tidak berubah | `assets-reserve/bbm-all/<path-asli>` | disimpan, belum dipakai |
 
 SHA-1 dan byte size 5.149 entry sumber sudah diverifikasi terhadap bytes archive dan tercantum dalam `ASSET_SHA1SUMS.txt` pada paket repartisi lokal. Paket repartisi (`BBM-Fase4-assets-repartition.zip`, 25.296.962 bytes) belum berhasil ditransfer ke GitHub: konektor GitHub yang tersedia hanya menerima konten UTF-8 untuk file, bukan payload binary/archive. Karena itu path di tabel adalah tata letak target paket, bukan klaim bahwa file binary sudah ada pada branch. `.assetsignore` sudah mengecualikan `/assets-reserve/` dari deployment; `.gitignore` tidak diubah. Manifest hanya memuat slot aktif di `assets/bbm/`; tidak ada path reserve dalam app.js, sw.js, atau web manifest.
+
+## Kebijakan aset (fase uji)
+
+- Pemilik (Lugas Firdaus) menyatakan memiliki aset asli BBM dan sudah mendapat izin untuk penggunaan pada UI dan fitur utama; cakupan izin lainnya belum dinyatakan.
+- Aset asli digunakan sementara untuk menguji tampilan dan fungsi. Setelah pengujian, aset yang tidak diizinkan akan diganti dengan aset buatan sendiri atau dihapus.
+- Bukti izin belum tersimpan di repository. Pemilik harus menambahkan salinan izin tanpa data pribadi ke `docs/permission/` sebelum rilis publik.
+- `assets/bbm/`: aset aktif, ikut deploy (213 file). `assets-reserve/`: aset disimpan, tidak ikut deploy (4.936 file).
+- Jika pihak BBM meminta penghapusan, hapus aset yang diminta dari kedua lokasi lalu deploy ulang. Aplikasi harus tetap berjalan karena slot aset memiliki fallback placeholder.
+
+> Catatan: lokasi di atas merupakan kebijakan/tata letak target; payload binary sumber belum seluruhnya commit ke branch. Jangan menganggap keberadaan file telah diverifikasi hanya dari inventaris.
