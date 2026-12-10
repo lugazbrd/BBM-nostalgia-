@@ -69,3 +69,20 @@ html[data-bbm-ui="android"] .bbm-2013-drawer-item:active{background:#282828}
 html[data-bbm-ui="android"] .bbm-2013-drawer-foot{min-height:55px;border-top:1px solid #282828}
 html[data-bbm-ui="android"] .bbm-2013-contact-grid-card .contact-profile-trigger{position:absolute;z-index:3;top:4px;right:4px}
 @media(max-width:360px){html[data-bbm-ui="android"] .main-tabs .tab{font-size:10px}html[data-bbm-ui="android"] .person-copy strong{font-size:17px}}
+
+/* Screen-specific native fragments: contacts search/header, invites segmented control, group grid. */
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .searchbox{display:flex}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .list-heading{display:block}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments{display:flex;flex:0 0 46px;min-height:46px;padding:5px 10px;background:#f1f1f1;border-bottom:1px solid #ccc}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments[hidden]{display:none}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments button{flex:1;border:1px solid #888;border-radius:0;background:#ddd;color:#333;font-size:15px}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments button.active{background:#333;color:#fff}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:3px;padding:3px;background:#fff}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card{position:relative;display:block;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;overflow:hidden;background:#ddd;border:0}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .avatar{position:absolute;inset:0;width:100%;height:100%;min-width:0;border-radius:0;background:#ddd}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .avatar img{width:100%;height:100%;object-fit:cover}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .person-copy{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:5px;background:#a0000000}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .person-copy strong{display:block;overflow:hidden;color:#fff;font-size:13px;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+html[data-bbm-ui="android"] .bbm-2013-group-create{grid-column:1/-1;padding:7px;background:#eee}
+html[data-bbm-ui="android"] .bbm-2013-group-create .primary{width:100%;min-height:38px;border-radius:2px}
+html[data-bbm-ui="android"] .app-shell[data-screen="feeds"] .people-list,html[data-bbm-ui="android"] .app-shell[data-screen="invites"] .people-list{background:#fff}
