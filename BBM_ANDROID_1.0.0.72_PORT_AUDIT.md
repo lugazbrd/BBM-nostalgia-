@@ -89,3 +89,10 @@ Status: APK archive validation and apktool decode succeeded. Original resource-t
 - Audit every menu/action and each screen (chat, contact grid/list, groups, updates, received/sent invites, profile, group features, setup, settings, attachment picker, emoticon picker, voice notes, dialogs) against its original source behavior.
 - Android-only capabilities such as SMS, phone contacts, NFC, telephony, native widgets, account manager, background services and Android system intents require browser-safe equivalents or must be explicitly marked unsupported. They cannot be claimed identical.
 - Run the full two-account regression checklist and manual mobile-browser testing before calling the web port complete.
+
+## Follow-up hardening pass
+
+- The native-style drawer header now opens the BBMate profile editor; its Settings and Help entries remain reachable. The redundant top-right BBMate menu button is hidden in the Android 2013 skin so the bottom action-overflow remains the single navigation overflow.
+- Added explicit static checks that all required 1.0.0.72 manifest slots point into the versioned source resource tree, and that the private decoded source archive exists.
+- Corrected the Cloudflare static-asset ignore rules so `assets-reserve/bbm-2013/` is not published as a public static directory. The web-port copy remains available under `assets/bbm/android2013/`.
+- Automated syntax and required-asset validation steps completed successfully for the hardening pass. This still does not replace manual mobile-browser testing or pixel comparison against the original Android app.
