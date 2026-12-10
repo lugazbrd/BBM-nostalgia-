@@ -32,7 +32,7 @@ for (const [slot, relative] of Object.entries(slots)) {
 }
 const ignore = fs.existsSync(path.join(root, '.assetsignore'))
   ? fs.readFileSync(path.join(root, '.assetsignore'), 'utf8') : '';
-if (!ignore.split(/\\r?\\n/).some(line => line.trim() === '/assets-reserve/')) {
+if (!ignore.split(/\r?\n/).some(line => line.trim() === '/assets-reserve/')) {
   fail('.assetsignore must exclude /assets-reserve/ from deployment');
 }
 if (publicMode) {
