@@ -5,6 +5,7 @@ on:
     branches: [feat/fase5-assets]
     paths:
       - "incoming-apk/**"
+      - ".github/workflows/inspect-bbm-apk.yml"
 
 permissions:
   contents: write
