@@ -89,6 +89,8 @@ jobs:
           git add assets-reserve/bbm-2013 assets/bbm/android2013
           if git diff --cached --quiet; then echo "No resource changes."; else
             git commit -m "Port original BBM 1.0.0.72 resources into web asset tree"
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
             git push origin HEAD:${{ github.ref_name }}
           fi
       - uses: actions/upload-artifact@v4
