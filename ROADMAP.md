@@ -10,7 +10,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 - Migrasi 0021 (delivery receipt/realtime) dan 0022 (foreign key grup) telah diterapkan. Foreign key `group_members.group_id` dan `group_messages.group_id` telah diverifikasi mengarah ke `chat_groups(id)`. Jangan jalankan ulang migrasi ini atau bundle All-in-One pada database aktif.
 - Audit izin fungsi menemukan fungsi SECURITY DEFINER di schema public tidak dapat dieksekusi oleh role `anon`; fungsi yang memang dipakai aplikasi dapat dieksekusi oleh `authenticated`.
 - `supabase/BBMate_ALL_IN_ONE.sql` berisi migrasi 0001–0022 untuk database baru. Komentar rentang migrasinya sudah diperbaiki agar tidak lagi menyebut 0001–0011.
-- Hosting live adalah Cloudflare Worker `bbmate` dengan Workers Static Assets, bukan Pages. Versi Worker 217 terakhir terlihat aktif pada 100% traffic; perubahan kode setelah pemeriksaan deployment tersebut belum dikonfirmasi ter-deploy.
+- Hosting live adalah Cloudflare Worker `bbmate` dengan Workers Static Assets, bukan Pages. Versi Worker 218 terakhir terlihat aktif pada 100% traffic (10 Desember 2026, 16:41 UTC). Versi ini terbit setelah perubahan shortcut profil di header chat; hubungan persis antara versi Worker dan commit GitHub belum diverifikasi.
 - Audit ulang pohon APK menemukan 4.563 file resource (11.175.543 byte). Tidak ditemukan paket 230 PNG bendera negara, 14 JPG avatar tambahan, atau halaman bantuan HTML seperti yang tertulis pada inventaris lama; tersedia `flags.json`, variasi density `default_avatar.png`, ikon bantuan, dan `help.xml`.
 - Uji dua akun pada HP fisik, audio pada browser Android, realtime, storage, dan tampilan visual masih harus dilakukan. Pemeriksaan CI/static bukan pengganti uji runtime.
 
