@@ -1201,6 +1201,13 @@ function showBBM2013ResourceGallery(){
   const data=surfaces[kind]||surfaces.generic;
   const rows=data[2].map((x,i)=>'<div class="bbm13-port-row"><span class="bbm13-port-row-icon">'+(i===0?'●':i===1?'◉':'›')+'</span><span>'+x+'</span><span class="bbm13-port-chevron">›</span></div>').join('');
   detail.innerHTML='<div class="bbm13-preview-top"><button data-back>‹ All layouts</button><span>Native UI placeholder · backend deferred</span></div><div class="bbm13-preview-phone"><div class="bbm13-preview-status">9:41　●●●　▰</div><div class="bbm13-preview-bar"><span>‹</span><strong>'+data[1]+'</strong><span>⋮</span></div><div class="bbm13-preview-content"><div class="bbm13-preview-avatar">'+data[0]+'</div><h3>'+data[1]+'</h3><p>BBM for Android · 1.0.0.72 visual port</p><div class="bbm13-port-panel">'+rows+'</div><label class="bbm13-port-field">'+data[3]+'<input placeholder="'+data[3]+'"></label><button type="button" class="bbm13-port-primary">'+data[4]+'</button><button type="button" class="secondary bbm13-port-secondary">Cancel</button><small class="bbm13-port-note">UI placeholder — server action intentionally not connected.</small></div></div>';
+  if(kind==='emoticons'&&Array.isArray(EMOTICONS)){
+   const grid=document.createElement('div');grid.className='bbm13-native-emoticon-grid';
+   EMOTICONS.slice(0,24).forEach(([key,label])=>{const button=document.createElement('button');button.type='button';button.title=label;button.setAttribute('aria-label',label);button.innerHTML=emoticonHTMLImage(key,30);button.onclick=()=>toast(label+' · emoticon dipilih');grid.append(button)});
+   detail.querySelector('.bbm13-preview-content').append(grid);
+  }else if(kind==='ping'){
+   const ping=document.createElement('div');ping.className='bbm13-native-ping-preview';ping.innerHTML=pingMessageHTML();detail.querySelector('.bbm13-preview-content').append(ping);
+  }
   detail.querySelectorAll('.bbm13-port-row').forEach((row,i)=>{row.setAttribute('role','button');row.setAttribute('tabindex','0');row.setAttribute('aria-pressed','false');const toggle=()=>{row.classList.toggle('selected');row.setAttribute('aria-pressed',row.classList.contains('selected')?'true':'false')};row.addEventListener('click',toggle);row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});
   const previewInput=detail.querySelector('.bbm13-port-field input');
   detail.querySelector('.bbm13-port-primary').onclick=()=>{const chosen=[...detail.querySelectorAll('.bbm13-port-row.selected')].map(x=>x.innerText.trim());const value=previewInput?.value?.trim();toast(data[4]+' · '+[value,...chosen].filter(Boolean).slice(0,2).join(', ')+' (visual demo; backend deferred)')};
