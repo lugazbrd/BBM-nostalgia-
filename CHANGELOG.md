@@ -14,3 +14,11 @@
 - Migrasi avatar hanya untuk kontak `accepted`.
 - Hardening keamanan: rate limit PIN, tutup `add_group_member(email)`, sistem blokir, batas spam, batasan mime lampiran.
 - Aset visual BBM Original/Android masih jauh dari asli (aset pribadi dipasang lokal di `assets-local/`).
+
+
+## Fase 2 — Database (10 Desember 2026)
+- Migrasi `0021_delivered_and_realtime.sql` dilaporkan telah dijalankan di Supabase oleh pemilik. Status ini berasal dari konfirmasi pemilik, bukan verifikasi langsung koneksi database.
+
+## Fase 4 — UI + aset (10 Desember 2026)
+- Dokumentasi kebijakan penggunaan aset pada fase uji, klasifikasi aktif/reserve, dan rencana penggantian sebelum rilis publik ditambahkan.
+- Pencatatan dua skin BBM dan inventaris aset; payload binary masih harus diverifikasi/ditransfer ke repository.

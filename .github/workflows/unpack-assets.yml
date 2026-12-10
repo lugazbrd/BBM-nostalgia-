@@ -1,0 +1,122 @@
+name: Unpack assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: "Repository-relative path to the uploaded asset ZIP"
+        required: true
+        default: "BBM-Fase4-assets-repartition.zip"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/fase4-ui-bbm
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Unpack, verify, and stage assets
+        shell: bash
+        env:
+          ZIP_PATH: ${{ inputs.zip_path }}
+        run: |
+          set -euo pipefail
+          test -f "$ZIP_PATH" || { echo "::error::ZIP not found at repository path: $ZIP_PATH"; exit 1; }
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          unzip -q "$ZIP_PATH" -d "$tmp/unpacked"
+
+          # Verify any SHA-1 manifest/checksum list found in the archive.
+          checksum_files="$(find "$tmp/unpacked" -type f \( -iname 'sha1*' -o -iname '*sha1*.txt' -o -iname 'checksums.txt' \) -print)"
+          if [[ -n "$checksum_files" ]]; then
+            while IFS= read -r sums; do
+              echo "Verifying checksum list: $sums"
+              (cd "$(dirname "$sums")" && sha1sum -c "$(basename "$sums")")
+            done <<< "$checksum_files"
+          else
+            echo "No SHA-1 checksum list found in archive; checksum verification skipped."
+          fi
+
+          # Locate active and reserve payload roots, accepting common ZIP layouts.
+          active=""
+          reserve=""
+          for candidate in "$tmp/unpacked/assets/bbm" "$tmp/unpacked/active" "$tmp/unpacked/active/assets/bbm" "$tmp/unpacked/assets-active" "$tmp/unpacked/bbm"; do
+            if [[ -d "$candidate" ]] && find "$candidate" -type f -print -quit | grep -q .; then active="$candidate"; break; fi
+          done
+          for candidate in "$tmp/unpacked/assets-reserve/bbm-all" "$tmp/unpacked/reserve" "$tmp/unpacked/reserve/assets-reserve/bbm-all" "$tmp/unpacked/assets-reserve" "$tmp/unpacked/bbm-all"; do
+            if [[ -d "$candidate" ]] && find "$candidate" -type f -print -quit | grep -q .; then reserve="$candidate"; break; fi
+          done
+
+          # Fallback: infer roots from extracted directory names.
+          if [[ -z "$active" ]]; then
+            active="$(find "$tmp/unpacked" -type d -path '*/drawable-*' -printf '%h\n' | head -n1)"
+            [[ -n "$active" ]] && active="$(dirname "$active")"
+          fi
+          [[ -n "$active" && -d "$active" ]] || { echo "::error::Could not locate active asset payload in ZIP."; find "$tmp/unpacked" -maxdepth 3 -type d; exit 1; }
+
+          mkdir -p assets/bbm assets-reserve/bbm-all incoming
+          # Copy contents, preserving nested paths. Do not overwrite the tracked manifest.
+          rsync -a --exclude='manifest.json' "$active"/ assets/bbm/
+          if [[ -n "$reserve" ]]; then
+            rsync -a "$reserve"/ assets-reserve/bbm-all/
+          else
+            echo "::warning::Reserve payload root was not detected; reserve copy skipped."
+          fi
+
+          # Include any standalone SHA-1 list in reserve archive as evidence.
+          while IFS= read -r sums; do
+            cp "$sums" assets-reserve/bbm-all/ 2>/dev/null || true
+          done <<< "$checksum_files"
+
+          rm -f "$ZIP_PATH"
+          touch incoming/.gitkeep
+          {
+            echo "incoming/"
+            echo "/$ZIP_PATH"
+          } >> .assetsignore
+          sort -u .assetsignore -o .assetsignore
+
+          active_count="$(find assets/bbm -type f ! -name manifest.json | wc -l)"
+          reserve_count="$(find assets-reserve/bbm-all -type f | wc -l)"
+          echo "ACTIVE_FILE_COUNT=$active_count"
+          echo "RESERVE_FILE_COUNT=$reserve_count"
+          echo "### Asset unpack summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Active files (excluding manifest): $active_count" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Reserve files: $reserve_count" >> "$GITHUB_STEP_SUMMARY"
+
+          # Map manifest slots to files that exist; report missing slots without rewriting manifest.
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const manifest = JSON.parse(fs.readFileSync('assets/bbm/manifest.json', 'utf8'));
+          const slots = manifest.slots || {};
+          const missing = [];
+          for (const [slot, rel] of Object.entries(slots)) {
+            const p = path.join('assets/bbm', rel);
+            if (!fs.existsSync(p) || !fs.statSync(p).isFile()) missing.push(slot + ' -> ' + rel);
+          }
+          console.log('MANIFEST_SLOT_COUNT=' + Object.keys(slots).length);
+          console.log('MISSING_MANIFEST_SLOTS=' + (missing.length ? missing.join('; ') : 'none'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            '\n- Manifest slots: ' + Object.keys(slots).length +
+            '\n- Missing slots: ' + (missing.length ? missing.join(', ') : 'none') + '\n');
+          NODE
+
+      - name: Commit and push to branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/bbm assets-reserve/bbm-all incoming .assetsignore
+          git add -u
+          if git diff --cached --quiet; then echo "No changes to commit."; exit 0; fi
+          git commit -m "Unpack BBM assets"
+          git push origin HEAD:feat/fase4-ui-bbm
