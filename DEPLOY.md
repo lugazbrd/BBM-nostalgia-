@@ -35,3 +35,21 @@ After Cloudflare gives you the production `*.pages.dev` URL:
 - Test account creation, confirmation email, login, logout, contact request/acceptance, private chat, status visibility, groups, reactions, and private attachments with two accounts.
 - Review Supabase email deliverability, rate limits, backups, abuse controls, and project billing/quotas.
 - Keep the project marked as beta until the runtime and security checks pass.
+
+
+## Fase uji vs rilis publik
+
+**Fase uji:** situs boleh memakai aset asli untuk pengujian pribadi sesuai pernyataan izin pemilik. Disarankan membatasi akses (misalnya Cloudflare Access) dan jangan membuka deploy secara publik sebelum checklist berikut lulus.
+
+**Checklist rilis publik — centang satu per satu:**
+
+- [ ] Aset yang tidak diizinkan sudah diganti atau dihapus; jalankan `node scripts/check-public-assets.mjs --public`.
+- [ ] Salinan bukti izin tanpa data pribadi tersimpan di `docs/permission/`.
+- [ ] Tulisan “Independen, tidak berafiliasi dengan BlackBerry” tampil di aplikasi.
+- [ ] Fase 3 keamanan selesai dan hasilnya diverifikasi.
+- [ ] Leaked password protection aktif pada Supabase Auth.
+- [ ] CAPTCHA aktif pada Supabase Auth.
+- [ ] SMTP milik sendiri sudah dipasang dan diuji.
+- [ ] Tes dengan 3 akun berbeda lulus, termasuk kontrol akses antar-akun.
+
+Jangan menyatakan siap rilis publik sebelum semua item terpenuhi.

@@ -163,3 +163,10 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Skin Original memakai nuansa handheld BlackBerry klasik; skin Android mempertahankan antarmuka biru BBMate yang sudah ada sebagai basis BBM Android awal.
 - Tidak ada migrasi database dan tidak ada perubahan pada kebijakan RLS.
 - Status verifikasi: perubahan kode sudah ditulis ke branch pengembangan. Tetap perlu pemeriksaan sintaks/CI dan uji dua akun nyata untuk memastikan pesan lintas mode, pergantian mode saat chat aktif, serta tampilan ponsel. Belum di-merge dan belum di-deploy ke produksi.
+
+
+## Fase pelaksanaan (status saat ini)
+
+- **Fase 3 — Keamanan: BELUM SELESAI.** Audit/hardening berjalan; masih ada temuan SECURITY DEFINER dan leaked-password protection yang sebelumnya dilaporkan belum aktif. RLS, Auth, CAPTCHA, SMTP, serta uji tiga akun wajib dituntaskan dan diverifikasi.
+- **Fase 4 — UI + aset: DALAM PENGERJAAN.** Pilihan skin BBM Original/Android telah dicatat; inventaris dan pemetaan aset tersedia, tetapi payload binary belum seluruhnya berada di branch dan uji runtime lintas mode belum selesai.
+- **Fase 5 — Penggantian aset dan rilis publik: BELUM DIMULAI / BLOCKED.** Ganti atau hapus aset tanpa izin, simpan bukti izin di `docs/permission/`, jalankan pemeriksaan publik, dan selesaikan checklist DEPLOY.md sebelum membuka akses publik.

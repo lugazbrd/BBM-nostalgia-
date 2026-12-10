@@ -1,0 +1,139 @@
+name: Unpack assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: "Repository-relative path to the uploaded asset ZIP"
+        required: true
+        default: "BBM-Fase4-assets-repartition-part1.zip"
+        type: string
+  push:
+    branches: [feat/fase1-ping-realtime]
+    paths: [".github/workflows/unpack-assets.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/fase1-ping-realtime
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Guard — skip when the source ZIP is absent
+        id: guard
+        shell: bash
+        env:
+          ZIP_PATH: ${{ inputs.zip_path || 'BBM-Fase4-assets-repartition-part1.zip' }}
+        run: |
+          if [[ -f "$ZIP_PATH" ]]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "Source ZIP is absent; successful no-op."
+          fi
+
+      - name: Unpack, verify, and stage assets
+        if: steps.guard.outputs.should_run == 'true'
+        shell: bash
+        env:
+          ZIP_PATH: ${{ inputs.zip_path || 'BBM-Fase4-assets-repartition-part1.zip' }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          unzip -q "$ZIP_PATH" -d "$tmp/unpacked"
+
+          # Verify only checksum entries whose target files are actually present in this ZIP.
+          checksum_files="$(find "$tmp/unpacked" -type f \( -iname 'sha1*' -o -iname '*sha1*.txt' -o -iname 'checksums.txt' \) -print)"
+          if [[ -n "$checksum_files" ]]; then
+            while IFS= read -r sums; do
+              dir="$(dirname "$sums")"
+              filtered="$tmp/$(basename "$sums").present"
+              : > "$filtered"
+              while read -r hash filename; do
+                [[ -n "${hash:-}" && -n "${filename:-}" ]] || continue
+                filename="${filename#\*}"
+                if [[ -f "$dir/$filename" ]]; then
+                  printf '%s  %s\n' "$hash" "$filename" >> "$filtered"
+                fi
+              done < "$sums"
+              if [[ -s "$filtered" ]]; then
+                (cd "$dir" && sha1sum -c "$filtered")
+              fi
+            done <<< "$checksum_files"
+          fi
+
+          # Exclude Android package/runtime payloads from web assets.
+          find "$tmp/unpacked" -depth \( -type f \( -name '*.dex' -o -name 'classes.dex' -o -name 'AndroidManifest.xml' -o -name 'resources.arsc' \) -o -type d \( -name 'lib' -o -name 'META-INF' -o -name 'com' \) \) -exec rm -rf {} +
+
+          active=""
+          reserve=""
+          for candidate in "$tmp/unpacked/assets/bbm" "$tmp/unpacked/active" "$tmp/unpacked/active/assets/bbm" "$tmp/unpacked/assets-active" "$tmp/unpacked/bbm"; do
+            if [[ -d "$candidate" ]] && find "$candidate" -type f -print -quit | grep -q .; then active="$candidate"; break; fi
+          done
+          for candidate in "$tmp/unpacked/assets-reserve/bbm-all" "$tmp/unpacked/reserve" "$tmp/unpacked/reserve/assets-reserve/bbm-all" "$tmp/unpacked/assets-reserve" "$tmp/unpacked/bbm-all"; do
+            if [[ -d "$candidate" ]] && find "$candidate" -type f -print -quit | grep -q .; then reserve="$candidate"; break; fi
+          done
+          if [[ -z "$active" ]]; then
+            active="$(find "$tmp/unpacked" -type d -path '*/drawable-*' -printf '%h\n' | head -n1)"
+            [[ -n "$active" ]] && active="$(dirname "$active")"
+          fi
+          [[ -n "$active" && -d "$active" ]] || { echo "::error::Could not locate active asset payload in ZIP."; exit 1; }
+
+          mkdir -p assets/bbm assets-reserve/bbm-all
+          rsync -a --exclude='manifest.json' --exclude='*.dex' --exclude='classes.dex' --exclude='AndroidManifest.xml' --exclude='resources.arsc' --exclude='lib/***' --exclude='META-INF/***' --exclude='com/***' "$active"/ assets/bbm/
+          if [[ -n "$reserve" ]]; then
+            rsync -a --exclude='*.dex' --exclude='classes.dex' --exclude='AndroidManifest.xml' --exclude='resources.arsc' --exclude='lib/***' --exclude='META-INF/***' --exclude='com/***' "$reserve"/ assets-reserve/bbm-all/
+          else
+            echo "::warning::Reserve payload root was not detected; reserve copy skipped."
+          fi
+          while IFS= read -r sums; do
+            [[ -f "$sums" ]] && cp "$sums" assets-reserve/bbm-all/ 2>/dev/null || true
+          done <<< "$checksum_files"
+
+          rm -f "$ZIP_PATH"
+          active_count="$(find assets/bbm -type f ! -name manifest.json | wc -l)"
+          reserve_count="$(find assets-reserve/bbm-all -type f | wc -l)"
+          echo "ACTIVE_FILE_COUNT=$active_count"
+          echo "RESERVE_FILE_COUNT=$reserve_count"
+          {
+            echo "### Asset unpack summary"
+            echo "- Active files (excluding manifest): $active_count"
+            echo "- Reserve files: $reserve_count"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const manifest = JSON.parse(fs.readFileSync('assets/bbm/manifest.json', 'utf8'));
+          const slots = manifest.slots || {};
+          const missing = [];
+          for (const [slot, rel] of Object.entries(slots)) {
+            const p = path.join('assets/bbm', rel);
+            if (!fs.existsSync(p) || !fs.statSync(p).isFile()) missing.push(slot + ' -> ' + rel);
+          }
+          console.log('MANIFEST_SLOT_COUNT=' + Object.keys(slots).length);
+          console.log('MISSING_MANIFEST_SLOTS=' + (missing.length ? missing.join('; ') : 'none'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            '\n- Manifest slots: ' + Object.keys(slots).length +
+            '\n- Missing slots: ' + (missing.length ? missing.join(', ') : 'none') + '\n');
+          NODE
+
+      - name: Commit and push assets only
+        if: steps.guard.outputs.should_run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/bbm assets-reserve/bbm-all .assetsignore
+          git add -u -- . ':!.github/workflows/unpack-assets.yml'
+          if git diff --cached --quiet; then echo "No changes to commit."; exit 0; fi
+          git commit -m "Unpack BBM assets"
+          git push origin HEAD:feat/fase1-ping-realtime
