@@ -238,12 +238,20 @@ const AUTOTEXT=[
  ['Aksi, Lucu & Random',['(˘ڡ˘)','(ʃƪ˘ڡ˘)','♪(´ε )','(~_~)','(♉ . ♉)','(˘ʃƪ)','(*＾□＾)八(＾□＾*)','(ノ＾ω＾)ハ(＾ω＾ )ノ','(ʃ⌣ƪ) Ciluuuuk ƪ_(☉▿▿▿▿▿▿☉)_ʃ Baaa',"┐('o'┐)(┌','┐)┐(˘–˘ )┌",'┌(_o_)┐','\\__~(˘▾˘~)','( ´(oo) )']],
  ['Simbol & Zodiak',['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','☮','☯','☽','☾','☠','☢','☣','★','☆','♩','♪','♫','♬','♥','♡','✿','❀']]
 ];
+let emoticonPage=0;
+const EMOTICONS_PER_PAGE=40;
 function renderEmojiPicker(mode='emoticons'){
  const panel=$('emojiPanel');if(!panel)return;
- const emoticonButtons=EMOTICONS.map(([key,label])=>'<button type="button" data-emot="'+key+'" title="'+label+'">'+emoticonHTMLImage(key,34)+'</button>').join('');
+ if(mode!=='emoticons')emoticonPage=0;
+ const first=emoticonPage*EMOTICONS_PER_PAGE;
+ const visibleEmoticons=EMOTICONS.slice(first,first+EMOTICONS_PER_PAGE);
+ const emoticonButtons=visibleEmoticons.map(([key,label])=>'<button type="button" data-emot="'+key+'" title="'+label+'">'+emoticonHTMLImage(key,34)+'</button>').join('');
+ const pageCount=Math.ceil(EMOTICONS.length/EMOTICONS_PER_PAGE);
+ const pager='<div class="emoticon-pager"><button type="button" data-emot-page="-1" '+(emoticonPage===0?'disabled':'')+' aria-label="Emotikon sebelumnya">‹</button><span>'+(first+1)+'–'+Math.min(first+EMOTICONS_PER_PAGE,EMOTICONS.length)+' / '+EMOTICONS.length+'</span><button type="button" data-emot-page="1" '+(emoticonPage>=pageCount-1?'disabled':'')+' aria-label="Emotikon berikutnya">›</button></div>';
  const autotextGroups=AUTOTEXT.map(([category,items])=>'<section class="autotext-category"><strong>'+category+'</strong><div class="autotext-grid">'+items.map(value=>'<button type="button" class="autotext-item" data-autotext="'+encodeURIComponent(value)+'" title="Masukkan '+esc(value)+'">'+esc(value)+'</button>').join('')+'</div></section>').join('');
- panel.innerHTML='<div class="emoji-modebar"><button type="button" data-picker-mode="emoticons" class="'+(mode==='emoticons'?'active':'')+'">Emotikon nostalgia</button><button type="button" data-picker-mode="autotext" class="'+(mode==='autotext'?'active':'')+'">AutoText klasik</button></div><div class="emoji-picker-content">'+(mode==='emoticons'?'<div class="emoticon-grid">'+emoticonButtons+'</div>':autotextGroups)+'</div>';
+ panel.innerHTML='<div class="emoji-modebar"><button type="button" data-picker-mode="emoticons" class="'+(mode==='emoticons'?'active':'')+'">Emotikon nostalgia</button><button type="button" data-picker-mode="autotext" class="'+(mode==='autotext'?'active':'')+'">AutoText klasik</button></div><div class="emoji-picker-content">'+(mode==='emoticons'?'<div class="emoticon-grid">'+emoticonButtons+'</div>'+pager:autotextGroups)+'</div>';
  panel.querySelectorAll('[data-picker-mode]').forEach(button=>button.onclick=()=>renderEmojiPicker(button.dataset.pickerMode));
+ panel.querySelectorAll('[data-emot-page]').forEach(button=>button.onclick=()=>{emoticonPage=Math.max(0,Math.min(pageCount-1,emoticonPage+Number(button.dataset.emotPage)));renderEmojiPicker('emoticons')});
  panel.querySelectorAll('[data-emot]').forEach(button=>button.onclick=()=>insertComposerText('[bbm:emoticon_'+button.dataset.emot+']'));
  panel.querySelectorAll('[data-autotext]').forEach(button=>button.onclick=()=>insertComposerText(decodeURIComponent(button.dataset.autotext)));
 }
@@ -339,11 +347,11 @@ async function renderHome(){
  $('filter').oninput=renderPeople;$('sendBtn').onclick=sendMsg;
  $('messageInput').oninput=()=>{sendTypingSignal();const input=$('messageInput');let value=composerText(input);if(value.length>4000){value=value.slice(0,4000);setComposerText(value)}else if(/\\[bbm:[a-z0-9_-]+\\]/.test(value)){setComposerText(value)}};
  $('messageInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.shiftKey)insertComposerText('\\n');else tab==='groups'&&activeGroup?sendGroupMsg():sendMsg()}};
- $('emojiToggle').onclick=()=>{emojiOpen=!emojiOpen;$('emojiPanel').hidden=!emojiOpen};
+ $('emojiToggle').onclick=()=>{emojiOpen=!emojiOpen;$('emojiPanel').hidden=!emojiOpen;if(emojiOpen)renderEmojiPicker('emoticons')};
  $('pingBtn').onclick=sendPing;
  $('attachBtn').onclick=()=>{if(!active||activeGroup){toast('Lampiran saat ini tersedia di chat pribadi.');return}$('fileInput').click()};
  $('fileInput').onchange=uploadAttachment;$('voiceNoteBtn').onclick=toggleVoiceNoteRecording;$('shareLocationBtn').onclick=shareCurrentLocation;
- renderEmojiPicker();startInbox();
+ startInbox();
 
  // Load nonessential profile metadata in parallel; never block the first paint.
  const profileTask=Promise.all([
