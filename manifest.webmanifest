@@ -3,8 +3,8 @@
   "short_name": "BBMate",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#e9f0e9",
-  "theme_color": "#087fae",
+  "background_color": "#1683c7",
+  "theme_color": "#1683c7",
   "icons": [
     {
       "src": "./icons/bbmate.svg",
