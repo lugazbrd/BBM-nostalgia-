@@ -142,10 +142,12 @@ for (const required of [
   "d.classList.toggle('ping-message',m.body==='📣 PING!')",
   "Belum ada update dari kontakmu.",
   "function loadOlderMessages",
-  "function playPingSound(){return playAssetSound('pingSound')}",
-  "function playNotificationSound(){return playAssetSound('notificationSound')}",
-  "function playMessageSound(){return playAssetSound('messageSound')}",
+  "function playPingSound(){return playBbmSound('ping')}",
+  "function playNotificationSound(){return playBbmSound('notification')}",
+  "function playMessageSound(){return playBbmSound('message')}",
   "function unlockAudio(){",
+  "const BBM_SOUND_PATTERNS={",
+  "function playBbmSound(kind){",
   "document.addEventListener('pointerdown',unlockAudio",
   "data-profile-view",
   "function showContactProfile(friend)",
@@ -179,7 +181,7 @@ for (const file of [
 
 const serviceWorker = read('sw.js');
 const cacheVersion = serviceWorker.match(/const C='bbmate-v(\d+)';/);
-if (!cacheVersion || Number(cacheVersion[1]) < 14) fail('Service worker cache version must be at least bbmate-v14 after the current UI asset changes');
+if (!cacheVersion || Number(cacheVersion[1]) < 31) fail('Service worker cache version must be at least bbmate-v31 after the current UI asset changes');
 
 const uiModes = read('ui-modes.css');
 if (!uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .sidebar') && !uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .chat-panel')) {
