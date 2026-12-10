@@ -8,6 +8,9 @@ on:
         required: true
         default: "BBM-Fase4-assets-repartition-part1.zip"
         type: string
+  push:
+    branches: [feat/fase1-ping-realtime]
+    paths: [".github/workflows/unpack-assets.yml"]
 
 permissions:
   contents: write
@@ -22,13 +25,26 @@ jobs:
           ref: feat/fase1-ping-realtime
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Unpack, verify, and stage assets
+      - name: Guard — skip when the source ZIP is absent
+        id: guard
         shell: bash
         env:
-          ZIP_PATH: ${{ inputs.zip_path }}
+          ZIP_PATH: ${{ inputs.zip_path || 'BBM-Fase4-assets-repartition-part1.zip' }}
+        run: |
+          if [[ -f "$ZIP_PATH" ]]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "Source ZIP is absent; successful no-op."
+          fi
+
+      - name: Unpack, verify, and stage assets
+        if: steps.guard.outputs.should_run == 'true'
+        shell: bash
+        env:
+          ZIP_PATH: ${{ inputs.zip_path || 'BBM-Fase4-assets-repartition-part1.zip' }}
         run: |
           set -euo pipefail
-          test -f "$ZIP_PATH" || { echo "::error::ZIP not found at repository path: $ZIP_PATH"; exit 1; }
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           unzip -q "$ZIP_PATH" -d "$tmp/unpacked"
@@ -48,17 +64,12 @@ jobs:
                 fi
               done < "$sums"
               if [[ -s "$filtered" ]]; then
-                echo "Verifying present files listed by: $sums"
                 (cd "$dir" && sha1sum -c "$filtered")
-              else
-                echo "No listed checksum targets exist in this ZIP for: $sums"
               fi
             done <<< "$checksum_files"
-          else
-            echo "No SHA-1 checksum list found in archive; checksum verification skipped."
           fi
 
-          # Never import Android package/runtime payloads into the web asset repository.
+          # Exclude Android package/runtime payloads from web assets.
           find "$tmp/unpacked" -depth \( -type f \( -name '*.dex' -o -name 'classes.dex' -o -name 'AndroidManifest.xml' -o -name 'resources.arsc' \) -o -type d \( -name 'lib' -o -name 'META-INF' -o -name 'com' \) \) -exec rm -rf {} +
 
           active=""
@@ -69,12 +80,11 @@ jobs:
           for candidate in "$tmp/unpacked/assets-reserve/bbm-all" "$tmp/unpacked/reserve" "$tmp/unpacked/reserve/assets-reserve/bbm-all" "$tmp/unpacked/assets-reserve" "$tmp/unpacked/bbm-all"; do
             if [[ -d "$candidate" ]] && find "$candidate" -type f -print -quit | grep -q .; then reserve="$candidate"; break; fi
           done
-
           if [[ -z "$active" ]]; then
             active="$(find "$tmp/unpacked" -type d -path '*/drawable-*' -printf '%h\n' | head -n1)"
             [[ -n "$active" ]] && active="$(dirname "$active")"
           fi
-          [[ -n "$active" && -d "$active" ]] || { echo "::error::Could not locate active asset payload in ZIP."; find "$tmp/unpacked" -maxdepth 3 -type d; exit 1; }
+          [[ -n "$active" && -d "$active" ]] || { echo "::error::Could not locate active asset payload in ZIP."; exit 1; }
 
           mkdir -p assets/bbm assets-reserve/bbm-all
           rsync -a --exclude='manifest.json' --exclude='*.dex' --exclude='classes.dex' --exclude='AndroidManifest.xml' --exclude='resources.arsc' --exclude='lib/***' --exclude='META-INF/***' --exclude='com/***' "$active"/ assets/bbm/
@@ -83,14 +93,11 @@ jobs:
           else
             echo "::warning::Reserve payload root was not detected; reserve copy skipped."
           fi
-
           while IFS= read -r sums; do
             [[ -f "$sums" ]] && cp "$sums" assets-reserve/bbm-all/ 2>/dev/null || true
           done <<< "$checksum_files"
 
-          # Remove the uploaded archive from the repository after successful unpack.
           rm -f "$ZIP_PATH"
-
           active_count="$(find assets/bbm -type f ! -name manifest.json | wc -l)"
           reserve_count="$(find assets-reserve/bbm-all -type f | wc -l)"
           echo "ACTIVE_FILE_COUNT=$active_count"
@@ -118,14 +125,15 @@ jobs:
             '\n- Missing slots: ' + (missing.length ? missing.join(', ') : 'none') + '\n');
           NODE
 
-      - name: Commit and push to target branch
+      - name: Commit and push assets only
+        if: steps.guard.outputs.should_run == 'true'
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/bbm assets-reserve/bbm-all .assetsignore
-          git add -u
+          git add -u -- . ':!.github/workflows/unpack-assets.yml'
           if git diff --cached --quiet; then echo "No changes to commit."; exit 0; fi
           git commit -m "Unpack BBM assets"
           git push origin HEAD:feat/fase1-ping-realtime
