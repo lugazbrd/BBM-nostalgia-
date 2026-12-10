@@ -1,4 +1,7 @@
 // Report fatal runtime errors on-screen so they are diagnosable on mobile without DevTools.
+// Default to the source-based BBM Android 1.0.0.72 interface.
+// The 2013 skin styles are scoped to this root attribute; without it they silently never apply.
+document.documentElement.setAttribute('data-bbm-ui','android');
 (function installBBMErrorScreen(){
  const show=(kind,message,line)=>{
   try{
