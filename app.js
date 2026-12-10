@@ -209,7 +209,23 @@ function renderEmojiPicker(mode='emoticons'){
  panel.querySelectorAll('[data-emot]').forEach(button=>button.onclick=()=>insertComposerText('[bbm:emoticon_'+button.dataset.emot+']'));
  panel.querySelectorAll('[data-autotext]').forEach(button=>button.onclick=()=>insertComposerText(decodeURIComponent(button.dataset.autotext)));
 }
-function normalizeBBMEmoticons(value){return String(value??'').replace(/(:-\)|:\)|:-\(|:\(|:-D|:D|;-\)|;\))/g,token=>({':)': '[bbm:smile]',':-)':'[bbm:smile]',':(': '[bbm:sad]',':-(':'[bbm:sad]',':D':'[bbm:grin]',':-D':'[bbm:grin]',';)':'[bbm:wink]',';-)':'[bbm:wink]'}[token]||token))}
+let BBM_ORIGINAL_TEXT_EMOTICONS=[];
+const bbmEmoticonMapReady=(async()=>{
+ try{
+  const response=await fetch('./assets-reserve/bbm-all/res/raw/emoticons.json',{cache:'force-cache'});
+  if(!response.ok)return;
+  const entries=await response.json();
+  BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
+ }catch(error){BBM_ORIGINAL_TEXT_EMOTICONS=[]}
+})();
+function normalizeBBMEmoticons(value){
+ let text=String(value??'');
+ if(BBM_ORIGINAL_TEXT_EMOTICONS.length){
+  for(const item of BBM_ORIGINAL_TEXT_EMOTICONS)if(text.includes(item.token))text=text.split(item.token).join('[bbm:'+item.id+']');
+  return text;
+ }
+ return text.replace(/(:-\\)|:\\)|:-\\(|:\\(|:-D|:D|;-\\)|;\\))/g,token=>({':)': '[bbm:smile]',':-)':'[bbm:smile]',':(': '[bbm:sad]',':-(':'[bbm:sad]',':D':'[bbm:grin]',':-D':'[bbm:grin]',';)':'[bbm:wink]',';-)':'[bbm:wink]'}[token]||token));
+}
 function renderEmoticonText(node,value){const text=normalizeBBMEmoticons(value),re=/\[bbm:([a-z0-9_-]+)\]/gi;let last=0,match;while((match=re.exec(text))){if(match.index>last)node.append(document.createTextNode(text.slice(last,match.index)));const src=emoticonFile(match[1]);if(src){const img=document.createElement('img');img.className='inline-emot bbm-emoticon-image';img.src=src;img.alt='Emotikon';img.width=26;img.height=26;img.loading='lazy';img.onerror=()=>img.remove();node.append(img)}else node.append(document.createTextNode(match[0]));last=re.lastIndex}if(last<text.length)node.append(document.createTextNode(text.slice(last)))}
 function emoticonHTML(value,size=16){const re=/\[bbm:([a-z0-9_-]+)\]/gi;let last=0,match,out='',source=String(value||'');while((match=re.exec(source))){if(match.index>last)out+=esc(source.slice(last,match.index));const src=emoticonFile(match[1]);out+=src?'<img class="preview-emot bbm-emoticon-image" src="'+esc(src)+'" alt="Emotikon" width="'+size+'" height="'+size+'" loading="lazy">':esc(match[0]);last=re.lastIndex}if(last<source.length)out+=esc(source.slice(last));return out}
 function toast(s){const n=document.createElement('div');n.className='toast';n.textContent=s;document.body.append(n);setTimeout(()=>n.remove(),2600)}
@@ -222,6 +238,7 @@ function isPasswordRecoveryRoute(){
 }
 async function start(){
  try{
+  await bbmEmoticonMapReady;
   const {data,error}=await withUiTimeout(sb.auth.getSession(),8000,'Sesi login');if(error)throw error;
   if(passwordRecoveryMode||isPasswordRecoveryRoute()){
    if(data?.session){passwordRecoveryMode=true;me=data.session.user;renderPasswordReset();return}
