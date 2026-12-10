@@ -131,6 +131,18 @@ for (const required of [
   if (!appSource.includes(required)) fail('Missing core UI event binding: ' + required);
 }
 
+for (const required of [
+  "d.classList.toggle('ping-message',m.body==='📣 PING!')",
+  "Belum ada update dari kontakmu.",
+  "function loadOlderMessages",
+  "function playPingSound(){playAssetSound('pingSound',BBM_ORIGINAL_PING_AUDIO)}"
+]) {
+  if (!appSource.includes(required)) fail('Missing BBMate regression guard: ' + required);
+}
+if (!read('style.css').includes('white-space:nowrap;overflow-wrap:normal')) {
+  fail('Message timestamps must stay on one line');
+}
+
 const html = read('index.html');
 const supabaseAt = html.indexOf('supabase-js');
 const configAt = html.indexOf('config.js');
