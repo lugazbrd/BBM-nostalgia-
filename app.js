@@ -979,7 +979,40 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
   const members=back.querySelector('[data-hub-members]');if(members)members.onclick=()=>{back.remove();showGroupMembers(groupId)};
   const event=back.querySelector('[data-hub-create-event]');if(event)event.onclick=()=>{back.remove();createGroupEventDialog(groupId)};
   const list=back.querySelector('[data-hub-create-list]');if(list)list.onclick=()=>{back.remove();createGroupListDialog(groupId)};
-  const picture=back.querySelector('[data-hub-add-picture]');if(picture)picture.onclick=()=>{const panel=document.createElement('section');panel.className='bbm13-hub-subpage';panel.innerHTML='<header><button type="button" data-close>‹</button><strong>Add picture</strong></header><main><div class="bbm13-subpage-art">▧</div><h3>Share a picture</h3><p>Select a picture to share with this group.</p><button type="button" data-select>Choose picture</button><input type="file" accept="image/*" hidden></main>';let previewUrl=null;const closePicture=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);panel.remove()};panel.querySelector('[data-close]').onclick=closePicture;const picker=panel.querySelector('input');panel.querySelector('[data-select]').onclick=()=>picker.click();picker.onchange=()=>{const file=picker.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Pilih file gambar.');picker.value='';return}if(file.size>10*1024*1024){toast('Ukuran gambar maksimal 10 MB.');picker.value='';return}if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);const art=panel.querySelector('.bbm13-subpage-art');art.replaceChildren();const image=document.createElement('img');image.src=previewUrl;image.alt='Picture preview';art.append(image);panel.querySelector('h3').textContent=file.name;panel.querySelector('p').textContent=(file.size/1024/1024).toFixed(2)+' MB · preview lokal siap';panel.querySelector('[data-select]').textContent='Choose another picture';toast('Pratinjau gambar siap; pengiriman grup menyusul tahap fungsi.')};back.append(panel)};
+  const picture=back.querySelector('[data-hub-add-picture]');if(picture)picture.onclick=()=>{
+   const panel=document.createElement('section');panel.className='bbm13-hub-subpage';
+   panel.innerHTML='<header><button type="button" data-close>‹</button><strong>Add picture</strong></header><main><div class="bbm13-subpage-art">▧</div><h3>Share a picture</h3><p>Select a picture to share with this group.</p><button type="button" data-select>Choose picture</button><button type="button" data-upload disabled>Share with group</button><input type="file" accept="image/*" hidden></main>';
+   let previewUrl=null,selectedFile=null;
+   const picker=panel.querySelector('input'),select=panel.querySelector('[data-select]'),upload=panel.querySelector('[data-upload]');
+   const closePicture=()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);panel.remove()};
+   panel.querySelector('[data-close]').onclick=closePicture;
+   select.onclick=()=>picker.click();
+   picker.onchange=()=>{
+    const file=picker.files?.[0];if(!file)return;
+    if(!file.type.startsWith('image/')){toast('Pilih file gambar.');picker.value='';return}
+    if(file.size>10*1024*1024){toast('Ukuran gambar maksimal 10 MB.');picker.value='';return}
+    if(previewUrl)URL.revokeObjectURL(previewUrl);selectedFile=file;previewUrl=URL.createObjectURL(file);
+    const art=panel.querySelector('.bbm13-subpage-art');art.replaceChildren();const image=document.createElement('img');image.src=previewUrl;image.alt='Picture preview';art.append(image);
+    panel.querySelector('h3').textContent=file.name;panel.querySelector('p').textContent=(file.size/1024/1024).toFixed(2)+' MB · siap dibagikan';
+    select.textContent='Choose another picture';upload.disabled=false;
+   };
+   upload.onclick=async()=>{
+    if(!selectedFile)return;
+    upload.disabled=true;upload.textContent='Uploading…';
+    const file=selectedFile,safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90)||'picture.jpg';
+    const path=me.id+'/groups/'+groupId+'/'+Date.now()+'-'+safe;
+    try{
+     const uploaded=await sb.storage.from('chat-attachments').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
+     if(uploaded.error)throw uploaded.error;
+     const data={id:bbmFeatureId(),path,name:file.name,type:file.type||'image/jpeg',size:file.size,createdBy:me.id,createdAt:new Date().toISOString()};
+     const saved=await sb.from('group_messages').insert({group_id:groupId,sender_id:me.id,body:groupFeatureBody('PICTURE',data)}).select().single();
+     if(saved.error){await sb.storage.from('chat-attachments').remove([path]);throw saved.error}
+     if(back.isConnected&&back.dataset.section==='pictures')nav('pictures');
+     toast('Picture shared with the group.');closePicture();
+    }catch(error){upload.disabled=false;upload.textContent='Try again';toast('Gagal membagikan gambar: '+(error.message||'Unknown error'))}
+   };
+   back.append(panel)
+  };
   const admins=back.querySelector('[data-hub-admins]');if(admins)admins.onclick=async()=>{const panel=document.createElement('section');panel.className='bbm13-hub-subpage';panel.innerHTML='<header><button type="button" data-close>‹</button><strong>Administrators</strong></header><main><div class="bbm13-subpage-art">♙</div><h3>Group administrators</h3><p>Administrators can manage group settings, members and content.</p><div class="bbm13-admin-list">Loading administrators…</div><button type="button" data-manage>View all members</button></main>';panel.querySelector('[data-close]').onclick=()=>panel.remove();panel.querySelector('[data-manage]').onclick=()=>{panel.remove();showGroupMembers(groupId)};back.append(panel);try{const result=await sb.from('group_members').select('user_id,role').eq('group_id',groupId).in('role',['owner','admin']);const list=panel.querySelector('.bbm13-admin-list');if(!panel.isConnected)return;if(result.error)throw result.error;const ids=[...new Set((result.data||[]).map(row=>row.user_id).filter(Boolean))];const people=ids.length?await sb.from('profiles').select('id,display_name,avatar_url').in('id',ids):{data:[]};if(!panel.isConnected)return;const names={};(people.data||[]).forEach(person=>names[person.id]=person.display_name||'BBMate member');list.innerHTML='';(result.data||[]).forEach(row=>{const line=document.createElement('div');line.className='bbm13-subpage-row';const name=document.createElement('strong');name.textContent=names[row.user_id]||(row.user_id===me.id?'You':'Member');const role=document.createElement('span');role.textContent=row.role==='owner'?'Owner':'Admin';line.append(name,role);list.append(line)});if(!result.data?.length)list.textContent='No administrators found.'}catch(error){const list=panel.querySelector('.bbm13-admin-list');if(list)list.textContent='Could not load administrators: '+(error.message||'Unknown error')}};
   const password=back.querySelector('[data-hub-password]');if(password)password.onclick=()=>{const panel=document.createElement('section');panel.className='bbm13-hub-subpage';panel.innerHTML='<header><button type="button" data-close>‹</button><strong>Admin password</strong></header><main><div class="bbm13-subpage-art">▣</div><h3>Group admin password</h3><p>Protect administrative actions with a group password.</p><label>Current password<input type="password" placeholder="Enter current password"></label><label>New password<input type="password" placeholder="Create password"></label><label>Confirm password<input type="password" placeholder="Confirm password"></label><button type="button" data-save>Save password</button></main>';panel.querySelector('[data-close]').onclick=()=>panel.remove();panel.querySelector('[data-save]').onclick=()=>toast('Penyimpanan password masuk tahap fungsi.');back.append(panel)};
  }
