@@ -19,6 +19,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Tambah kontak via email dan terima permintaan | Ada | Perlu uji dua akun |
 | Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
 | Ping | Ada | Dikirim sebagai pesan khusus |
+| Typing indicator | Ada di kode | Realtime Broadcast sementara; tidak disimpan ke database |
+| Voice note pribadi | Ada di kode | Rekam via MediaRecorder dan kirim sebagai audio/webm atau audio/ogg melalui bucket lampiran privat |
+| Broadcast pesan | Ada di kode | Mengirim satu pesan privat terpisah ke kontak accepted yang dipilih |
 | Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
 | Update/status 24 jam | Ada | Migrasi 0014 membatasi visibilitas ke pemilik dan kontak accepted; perlu uji RLS |
 | Buat grup dan chat grup | Ada | Migrasi 0010 dan kompatibilitas role 0012 dilaporkan sukses; perlu uji dua akun |
@@ -168,5 +171,14 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 ## Fase pelaksanaan (status saat ini)
 
 - **Fase 3 — Keamanan: BELUM SELESAI.** Audit/hardening berjalan; masih ada temuan SECURITY DEFINER dan leaked-password protection yang sebelumnya dilaporkan belum aktif. RLS, Auth, CAPTCHA, SMTP, serta uji tiga akun wajib dituntaskan dan diverifikasi.
-- **Fase 4 — UI + aset: DALAM PENGERJAAN.** Pilihan skin BBM Original/Android telah dicatat; inventaris dan pemetaan aset tersedia, tetapi payload binary belum seluruhnya berada di branch dan uji runtime lintas mode belum selesai.
+- **Fase 4 — UI + aset: DALAM PENGERJAAN.** Skin BBM Original/Android, aset utama APK, emotikon, audio, typing indicator, voice note privat, dan broadcast sudah masuk ke branch pengembangan. Uji runtime dua akun dan penyelesaian fitur parity lainnya masih berjalan.
 - **Fase 5 — Penggantian aset dan rilis publik: BELUM DIMULAI / BLOCKED.** Ganti atau hapus aset tanpa izin, simpan bukti izin di `docs/permission/`, jalankan pemeriksaan publik, dan selesaikan checklist DEPLOY.md sebelum membuka akses publik.
+
+
+## Catatan parity BBM 2.13.1.14 — 10 Desember 2026
+
+- APK referensi `BBM 2.13.1.14(cara.my.id).zip.apk` dan paket aset Fase 4 ditemukan di Library, diekstrak, dan arsip lulus `testzip()`.
+- Referensi memuat 5.149 entri APK, 201 file emotikon, resource UI, dan audio asli. Paket aset aktif berisi 213 aset UI/fitur yang dipetakan; ribuan resource native/iklan/SDK yang tidak dipakai web disimpan sebagai arsip cadangan, bukan disalin membabi buta ke deployment.
+- Frontend ditambah typing indicator Realtime Broadcast, voice note privat (MediaRecorder + bucket chat-attachments yang sudah menerima audio/webm dan audio/ogg), dan broadcast ke kontak terpilih melalui tabel messages yang sudah ada.
+- Tidak ada SQL, migration, RLS, Auth, security setting, atau perubahan konfigurasi Supabase pada pekerjaan ini.
+- GitHub Actions static checks lulus pada commit `7b733c2a6779bca4d6ac168a77e59b42253c1a7e`. Ini bukan bukti runtime voice note dua akun; izin mikrofon dan pengiriman/pemutaran harus dites di perangkat HTTPS.
