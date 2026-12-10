@@ -21,8 +21,9 @@ try {
 const slots = manifest.slots || manifest;
 const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'pingSound', 'emoticon'];
 for (const slot of required) {
-  if (typeof slots[slot] !== 'string' || !slots[slot]) fail('Required asset slot is missing: ' + slot);
+  if (!Object.prototype.hasOwnProperty.call(slots, slot)) fail('Required asset slot is missing: ' + slot);
 }
+if (slots.avatar !== null || slots.pingSound !== null || slots.emoticon !== null) fail('Avatar, sound and emoticons must use BBMate-owned fallbacks, not copied app assets.');
 let checked = 0;
 for (const [slot, file] of Object.entries(slots)) {
   if (file === null) continue;
@@ -41,9 +42,4 @@ for (const [slot, file] of Object.entries(slots)) {
   }
   checked++;
 }
-for (let i = 1; i <= 200; i++) {
-  const id = String(i).padStart(3, '0');
-  const file = path.join(root, 'assets/bbm/emoticon', 'emoticon_' + id + '.png');
-  if (!fs.existsSync(file)) fail('Missing original BBM emoticon: emoticon_' + id + '.png');
-}
-if (!process.exitCode) console.log('BBMate asset checks passed: ' + checked + ' manifest files and all 200 original emoticons.');
+if (!process.exitCode) console.log('BBMate asset checks passed: ' + checked + ' original BBMate vector assets; emoticons and sound are generated locally.');
