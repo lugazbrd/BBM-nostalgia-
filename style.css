@@ -223,3 +223,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .remember-session span{display:flex;flex-direction:column;gap:3px}
 .remember-session strong{color:#365663;font-size:12px}
 .remember-session small{margin:0!important;color:#7b8d95!important;font-size:11px!important}
+
+/* ===== Fase 1: Ping guncang layar, dialog sendiri, pemilih reaksi ===== */
+@keyframes bbm-ping-shake{0%,100%{transform:translateX(0)}10%{transform:translateX(-9px) rotate(-.6deg)}20%{transform:translateX(9px) rotate(.6deg)}30%{transform:translateX(-8px)}40%{transform:translateX(8px)}50%{transform:translateX(-6px)}60%{transform:translateX(6px)}70%{transform:translateX(-4px)}80%{transform:translateX(4px)}90%{transform:translateX(-2px)}}
+.app-shell.ping-shake{animation:bbm-ping-shake .7s ease-in-out}
+@media (prefers-reduced-motion:reduce){.app-shell.ping-shake{animation:none}}
+.ask-dialog{display:flex;flex-direction:column;gap:10px;max-width:92vw}
+.ask-dialog h3{margin:0}.ask-dialog p{margin:0;opacity:.85}
+.ask-dialog input{width:100%;box-sizing:border-box}
+.ask-dialog .ask-cancel{background:#6b7480;opacity:.9}
+.reaction-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.reaction-pick button{font-size:26px;padding:10px 0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:rgba(255,255,255,.08);cursor:pointer}
