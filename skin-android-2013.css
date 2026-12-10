@@ -169,3 +169,13 @@ html[data-bbm-ui="android"] .autotext-item{border:1px solid #555;border-radius:0
  html[data-bbm-ui="android"] .composer .send-btn{flex-basis:48px;min-width:48px;width:48px}
  html[data-bbm-ui="android"] .bbm-2013-message-row{column-gap:5px}
 }
+
+/* Incoming Android rows place the contact photo on the right, as in the source XML. */
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming{grid-template-columns:minmax(0,1fr) 40px auto}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bbm-2013-message-avatar{grid-column:2;grid-row:1/4}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bbm-2013-message-sender{grid-column:1;grid-row:1}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .message-body{grid-column:1/3;grid-row:2}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bubble-meta{grid-column:3;grid-row:1}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .attachment-link,html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .voice-note-player{grid-row:3}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .message-reactions{grid-row:4}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .message-action{grid-row:4}
