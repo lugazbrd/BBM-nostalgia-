@@ -45,18 +45,33 @@ function sendTypingSignal(){if(!typingChannel||!active)return;const now=Date.now
 // ===== BBMate FX: bunyi buatan sendiri via Web Audio; tidak memakai aset BBM tanpa izin. =====
 function soundEnabled(){try{return localStorage.getItem('bbmate-sound')!=='off'}catch(e){return true}}
 function setSoundEnabled(on){try{localStorage.setItem('bbmate-sound',on?'on':'off')}catch(e){}}
-let bbmAudioContext=null;
+let bbmAudioContext=null,bbmAudioPlayers={};
+const BBM_SOUND_SLOT={ping:'pingSound',notification:'notificationSound',message:'messageSound'};
+function getBBMAudioPlayer(kind){
+ const slot=BBM_SOUND_SLOT[kind],src=slot?bbmAsset(slot):null;
+ if(!src||typeof Audio==='undefined')return null;
+ if(!bbmAudioPlayers[kind]||bbmAudioPlayers[kind].src!==new URL(src,location.href).href){
+  const player=new Audio(src);player.preload='auto';player.volume=.9;bbmAudioPlayers[kind]=player;
+ }
+ return bbmAudioPlayers[kind];
+}
 function getBBMAudioContext(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return null;
  if(!bbmAudioContext||bbmAudioContext.state==='closed'){try{bbmAudioContext=new AudioContextClass()}catch(error){console.warn('BBMate AudioContext unavailable:',error?.message||error);return null}}
  return bbmAudioContext;
 }
-// Resume dipanggil langsung dari gesture pengguna, sesuai kebijakan autoplay browser HP.
+// Unlock HTML audio and Web Audio together from a real tap/key gesture on mobile.
 function unlockAudio(){
- const context=getBBMAudioContext();if(!context)return Promise.resolve(false);
- try{return context.resume().then(()=>context.state==='running').catch(error=>{console.warn('BBMate audio unlock failed:',error?.message||error);return false})}
- catch(error){console.warn('BBMate audio unlock failed:',error?.message||error);return Promise.resolve(false)}
+ const context=getBBMAudioContext();
+ let contextReady=Promise.resolve(false);
+ if(context){try{contextReady=context.resume().then(()=>context.state==='running').catch(error=>{console.warn('BBMate audio unlock failed:',error?.message||error);return false})}catch(error){console.warn('BBMate audio unlock failed:',error?.message||error)}}
+ for(const kind of Object.keys(BBM_SOUND_SLOT)){
+  const player=getBBMAudioPlayer(kind);if(!player)continue;
+  player.muted=true;
+  try{const started=player.play();if(started&&typeof started.then==='function')started.then(()=>{player.pause();try{player.currentTime=0}catch(_){}player.muted=false}).catch(()=>{player.muted=false})}catch(_){player.muted=false}
+ }
+ return contextReady;
 }
 document.addEventListener('pointerdown',()=>{unlockAudio()},{capture:true,passive:true});
 document.addEventListener('keydown',()=>{unlockAudio()},{capture:true});
@@ -67,6 +82,11 @@ const BBM_SOUND_PATTERNS={
 };
 async function playBbmSound(kind){
  if(!soundEnabled())return false;
+ const player=getBBMAudioPlayer(kind);
+ if(player){
+  try{player.pause();player.currentTime=0;player.muted=false;await player.play();return true}
+  catch(error){console.warn('BBMate original audio playback failed:',error?.message||error)}
+ }
  const context=getBBMAudioContext(),tones=BBM_SOUND_PATTERNS[kind];if(!context||!tones)return false;
  try{
   if(context.state!=='running')await context.resume();
@@ -503,8 +523,26 @@ function showMessageMenu(message,isGroup=false){
  overlay.append(modal);document.body.append(overlay);
 }
 async function sendGroupMsg(){const input=$('messageInput'),body=composerText(input).trim();if(!body||!activeGroup)return;const {data,error}=await sb.from('group_messages').insert({group_id:activeGroup,sender_id:me.id,body}).select().single();if(error){toast(error.message);return}drawGroup(data);input.replaceChildren()}
-function renderPeople(){const box=$('peopleList');if(!box)return;const q=$('filter').value.toLowerCase();let list=friends.filter(f=>(f.display_name||'BBMate user').toLowerCase().includes(q)&&(tab==='invites'?f.status==='pending':(tab!=='chats'||f.status==='accepted')));if(tab==='chats')list.sort((a,b)=>{const ta=recentChats[a.id]?.message?.created_at||'',tb=recentChats[b.id]?.message?.created_at||'';return tb.localeCompare(ta)});box.innerHTML=list.map(f=>{const recent=recentChats[f.id],m=recent?.message,preview=m?(m.retracted_at?'Pesan ditarik':m.attachment_name?'📎 '+m.attachment_name:(m.body||'Lampiran')):'Mulai obrolan';const snippet=tab==='chats'?preview:(f.status==='accepted'?(f.status_text||(f.presence==='Busy'?'Sibuk':'Tersedia')):f.incoming?'Permintaan masuk':'Permintaan terkirim · menunggu');return `<div class="person ${active===f.id?'selected':''}" data-id="${esc(f.id)}"><div class="avatar small">${avatar(f.display_name||'BBMate user',f.avatar_signed_url)}${f.status==='accepted'?(f.presence==='Busy'?'<span class="availability-indicator busy" title="Sibuk"></span>':'<img class="availability-indicator available" src="'+esc(bbmAsset('availability')||'')+'" alt="" title="Tersedia">') : ''}</div><div class="person-copy"><strong>${esc(f.display_name||'BBMate user')}</strong><small class="person-preview">${emoticonHTML(snippet,16)}</small></div>${tab==='chats'&&m?`<span class="person-time">${chatTime(m.created_at)}${recent.unread?`<i class="unread-count">${recent.unread>99?'99+':recent.unread}</i>`:''}</span>`:tab==='contacts'&&f.status==='accepted'?'<button type="button" class="contact-profile-trigger" data-profile-view="'+esc(f.id)+'" title="Lihat profil" aria-label="Lihat profil '+esc(f.display_name||'kontak')+'">ⓘ</button>':f.status==='pending'&&f.incoming?'<button class="accept-btn" data-accept="'+esc(f.request_id)+'">TERIMA</button>':'<span class="person-time">›</span>'}</div>`}).join('')||'<div class="empty-list">Belum ada kontak di sini.<br>Tambahkan teman melalui menu ⋮ di atas.</div>';box.querySelectorAll('[data-id]').forEach(x=>{x.onclick=()=>{const f=friends.find(y=>y.id===x.dataset.id);if(f?.status!=='accepted'){toast('Terima permintaan kontak dulu');return}if(tab==='contacts')showContactProfile(f);else openChat(x.dataset.id)};const av=x.querySelector('.avatar');if(av)av.onclick=e=>{e.stopPropagation();const f=friends.find(y=>y.id===x.dataset.id);if(f)showContactProfile(f)}});box.querySelectorAll('[data-profile-view]').forEach(b=>b.onclick=e=>{e.stopPropagation();const friend=friends.find(item=>item.id===b.dataset.profileView);if(friend)showContactProfile(friend)});box.querySelectorAll('[data-accept]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const {error}=await sb.from('friendships').update({status:'accepted'}).eq('id',b.dataset.accept);if(error)toast(error.message);else{toast('Kontak ditambahkan');loadFriends()}})}
-
+function renderPeople(){
+ const box=$('peopleList');if(!box)return;
+ const q=$('filter').value.toLowerCase();
+ let list=friends.filter(f=>(f.display_name||'BBMate user').toLowerCase().includes(q)&&(tab==='invites'?f.status==='pending':(tab!=='chats'||f.status==='accepted')));
+ if(tab==='chats')list.sort((a,b)=>{const ta=recentChats[a.id]?.message?.created_at||'',tb=recentChats[b.id]?.message?.created_at||'';return tb.localeCompare(ta)});
+ box.innerHTML=list.map(f=>{
+  const recent=recentChats[f.id],m=recent?.message;
+  const preview=m?(m.retracted_at?'Pesan ditarik':m.attachment_name?'📎 '+m.attachment_name:(m.body||'Lampiran')):'Mulai obrolan';
+  const snippet=tab==='chats'?preview:(f.status==='accepted'?(f.status_text||(f.presence==='Busy'?'Sibuk':'Tersedia')):f.incoming?'Permintaan masuk':'Permintaan terkirim · menunggu');
+  const profileButton=f.status==='accepted'&&(tab==='chats'||tab==='contacts')?'<button type="button" class="contact-profile-trigger" data-profile-view="'+esc(f.id)+'" title="Lihat profil" aria-label="Lihat profil '+esc(f.display_name||'kontak')+'">ⓘ</button>':'';
+  const trailing=tab==='chats'&&m?'<span class="person-time">'+chatTime(m.created_at)+(recent.unread?'<i class="unread-count">'+(recent.unread>99?'99+':recent.unread)+'</i>':'')+'</span>':f.status==='pending'&&f.incoming?'<button class="accept-btn" data-accept="'+esc(f.request_id)+'">TERIMA</button>':'<span class="person-time">›</span>';
+  return '<div class="person '+(active===f.id?'selected':'')+'" data-id="'+esc(f.id)+'"><div class="avatar small">'+avatar(f.display_name||'BBMate user',f.avatar_signed_url)+(f.status==='accepted'?(f.presence==='Busy'?'<span class="availability-indicator busy" title="Sibuk"></span>':'<img class="availability-indicator available" src="'+esc(bbmAsset('availability')||'')+'" alt="" title="Tersedia">'):'')+'</div><div class="person-copy"><strong>'+esc(f.display_name||'BBMate user')+'</strong><small class="person-preview">'+emoticonHTML(snippet,16)+'</small></div>'+trailing+profileButton+'</div>';
+ }).join('')||'<div class="empty-list">Belum ada kontak di sini.<br>Tambahkan teman melalui menu ⋮ di atas.</div>';
+ box.querySelectorAll('[data-id]').forEach(row=>{
+  row.onclick=()=>{const friend=friends.find(item=>item.id===row.dataset.id);if(friend?.status!=='accepted'){toast('Terima permintaan kontak dulu');return}if(tab==='contacts')showContactProfile(friend);else openChat(row.dataset.id)};
+  const av=row.querySelector('.avatar');if(av)av.onclick=event=>{event.stopPropagation();const friend=friends.find(item=>item.id===row.dataset.id);if(friend)showContactProfile(friend)};
+ });
+ box.querySelectorAll('[data-profile-view]').forEach(button=>button.onclick=event=>{event.stopPropagation();const friend=friends.find(item=>item.id===button.dataset.profileView);if(friend)showContactProfile(friend)});
+ box.querySelectorAll('[data-accept]').forEach(button=>button.onclick=async event=>{event.stopPropagation();const {error}=await sb.from('friendships').update({status:'accepted'}).eq('id',button.dataset.accept);if(error)toast(error.message);else{toast('Kontak ditambahkan');loadFriends()}});
+}
 function showContactProfile(friend){
  if(!friend||friend.status!=='accepted'){toast('Profil kontak hanya tersedia untuk kontak yang diterima');return}
  const status=friend.status_text||'Tidak ada pesan status';
