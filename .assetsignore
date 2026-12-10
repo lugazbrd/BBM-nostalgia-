@@ -35,3 +35,17 @@ wrangler*
 /assets-reserve/bbm-all/res/raw/high_priority.wav
 /assets/bbm/raw/bbm_notification.wav
 /assets/bbm/raw/beep.ogg
+
+# Exclude original Android/BBM sound resources; app sounds are generated locally.
+/assets-reserve/bbm-all/res/**/*.wav
+/assets-reserve/bbm-all/res/**/*.ogg
+/assets-reserve/bbm-all/res/**/*.mp3
+/assets-reserve/bbm-all/res/**/*.m4a
+/assets-reserve/bbm-all/res/**/*.aac
+/assets-reserve/bbm-all/res/**/*.3gp
+/assets/bbm/**/*.wav
+/assets/bbm/**/*.ogg
+/assets/bbm/**/*.mp3
+/assets/bbm/**/*.m4a
+/assets/bbm/**/*.aac
+/assets/bbm/**/*.3gp
