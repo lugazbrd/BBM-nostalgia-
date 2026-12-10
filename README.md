@@ -20,6 +20,9 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Emoji reactions on private and group messages (requires migration 0009)
 - Realtime message updates and private-chat read receipts
 - Emoticon picker and Ping action
+- Realtime typing indicator using ephemeral Supabase Broadcast (no schema changes)
+- Voice-note recording and playback in private chats using the existing private attachment bucket
+- Broadcast messages to selected accepted contacts as separate private messages
 - Search within the currently loaded chat history
 - Per-message copy and reply actions; forward text messages to another account by email
 - Responsive classic-inspired layout for phones and desktop
