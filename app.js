@@ -937,8 +937,18 @@ function showBBM2013ResourceGallery(){
   detail.hidden=false;
   const key=id.replace(/_menu$/,'');
   const title=label(key);
-  const kind=key.includes('group')?'group':key.includes('conversation')||key.includes('chat')?'chat':key.includes('profile')?'profile':key.includes('setting')?'settings':key.includes('attach')||key.includes('share')?'attach':key.includes('invite')?'invite':key.includes('event')?'events':key.includes('list')?'lists':key.includes('update')?'updates':key.includes('blocked')?'blocked':key.includes('broadcast')?'broadcast':key.includes('audio')||key.includes('voice')?'audio':key.includes('barcode')||key.includes('encode')?'pin':key.includes('admin')?'admin':key.includes('setup')||key.includes('launch')?'setup':key.includes('picture')||key.includes('image')?'pictures':'generic';
+  const kind=key.includes('new_group')?'newGroup':key.includes('attach')||key.includes('share')?'attach':key.includes('broadcast')?'broadcast':key.includes('blocked')?'blocked':key.includes('audio')||key.includes('voice')?'audio':key.includes('barcode')||key.includes('encode')?'barcode':key.includes('select_contact')?'selectContact':key.includes('history')?'history':key.includes('change_status')?'status':key.includes('report')?'report':key.includes('setup')||key.includes('first_launch')?'setup':key.includes('invite')?'invite':key.includes('group')?'group':key.includes('conversation')||key.includes('chat')?'chat':key.includes('profile')?'profile':key.includes('setting')?'settings':key.includes('attach')||key.includes('share')?'attach':key.includes('invite')?'invite':key.includes('event')?'events':key.includes('list')?'lists':key.includes('update')?'updates':key.includes('blocked')?'blocked':key.includes('broadcast')?'broadcast':key.includes('audio')||key.includes('voice')?'audio':key.includes('barcode')||key.includes('encode')?'pin':key.includes('admin')?'admin':key.includes('setup')||key.includes('launch')?'setup':key.includes('picture')||key.includes('image')?'pictures':'generic';
   const surfaces={
+   newGroup:['♧','New Group',['Group name','Group description','Choose group picture','Invite contacts','Privacy options'],'Group name','Create group'],
+   attach:['▧','Share / Attach',['Pictures','Camera','Voice note','Location','File','Contact'],'Choose attachment','Continue'],
+   broadcast:['↗','Broadcast message',['Select contacts','Recipient list','Message composer'],'Write message','Send broadcast'],
+   blocked:['⊘','Blocked contacts',['Blocked list','Contact details','Unblock confirmation'],'Search contacts','Unblock'],
+   audio:['♫','Audio player',['Track artwork','Playback progress','Play / Pause','Previous / Next'],'Select audio','Play'],
+   barcode:['▦','BBM Barcode',['My barcode','Scan barcode','PIN details'],'BBM PIN','Scan'],
+   selectContact:['♙','Select contacts',['Contact list','Select all','Selected recipients'],'Search contacts','Done'],
+   history:['◷','Chat history',['Conversation history','Clear history','Confirmation dialog'],'Search history','Open'],
+   status:['●','Change status',['Available','Busy','Personal message'],'Personal message','Save'],
+   report:['⚑','Report a problem',['Category','Description','Attach diagnostics'],'Describe problem','Submit'],
    group:['♧','Group Lobby',['Chats','Pictures','Updates','Events','Lists','Members'],'Create group','Invite members'],
    chat:['✉','Conversation',['Message bubble','Delivered / Read','Emoticon picker','Attach media','PING'],'Type a message…','Send'],
    profile:['♙','Profile',['Display name','BBM status','Personal message','PIN','Profile picture'],'Edit profile','Save'],
