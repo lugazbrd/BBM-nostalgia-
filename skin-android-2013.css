@@ -338,3 +338,7 @@ html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item .done{text-decor
 html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-actions{display:flex;gap:8px;margin-top:10px}
 html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-actions button{flex:1;min-height:34px;border:1px solid #1689c5;border-radius:2px;background:#fff;color:#0875b4;font-size:13px}
 html[data-bbm-ui="android"] .bbm13-hub-activity-row{padding:11px 13px;border-bottom:1px solid #ddd;background:#fff;color:#444;font-size:13px}
+
+html[data-bbm-ui="android"] .bbm13-admin-list{margin:12px 0;border-top:1px solid #ddd}
+html[data-bbm-ui="android"] .bbm13-admin-list .bbm13-subpage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #e5e5e5;color:#333;font-size:14px}
+html[data-bbm-ui="android"] .bbm13-admin-list .bbm13-subpage-row span{color:#777;font-size:12px}
