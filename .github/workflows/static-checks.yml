@@ -2,9 +2,9 @@ name: BBMate static checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/fase5-assets]
   pull_request:
-    branches: [main]
+    branches: [main, feat/fase1-ping-realtime]
 
 jobs:
   syntax:
@@ -20,6 +20,7 @@ jobs:
           node --check config.js
           node --check sw.js
           node scripts/check-project.mjs
+          node scripts/check-bbm-assets.mjs
       - name: Check required app assets
         run: |
           test -f index.html
