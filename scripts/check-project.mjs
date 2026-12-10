@@ -205,6 +205,8 @@ const bbm2013Required = [
   'assets/bbm/android2013/res/drawable-mdpi-v4/ic_tab_groups.png',
   'assets/bbm/android2013/res/drawable-mdpi-v4/ic_tab_actionoverflow_centered.png',
   'assets/bbm/android2013/res/drawable-mdpi-v4/default_avatar.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/ic_navigationbar_help.png',
+  'assets/bbm/android2013/res/drawable-mdpi-v4/ic_navigationbar_settings.png',
   'assets/bbm/android2013/res/drawable/emoticon_0x01.png',
   'assets/bbm/android2013/res/raw/notification_bbm.wav',
   'assets/bbm/android2013/res/raw/beep.ogg',
@@ -216,7 +218,7 @@ for (const file of bbm2013Required) {
 }
 if (!read('index.html').includes('skin-android-2013.css')) fail('2013 source-based skin must be loaded after the legacy skins');
 if (!read('skin-android-2013.css').includes('62.5px')) fail('2013 native bottom tab-bar height must remain mapped from 62.5dip');
-if (!appSource.includes('id="leftMenuBtn"') || !appSource.includes('id="rightOverflowBtn"') || !appSource.includes('BBM2013_EMOTICONS')) {
+if (!appSource.includes('id="leftMenuBtn"') || !appSource.includes('id="rightOverflowBtn"') || !appSource.includes('BBM2013_EMOTICONS') || !appSource.includes('data-nav-help') || !appSource.includes('data-overflow-new-chat')) {
   fail('2013 bottom navigation and original emoticon mapping must remain wired');
 }
 if (!read('.assetsignore').includes('!assets/bbm/**')) fail('Versioned BBM web assets must be included in static asset deployment');
