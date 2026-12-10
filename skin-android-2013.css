@@ -365,3 +365,5 @@ html[data-bbm-ui="android"] .bbm13-native-ping-preview{margin:10px 0;padding:12p
 html[data-bbm-ui="android"] .bbm13-subpage-art img{display:block;width:100%;max-height:240px;object-fit:contain;background:#eee}
 
 html[data-bbm-ui="android"] .bbm13-feature-local-preview{display:block;width:min(100%,260px);max-height:220px;object-fit:contain;margin:14px auto 0;border:1px solid #ddd;background:#eee}
+
+html[data-bbm-ui="android"] .bbm13-feature-file-preview{max-width:calc(100% - 30px);margin:14px auto 0;padding:12px;border:1px solid #d5dfe4;background:#f2f5f6;color:#52636d;font-size:13px;overflow-wrap:anywhere}
