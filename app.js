@@ -1299,7 +1299,7 @@ function showBBM2013ResourceGallery(){
    admin:['admin_key.png','ic_group_badge.png','ic_groups_invite_to_group.png','ic_tab_accept.png'],
    camera:['ic_camera.png','ic_attach_picture.png','ic_addpic.png','pic_160x160.png'],
    transfer:['generic_160x160.png','doc_160x160.png','pdf_160x160.png','xls_160x160.png','ppt_160x160.png'],
-   imageViewer:['ic_navigationbar_save_image.png','ic_navigationbar_share_image.png','ic_navigationbar_view_comments.png','ic_group_picture_favorite.png'],
+   imageViewer:['ic_navigationbar_save_image.png','ic_navigationbar_share_image.png','ic_tab_view_comments.png','ic_group_picture_favorite.png'],
    status:['ic_busy_grey.png','ic_busy_red.png','high_priority.png','low_priority.png'],
    updates:['no_updates_image.png','ic_tab_updates.png','ic_hide_updates.png'],
    groupMembers:['ic_groups_invite_to_group_big.png','default_avatar.png','ic_group_badge.png']
