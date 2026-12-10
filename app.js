@@ -368,7 +368,7 @@ async function renderHome(){
  $('menuBtn').onclick=showMenu;$('profileBtn').onclick=editProfile;$('sharePinBtn').onclick=()=>showMyPinQr(profile?.bbm_pin||'');
  $('filter').oninput=renderPeople;$('sendBtn').onclick=sendMsg;
  $('messageInput').oninput=()=>{sendTypingSignal();const input=$('messageInput');let value=composerText(input);if(value.length>4000){value=value.slice(0,4000);setComposerText(value)}else if(/\\[bbm:[a-z0-9_-]+\\]/.test(value)){setComposerText(value)}};
- $('messageInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.shiftKey)insertComposerText('\\n');else tab==='groups'&&activeGroup?sendGroupMsg():sendMsg()}};
+ $('messageInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.shiftKey)insertComposerText('\n');else tab==='groups'&&activeGroup?sendGroupMsg():sendMsg()}};
  $('emojiToggle').onclick=()=>{emojiOpen=!emojiOpen;$('emojiPanel').hidden=!emojiOpen;if(emojiOpen)renderEmojiPicker('emoticons')};
  $('pingBtn').onclick=sendPing;
  $('attachBtn').onclick=()=>{if(!active||activeGroup){toast('Lampiran saat ini tersedia di chat pribadi.');return}$('fileInput').click()};
