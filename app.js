@@ -783,7 +783,40 @@ function broadcastDialog(){
 let pinQrStream=null,pinQrFrame=0;
 function stopPinQrScan(){if(pinQrFrame)cancelAnimationFrame(pinQrFrame);pinQrFrame=0;if(pinQrStream){pinQrStream.getTracks().forEach(track=>track.stop());pinQrStream=null}const video=$('pinQrVideo');if(video)video.remove()}
 function showMyPinQr(pin){if(!pin){toast('PIN belum tersedia.');return}document.body.insertAdjacentHTML('beforeend','<div class="modal-back" id="myPinQrModal"><div class="modal pin-qr-modal"><h3>PIN BBMate kamu</h3><div class="pin-qr-code" id="myPinQrCode"></div><strong class="pin-qr-number">'+esc(pin)+'</strong><p>Teman bisa memindai QR ini atau memasukkan PIN kamu untuk menambahkan kontak.</p><button class="primary" id="copyMyPin">Salin PIN</button><button class="primary" id="shareMyPin">Bagikan PIN</button><button class="primary" id="closeMyPinQr" style="background:#71827a">Tutup</button></div></div>');const modal=$('myPinQrModal');if(window.QRCode)new QRCode($('myPinQrCode'),{text:'BBMATE-PIN:'+pin,width:220,height:220,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});else $('myPinQrCode').textContent='QR tidak tersedia; gunakan PIN di bawah.';$('copyMyPin').onclick=async()=>{try{await navigator.clipboard.writeText(pin);toast('PIN disalin')}catch(error){toast('Salin PIN manual: '+pin)}};$('shareMyPin').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'PIN BBMate',text:'Tambahkan aku di BBMate. PIN: '+pin})}catch(error){if(error.name!=='AbortError')toast('PIN kamu: '+pin)}}else{try{await navigator.clipboard.writeText('Tambahkan aku di BBMate. PIN: '+pin);toast('Teks undangan disalin')}catch(error){toast('PIN kamu: '+pin)}}};$('closeMyPinQr').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()}}
-async function scanPinQr(){if(!('BarcodeDetector'in window)){toast('Scanner QR belum didukung browser ini. Masukkan PIN manual.');return}if(!navigator.mediaDevices?.getUserMedia){toast('Kamera tidak tersedia. Masukkan PIN manual.');return}try{const modal=$('addModal')?.querySelector('.modal');if(!modal)return;let video=$('pinQrVideo');if(!video){video=document.createElement('video');video.id='pinQrVideo';video.autoplay=true;video.playsInline=true;video.muted=true;video.className='pin-qr-video';modal.insertBefore(video,modal.querySelector('#addSubmit'))}pinQrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});video.srcObject=pinQrStream;await video.play();const detector=new BarcodeDetector({formats:['qr_code']});const scan=async()=>{if(!video.isConnected)return;try{const codes=await detector.detect(video);for(const code of codes){const match=String(code.rawValue||'').match(/(?:BBMATE-PIN:)?([A-Z0-9]{8})/i);if(match){$('friendIdentifier').value=match[1].toUpperCase();stopPinQrScan();toast('PIN terbaca. Mengirim permintaan…');$('addSubmit').click();return}}}catch(error){}pinQrFrame=requestAnimationFrame(scan)};scan()}catch(error){stopPinQrScan();toast('Kamera tidak bisa dibuka: '+(error?.message||'izin kamera ditolak'))}}
+async function scanPinQr(){
+ const hasNative='BarcodeDetector'in window,hasFallback=typeof window.jsQR==='function';
+ if(!hasNative&&!hasFallback){toast('Scanner QR tidak tersedia. Masukkan PIN manual.');return}
+ if(!navigator.mediaDevices?.getUserMedia){toast('Kamera tidak tersedia. Masukkan PIN manual.');return}
+ try{
+  const modal=$('addModal')?.querySelector('.modal');if(!modal)return;
+  let video=$('pinQrVideo');
+  if(!video){video=document.createElement('video');video.id='pinQrVideo';video.autoplay=true;video.playsInline=true;video.muted=true;video.className='pin-qr-video';modal.insertBefore(video,modal.querySelector('#addSubmit'))}
+  pinQrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+  video.srcObject=pinQrStream;await video.play();
+  const detector=hasNative?new BarcodeDetector({formats:['qr_code']}):null;
+  const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});
+  const scan=async()=>{
+   if(!video.isConnected)return;
+   try{
+    let values=[];
+    if(detector){const codes=await detector.detect(video);values=codes.map(code=>code.rawValue)}
+    else if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
+     canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+     context.drawImage(video,0,0,canvas.width,canvas.height);
+     const frame=context.getImageData(0,0,canvas.width,canvas.height);
+     const decoded=window.jsQR(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'});
+     if(decoded?.data)values.push(decoded.data);
+    }
+    for(const rawValue of values){
+     const match=String(rawValue||'').match(/(?:BBMATE-PIN:)?([A-Z0-9]{8})/i);
+     if(match){$('friendIdentifier').value=match[1].toUpperCase();stopPinQrScan();toast('PIN terbaca. Mengirim permintaan…');$('addSubmit').click();return}
+    }
+   }catch(error){}
+   pinQrFrame=requestAnimationFrame(scan);
+  };
+  scan();
+ }catch(error){stopPinQrScan();toast('Kamera tidak bisa dibuka: '+(error?.message||'izin kamera ditolak'))}
+}
 
 function editProfile(){
  const old=profile.avatar_url||'';
