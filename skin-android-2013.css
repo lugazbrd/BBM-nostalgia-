@@ -356,3 +356,8 @@ html[data-bbm-ui="android"] .bbm13-hub-member-copy small{color:#888;font-size:12
 
 html[data-bbm-ui="android"] .bbm13-profile-live-meta{margin:14px 0 0;border-top:1px solid #ddd;text-align:left;color:#666;font-size:13px}
 html[data-bbm-ui="android"] .bbm13-profile-live-meta>div{padding:9px 3px;border-bottom:1px solid #e7e7e7}
+
+html[data-bbm-ui="android"] .bbm13-native-emoticon-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0;padding:9px;background:#f4f4f4;border:1px solid #ddd}
+html[data-bbm-ui="android"] .bbm13-native-emoticon-grid button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:4px;border:1px solid #ddd;background:#fff}
+html[data-bbm-ui="android"] .bbm13-native-emoticon-grid img{width:30px;height:30px;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-native-ping-preview{margin:10px 0;padding:12px;background:#f0f0f0;border:1px solid #ddd}
