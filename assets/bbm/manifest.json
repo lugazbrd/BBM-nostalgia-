@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "slots": {
+    "logo": "logo.png",
+    "chats": "tab-chats.png",
+    "contacts": "tab-contacts.png",
+    "groups": "tab-groups.png",
+    "updates": "tab-updates.png",
+    "invites": "tab-invites.png",
+    "ping": "ping.png",
+    "send": "send.png",
+    "avatar": "avatar-default.png",
+    "emoticon": "emoticon-smile.png",
+    "pingSound": "ping.ogg"
+  }
+}
