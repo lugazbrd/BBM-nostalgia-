@@ -7,7 +7,11 @@ Reference archive: `BBM 2.13.1.14(cara.my.id).zip.apk` supplied by the project o
 - Materialized and re-checked the original APK archive: ZIP integrity is valid.
 - Parsed Android binary XML layout chunks directly from the APK (without modifying the APK).
 - Audited the current `feat/fase5-assets` Git tree and asset manifest.
-- Corrected `assets/bbm/manifest.json` to version 5; added the original deployed default avatar slot and preserved explicit mappings for original sent/delivered/read/availability icons and BBM notification/beep audio.
+- Corrected `assets/bbm/manifest.json` to version 6; mapped original BBM ping (`high_priority.wav`), notification (`bbm_notification.wav`) and message (`beep.ogg`) sounds separately, alongside original navigation, receipt, availability, avatar and emoticon resources.
+- Replaced the synthetic ping fallback with direct playback of the extracted original high-priority ping audio; incoming ordinary messages now use the original notification sound.
+- Loaded the original `res/raw/emoticons.json` map before opening the app, mapped all 200 text emoticon definitions to the original numbered PNG collection, and populated the picker with the original emoticon names.
+- Fixed ping bubble state refresh, empty Updates state and one-line message timestamps; bumped the service-worker cache and corrected its handling of `../assets-reserve/` audio paths.
+- Added regression checks for original sound slots, emoticon-map loading, and the affected chat UI behavior.
 - Removed manifest entries for avatar variants that are not staged under the active web asset directory; no dangling manifest paths remain.
 - Updated `.assetsignore` to expose the already-extracted `assets-reserve/bbm-all/res/` resource tree to static hosting while leaving its adjacent checksum/README excluded. The resource subtree is 4,563 files / 11,175,543 bytes in the current branch.
 
@@ -30,12 +34,12 @@ Reference archive: `BBM 2.13.1.14(cara.my.id).zip.apk` supplied by the project o
 
 ## Verification / remaining gaps
 
-- Manifest path validation: 19 slots, zero missing referenced files in the repository tree.
+- Manifest path validation: 20 slots, zero missing referenced files in the repository tree. GitHub Actions static checks passed on the latest validated commit.
 - APK ZIP integrity: passed.
 - No browser visual regression, screenshot overlay, Android runtime launch, or full end-to-end test was run in this pass.
 - Exposing the extracted `res/` files makes the original drawable/layout/resource corpus addressable; it does **not** automatically wire every resource into the BBMate UI.
-- APK `assets/` namespace (all 15 avatar images, 230 flags, auxiliary images/HTML) has not been fully promoted into the deployable web asset tree. The active web emoticon set currently contains the numbered 001–200 collection plus its extra -01 image.
+- APK `assets/` namespace is only partially promoted: the deployable web tree currently has the first default avatar, the numbered 001–200 emoticon PNGs, and selected original drawable/audio files. The remaining 14 default-avatar JPGs, 230 flag PNGs, 9 auxiliary images, and localized HTML help pages have not yet been copied into deployable paths or wired into the UI. The original flag-token map is available in the reserve resource tree, but flag rendering is not integrated.
 - Exact colors/dimensions still need resolution from `resources.arsc`/typed resource references and screenshot-level comparison before claiming pixel fidelity.
-- Public redistribution of proprietary BBM assets needs rights review.
+- The project owner confirmed permission to use the supplied original BBM assets for this project; this confirmation is recorded as project authorization, not as an independent legal verification.
 
-**Conclusion:** resource availability and a first source-level structural comparison have advanced; complete feature/UI port and pixel fidelity are not certified.
+**Conclusion:** original sound routing and the complete original text-emoticon mapping are now wired and statically checked. The full APK `assets/` namespace, all screens/behaviors, screenshot-level pixel comparison and browser/device end-to-end validation are still outstanding; this is not a completed port.
