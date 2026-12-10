@@ -249,8 +249,9 @@ const AUTOTEXT=[
 ];
 let emoticonPage=0;
 const EMOTICONS_PER_PAGE=40;
-function renderEmojiPicker(mode='emoticons'){
+async function renderEmojiPicker(mode='emoticons'){
  const panel=$('emojiPanel');if(!panel)return;
+ await bbmEmoticonMapReady;
  if(mode!=='emoticons')emoticonPage=0;
  const first=emoticonPage*EMOTICONS_PER_PAGE;
  const visibleEmoticons=EMOTICONS.slice(first,first+EMOTICONS_PER_PAGE);
@@ -287,15 +288,15 @@ function bbmFlagEmoji(code){
  return '🏳️';
 }
 const bbmEmoticonMapReady=(async()=>{
- try{const response=await fetch('./assets/bbm/android2013/res/raw/emoticons.json',{cache:'force-cache'});if(response.ok){const entries=await response.json();BBM_ORIGINAL_EMOTICON_ASSET_IDS=Object.fromEntries(entries.map(entry=>[String(entry.order).padStart(3,'0'),String(entry.hex||'').replace(/^0x/i,'').toLowerCase().padStart(2,'0')]))}}catch(error){BBM_ORIGINAL_EMOTICON_ASSET_IDS={}}
  try{
   const response=await fetch('./assets-reserve/bbm-all/res/raw/emoticons.json',{cache:'force-cache'});
   if(!response.ok)return;
   const entries=await response.json();
+  BBM_ORIGINAL_EMOTICON_ASSET_IDS=Object.fromEntries(entries.map(entry=>[String(entry.order).padStart(3,'0'),String(entry.hex||'').replace(/^0x/i,'').toLowerCase().padStart(2,'0')]));
   BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
   await bbmFlagMapReady;
   EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
- }catch(error){BBM_ORIGINAL_TEXT_EMOTICONS=[]}
+ }catch(error){BBM_ORIGINAL_EMOTICON_ASSET_IDS={};BBM_ORIGINAL_TEXT_EMOTICONS=[]}
 })();
 function normalizeBBMEmoticons(value){
  let text=String(value??'');
