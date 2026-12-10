@@ -23,7 +23,7 @@ const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', '
 for (const slot of required) {
   if (!Object.prototype.hasOwnProperty.call(slots, slot)) fail('Required asset slot is missing: ' + slot);
 }
-if (slots.avatar !== null || slots.pingSound !== null || slots.emoticon !== null) fail('Avatar, sound and emoticons must use BBMate-owned fallbacks, not copied app assets.');
+if (slots.pingSound === null || slots.messageSound === null || slots.emoticon === null) fail('Bundled notification audio, message audio and emoticon assets must be mapped in the manifest.');
 let checked = 0;
 for (const [slot, file] of Object.entries(slots)) {
   if (file === null) continue;
