@@ -18,9 +18,9 @@ html[data-bbm-ui="android"] .searchbox{display:none;padding:8px 9px;background:#
 html[data-bbm-ui="android"] .searchbox input{min-height:40px;padding:7px 10px;border:1px solid #bbb;border-radius:2px;background:#fff;font-size:15px}
 html[data-bbm-ui="android"] .list-heading{display:none;padding:7px 10px;margin:0;background:#eee;border-bottom:1px solid #d3d3d3;color:#555;font-size:13px;font-weight:600;letter-spacing:0}
 html[data-bbm-ui="android"] .people-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
-html[data-bbm-ui="android"] .person{min-height:66px;padding:7px 10px;gap:10px;background:#fff;border:0;border-bottom:1px solid #dedede;border-radius:0}
+html[data-bbm-ui="android"] .person{min-height:69px;padding:7px 10px;gap:10px;background:#fff;border:0;border-bottom:1px solid #dedede;border-radius:0}
 html[data-bbm-ui="android"] .person.selected,html[data-bbm-ui="android"] .person:hover{padding-left:10px;background:#eaf5fb;border-left:0}
-html[data-bbm-ui="android"] .person .avatar,html[data-bbm-ui="android"] .person .avatar.small{width:50px;height:50px;min-width:50px;flex:0 0 50px;border:0;border-radius:0;background:#eee}
+html[data-bbm-ui="android"] .person .avatar,html[data-bbm-ui="android"] .person .avatar.small{width:55px;height:55px;min-width:55px;flex:0 0 55px;border:0;border-radius:0;background:#eee}
 html[data-bbm-ui="android"] .person-copy strong{color:var(--bbm13-list-title);font-size:19px;font-weight:400}
 html[data-bbm-ui="android"] .person-copy small{color:var(--bbm13-list-subtitle);font-size:16px;line-height:1.25}
 html[data-bbm-ui="android"] .person-time{color:#7c7e81;font-size:12px}
