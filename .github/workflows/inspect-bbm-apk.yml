@@ -5,10 +5,9 @@ on:
     branches: [feat/fase5-assets]
     paths:
       - "incoming-apk/**"
-      - ".github/workflows/inspect-bbm-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   decode:
@@ -17,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Validate APK archive
         run: |
           set -euo pipefail
@@ -55,11 +55,30 @@ jobs:
             echo "## Asset inventory"
             cat work/asset-files.txt
           } > work/BBM_APK_INSPECTION.md
+          mkdir -p assets-reserve/bbm-2013
+          cp -a work/decoded/res assets-reserve/bbm-2013/
+          if [[ -d work/decoded/assets ]]; then cp -a work/decoded/assets assets-reserve/bbm-2013/; fi
+          cp work/decoded/AndroidManifest.xml assets-reserve/bbm-2013/
+          cp work/decoded/apktool.yml assets-reserve/bbm-2013/
+          cp work/BBM_APK_INSPECTION.md assets-reserve/bbm-2013/
+          cp work/badging.txt assets-reserve/bbm-2013/
+          cp work/resource-files.txt assets-reserve/bbm-2013/
+          cp work/asset-files.txt assets-reserve/bbm-2013/
           cp work/BBM_APK_INSPECTION.md work/decoded/
           cp work/badging.txt work/decoded/
           cp work/resource-files.txt work/decoded/
           cp work/asset-files.txt work/decoded/
           cd work && zip -qr ../BBM_1.0.0.72_decoded.zip decoded
+      - name: Commit original decoded resource tree (private/reserved)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets-reserve/bbm-2013
+          if git diff --cached --quiet; then echo "No resource changes."; else
+            git commit -m "Add decoded original BBM 1.0.0.72 resources"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: BBM-1.0.0.72-decoded-source
