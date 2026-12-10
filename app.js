@@ -922,6 +922,10 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
      if(!back.isConnected||back.dataset.section!==section)return;
      loader.remove();
      if(result.error)throw result.error;
+     const messages=(result.data||[]).slice().reverse();
+     const senderIds=[...new Set(messages.map(message=>message.sender_id).filter(Boolean))];
+     const unknownSenders=senderIds.filter(id=>!groupNames[id]&&id!==me.id);
+     if(unknownSenders.length){const people=await sb.from('profiles').select('id,display_name').in('id',unknownSenders);(people.data||[]).forEach(person=>groupNames[person.id]=person.display_name||'Member')}
      if(section==='pictures'){
       const content=back.querySelector('.bbm13-hub-content'),grid=content.querySelector('.bbm13-picture-grid');
       const pictureMessages=messages.filter(message=>String(message.body||'').startsWith('BBMATE_PICTURE::'));
@@ -993,11 +997,6 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
       if(!ids.length){const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent='No members found.';content.append(empty)}
       return;
      }
-     const messages=(result.data||[]).slice().reverse();
-     const senderIds=[...new Set(messages.map(message=>message.sender_id).filter(Boolean))];
-     const unknownSenders=senderIds.filter(id=>!groupNames[id]&&id!==me.id);
-     if(unknownSenders.length){const people=await sb.from('profiles').select('id,display_name').in('id',unknownSenders);(people.data||[]).forEach(person=>groupNames[person.id]=person.display_name||'Member')}
-
      if(section==='events'||section==='lists'){
       const prefix=section==='events'?'BBMATE_EVENT::':'BBMATE_LIST::';
       const patchPrefix='BBMATE_LIST_PATCH::';
