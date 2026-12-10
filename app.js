@@ -196,7 +196,7 @@ function customEmoticonData(name){
  const order=String(parseInt(raw,10)||0).padStart(3,'0');
  const sourceId=BBM_ORIGINAL_EMOTICON_ASSET_IDS[order];
  if(sourceId&&BBM2013_EMOTICONS.some(([id])=>id===sourceId))return './assets/bbm/android2013/res/drawable/emoticon_0x'+sourceId+'.png';
- const numeric=parseInt(raw,16)||1;
+ const numeric=/^\d{3}$/.test(raw)?parseInt(raw,10):(parseInt(raw,16)||1);
  return './assets/bbm/emoticon/emoticon_'+String(numeric).padStart(3,'0')+'.png';
 }
 function emoticonFile(name){return customEmoticonData(name)}
@@ -292,10 +292,11 @@ const bbmEmoticonMapReady=(async()=>{
   const response=await fetch('./assets-reserve/bbm-all/res/raw/emoticons.json',{cache:'force-cache'});
   if(!response.ok)return;
   const entries=await response.json();
-  BBM_ORIGINAL_EMOTICON_ASSET_IDS=Object.fromEntries(entries.map(entry=>[String(entry.order).padStart(3,'0'),String(entry.hex||'').replace(/^0x/i,'').toLowerCase().padStart(2,'0')]));
-  BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
+  const usableEntries=entries.filter(entry=>Number(entry.order)>0);
+  BBM_ORIGINAL_EMOTICON_ASSET_IDS=Object.fromEntries(usableEntries.map(entry=>[String(entry.order).padStart(3,'0'),String(entry.hex||'').replace(/^0x/i,'').toLowerCase().padStart(2,'0')]));
+  BBM_ORIGINAL_TEXT_EMOTICONS=usableEntries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
   await bbmFlagMapReady;
-  EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
+  EMOTICONS=usableEntries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
  }catch(error){BBM_ORIGINAL_EMOTICON_ASSET_IDS={};BBM_ORIGINAL_TEXT_EMOTICONS=[]}
 })();
 function normalizeBBMEmoticons(value){
