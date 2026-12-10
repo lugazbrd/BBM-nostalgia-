@@ -197,3 +197,16 @@ html[data-bbm-ui="android"] .attachment-preview-actions button:disabled{opacity:
 html[data-bbm-ui="android"] .attachment-image-link{display:block;max-width:min(260px,70vw);margin-top:5px;overflow:hidden;border:1px solid #bbb;background:#eee}
 html[data-bbm-ui="android"] .attachment-image-preview{display:block;width:auto;max-width:100%;max-height:260px;object-fit:contain}
 html[data-bbm-ui="android"] .attachment-image-name{display:block;max-width:260px;margin-top:3px;color:#666;font-size:11px;overflow-wrap:anywhere}
+
+/* Contacts source screen: search, count and grid/list presentation switch. */
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .searchbox{display:block;flex:none;padding:7px 9px;background:#eee;border-bottom:1px solid #ccc}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .searchbox input{width:100%;min-height:36px;border:1px solid #bbb;border-radius:2px;background:#fff;color:#222;font-size:14px}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:#f3f3f3;border-bottom:1px solid #d5d5d5;color:#555;font-size:12px}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar>div{display:flex;gap:3px}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar button{min-width:32px;height:28px;border:1px solid #aaa;border-radius:2px;background:#fff;color:#555}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar button.active{border-color:#1689c5;background:#d9eef9;color:#075f94}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid){display:flex;flex-direction:column;align-content:stretch;gap:0;padding:0;background:#fff}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card{display:flex;align-items:center;min-height:69px;aspect-ratio:auto;padding:7px 10px;background:#fff;border-bottom:1px solid #dedede}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .avatar{position:relative;inset:auto;width:55px;height:55px;min-width:55px;flex:0 0 55px}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy{position:static;flex:1;min-width:0;padding:0 10px;background:transparent}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy strong{color:#111;font-size:17px}
