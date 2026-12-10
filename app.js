@@ -898,6 +898,10 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
      loader.remove();
      if(result.error)throw result.error;
      const messages=(result.data||[]).slice().reverse();
+     const senderIds=[...new Set(messages.map(message=>message.sender_id).filter(Boolean))];
+     const unknownSenders=senderIds.filter(id=>!groupNames[id]&&id!==me.id);
+     if(unknownSenders.length){const people=await sb.from('profiles').select('id,display_name').in('id',unknownSenders);(people.data||[]).forEach(person=>groupNames[person.id]=person.display_name||'Member')}
+
      if(section==='events'||section==='lists'){
       const prefix=section==='events'?'BBMATE_EVENT::':'BBMATE_LIST::';
       const patchPrefix='BBMATE_LIST_PATCH::';
@@ -914,11 +918,11 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
        }
       }
       const values=[...entries.values()].reverse();
-      if(values.length){const heading=document.createElement('h4');heading.textContent=section==='events'?'UPCOMING AND PAST EVENTS':'SHARED LISTS';content.append(heading);values.forEach(item=>content.append(section==='events'?renderGroupEvent(item):renderGroupList(item)))}
+      if(values.length){content.querySelector('.bbm13-hub-empty')?.remove();const heading=document.createElement('h4');heading.textContent=section==='events'?'UPCOMING AND PAST EVENTS':'SHARED LISTS';content.append(heading);values.forEach(item=>content.append(section==='events'?renderGroupEvent(item):renderGroupList(item)))}
       else{const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent=section==='events'?'Belum ada acara yang dibagikan di chat grup.':'Belum ada daftar yang dibagikan di chat grup.';content.append(empty)}
      }else{
       const activity=messages.filter(message=>String(message.body||'').trim()&&!String(message.body).startsWith('BBMATE_LIST_PATCH::'));
-      if(activity.length){const heading=document.createElement('h4');heading.textContent='RECENT GROUP ACTIVITY';content.append(heading);activity.slice(-20).reverse().forEach(message=>{const row=document.createElement('div');row.className='bbm13-hub-activity-row';const body=String(message.body||'');row.textContent=(groupNames[message.sender_id]|| (message.sender_id===me.id?'You':'Member'))+' · '+(body.startsWith('BBMATE_EVENT::')?'Shared an event':body.startsWith('BBMATE_LIST::')?'Shared a list':body.startsWith('BBMATE_RSVP::')?'Responded to an event':body.slice(0,110));content.append(row)})}
+      if(activity.length){content.querySelector('.bbm13-hub-empty')?.remove();const heading=document.createElement('h4');heading.textContent='RECENT GROUP ACTIVITY';content.append(heading);activity.slice(-20).reverse().forEach(message=>{const row=document.createElement('div');row.className='bbm13-hub-activity-row';const body=String(message.body||'');row.textContent=(groupNames[message.sender_id]|| (message.sender_id===me.id?'You':'Member'))+' · '+(body.startsWith('BBMATE_EVENT::')?'Shared an event':body.startsWith('BBMATE_LIST::')?'Shared a list':body.startsWith('BBMATE_RSVP::')?'Responded to an event':body.slice(0,110));content.append(row)})}
       else{const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent='Belum ada aktivitas grup.';content.append(empty)}
      }
     }catch(error){if(loader.isConnected)loader.textContent='Aktivitas belum dapat dimuat: '+(error.message||'Unknown error')}
