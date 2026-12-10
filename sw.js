@@ -1,4 +1,4 @@
-const C='bbmate-v41';
+const C='bbmate-v42';
 const ASSETS=['./','./index.html','./style.css','./ui-modes.css','./skin-original.css','./skin-android.css','./skin-nostalgia.css','./skin-android-2013.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg','./assets/bbm/manifest.json'];
 const FRESH=['./','./index.html','./style.css','./ui-modes.css','./skin-original.css','./skin-android.css','./skin-nostalgia.css','./skin-android-2013.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg','./assets/bbm/manifest.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.addAll(ASSETS);try{const r=await fetch('./assets/bbm/manifest.json');if(r.ok){const m=await r.json();const files=Object.values(m.slots||m).filter(v=>typeof v==='string').map(v=>v.startsWith('../')?'./'+v.slice(3):'./assets/bbm/'+v.replace(/^\/+/,''));await Promise.allSettled(files.map(url=>c.add(url)))}}catch{} }).then(()=>self.skipWaiting())));
