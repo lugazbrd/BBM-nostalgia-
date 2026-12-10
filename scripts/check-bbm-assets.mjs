@@ -26,6 +26,17 @@ for (const soundPath of [
 ]) {
   if (!assetIgnore.includes(soundPath)) fail('Original BBM sound must be explicitly included in deployment assets: ' + soundPath);
 }
+const android2013Slots = ['logo','chats','contacts','groups','updates','invites','ping','pingMessage','send','attach','emoji','avatar','receiptSent','receiptDelivered','receiptRead','availability','pingSound','notificationSound','messageSound'];
+if (!String(manifest.source || '').includes('1.0.0.72')) fail('The BBM Android 1.0.0.72 resource source is not declared.');
+for (const slot of android2013Slots) {
+  const file = slots[slot];
+  if (typeof file !== 'string' || !file.startsWith('android2013/')) {
+    fail('BBM Android 1.0.0.72 source mapping is missing for slot: ' + slot);
+  }
+}
+const privateSourceArchive = path.join(root, 'assets-reserve/bbm-2013');
+if (!fs.existsSync(privateSourceArchive)) fail('Missing private decoded BBM 1.0.0.72 source archive.');
+if (!assetIgnore.includes('/assets-reserve/bbm-2013/')) fail('The decoded BBM 1.0.0.72 source archive must be excluded from public deployment assets.');
 const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'emoticon', 'pingSound', 'notificationSound', 'messageSound'];
 for (const slot of required) {
   if (!Object.prototype.hasOwnProperty.call(slots, slot)) fail('Required asset slot is missing: ' + slot);
