@@ -45,7 +45,7 @@ function sendTypingSignal(){if(!typingChannel||!active)return;const now=Date.now
 // ===== BBMate FX: bunyi buatan sendiri via Web Audio; tidak memakai aset BBM tanpa izin. =====
 function soundEnabled(){try{return localStorage.getItem('bbmate-sound')!=='off'}catch(e){return true}}
 function setSoundEnabled(on){try{localStorage.setItem('bbmate-sound',on?'on':'off')}catch(e){}}
-let bbmAudioContext=null,bbmAudioPlayers={};
+let bbmAudioContext=null,bbmAudioPlayers={},bbmAudioUnlockers={};
 const BBM_SOUND_SLOT={ping:'pingSound',notification:'notificationSound',message:'messageSound'};
 function getBBMAudioPlayer(kind){
  const slot=BBM_SOUND_SLOT[kind],src=slot?bbmAsset(slot):null;
@@ -68,8 +68,12 @@ function unlockAudio(){
  if(context){try{contextReady=context.resume().then(()=>context.state==='running').catch(error=>{console.warn('BBMate audio unlock failed:',error?.message||error);return false})}catch(error){console.warn('BBMate audio unlock failed:',error?.message||error)}}
  for(const kind of Object.keys(BBM_SOUND_SLOT)){
   const player=getBBMAudioPlayer(kind);if(!player)continue;
-  player.muted=true;
-  try{const started=player.play();if(started&&typeof started.then==='function')started.then(()=>{player.pause();try{player.currentTime=0}catch(_){}player.muted=false}).catch(()=>{player.muted=false})}catch(_){player.muted=false}
+  // Use a separate muted element for the unlock gesture so it cannot interrupt
+  // the real PING that may be triggered by the same tap.
+  let unlocker=bbmAudioUnlockers[kind];
+  if(!unlocker||unlocker.src!==player.src){unlocker=new Audio(player.src);unlocker.preload='auto';bbmAudioUnlockers[kind]=unlocker}
+  unlocker.muted=true;
+  try{const started=unlocker.play();if(started&&typeof started.then==='function')started.then(()=>{unlocker.pause();try{unlocker.currentTime=0}catch(_){} }).catch(()=>{})}catch(_){}
  }
  return contextReady;
 }
