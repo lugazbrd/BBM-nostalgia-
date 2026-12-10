@@ -1083,7 +1083,6 @@ function showBBM2013ResourceGallery(){
    [/dialog_info_and_checkboxes|dialog_info_and_input/,'settings'],
    [/view_segmented_control|view_three_segment_control|view_back_button|view_custom_action_mode/,'chatSettings'],
    [/view_list_header/,'lists'],
-   [/divider_common|view_custom_toast|^help$/,'generic'],
 
    [/divider_common/,'divider'],
    [/view_custom_toast/,'toast'],
