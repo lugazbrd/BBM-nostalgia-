@@ -1034,8 +1034,9 @@ $$;
 
 
 -- ==================== 0022_group_chat_foreign_keys.sql ====================
+-- BBMate migration 0022: align group membership and messages with chat_groups.
+-- The original schema created legacy public.groups first, so CREATE TABLE IF NOT EXISTS
 -- in migration 0004 did not replace the existing group_id foreign keys.
-begin;
 
 do $$
 begin
