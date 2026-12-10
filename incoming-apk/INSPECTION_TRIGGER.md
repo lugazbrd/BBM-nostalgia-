@@ -1,0 +1,1 @@
+Trigger automated inspection of the user-supplied BBM Android 1.0.0.72 package. The APK ZIP remains private and is not copied into public web assets.
