@@ -1,7 +1,25 @@
-**/.git
-**/.github
+# Files and folders excluded from Cloudflare static asset deployment
+*.zip
+/incoming/
+/assets-reserve/
+/assets-local/
 /supabase/
 /scripts/
-/*.md
-/.assetsignore
-/assets-reserve/
+/.github/
+/docs/
+*.md
+*.sql
+wrangler*
+
+# Keep the production web app and public asset payload deployable
+!index.html
+!app.js
+!style.css
+!ui-modes.css
+!skin-*.css
+!config.js
+!sw.js
+!manifest.webmanifest
+!_headers
+!icons/**
+!assets/bbm/**
