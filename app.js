@@ -140,7 +140,7 @@ document.documentElement.dataset.bbmUi='android';
 
 // Original BBM emoticon files with legacy token aliases.
 const LEGACY_EMOTICON_MAP={"smile":"001","grin":"002","laugh":"003","wink":"004","love":"005","kiss":"006","cool":"007","sad":"008","cry":"009","angry":"010","shock":"011","sick":"012","tongue":"013","think":"014","blush":"015","sleep":"016","thumb":"017","heart":"018","pray":"019","party":"020"};
-const EMOTICONS=Array.from({length:200},(_,i)=>{const id=String(i+1).padStart(3,'0');return [id,'Emotikon '+(i+1)]});
+let EMOTICONS=Array.from({length:200},(_,i)=>{const id=String(i+1).padStart(3,'0');return [id,'Emotikon '+(i+1)]});
 function customEmoticonData(name){
  const raw=LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '');
  const id=Math.min(200,Math.max(1,parseInt(raw,10)||1));
@@ -216,6 +216,7 @@ const bbmEmoticonMapReady=(async()=>{
   if(!response.ok)return;
   const entries=await response.json();
   BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
+  EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
  }catch(error){BBM_ORIGINAL_TEXT_EMOTICONS=[]}
 })();
 function normalizeBBMEmoticons(value){
