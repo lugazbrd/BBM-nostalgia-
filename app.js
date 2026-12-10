@@ -151,8 +151,8 @@ document.documentElement.dataset.bbmUi=getBBMUiMode();
 const LEGACY_EMOTICON_MAP={"smile":"001","grin":"002","laugh":"003","wink":"004","love":"005","kiss":"006","cool":"007","sad":"008","cry":"009","angry":"010","shock":"011","sick":"012","tongue":"013","think":"014","blush":"015","sleep":"016","thumb":"017","heart":"018","pray":"019","party":"020"};
 const EMOTICONS=Array.from({length:200},(_,i)=>{const id=String(i+1).padStart(3,'0');return [id,'Emotikon '+(i+1)]});
 function customEmoticonData(name){
- const raw=String(name||'').replace(/^emoticon_/,'');
- const id=Math.max(1,parseInt(raw,10)||1),v=(id-1)%16,hue=(id*37)%28;
+ const raw=LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '');
+ const id=Math.max(1,parseInt(raw,10)||1),v=(id-1)%16;
  const eyeSets=[
   '<circle cx="9" cy="10" r="1.6"/><circle cx="17" cy="10" r="1.6"/>',
   '<path d="M7.5 10q1.5-2 3 0M15.5 10q1.5-2 3 0"/>',
