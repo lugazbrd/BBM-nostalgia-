@@ -1008,6 +1008,9 @@ function showBBM2013FeaturePlaceholder(feature){
   groupMembers:{title:'Group members',icon:'♙',desc:'Member directory and group roles',rows:['Member list','Member profile','Promote administrator','Remove member confirmation','Invite member'],fields:['Search members'],action:'Manage members'}
  };
  const d=catalog[feature]||{title:'BBM',icon:'▣',desc:'Classic BBM feature UI',rows:['Feature overview','Options','Confirmation dialog'],action:'Continue'};
+ const featureIconAssets={chat:'chats',contacts:'contacts',group:'groups',newGroup:'groups',groupMembers:'groups',groupSettings:'groups',groupInvite:'invites',invite:'invites',contactAdd:'contacts',contactRequest:'invites',updates:'updates',ping:'ping',attach:'attach',emoticons:'emoji',profile:'avatar',profilePicture:'avatar',blocked:'contacts',broadcast:'send'};
+ const iconUrl=featureIconAssets[feature]?bbmAsset(featureIconAssets[feature]):null;
+ const featureIcon=iconUrl?'<img class="bbm13-feature-native-icon" src="'+esc(iconUrl)+'" alt="">':d.icon;
  const back=document.createElement('div');back.className='bbm13-feature-back';
  const rows=(d.rows||[]).map((r,i)=>'<button type="button" class="bbm13-feature-row"><span>'+['◉','▧','›'][i%3]+'</span><strong>'+r+'</strong><span>›</span></button>').join('');
  const fields=(d.fields||[]).map((v,i)=>'<label class="bbm13-feature-field">'+v+'<input '+(v.toLowerCase().includes('pin')?'inputmode="numeric"':'')+' placeholder="'+v+'"></label>').join('');
