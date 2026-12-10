@@ -42,26 +42,52 @@ function stopTypingChannel(){if(typingClearTimer)clearTimeout(typingClearTimer);
 function startTypingChannel(peerId){stopTypingChannel();if(!me||!peerId)return;const pair=[me.id,peerId].sort().join('-');typingChannel=sb.channel('typing-'+pair,{config:{broadcast:{self:false}}}).on('broadcast',{event:'typing'},({payload})=>{if(active!==peerId||payload?.user_id!==peerId)return;const line=$('chatPeerStatus');if(!line)return;line.textContent='sedang mengetik…';if(typingClearTimer)clearTimeout(typingClearTimer);typingClearTimer=setTimeout(()=>{if(active===peerId&&line.isConnected)line.textContent=line.dataset.idle||'Tersedia'},1800)}).subscribe()}
 function sendTypingSignal(){if(!typingChannel||!active)return;const now=Date.now();if(now-typingLastSent<900)return;typingLastSent=now;typingChannel.send({type:'broadcast',event:'typing',payload:{user_id:me.id}}).catch(()=>{})}
 
-// ===== BBMate FX: gunakan audio asli hasil ekstraksi APK; tidak mengganti bunyi dengan nada sintetis. =====
+// ===== BBMate FX: audio asli hasil ekstraksi APK, dengan unlock khusus browser mobile. =====
 function soundEnabled(){try{return localStorage.getItem('bbmate-sound')!=='off'}catch(e){return true}}
 function setSoundEnabled(on){try{localStorage.setItem('bbmate-sound',on?'on':'off')}catch(e){}}
+let bbmAudioContext=null;
+const bbmAudioBuffers=new Map();
+const bbmAudioLoads=new Map();
+function getBBMAudioContext(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return null;
+ if(!bbmAudioContext){try{bbmAudioContext=new AudioContextClass()}catch(error){return null}}
+ return bbmAudioContext;
+}
+// Dipanggil langsung dari gesture pengguna; resume() harus dimulai sebelum handler berakhir.
+function unlockAudio(){
+ const context=getBBMAudioContext();if(!context)return false;
+ try{const silent=context.createBuffer(1,1,context.sampleRate);const source=context.createBufferSource();source.buffer=silent;source.connect(context.destination);source.start(0)}catch(error){}
+ try{const resumed=context.resume();if(resumed?.catch)resumed.catch(()=>{})}catch(error){}
+ return true;
+}
+document.addEventListener('pointerdown',unlockAudio,{once:true,capture:true});
+document.addEventListener('keydown',unlockAudio,{once:true,capture:true});
+function playHtmlAudio(src){
+ try{const audio=new Audio(src);audio.preload='auto';audio.volume=.8;const result=audio.play();if(result?.catch)result.catch(error=>{if(error?.name!=='NotAllowedError')console.warn('BBMate audio playback failed:',error?.message||error)});return true}catch(error){console.warn('BBMate audio could not start:',error?.message||error);return false}
+}
+function playDecodedAudio(context,buffer){
+ if(!context||context.state!=='running'||!buffer)return false;
+ try{const source=context.createBufferSource();const gain=context.createGain();gain.gain.value=.8;source.buffer=buffer;source.connect(gain);gain.connect(context.destination);source.start(0);return true}catch(error){console.warn('BBMate audio playback failed:',error?.message||error);return false}
+}
+function loadBBMAudioBuffer(slot,src,context){
+ if(bbmAudioBuffers.has(slot))return Promise.resolve(bbmAudioBuffers.get(slot));
+ if(bbmAudioLoads.has(slot))return bbmAudioLoads.get(slot);
+ const task=fetch(src,{cache:'force-cache'}).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' saat memuat '+src);return response.arrayBuffer()}).then(bytes=>context.decodeAudioData(bytes.slice(0))).then(buffer=>{bbmAudioBuffers.set(slot,buffer);return buffer}).finally(()=>bbmAudioLoads.delete(slot));
+ bbmAudioLoads.set(slot,task);return task;
+}
 function playAssetSound(slot){
  if(!soundEnabled())return false;
- const play=()=>{
-  const src=bbmAsset(slot);
-  if(!src)return false;
-  try{
-   const audio=new Audio(src);audio.preload='auto';audio.volume=.8;
-   const result=audio.play();if(result?.catch)result.catch(()=>{});
-   return true;
-  }catch(error){return false}
- };
- if(!BBM_ASSET_MAP[slot]&&bbmAssetsReady){bbmAssetsReady.then(play).catch(()=>{});return true}
- return play();
+ const src=bbmAsset(slot);if(!src)return false;
+ const context=getBBMAudioContext();
+ if(!context)return playHtmlAudio(src);
+ const ready=context.state==='running'?Promise.resolve(true):context.resume().then(()=>context.state==='running').catch(()=>false);
+ loadBBMAudioBuffer(slot,src,context).then(buffer=>ready.then(unlocked=>{if(!soundEnabled())return;if(!unlocked||!playDecodedAudio(context,buffer))playHtmlAudio(src)})).catch(error=>{console.warn('BBMate original sound asset failed:',slot,error?.message||error);playHtmlAudio(src)});
+ return true;
 }
-function playPingSound(){playAssetSound('pingSound')}
-function playNotificationSound(){playAssetSound('notificationSound')}
-function playMessageSound(){playAssetSound('messageSound')}
+function playPingSound(){return playAssetSound('pingSound')}
+function playNotificationSound(){return playAssetSound('notificationSound')}
+function playMessageSound(){return playAssetSound('messageSound')}
 function shakeScreen(){const el=document.querySelector('.app-shell')||document.body;el.classList.remove('ping-shake');void el.offsetWidth;el.classList.add('ping-shake');setTimeout(()=>el.classList.remove('ping-shake'),700)}
 function doPingEffects(){playPingSound();shakeScreen();try{if(navigator.vibrate)navigator.vibrate([200,80,200,80,300])}catch(e){}}
 
@@ -482,7 +508,7 @@ function showMessageMenu(message,isGroup=false){
  overlay.append(modal);document.body.append(overlay);
 }
 async function sendGroupMsg(){const input=$('messageInput'),body=composerText(input).trim();if(!body||!activeGroup)return;const {data,error}=await sb.from('group_messages').insert({group_id:activeGroup,sender_id:me.id,body}).select().single();if(error){toast(error.message);return}drawGroup(data);input.replaceChildren()}
-function renderPeople(){const box=$('peopleList');if(!box)return;const q=$('filter').value.toLowerCase();let list=friends.filter(f=>(f.display_name||'BBMate user').toLowerCase().includes(q)&&(tab==='invites'?f.status==='pending':(tab!=='chats'||f.status==='accepted')));if(tab==='chats')list.sort((a,b)=>{const ta=recentChats[a.id]?.message?.created_at||'',tb=recentChats[b.id]?.message?.created_at||'';return tb.localeCompare(ta)});box.innerHTML=list.map(f=>{const recent=recentChats[f.id],m=recent?.message,preview=m?(m.retracted_at?'Pesan ditarik':m.attachment_name?'📎 '+m.attachment_name:(m.body||'Lampiran')):'Mulai obrolan';const snippet=tab==='chats'?preview:(f.status==='accepted'?(f.status_text||(f.presence==='Busy'?'Sibuk':'Tersedia')):f.incoming?'Permintaan masuk':'Permintaan terkirim · menunggu');return `<div class="person ${active===f.id?'selected':''}" data-id="${esc(f.id)}"><div class="avatar small">${avatar(f.display_name||'BBMate user',f.avatar_signed_url)}${f.status==='accepted'?(f.presence==='Busy'?'<span class="availability-indicator busy" title="Sibuk"></span>':'<img class="availability-indicator available" src="'+esc(bbmAsset('availability')||'')+'" alt="" title="Tersedia">') : ''}</div><div class="person-copy"><strong>${esc(f.display_name||'BBMate user')}</strong><small class="person-preview">${emoticonHTML(snippet,16)}</small></div>${tab==='chats'&&m?`<span class="person-time">${chatTime(m.created_at)}${recent.unread?`<i class="unread-count">${recent.unread>99?'99+':recent.unread}</i>`:''}</span>`:f.status==='pending'&&f.incoming?'<button class="accept-btn" data-accept="'+esc(f.request_id)+'">TERIMA</button>':'<span class="person-time">›</span>'}</div>`}).join('')||'<div class="empty-list">Belum ada kontak di sini.<br>Tambahkan teman melalui menu ⋮ di atas.</div>';box.querySelectorAll('[data-id]').forEach(x=>{x.onclick=()=>{const f=friends.find(y=>y.id===x.dataset.id);if(f?.status==='accepted')openChat(x.dataset.id);else toast('Terima permintaan kontak dulu')};const av=x.querySelector('.avatar');if(av)av.onclick=e=>{e.stopPropagation();const f=friends.find(y=>y.id===x.dataset.id);if(f)showContactProfile(f)}});box.querySelectorAll('[data-accept]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const {error}=await sb.from('friendships').update({status:'accepted'}).eq('id',b.dataset.accept);if(error)toast(error.message);else{toast('Kontak ditambahkan');loadFriends()}})}
+function renderPeople(){const box=$('peopleList');if(!box)return;const q=$('filter').value.toLowerCase();let list=friends.filter(f=>(f.display_name||'BBMate user').toLowerCase().includes(q)&&(tab==='invites'?f.status==='pending':(tab!=='chats'||f.status==='accepted')));if(tab==='chats')list.sort((a,b)=>{const ta=recentChats[a.id]?.message?.created_at||'',tb=recentChats[b.id]?.message?.created_at||'';return tb.localeCompare(ta)});box.innerHTML=list.map(f=>{const recent=recentChats[f.id],m=recent?.message,preview=m?(m.retracted_at?'Pesan ditarik':m.attachment_name?'📎 '+m.attachment_name:(m.body||'Lampiran')):'Mulai obrolan';const snippet=tab==='chats'?preview:(f.status==='accepted'?(f.status_text||(f.presence==='Busy'?'Sibuk':'Tersedia')):f.incoming?'Permintaan masuk':'Permintaan terkirim · menunggu');return `<div class="person ${active===f.id?'selected':''}" data-id="${esc(f.id)}"><div class="avatar small">${avatar(f.display_name||'BBMate user',f.avatar_signed_url)}${f.status==='accepted'?(f.presence==='Busy'?'<span class="availability-indicator busy" title="Sibuk"></span>':'<img class="availability-indicator available" src="'+esc(bbmAsset('availability')||'')+'" alt="" title="Tersedia">') : ''}</div><div class="person-copy"><strong>${esc(f.display_name||'BBMate user')}</strong><small class="person-preview">${emoticonHTML(snippet,16)}</small></div>${tab==='chats'&&m?`<span class="person-time">${chatTime(m.created_at)}${recent.unread?`<i class="unread-count">${recent.unread>99?'99+':recent.unread}</i>`:''}</span>`:tab==='contacts'&&f.status==='accepted'?'<button type="button" class="contact-profile-trigger" data-profile-view="'+esc(f.id)+'" title="Lihat profil" aria-label="Lihat profil '+esc(f.display_name||'kontak')+'">ⓘ</button>':f.status==='pending'&&f.incoming?'<button class="accept-btn" data-accept="'+esc(f.request_id)+'">TERIMA</button>':'<span class="person-time">›</span>'}</div>`}).join('')||'<div class="empty-list">Belum ada kontak di sini.<br>Tambahkan teman melalui menu ⋮ di atas.</div>';box.querySelectorAll('[data-id]').forEach(x=>{x.onclick=()=>{const f=friends.find(y=>y.id===x.dataset.id);if(f?.status==='accepted')openChat(x.dataset.id);else toast('Terima permintaan kontak dulu')};const av=x.querySelector('.avatar');if(av)av.onclick=e=>{e.stopPropagation();const f=friends.find(y=>y.id===x.dataset.id);if(f)showContactProfile(f)}});box.querySelectorAll('[data-profile-view]').forEach(b=>b.onclick=e=>{e.stopPropagation();const friend=friends.find(item=>item.id===b.dataset.profileView);if(friend)showContactProfile(friend)});box.querySelectorAll('[data-accept]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const {error}=await sb.from('friendships').update({status:'accepted'}).eq('id',b.dataset.accept);if(error)toast(error.message);else{toast('Kontak ditambahkan');loadFriends()}})}
 
 function showContactProfile(friend){
  if(!friend||friend.status!=='accepted'){toast('Profil kontak hanya tersedia untuk kontak yang diterima');return}
