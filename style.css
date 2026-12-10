@@ -196,6 +196,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .composer-input:focus{border-color:#168ab8;box-shadow:0 0 0 2px #168ab81c}
 .composer-emot,.preview-emot{display:inline-flex;align-items:center;vertical-align:middle}
 .composer-emot{margin:0 1px}
+.bbm-flag-emoji{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle}
 .preview-emot{margin:0 1px}
 @media(max-width:700px){.composer-input{min-height:40px;padding:9px 8px;font-size:14px}}
 
