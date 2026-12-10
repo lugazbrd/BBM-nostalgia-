@@ -367,3 +367,13 @@ html[data-bbm-ui="android"] .bbm13-subpage-art img{display:block;width:100%;max-
 html[data-bbm-ui="android"] .bbm13-feature-local-preview{display:block;width:min(100%,260px);max-height:220px;object-fit:contain;margin:14px auto 0;border:1px solid #ddd;background:#eee}
 
 html[data-bbm-ui="android"] .bbm13-feature-file-preview{max-width:calc(100% - 30px);margin:14px auto 0;padding:12px;border:1px solid #d5dfe4;background:#f2f5f6;color:#52636d;font-size:13px;overflow-wrap:anywhere}
+
+html[data-bbm-ui="android"] .bbm13-group-picture-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #d8d8d8}
+html[data-bbm-ui="android"] .bbm13-group-picture-card a{display:block;aspect-ratio:1/1;background:#eee}
+html[data-bbm-ui="android"] .bbm13-group-picture-card img{display:block;width:100%;height:100%;object-fit:cover}
+html[data-bbm-ui="android"] .bbm13-group-picture-card small{display:block;padding:6px 7px;color:#777;font-size:11px;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-picture-unavailable{display:grid;place-items:center;aspect-ratio:1/1;background:#eee;color:#888;font-size:12px}
+html[data-bbm-ui="android"] .group-picture-message{display:block;max-width:min(260px,72vw);max-height:320px;object-fit:contain;margin-top:7px;background:#eee}
+html[data-bbm-ui="android"] .group-picture-caption{font-size:12px;color:#777;margin:3px 0}
+html[data-bbm-ui="android"] .bbm13-hub-subpage [data-upload]{display:block;width:100%;margin-top:12px;min-height:40px;border:0;background:#1689c5;color:#fff;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-hub-subpage [data-upload]:disabled{opacity:.5}
