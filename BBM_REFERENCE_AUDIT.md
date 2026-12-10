@@ -19,7 +19,7 @@ The Android 1.0 guide describes the main navigation and behaviors: Chats open by
 | Message status D/R | Read receipt RPC and UI label for read; sent checkmark | Partial. No explicit delivered (D) state in UI; database has delivered_at but current frontend does not use it. |
 | Typing indicator | No typing/presence channel found in frontend | Missing. |
 | Ping | Special message body, receiver-side vibration/toast while chat is open | Partial. Not a full native/device-level attention alert; browser background behavior differs. |
-| Pictures and files | Private one-to-one attachments, 10 MB limit, signed URLs | Partial. No group attachments; no in-app camera or voice-note recording. |
+| Pictures and files | Private one-to-one attachments, 10 MB limit, signed URLs; private/group location sharing; voice-note recording/playback in private chats | Partial. No group attachments, in-app camera, or native call transport. |
 | Voice notes | No recording/playback workflow found | Missing. |
 | Emoticons / AutoText | 20 original vector emoticons and a categorized AutoText picker | Partial. Not the original BlackBerry asset set. |
 | Broadcast message | No broadcast composer or recipient selection flow found | Missing. |
