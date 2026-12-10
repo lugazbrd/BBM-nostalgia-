@@ -888,7 +888,7 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
    body='<div class="bbm13-settings-list"><div class="bbm13-settings-row"><span><strong>Allow members to invite</strong><small>Let group members invite other people.</small></span><input type="checkbox" checked disabled></div><button type="button" data-hub-admins>Administrators <span>›</span></button><button type="button" data-hub-password>Admin password <span>›</span></button><button type="button" data-hub-members>Manage members <span>›</span></button></div>';
   }
   back.innerHTML=header(title,section==='lobby'?'BBM Group':'')+'<main class="bbm13-hub-content">'+body+'</main>';
-  if(section==='events'||section==='lists'||section==='updates'||section==='members'){
+  if(section==='events'||section==='lists'||section==='updates'||section==='members'||section==='profile'){
    const content=back.querySelector('.bbm13-hub-content');
    const loader=document.createElement('div');loader.className='bbm13-hub-loading';loader.textContent='Memuat aktivitas grup…';content.append(loader);
    (async()=>{
@@ -897,6 +897,24 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
      if(!back.isConnected||back.dataset.section!==section)return;
      loader.remove();
      if(result.error)throw result.error;
+     if(section==='profile'){
+      const content=back.querySelector('.bbm13-hub-content');
+      const groupResult=await sb.from('chat_groups').select('id,name,owner_id').eq('id',groupId).maybeSingle();
+      const membersResult=await sb.from('group_members').select('user_id,role').eq('group_id',groupId);
+      if(!back.isConnected||back.dataset.section!==section)return;
+      if(groupResult.error)throw groupResult.error;if(membersResult.error)throw membersResult.error;
+      const ownerId=groupResult.data?.owner_id,ownerResult=ownerId?await sb.from('profiles').select('display_name,avatar_url').eq('id',ownerId).maybeSingle():{data:null};
+      if(!back.isConnected||back.dataset.section!==section)return;
+      if(ownerResult.error)throw ownerResult.error;
+      const owner=ownerResult.data||{},card=content.querySelector('.bbm13-profile-card');
+      if(card){
+       const meta=document.createElement('div');meta.className='bbm13-profile-live-meta';
+       const ownerLine=document.createElement('div');ownerLine.textContent='Owner · '+(owner.display_name||'Group owner');
+       const memberLine=document.createElement('div');memberLine.textContent='Members · '+(membersResult.data||[]).length;
+       meta.append(ownerLine,memberLine);card.append(meta);
+      }
+      return;
+     }
      if(section==='members'){
       const content=back.querySelector('.bbm13-hub-content'),loader=content.querySelector('.bbm13-hub-loading');
       const membersResult=await sb.from('group_members').select('user_id,role').eq('group_id',groupId);
