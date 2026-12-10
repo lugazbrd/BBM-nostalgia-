@@ -305,3 +305,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .group-member-row strong,.group-member-row small{display:block}
 .group-member-row strong{font-size:13px;font-weight:600}
 .group-member-row small{font-size:11px;color:#78868e;margin-top:2px}
+
+/* BBM PIN barcode / QR sharing */
+.secondary-action{display:block;width:100%;margin:8px 0;padding:9px;border:1px solid #d3e1e8;border-radius:6px;background:#eef6fa;color:#176f9f;font:inherit}
+.pin-qr-modal{text-align:center}
+.pin-qr-code{display:flex;justify-content:center;align-items:center;min-height:220px;margin:12px auto;background:#fff}
+.pin-qr-code img,.pin-qr-code canvas{max-width:100%;height:auto}
+.pin-qr-number{display:block;font-size:24px;letter-spacing:3px;color:#087fae}
+.pin-qr-modal p{font-size:12px;color:#71818b;line-height:1.45}
+.pin-qr-video{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin:8px 0;background:#111}
