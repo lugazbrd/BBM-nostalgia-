@@ -5,7 +5,7 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 ## Posisi terakhir yang diketahui — diperbarui 10 Desember 2026
 
 - Repository aktif: branch `feat/fase5-assets`, PR #10 masih terbuka. Jangan menganggap perubahan branch ini sudah masuk ke branch produksi.
-- Pemeriksaan GitHub Actions untuk kode aplikasi pada commit `4bffe3a` lulus. Setelah itu ada perubahan dokumentasi dan koreksi komentar SQL bundle; CI untuk commit dokumentasi terbaru masih harus dikonfirmasi.
+- Pemeriksaan GitHub Actions pada revisi terbaru yang diperiksa lulus: syntax JavaScript, aset wajib, SQL transaction envelope, migration/bundle parity, pemeriksaan aset publik, dan export ZIP.
 - Database live diperiksa langsung: RLS aktif pada tabel publik yang diaudit; kolom `profiles.avatar_url`, `profiles.status_text`, dan `messages.delivered_at` tersedia; RPC `mark_message_delivered`, `mark_message_read`, `get_my_bbm_pin`, `find_profile_by_email`, dan `find_profile_by_pin` tersedia.
 - Migrasi 0021 (delivery receipt/realtime) dan 0022 (foreign key grup) telah diterapkan. Foreign key `group_members.group_id` dan `group_messages.group_id` telah diverifikasi mengarah ke `chat_groups(id)`. Jangan jalankan ulang migrasi ini atau bundle All-in-One pada database aktif.
 - Audit izin fungsi menemukan fungsi SECURITY DEFINER di schema public tidak dapat dieksekusi oleh role `anon`; fungsi yang memang dipakai aplikasi dapat dieksekusi oleh `authenticated`.
