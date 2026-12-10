@@ -35,11 +35,11 @@ Reference archive: `BBM 2.13.1.14(cara.my.id).zip.apk` supplied by the project o
 
 ## Verification / remaining gaps
 
-- Manifest path validation: 20 slots, zero missing referenced files in the repository tree. GitHub Actions static checks passed on the latest validated commit (run #446).
+- Manifest path validation: 20 slots, zero missing referenced files in the repository tree. GitHub Actions static checks passed on commit `5d98a78` (run #48593813779); later UI profile shortcut changes are being checked by the new workflow run.
 - APK ZIP integrity: passed.
 - No browser visual regression, screenshot overlay, Android runtime launch, or full end-to-end test was run in this pass.
 - Exposing the extracted `res/` files makes the original drawable/layout/resource corpus addressable; it does **not** automatically wire every resource into the BBMate UI.
-- APK `assets/` namespace is only partially promoted: the deployable web tree currently has the first default avatar, the numbered 001–200 emoticon PNGs, and selected original drawable/audio files. The remaining 14 default-avatar JPGs, 230 flag PNGs, 9 auxiliary images, and localized HTML help pages have not yet been copied into deployable paths or wired into the UI. The original flag-token map is now integrated, but flag rendering uses Unicode emoji rather than the original 230 PNG flag assets.
+- A fresh recursive audit of the committed APK resource tree corrected an earlier inventory mistake: this APK resource tree does **not** contain 14 additional default-avatar JPGs, a 230-file country-flag PNG collection, or localized HTML help pages. It contains density variants of `default_avatar.png`, `confirmation_avatar.png`, avatar badges, four density variants of a generic Mixpanel flag icon, `res/raw/flags.json`, and `res/layout/help.xml` plus help drawer icons. The original flag-token map is integrated; country flags are rendered as Unicode emoji because no country-flag PNG pack was found in the extracted resource tree. The remaining task is to identify and wire useful individual UI resources, not to copy assets that are not present.
 - Exact colors/dimensions still need resolution from `resources.arsc`/typed resource references and screenshot-level comparison before claiming pixel fidelity.
 - The project owner confirmed permission to use the supplied original BBM assets for this project; this confirmation is recorded as project authorization, not as an independent legal verification.
 
