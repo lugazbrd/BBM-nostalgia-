@@ -144,35 +144,8 @@ const LEGACY_EMOTICON_MAP={"smile":"001","grin":"002","laugh":"003","wink":"004"
 const EMOTICONS=Array.from({length:200},(_,i)=>{const id=String(i+1).padStart(3,'0');return [id,'Emotikon '+(i+1)]});
 function customEmoticonData(name){
  const raw=LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '');
- const id=Math.max(1,parseInt(raw,10)||1),v=(id-1)%16;
- const eyeSets=[
-  '<circle cx="9" cy="10" r="1.6"/><circle cx="17" cy="10" r="1.6"/>',
-  '<path d="M7.5 10q1.5-2 3 0M15.5 10q1.5-2 3 0"/>',
-  '<path d="M8 10h3M15 10h3" stroke-width="2.4"/>',
-  '<path d="M7 9l4 2m-4 0 4-2m4 0 4 2m-4 0 4-2"/>',
-  '<rect x="6.5" y="8" width="5" height="4" rx="1"/><rect x="14.5" y="8" width="5" height="4" rx="1"/><path d="M11.5 10h3"/>',
-  '<path d="M7.5 10q1.5-2 3 0M15.5 10q1.5-2 3 0"/>',
-  '<circle cx="9" cy="10" r="1.5"/><circle cx="17" cy="10" r="1.5"/>',
-  '<path d="M7.5 9l3 2m-3 0 3-2m5 0 3 2m-3 0 3-2"/>',
-  '<circle cx="9" cy="10" r="2"/><circle cx="17" cy="10" r="2"/>',
-  '<path d="M8 10h2m6 0h2"/>',
-  '<path d="M8 10q1.2-1.5 2.4 0m3.2 0q1.2-1.5 2.4 0"/>',
-  '<path d="M7.5 10q1.5-2 3 0M15.5 10q1.5-2 3 0"/>',
-  '<circle cx="9" cy="10" r="1.5"/><path d="M15 10h4"/>',
-  '<path d="M7 10q2-3 4 0m3 0q2-3 4 0"/>',
-  '<circle cx="9" cy="10" r="1.5"/><circle cx="17" cy="10" r="1.5"/>',
-  '<path d="M7.5 10q1.5-2 3 0M15.5 10q1.5-2 3 0"/>'
- ];
- const mouths=[
-  '<path d="M7.5 14q4.5 5 9 0"/>','<path d="M7 13q5 7 10 0"/>','<path d="M8 15h8"/>',
-  '<path d="M8 14q4 3 8 0"/>','<path d="M8 14q4 2 8 0"/>','<path d="M8 16q4-5 8 0"/>',
-  '<path d="M8 15q4-3 8 0"/>','<path d="M8 16q4-6 8 0"/>','<ellipse cx="12" cy="15" rx="2.2" ry="3"/>',
-  '<path d="M8 14q4 5 8 0"/><path d="M12 15v2"/>','<path d="M8 15q4 2 8 0"/>',
-  '<path d="M8 16q4-2 8 0"/>','<path d="M8 15q4-4 8 0"/>','<path d="M8 16h8"/>',
-  '<path d="M8 14q4 4 8 0"/>','<path d="M8 15q4-1 8 0"/>'
- ];
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff18b"/><stop offset="1" stop-color="#ffc43d"/></linearGradient></defs><circle cx="12" cy="12" r="10.2" fill="url(#g)" stroke="#c99b36" stroke-width="1.1"/><g fill="#5b4827" stroke="#5b4827" stroke-linecap="round" stroke-linejoin="round">'+eyeSets[v]+'</g><g fill="none" stroke="#76512c" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">'+mouths[v]+'</g>'+(v===10?'<circle cx="6" cy="14" r="1.2" fill="#ee8b83" opacity=".65"/><circle cx="18" cy="14" r="1.2" fill="#ee8b83" opacity=".65"/>':'')+(v===6?'<path d="M17 11q2 2 0 4" fill="none" stroke="#6aa7d7" stroke-width="1.2"/>':'')+'</svg>';
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ const id=Math.min(200,Math.max(1,parseInt(raw,10)||1));
+ return './assets/bbm/emoticon/emoticon_'+String(id).padStart(3,'0')+'.png';
 }
 function emoticonFile(name){return customEmoticonData(name)}
 function emoticonHTMLImage(name,size=26){const src=emoticonFile(name);return src?'<img class="bbm-emoticon-image" src="'+esc(src)+'" alt="Emotikon" width="'+size+'" height="'+size+'" loading="lazy">':''}
