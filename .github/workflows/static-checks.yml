@@ -21,6 +21,7 @@ jobs:
           node --check sw.js
           node scripts/check-project.mjs
           node scripts/check-bbm-assets.mjs
+          node scripts/check-public-assets.mjs
       - name: Check required app assets
         run: |
           test -f index.html
