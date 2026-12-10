@@ -888,7 +888,7 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
    body='<div class="bbm13-settings-list"><div class="bbm13-settings-row"><span><strong>Allow members to invite</strong><small>Let group members invite other people.</small></span><input type="checkbox" checked disabled></div><button type="button" data-hub-admins>Administrators <span>›</span></button><button type="button" data-hub-password>Admin password <span>›</span></button><button type="button" data-hub-members>Manage members <span>›</span></button></div>';
   }
   back.innerHTML=header(title,section==='lobby'?'BBM Group':'')+'<main class="bbm13-hub-content">'+body+'</main>';
-  if(section==='events'||section==='lists'||section==='updates'){
+  if(section==='events'||section==='lists'||section==='updates'||section==='members'){
    const content=back.querySelector('.bbm13-hub-content');
    const loader=document.createElement('div');loader.className='bbm13-hub-loading';loader.textContent='Memuat aktivitas grup…';content.append(loader);
    (async()=>{
@@ -897,6 +897,28 @@ function showBBM2013GroupHub(groupId,initial='lobby'){
      if(!back.isConnected||back.dataset.section!==section)return;
      loader.remove();
      if(result.error)throw result.error;
+     if(section==='members'){
+      const content=back.querySelector('.bbm13-hub-content'),loader=content.querySelector('.bbm13-hub-loading');
+      const membersResult=await sb.from('group_members').select('user_id,role').eq('group_id',groupId);
+      if(!back.isConnected||back.dataset.section!==section)return;
+      if(membersResult.error)throw membersResult.error;
+      const ids=[...new Set((membersResult.data||[]).map(member=>member.user_id).filter(Boolean))];
+      const people=ids.length?await sb.from('profiles').select('id,display_name,avatar_url').in('id',ids):{data:[]};
+      if(!back.isConnected||back.dataset.section!==section)return;
+      if(people.error)throw people.error;
+      const byId={};(people.data||[]).forEach(person=>byId[person.id]=person);
+      loader?.remove();content.querySelector('.bbm13-hub-empty')?.remove();
+      const heading=document.createElement('h4');heading.textContent='GROUP MEMBERS · '+ids.length;content.append(heading);
+      for(const member of membersResult.data||[]){
+       const person=byId[member.user_id]||{},name=member.user_id===me.id?'You':person.display_name||'BBMate member';
+       const row=document.createElement('div');row.className='bbm13-hub-member-row';
+       const image=person.avatar_url?await sb.storage.from('profile-avatars').createSignedUrl(person.avatar_url,1800):{data:null};
+       const photo=document.createElement('div');photo.className='bbm13-hub-member-avatar';photo.innerHTML=avatar(name,image.data?.signedUrl||'');
+       const copy=document.createElement('div');copy.className='bbm13-hub-member-copy';const title=document.createElement('strong');title.textContent=name;const role=document.createElement('small');role.textContent=member.role==='owner'?'Owner':member.role==='admin'?'Administrator':'Member';copy.append(title,role);row.append(photo,copy);content.append(row);
+      }
+      if(!ids.length){const empty=document.createElement('div');empty.className='bbm13-hub-loading';empty.textContent='No members found.';content.append(empty)}
+      return;
+     }
      const messages=(result.data||[]).slice().reverse();
      const senderIds=[...new Set(messages.map(message=>message.sender_id).filter(Boolean))];
      const unknownSenders=senderIds.filter(id=>!groupNames[id]&&id!==me.id);
