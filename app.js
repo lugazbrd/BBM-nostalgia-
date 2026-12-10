@@ -7,6 +7,16 @@ const sessionStorageAdapter={
  removeItem:async key=>{try{localStorage.removeItem(key);sessionStorage.removeItem(key)}catch(error){}}
 };
 const sb=createClient(BBM_CONFIG.supabaseUrl,BBM_CONFIG.supabaseAnonKey,{auth:{storage:sessionStorageAdapter,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// User-overridable local asset slots. Missing files resolve to authored BBMate fallbacks without console noise.
+const BBM_ASSET_FALLBACKS={logo:'./icons/bbmate.svg',chats:'./icons/bbmate.svg',contacts:'./icons/bbmate.svg',groups:'./icons/bbmate.svg',updates:'./icons/bbmate.svg',invites:'./icons/bbmate.svg',ping:'./icons/bbmate.svg',send:'./icons/bbmate.svg',avatar:'./icons/bbmate.svg',emoticon:'./icons/bbmate.svg',pingSound:null};
+let BBM_ASSET_MAP={},BBM_ASSET_READY={};
+async function initBBMAssets(){
+ try{const response=await fetch('./assets/bbm/manifest.json',{cache:'no-store'});if(!response.ok)return;const manifest=await response.json();BBM_ASSET_MAP=manifest.slots||manifest;const entries=Object.entries(BBM_ASSET_MAP);
+ await Promise.all(entries.map(async([slot,file])=>{if(typeof file!=='string'||!file)return;const url='./assets/bbm/'+file.replace(/^\/+|\.\./g,'');try{const probe=await fetch(url,{method:'HEAD',cache:'no-store'});BBM_ASSET_READY[slot]=probe.ok}catch{BBM_ASSET_READY[slot]=false}}));
+ }catch{/* optional asset manifest/files are intentionally silent */}
+}
+function bbmAsset(slot){const file=BBM_ASSET_MAP[slot];return file&&BBM_ASSET_READY[slot]?'./assets/bbm/'+String(file).replace(/^\/+|\.\./g,''):(BBM_ASSET_FALLBACKS[slot]??null)}
+initBBMAssets();
 const app=document.getElementById('app');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
