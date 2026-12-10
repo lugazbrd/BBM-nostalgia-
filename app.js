@@ -179,6 +179,16 @@ function insertComposerText(value){
  const nodes=[...holder.childNodes],fragment=document.createDocumentFragment();nodes.forEach(node=>fragment.append(node));range.insertNode(fragment);
  const last=nodes[nodes.length-1];if(last){range.setStartAfter(last);range.collapse(true);selection.removeAllRanges();selection.addRange(range)}
 }
+const AUTOTEXT=[
+ ['Senang, Ketawa & Semangat',['(n_n)','(∩_∩)','☺','ツ','(✿◠‿✿)','ヽ(*´∀｀)ノ','ː̗(^▽^)ː̖','ヾ( ﾟ∀ﾟ)ﾉﾞ','=D','=))','нªª˘°˘нªª˘°˘нªª˘°˘','Wɑº°˚ ˚°º≈kɑº°˚ ˚°º≈=))','(*^▽^*)','ヽ(・∀・*)ﾉ','(˘-˘)ง','\\(^o^)/','\\(≧∇≦)/','╭(^▽^)╯','ヾ(´^ω^)ノ♪','(^o^)V','♉ (˘♢˘) ♉','(y)˚°◦(y)','( >͡ .̮ Ơ̴͡ )*',';)']],
+ ['Cinta, Sayang & Manja',['( ♥͡▽♥͡ )','(♥ε♥)','ƪ(♥ε♥)ʃ','(♥͡з♥͡)','ヽ（´３）ﾉ♪','( ° -⌣ ´ -)ε ´ - °)','({})','(˘ʃƪ˘)',"(っ'з')っ(˘ε˘)",'(‾▽‾)♥(‾⌣‾)','(ɔ ˘⌣˘)♥(˘⌣˘ c)','(з´⌣ε)','(´⌣ʃƪ)♡']],
+ ['Sedih, Galau & Nangis',['(⌣́_⌣̀)','(⌣_ ⌣!!)','(◡‿◡)','(╯︵╰,)','(っ╯_╰˘)','(˘ε˘ƪ)','(-̩̩̩-͡ ̗--̩̩̩͡ )','(Ｔ^Ｔ)','(╥_╥)','(Ｔ▽Ｔ)',"(⌣́_⌣̀)\\('́⌣'̀ )",'(╯• ε •╰)','\\(´ー｀)┌']],
+ ['Marah, Kesal & Berantem',['(⌂´#)','(╯҂ ‵□′)╯\u0060','Щ(ºДºщ)','(۳ ˚Д˚)۳','( ° -ω´-)','(¬¬")','(¬ ¬)','(‾^‾)','(Q╰_╯)==○☆‎(x,☉")','(“¬_¬)–o)*з*)ː̖́','( ˚☐° >ɔ-(´̩ε ̩ƍ)\u0060','(!☐´)づ)˚з°)','Ψ(▸_ ◂✗)']],
+ ['Kaget, Bingung & Panik',['(!!˚☐˚)','(˚☐˚!!)','( ゜O ゜)','（￣□￣；）','ƪ(° ̯˚ ʃ)','O.o','(๑_๑)','(>_<)','ヽ(´Д;)ﾉ','ヽ(´Д｀;≡;´Д｀)丿','~ ~ (\\ ‾o‾)/','~ ~ \\(!!˚☐˚)/','┐(´_)┌']],
+ ['Ngantuk, Capek & Malas',['(Θ˛Θƪ)','(* O *)','*yawn*','(@_@)','(✗_✘)','ƪ(‾ε‾“)ʃ','╮(^▽^)╭','~╮(╯_╰")╭','(•͡˘˛˘ •͡)','( ..•˘___˘• .. )']],
+ ['Aksi, Lucu & Random',['(˘ڡ˘)','(ʃƪ˘ڡ˘)','♪(´ε )','(~_~)','(♉ . ♉)','(˘ʃƪ)','(*＾□＾)八(＾□＾*)','(ノ＾ω＾)ハ(＾ω＾ )ノ','(ʃ⌣ƪ) Ciluuuuk ƪ_(☉▿▿▿▿▿▿☉)_ʃ Baaa',"┐('o'┐)(┌','┐)┐(˘–˘ )┌",'┌(_o_)┐','\\__~(˘▾˘~)','( ´(oo) )']],
+ ['Simbol & Zodiak',['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','☮','☯','☽','☾','☠','☢','☣','★','☆','♩','♪','♫','♬','♥','♡','✿','❀']]
+];
 function renderEmojiPicker(mode='emoticons'){
  const panel=$('emojiPanel');if(!panel)return;
  const emoticonButtons=EMOTICONS.map(([key,label])=>'<button type="button" data-emot="'+key+'" title="'+label+'">'+emoticonHTMLImage(key,34)+'</button>').join('');
