@@ -40,6 +40,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let voiceRecorder=null,voiceChunks=[],voiceStream=null,voiceRecipient=null,voiceStartedAt=0;
 let inviteView='received';
+let contactLayout='grid';
+try{contactLayout=localStorage.getItem('bbmate-contact-layout')==='list'?'list':'grid'}catch(error){}
 // Ephemeral BBM-style typing indicator. Uses Realtime Broadcast only; no database/schema changes.
 let typingChannel=null,typingClearTimer=null,typingLastSent=0;
 function stopTypingChannel(){if(typingClearTimer)clearTimeout(typingClearTimer);typingClearTimer=null;if(typingChannel){sb.removeChannel(typingChannel);typingChannel=null}}
@@ -543,12 +545,13 @@ function showMessageMenu(message,isGroup=false){
 async function sendGroupMsg(){const input=$('messageInput'),body=composerText(input).trim();if(!body||!activeGroup)return;const {data,error}=await sb.from('group_messages').insert({group_id:activeGroup,sender_id:me.id,body}).select().single();if(error){toast(error.message);return}drawGroup(data);input.replaceChildren()}
 function renderPeople(){
  const box=$('peopleList');if(!box)return;
- box.classList.toggle('bbm-2013-contacts-grid',tab==='contacts');
+ box.classList.toggle('bbm-2013-contacts-grid',tab==='contacts'&&contactLayout==='grid');
  const q=$('filter').value.toLowerCase();
  let list=friends.filter(f=>(f.display_name||'BBMate user').toLowerCase().includes(q)&&(tab==='invites'?f.status==='pending'&&(inviteView==='received'?!!f.incoming:!f.incoming):(tab!=='chats'||f.status==='accepted')));
  if(tab==='chats')list.sort((a,b)=>{const ta=recentChats[a.id]?.message?.created_at||'',tb=recentChats[b.id]?.message?.created_at||'';return tb.localeCompare(ta)});
  const emptyMessage=tab==='contacts'?'You have no contacts.':tab==='invites'?'No invitations.':'No current chats.';
- box.innerHTML=list.map(f=>{
+ const contactToolbar=tab==='contacts'?'<div class="bbm-2013-contact-toolbar"><strong>Contacts · '+list.length+'</strong><div><button type="button" data-contact-layout="grid" class="'+(contactLayout==='grid'?'active':'')+'" aria-label="Tampilan grid">▦</button><button type="button" data-contact-layout="list" class="'+(contactLayout==='list'?'active':'')+'" aria-label="Tampilan daftar">☷</button></div></div>':'';
+ box.innerHTML=contactToolbar+list.map(f=>{
   const recent=recentChats[f.id],m=recent?.message;
   const preview=m?(m.retracted_at?'Pesan ditarik':m.attachment_name?'📎 '+m.attachment_name:(m.body||'Lampiran')):'Mulai obrolan';
   const snippet=tab==='chats'?preview:(f.status==='accepted'?(f.status_text||(f.presence==='Busy'?'Sibuk':'Tersedia')):f.incoming?'Permintaan masuk':'Permintaan terkirim · menunggu');
@@ -558,6 +561,7 @@ function renderPeople(){
   if(tab==='contacts')return '<div class="person bbm-contact-grid-card '+(active===f.id?'selected':'')+'" data-id="'+esc(f.id)+'">'+avatarMarkup+'<div class="person-copy"><strong>'+esc(f.display_name||'BBMate user')+'</strong></div>'+profileButton+'</div>';
   return '<div class="person '+(active===f.id?'selected':'')+'" data-id="'+esc(f.id)+'">'+avatarMarkup+'<div class="person-copy"><strong>'+esc(f.display_name||'BBMate user')+'</strong><small class="person-preview">'+emoticonHTML(snippet,16)+'</small></div>'+trailing+profileButton+'</div>';
  }).join('')||'<div class="empty-list">'+emptyMessage+'</div>';
+ box.querySelectorAll('[data-contact-layout]').forEach(button=>button.onclick=()=>{contactLayout=button.dataset.contactLayout;try{localStorage.setItem('bbmate-contact-layout',contactLayout)}catch(error){}renderPeople()});
  box.querySelectorAll('[data-id]').forEach(row=>{
   row.onclick=()=>{const friend=friends.find(item=>item.id===row.dataset.id);if(friend?.status!=='accepted'){toast('Terima permintaan kontak dulu');return}if(tab==='contacts')showContactProfile(friend);else openChat(row.dataset.id)};
   const av=row.querySelector('.avatar');if(av)av.onclick=event=>{event.stopPropagation();const friend=friends.find(item=>item.id===row.dataset.id);if(friend)showContactProfile(friend)};
