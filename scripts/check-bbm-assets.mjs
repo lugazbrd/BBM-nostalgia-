@@ -19,15 +19,12 @@ try {
   process.exit(1);
 }
 const slots = manifest.slots || manifest;
-const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'emoticon'];
+const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'emoticon', 'pingSound', 'notificationSound', 'messageSound'];
 for (const slot of required) {
   if (!Object.prototype.hasOwnProperty.call(slots, slot)) fail('Required asset slot is missing: ' + slot);
 }
-if (['pingSound', 'notificationSound', 'messageSound'].some(slot => Object.prototype.hasOwnProperty.call(slots, slot))) {
-  fail('Original BBM sound files must not be included in the deployable asset manifest.');
-}
 if (!fs.readFileSync(path.join(root, 'app.js'), 'utf8').includes('async function playBbmSound(kind)')) {
-  fail('Custom Web Audio notification sounds are missing.');
+  fail('BBMate mobile audio playback with Web Audio fallback is missing.');
 }
 let checked = 0;
 for (const [slot, file] of Object.entries(slots)) {
