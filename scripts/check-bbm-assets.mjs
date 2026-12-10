@@ -19,6 +19,13 @@ try {
   process.exit(1);
 }
 const slots = manifest.slots || manifest;
+const assetIgnore = fs.readFileSync(path.join(root, '.assetsignore'), 'utf8');
+for (const soundPath of [
+  '!/assets-reserve/bbm-all/res/raw/high_priority.wav',
+  '!/assets-reserve/bbm-all/res/raw/beep.ogg'
+]) {
+  if (!assetIgnore.includes(soundPath)) fail('Original BBM sound must be explicitly included in deployment assets: ' + soundPath);
+}
 const required = ['logo', 'chats', 'contacts', 'groups', 'updates', 'invites', 'ping', 'send', 'attach', 'emoji', 'avatar', 'emoticon', 'pingSound', 'notificationSound', 'messageSound'];
 for (const slot of required) {
   if (!Object.prototype.hasOwnProperty.call(slots, slot)) fail('Required asset slot is missing: ' + slot);
@@ -54,4 +61,4 @@ for (const [slot, file] of Object.entries(slots)) {
   }
   checked++;
 }
-if (!process.exitCode) console.log('BBMate asset checks passed: ' + checked + ' mapped assets with original custom audio handled by Web Audio.');
+if (!process.exitCode) console.log('BBMate asset checks passed: ' + checked + ' mapped assets including original BBM audio and mobile fallback.');
