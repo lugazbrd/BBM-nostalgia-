@@ -24,6 +24,8 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Broadcast pesan | Ada di kode | Mengirim satu pesan privat terpisah ke kontak accepted yang dipilih |
 | PIN QR / barcode | Ada di kode | Membuat QR PIN; scan kamera memakai BarcodeDetector bila browser mendukung |
 | Daftar anggota grup | Ada di kode | Membaca group_members dan menampilkan profil/role; tidak mengubah skema |
+| Chat multi-orang | Ada di kode | Setup grup dapat menambahkan beberapa email melalui RPC add_group_member yang sudah ada |
+| Berbagi lokasi | Ada di kode | Browser geolocation, dikirim sebagai pesan pribadi atau pesan grup biasa; tidak membuat tabel baru |
 | Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
 | Update/status 24 jam | Ada | Migrasi 0014 membatasi visibilitas ke pemilik dan kontak accepted; perlu uji RLS |
 | Buat grup dan chat grup | Ada | Migrasi 0010 dan kompatibilitas role 0012 dilaporkan sukses; perlu uji dua akun |
