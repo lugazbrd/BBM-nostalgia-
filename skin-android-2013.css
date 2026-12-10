@@ -377,3 +377,9 @@ html[data-bbm-ui="android"] .group-picture-message{display:block;max-width:min(2
 html[data-bbm-ui="android"] .group-picture-caption{font-size:12px;color:#777;margin:3px 0}
 html[data-bbm-ui="android"] .bbm13-hub-subpage [data-upload]{display:block;width:100%;margin-top:12px;min-height:40px;border:0;background:#1689c5;color:#fff;font-weight:600}
 html[data-bbm-ui="android"] .bbm13-hub-subpage [data-upload]:disabled{opacity:.5}
+
+html[data-bbm-ui="android"] .bbm13-group-picture-card .bbm13-picture-open{display:block;width:100%;padding:0;border:0;background:transparent;aspect-ratio:1/1;cursor:zoom-in}
+html[data-bbm-ui="android"] .bbm13-picture-viewer{position:fixed;z-index:10020;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 12px 18px;background:#080808f5}
+html[data-bbm-ui="android"] .bbm13-picture-viewer>img{display:block;max-width:100%;max-height:78vh;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-picture-viewer-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:0;border-radius:50%;background:#333;color:#fff;font-size:28px}
+html[data-bbm-ui="android"] .bbm13-picture-viewer-caption{max-width:100%;padding:12px 8px;color:#eee;text-align:center;font-size:13px;overflow-wrap:anywhere}
