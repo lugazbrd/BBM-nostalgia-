@@ -239,7 +239,6 @@ const bbmEmoticonMapReady=(async()=>{
   if(!response.ok)return;
   const entries=await response.json();
   BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
-  EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
   await bbmFlagMapReady;
   EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
  }catch(error){BBM_ORIGINAL_TEXT_EMOTICONS=[]}
