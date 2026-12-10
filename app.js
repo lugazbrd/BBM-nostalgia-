@@ -188,10 +188,14 @@ document.documentElement.dataset.bbmUi='android';
 const LEGACY_EMOTICON_MAP={"smile":"01","grin":"03","laugh":"04","wink":"02","love":"0b","kiss":"0c","cool":"25","sad":"18","cry":"19","angry":"1a","shock":"1e","sick":"16","tongue":"09","think":"34","blush":"1b","sleep":"41","thumb":"36","heart":"38","pray":"06","party":"08"};
 const BBM2013_EMOTICONS=[["01","SMILE"],["02","WINK"],["03","BIG_SMILE"],["04","LAUGHING"],["05","ROTFL"],["06","BIG_HUG"],["07","DANCING"],["08","PARTY"],["09","TONGUE_OUT"],["0a","EYELASHES"],["0b","LOVE_STRUCK"],["0c","KISS"],["0d","STRAIGHT_FACE"],["0e","RAISED_EYEBROW"],["0f","SARCASTIC"],["10","NOT_INTERESTED"],["12","TALK_TO_THE_HAND"],["13","EYES_ROLLING"],["14","DONT_KNOW"],["15","CONFUSED"],["16","SICK"],["17","FEELING_BEAT_UP"],["18","SAD"],["19","CRYING"],["1a","ANGRY"],["1b","EMBARRASSED"],["1c","WHEW"],["1d","HUH"],["1e","SURPRISED"],["1f","CANT_WATCH"],["20","YAWN"],["21","LIPS_SEALED"],["22","ANGEL"],["23","DEVIL"],["24","NERD"],["25","COOL"],["26","ON_THE_PHONE"],["27","ONE_MOMENT"],["28","CALL_ME"],["29","COFFEE"],["2a","BEER"],["2b","WINE"],["2c","DINNERWARE"],["2d","ROSE_FLOWER"],["2e","GIFT"],["2f","BIRTHDAY_CAKE"],["30","GOLD_STAR"],["31","AEROPLANE"],["32","DRIVING"],["33","MUSIC_NOTE"],["34","THINKING"],["35","WAITING"],["36","YES"],["37","NO"],["38","HEART"],["39","BROKEN_HEART"],["3c","EARS_COVERED"],["3d","ROCK_ON"],["41","SLEEPING"],["42","CRAZY"],["43","DIZZY"],["44","DROOLING"],["45","DOH"],["46","STEAM_FROM_EARS"],["48","PEACE_SIGN"],["4c","SNOW"],["4d","SUN"],["4e","RAIN"],["4f","STORM"],["53","PICTURE"],["55","IDEA"],["58","GTG"],["5b","BLANK"]];
 let EMOTICONS=BBM2013_EMOTICONS;
+let BBM_ORIGINAL_EMOTICON_ASSET_IDS={};
 function customEmoticonData(name){
- const raw=LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '').replace(/^0x/i,'');
- const code=String(raw).toLowerCase().padStart(2,'0');
- if(BBM2013_EMOTICONS.some(([id])=>id===code))return './assets/bbm/android2013/res/drawable/emoticon_0x'+code+'.png';
+ const raw=String(LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '').replace(/^0x/i,'')).toLowerCase();
+ const direct=raw.padStart(2,'0');
+ if(raw.length<=2&&BBM2013_EMOTICONS.some(([id])=>id===direct))return './assets/bbm/android2013/res/drawable/emoticon_0x'+direct+'.png';
+ const order=String(parseInt(raw,10)||0).padStart(3,'0');
+ const sourceId=BBM_ORIGINAL_EMOTICON_ASSET_IDS[order];
+ if(sourceId&&BBM2013_EMOTICONS.some(([id])=>id===sourceId))return './assets/bbm/android2013/res/drawable/emoticon_0x'+sourceId+'.png';
  const numeric=parseInt(raw,16)||1;
  return './assets/bbm/emoticon/emoticon_'+String(numeric).padStart(3,'0')+'.png';
 }
@@ -283,6 +287,7 @@ function bbmFlagEmoji(code){
  return '🏳️';
 }
 const bbmEmoticonMapReady=(async()=>{
+ try{const response=await fetch('./assets/bbm/android2013/res/raw/emoticons.json',{cache:'force-cache'});if(response.ok){const entries=await response.json();BBM_ORIGINAL_EMOTICON_ASSET_IDS=Object.fromEntries(entries.map(entry=>[String(entry.order).padStart(3,'0'),String(entry.hex||'').replace(/^0x/i,'').toLowerCase().padStart(2,'0')]))}}catch(error){BBM_ORIGINAL_EMOTICON_ASSET_IDS={}}
  try{
   const response=await fetch('./assets-reserve/bbm-all/res/raw/emoticons.json',{cache:'force-cache'});
   if(!response.ok)return;
