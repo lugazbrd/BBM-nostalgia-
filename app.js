@@ -154,15 +154,17 @@ function composerText(root=$('messageInput')){
   if(node.nodeType===Node.TEXT_NODE)return node.nodeValue||'';
   if(node.nodeType!==Node.ELEMENT_NODE)return '';
   if(node.dataset?.emot)return '[bbm:'+node.dataset.emot+']';
+  if(node.dataset?.flag)return '[bbmflag:'+node.dataset.flag+']';
   if(node.tagName==='BR')return '\n';
   return [...node.childNodes].map(read).join('');
  };
  return [...root.childNodes].map(read).join('');
 }
 function appendComposerText(root,value){
- const source=String(value||''),re=/\[bbm:([a-z0-9_-]+)\]/gi;let last=0,match;
+ const source=String(value||''),re=/\[bbm:([a-z0-9_-]+)\]|\[bbmflag:([a-z0-9_]+)\]/gi;let last=0,match;
  while((match=re.exec(source))){
   if(match.index>last)root.append(document.createTextNode(source.slice(last,match.index)));
+  if(match[2]){const span=document.createElement('span');span.className='composer-emot bbm-flag-emoji';span.dataset.flag=match[2];span.contentEditable='false';span.textContent=bbmFlagEmoji(match[2]);root.append(span);last=re.lastIndex;continue}
   const src=emoticonFile(match[1]);
   if(src){
    const span=document.createElement('span');span.className='composer-emot';span.dataset.emot=match[1];span.contentEditable='false';
@@ -210,6 +212,27 @@ function renderEmojiPicker(mode='emoticons'){
  panel.querySelectorAll('[data-autotext]').forEach(button=>button.onclick=()=>insertComposerText(decodeURIComponent(button.dataset.autotext)));
 }
 let BBM_ORIGINAL_TEXT_EMOTICONS=[];
+let BBM_ORIGINAL_FLAG_TOKENS=[];
+const bbmFlagMapReady=(async()=>{
+ try{
+  const response=await fetch('./assets-reserve/bbm-all/res/raw/flags.json',{cache:'force-cache'});
+  if(!response.ok)return;
+  const entries=await response.json();
+  BBM_ORIGINAL_FLAG_TOKENS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,code:String(entry.screenshot||entry.name||'').toLowerCase().replace(/^flag_/,'')}))).filter(item=>item.token&&item.code).sort((a,b)=>b.token.length-a.token.length);
+ }catch(error){BBM_ORIGINAL_FLAG_TOKENS=[]}
+})();
+function bbmFlagEmoji(code){
+ const key=String(code||'').toLowerCase();
+ const tags={
+  eng:[0x1F3F4,0xE0067,0xE0062,0xE0065,0xE006E,0xE0067,0xE007F],
+  sct:[0x1F3F4,0xE0067,0xE0062,0xE0073,0xE0063,0xE0074,0xE007F],
+  wls:[0x1F3F4,0xE0067,0xE0062,0xE0077,0xE006C,0xE0073,0xE007F]
+ };
+ if(tags[key])return String.fromCodePoint(...tags[key]);
+ if(key==='ks')return '🇽🇰';
+ if(/^[a-z]{2}$/.test(key))return String.fromCodePoint(...[...key.toUpperCase()].map(char=>127397+char.charCodeAt(0)));
+ return '🏳️';
+}
 const bbmEmoticonMapReady=(async()=>{
  try{
   const response=await fetch('./assets-reserve/bbm-all/res/raw/emoticons.json',{cache:'force-cache'});
@@ -217,18 +240,21 @@ const bbmEmoticonMapReady=(async()=>{
   const entries=await response.json();
   BBM_ORIGINAL_TEXT_EMOTICONS=entries.flatMap(entry=>(entry.texts||[]).map(token=>({token,id:String(entry.order).padStart(3,'0')}))).filter(item=>item.token).sort((a,b)=>b.token.length-a.token.length);
   EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
+  await bbmFlagMapReady;
+  EMOTICONS=entries.slice().sort((a,b)=>a.order-b.order).map(entry=>[String(entry.order).padStart(3,'0'),entry.name||('Emotikon '+entry.order)]);
  }catch(error){BBM_ORIGINAL_TEXT_EMOTICONS=[]}
 })();
 function normalizeBBMEmoticons(value){
  let text=String(value??'');
+ if(BBM_ORIGINAL_FLAG_TOKENS.length)for(const item of BBM_ORIGINAL_FLAG_TOKENS)if(text.includes(item.token))text=text.split(item.token).join('[bbmflag:'+item.code+']');
  if(BBM_ORIGINAL_TEXT_EMOTICONS.length){
   for(const item of BBM_ORIGINAL_TEXT_EMOTICONS)if(text.includes(item.token))text=text.split(item.token).join('[bbm:'+item.id+']');
   return text;
  }
  return text.replace(/(:-\)|:\)|:-\(|:\(|:-D|:D|;-\)|;\))/g,token=>({':)': '[bbm:smile]',':-)':'[bbm:smile]',':(': '[bbm:sad]',':-(':'[bbm:sad]',':D':'[bbm:grin]',':-D':'[bbm:grin]',';)':'[bbm:wink]',';-)':'[bbm:wink]'}[token]||token));
 }
-function renderEmoticonText(node,value){const text=normalizeBBMEmoticons(value),re=/\[bbm:([a-z0-9_-]+)\]/gi;let last=0,match;while((match=re.exec(text))){if(match.index>last)node.append(document.createTextNode(text.slice(last,match.index)));const src=emoticonFile(match[1]);if(src){const img=document.createElement('img');img.className='inline-emot bbm-emoticon-image';img.src=src;img.alt='Emotikon';img.width=26;img.height=26;img.loading='lazy';img.onerror=()=>img.remove();node.append(img)}else node.append(document.createTextNode(match[0]));last=re.lastIndex}if(last<text.length)node.append(document.createTextNode(text.slice(last)))}
-function emoticonHTML(value,size=16){const re=/\[bbm:([a-z0-9_-]+)\]/gi;let last=0,match,out='',source=String(value||'');while((match=re.exec(source))){if(match.index>last)out+=esc(source.slice(last,match.index));const src=emoticonFile(match[1]);out+=src?'<img class="preview-emot bbm-emoticon-image" src="'+esc(src)+'" alt="Emotikon" width="'+size+'" height="'+size+'" loading="lazy">':esc(match[0]);last=re.lastIndex}if(last<source.length)out+=esc(source.slice(last));return out}
+function renderEmoticonText(node,value){const text=normalizeBBMEmoticons(value),re=/\[bbm:([a-z0-9_-]+)\]|\[bbmflag:([a-z0-9_]+)\]/gi;let last=0,match;while((match=re.exec(text))){if(match.index>last)node.append(document.createTextNode(text.slice(last,match.index)));if(match[2]){const flag=document.createElement('span');flag.className='inline-emot bbm-flag-emoji';flag.setAttribute('role','img');flag.setAttribute('aria-label','Bendera '+match[2].toUpperCase());flag.textContent=bbmFlagEmoji(match[2]);node.append(flag);last=re.lastIndex;continue}const src=emoticonFile(match[1]);if(src){const img=document.createElement('img');img.className='inline-emot bbm-emoticon-image';img.src=src;img.alt='Emotikon';img.width=26;img.height=26;img.loading='lazy';img.onerror=()=>img.remove();node.append(img)}else node.append(document.createTextNode(match[0]));last=re.lastIndex}if(last<text.length)node.append(document.createTextNode(text.slice(last)))}
+function emoticonHTML(value,size=16){const re=/\[bbm:([a-z0-9_-]+)\]|\[bbmflag:([a-z0-9_]+)\]/gi;let last=0,match,out='',source=String(value||'');while((match=re.exec(source))){if(match.index>last)out+=esc(source.slice(last,match.index));if(match[2]){out+='<span class="preview-emot bbm-flag-emoji" role="img" aria-label="Bendera '+esc(match[2].toUpperCase())+'">'+esc(bbmFlagEmoji(match[2]))+'</span>';last=re.lastIndex;continue}const src=emoticonFile(match[1]);out+=src?'<img class="preview-emot bbm-emoticon-image" src="'+esc(src)+'" alt="Emotikon" width="'+size+'" height="'+size+'" loading="lazy">':esc(match[0]);last=re.lastIndex}if(last<source.length)out+=esc(source.slice(last));return out}
 function toast(s){const n=document.createElement('div');n.className='toast';n.textContent=s;document.body.append(n);setTimeout(()=>n.remove(),2600)}
 function avatar(name,url=''){const src=url||bbmAsset('avatar');return src?'<img src="'+esc(src)+'" alt="Foto profil" loading="lazy">':esc((name||'?').trim().charAt(0).toUpperCase())}
 let passwordRecoveryMode=false;
@@ -240,6 +266,7 @@ function isPasswordRecoveryRoute(){
 async function start(){
  try{
   await bbmEmoticonMapReady;
+  await bbmFlagMapReady;
   const {data,error}=await withUiTimeout(sb.auth.getSession(),8000,'Sesi login');if(error)throw error;
   if(passwordRecoveryMode||isPasswordRecoveryRoute()){
    if(data?.session){passwordRecoveryMode=true;me=data.session.user;renderPasswordReset();return}
