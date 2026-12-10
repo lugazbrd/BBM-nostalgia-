@@ -625,10 +625,14 @@ function show2013OverflowMenu(){
  if(document.querySelector('.bbm-2013-overflow-back'))return;
  const back=document.createElement('div');back.className='modal-back bbm-2013-overflow-back';
  const panel=document.createElement('div');panel.className='modal';
- panel.innerHTML='<h3>BBM</h3><button class="primary" data-overflow-route="feeds">Updates</button><button class="primary" data-overflow-route="invites">Invites</button><button class="primary" data-overflow-settings>Settings</button><button class="primary ask-cancel" data-overflow-close>Cancel</button>';
+ panel.innerHTML='<h3>BBM</h3><button class="primary" data-overflow-new-chat>Start New Chat</button><button class="primary" data-overflow-invite>Invite to BBM</button><button class="primary" data-overflow-create-group>Create Group</button><button class="primary" data-overflow-broadcast>Broadcast Message</button><button class="primary" data-overflow-route="feeds">Updates</button><button class="primary" data-overflow-route="invites">Invites</button><button class="primary" data-overflow-settings>Settings</button><button class="primary ask-cancel" data-overflow-close>Cancel</button>';
  const close=()=>back.remove();
  back.addEventListener('click',e=>{if(e.target===back)close()});
  panel.querySelectorAll('[data-overflow-route]').forEach(button=>button.addEventListener('click',()=>{const route=button.dataset.overflowRoute;close();switchTab(route)}));
+ panel.querySelector('[data-overflow-new-chat]').addEventListener('click',()=>{close();startNewChat()});
+ panel.querySelector('[data-overflow-invite]').addEventListener('click',()=>{close();addFriendDialog()});
+ panel.querySelector('[data-overflow-create-group]').addEventListener('click',()=>{close();switchTab('groups').then(()=>groupDialog())});
+ panel.querySelector('[data-overflow-broadcast]').addEventListener('click',()=>{close();broadcastDialog()});
  panel.querySelector('[data-overflow-settings]').addEventListener('click',()=>{close();showMenu()});
  panel.querySelector('[data-overflow-close]').addEventListener('click',close);
  back.append(panel);document.body.append(back);
