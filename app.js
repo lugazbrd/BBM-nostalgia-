@@ -563,6 +563,13 @@ function showMessageMenu(message,isGroup=false){
  overlay.append(modal);document.body.append(overlay);
 }
 async function sendGroupMsg(){const input=$('messageInput'),body=composerText(input).trim();if(!body||!activeGroup)return;const {data,error}=await sb.from('group_messages').insert({group_id:activeGroup,sender_id:me.id,body}).select().single();if(error){toast(error.message);return}drawGroup(data);input.replaceChildren()}
+function bbmNativeEmptyState(asset,title,subtitle){
+ const box=document.createElement('div');box.className='bbm13-native-empty-state';
+ const image=document.createElement('img');image.src='./assets/bbm/android2013/res/drawable-mdpi-v4/'+asset+'.png';image.alt='';image.loading='lazy';
+ const heading=document.createElement('strong');heading.textContent=title;
+ const text=document.createElement('span');text.textContent=subtitle;
+ box.append(image,heading,text);return box.outerHTML;
+}
 function renderPeople(){
  const box=$('peopleList');if(!box)return;
  box.classList.toggle('bbm-2013-contacts-grid',tab==='contacts'&&contactLayout==='grid');
@@ -571,7 +578,7 @@ function renderPeople(){
  if(tab==='chats')list.sort((a,b)=>{const ta=recentChats[a.id]?.message?.created_at||'',tb=recentChats[b.id]?.message?.created_at||'';return tb.localeCompare(ta)});
  const emptyMessage=tab==='contacts'?'You have no contacts.':tab==='invites'?'No invitations.':'No current chats.';
  const contactToolbar=tab==='contacts'?'<div class="bbm-2013-contact-toolbar"><strong>Contacts · '+list.length+'</strong><div><button type="button" data-contact-layout="grid" class="'+(contactLayout==='grid'?'active':'')+'" aria-label="Tampilan grid">▦</button><button type="button" data-contact-layout="list" class="'+(contactLayout==='list'?'active':'')+'" aria-label="Tampilan daftar">☷</button></div></div>':'';
- box.innerHTML=contactToolbar+list.map(f=>{
+ const rows=list.map(f=>{
   const recent=recentChats[f.id],m=recent?.message;
   const preview=m?(m.retracted_at?'Pesan ditarik':m.attachment_name?'📎 '+m.attachment_name:(m.body||'Lampiran')):'Mulai obrolan';
   const snippet=tab==='chats'?preview:(f.status==='accepted'?(f.status_text||(f.presence==='Busy'?'Sibuk':'Tersedia')):f.incoming?'Permintaan masuk':'Permintaan terkirim · menunggu');
@@ -580,7 +587,7 @@ function renderPeople(){
   const avatarMarkup='<div class="avatar small">'+avatar(f.display_name||'BBMate user',f.avatar_signed_url)+(f.status==='accepted'?(f.presence==='Busy'?'<span class="availability-indicator busy" title="Sibuk"></span>':'<img class="availability-indicator available" src="'+esc(bbmAsset('availability')||'')+'" alt="" title="Tersedia">'):'')+'</div>';
   if(tab==='contacts')return '<div class="person bbm-contact-grid-card '+(active===f.id?'selected':'')+'" data-id="'+esc(f.id)+'">'+avatarMarkup+'<div class="person-copy"><strong>'+esc(f.display_name||'BBMate user')+'</strong></div>'+profileButton+'</div>';
   return '<div class="person '+(active===f.id?'selected':'')+'" data-id="'+esc(f.id)+'">'+avatarMarkup+'<div class="person-copy"><strong>'+esc(f.display_name||'BBMate user')+'</strong><small class="person-preview">'+emoticonHTML(snippet,16)+'</small></div>'+trailing+profileButton+'</div>';
- }).join('')||'<div class="empty-list">'+emptyMessage+'</div>';
+ }).join('');const emptyAsset=tab==='contacts'?'no_contacts_guy':tab==='invites'?'no_invitations':'no_chats_guy';const emptyTitle=tab==='contacts'?'No contacts yet':tab==='invites'?'No invitations':'No recent chats';const emptySubtitle=tab==='contacts'?'Add friends to start chatting.':tab==='invites'?'New BBM invitations will appear here.':'Your conversations will appear here.';box.innerHTML=contactToolbar+(rows||bbmNativeEmptyState(emptyAsset,emptyTitle,emptySubtitle));
  box.querySelectorAll('[data-contact-layout]').forEach(button=>button.onclick=()=>{contactLayout=button.dataset.contactLayout;try{localStorage.setItem('bbmate-contact-layout',contactLayout)}catch(error){}renderPeople()});
  box.querySelectorAll('[data-id]').forEach(row=>{
   row.onclick=()=>{const friend=friends.find(item=>item.id===row.dataset.id);if(friend?.status!=='accepted'){toast('Terima permintaan kontak dulu');return}if(tab==='contacts')showContactProfile(friend);else openChat(row.dataset.id)};
