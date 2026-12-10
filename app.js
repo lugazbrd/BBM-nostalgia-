@@ -42,55 +42,53 @@ function stopTypingChannel(){if(typingClearTimer)clearTimeout(typingClearTimer);
 function startTypingChannel(peerId){stopTypingChannel();if(!me||!peerId)return;const pair=[me.id,peerId].sort().join('-');typingChannel=sb.channel('typing-'+pair,{config:{broadcast:{self:false}}}).on('broadcast',{event:'typing'},({payload})=>{if(active!==peerId||payload?.user_id!==peerId)return;const line=$('chatPeerStatus');if(!line)return;line.textContent='sedang mengetik…';if(typingClearTimer)clearTimeout(typingClearTimer);typingClearTimer=setTimeout(()=>{if(active===peerId&&line.isConnected)line.textContent=line.dataset.idle||'Tersedia'},1800)}).subscribe()}
 function sendTypingSignal(){if(!typingChannel||!active)return;const now=Date.now();if(now-typingLastSent<900)return;typingLastSent=now;typingChannel.send({type:'broadcast',event:'typing',payload:{user_id:me.id}}).catch(()=>{})}
 
-// ===== BBMate FX: audio asli hasil ekstraksi APK, dengan unlock khusus browser mobile. =====
+// ===== BBMate FX: bunyi notifikasi orisinal, dibuat Web Audio (tanpa file suara BBM). =====
 function soundEnabled(){try{return localStorage.getItem('bbmate-sound')!=='off'}catch(e){return true}}
 function setSoundEnabled(on){try{localStorage.setItem('bbmate-sound',on?'on':'off')}catch(e){}}
 let bbmAudioContext=null;
-const bbmAudioBuffers=new Map();
-const bbmAudioLoads=new Map();
 function getBBMAudioContext(){
  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
  if(!AudioContextClass)return null;
  if(!bbmAudioContext){try{bbmAudioContext=new AudioContextClass()}catch(error){return null}}
  return bbmAudioContext;
 }
-// Dipanggil langsung dari gesture pengguna; resume() harus dimulai sebelum handler berakhir.
 function unlockAudio(){
  const context=getBBMAudioContext();if(!context)return false;
- try{const silent=context.createBuffer(1,1,context.sampleRate);const source=context.createBufferSource();source.buffer=silent;source.connect(context.destination);source.start(0)}catch(error){}
  try{const resumed=context.resume();if(resumed?.catch)resumed.catch(()=>{})}catch(error){}
  return true;
 }
 document.addEventListener('pointerdown',unlockAudio,{once:true,capture:true});
 document.addEventListener('keydown',unlockAudio,{once:true,capture:true});
-function playHtmlAudio(src){
- try{const audio=new Audio(src);audio.preload='auto';audio.volume=.8;const result=audio.play();if(result?.catch)result.catch(error=>{if(error?.name!=='NotAllowedError')console.warn('BBMate audio playback failed:',error?.message||error)});return true}catch(error){console.warn('BBMate audio could not start:',error?.message||error);return false}
-}
-function playDecodedAudio(context,buffer){
- if(!context||context.state!=='running'||!buffer)return false;
- try{const source=context.createBufferSource();const gain=context.createGain();gain.gain.value=.8;source.buffer=buffer;source.connect(gain);gain.connect(context.destination);source.start(0);return true}catch(error){console.warn('BBMate audio playback failed:',error?.message||error);return false}
-}
-function loadBBMAudioBuffer(slot,src,context){
- if(bbmAudioBuffers.has(slot))return Promise.resolve(bbmAudioBuffers.get(slot));
- if(bbmAudioLoads.has(slot))return bbmAudioLoads.get(slot);
- const task=fetch(src,{cache:'force-cache'}).then(response=>{if(!response.ok)throw new Error('HTTP '+response.status+' saat memuat '+src);return response.arrayBuffer()}).then(bytes=>context.decodeAudioData(bytes.slice(0))).then(buffer=>{bbmAudioBuffers.set(slot,buffer);return buffer}).finally(()=>bbmAudioLoads.delete(slot));
- bbmAudioLoads.set(slot,task);return task;
-}
-function playAssetSound(slot){
+const BBM_SOUND_PATTERNS={
+ ping:[{frequency:784,duration:.10,delay:0,gain:.13,type:'triangle'},{frequency:1046.5,duration:.13,delay:.12,gain:.12,type:'sine'},{frequency:1318.5,duration:.10,delay:.29,gain:.075,type:'sine'}],
+ notification:[{frequency:659.25,duration:.12,delay:0,gain:.065,type:'sine'}],
+ message:[{frequency:880,duration:.065,delay:0,gain:.05,type:'triangle'}]
+};
+function playBbmSound(kind){
  if(!soundEnabled())return false;
- const src=bbmAsset(slot);if(!src)return false;
- const context=getBBMAudioContext();
- if(!context)return playHtmlAudio(src);
- const ready=context.state==='running'?Promise.resolve(true):context.resume().then(()=>context.state==='running').catch(()=>false);
- loadBBMAudioBuffer(slot,src,context).then(buffer=>ready.then(unlocked=>{if(!soundEnabled())return;if(!unlocked||!playDecodedAudio(context,buffer))playHtmlAudio(src)})).catch(error=>{console.warn('BBMate original sound asset failed:',slot,error?.message||error);playHtmlAudio(src)});
+ const context=getBBMAudioContext(),tones=BBM_SOUND_PATTERNS[kind];if(!context||!tones)return false;
+ const play=()=>{
+  if(context.state!=='running'||!soundEnabled())return false;
+  const base=context.currentTime+.015;
+  for(const tone of tones){
+   try{
+    const start=base+tone.delay,oscillator=context.createOscillator(),gain=context.createGain();
+    oscillator.type=tone.type;oscillator.frequency.setValueAtTime(tone.frequency,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(tone.gain,start+.012);gain.gain.exponentialRampToValueAtTime(.0001,start+tone.duration);
+    oscillator.connect(gain);gain.connect(context.destination);oscillator.start(start);oscillator.stop(start+tone.duration+.02);
+   }catch(error){console.warn('BBMate sound playback failed:',error?.message||error)}
+  }
+  return true;
+ };
+ if(context.state==='running')return play();
+ context.resume().then(play).catch(error=>console.warn('BBMate audio unlock failed:',error?.message||error));
  return true;
 }
-function playPingSound(){return playAssetSound('pingSound')}
-function playNotificationSound(){return playAssetSound('notificationSound')}
-function playMessageSound(){return playAssetSound('messageSound')}
+function playPingSound(){return playBbmSound('ping')}
+function playNotificationSound(){return playBbmSound('notification')}
+function playMessageSound(){return playBbmSound('message')}
 function shakeScreen(){const el=document.querySelector('.app-shell')||document.body;el.classList.remove('ping-shake');void el.offsetWidth;el.classList.add('ping-shake');setTimeout(()=>el.classList.remove('ping-shake'),700)}
 function doPingEffects(){playPingSound();shakeScreen();try{if(navigator.vibrate)navigator.vibrate([200,80,200,80,300])}catch(e){}}
-
 // ===== Dialog buatan sendiri: pengganti prompt()/confirm() bawaan browser =====
 function askDialog({title,message='',input=false,value='',placeholder='',okText='OK',cancelText='Batal'}){
  return new Promise(resolve=>{
@@ -563,7 +561,7 @@ async function shareCurrentLocation(){if(!navigator.geolocation){toast('Browser 
 
 async function sendMsg(){const input=$('messageInput'),body=composerText(input).trim();if(!body||!active)return;const {data,error}=await sb.from('messages').insert({sender_id:me.id,recipient_id:active,body:normalizeBBMEmoticons(body)}).select().single();if(error){toast(error.message);return}draw(data||{sender_id:me.id,body,created_at:new Date().toISOString()});input.replaceChildren();input.focus();refreshChatList()}
 async function sendPing(){if(!active){toast('Pilih kontak dulu');return}const {data,error}=await sb.from('messages').insert({sender_id:me.id,recipient_id:active,body:'📣 PING!'}).select().single();if(error){toast(error.message);return}draw(data);refreshChatList();toast('PING terkirim!')}
-function showMenu(){const html='<div class="modal-back" id="modalBack"><div class="modal"><h3>BBMate</h3><button class="primary" id="addFriendBtn">＋ Tambah kontak · PIN / email</button><button class="primary" id="broadcastBtn">⇧ Siarkan pesan</button><button class="primary" id="soundBtn" style="background:#71827a">Suara notifikasi: '+(soundEnabled()?'nyala':'mati')+'</button><button class="primary" id="soundTestBtn" style="background:#1686b5">▶ Tes suara PING</button><button class="primary" id="logoutBtn" style="background:#71827a">Keluar</button><p style="font-size:12px;color:#81918b">Ruang nostalgia BBM independen · Buat seru-seruan · Tidak berafiliasi dengan BlackBerry · Pembuat: Lugas Firdaus</p></div></div>';document.body.insertAdjacentHTML('beforeend',html);$('modalBack').onclick=e=>{if(e.target.id==='modalBack')$('modalBack').remove()};$('addFriendBtn').onclick=()=>{ $('modalBack').remove();addFriendDialog()};$('broadcastBtn').onclick=()=>{$('modalBack').remove();broadcastDialog()};$('soundBtn').onclick=()=>{setSoundEnabled(!soundEnabled());$('modalBack').remove();toast('Suara notifikasi '+(soundEnabled()?'dinyalakan':'dimatikan'))};$('soundTestBtn').onclick=()=>{unlockAudio();playPingSound();toast(soundEnabled()?'Tes suara PING diputar':'Aktifkan suara notifikasi dulu')};$('logoutBtn').onclick=()=>sb.auth.signOut().then(()=>{stopInbox();me=null;renderAuth()})}
+function showMenu(){const html='<div class="modal-back" id="modalBack"><div class="modal"><h3>BBMate</h3><button class="primary" id="addFriendBtn">＋ Tambah kontak · PIN / email</button><button class="primary" id="broadcastBtn">⇧ Siarkan pesan</button><button class="primary" id="soundBtn" style="background:#71827a">Suara notifikasi: '+(soundEnabled()?'nyala':'mati')+'</button><button class="primary" id="soundTestBtn" style="background:#1686b5">▶ Tes suara PING</button><button class="primary" id="logoutBtn" style="background:#71827a">Keluar</button><p style="font-size:12px;color:#81918b">Ruang nostalgia BBM independen · Buat seru-seruan · Tidak berafiliasi dengan BlackBerry · Pembuat: Lugas Firdaus</p></div></div>';document.body.insertAdjacentHTML('beforeend',html);$('modalBack').onclick=e=>{if(e.target.id==='modalBack')$('modalBack').remove()};$('addFriendBtn').onclick=()=>{ $('modalBack').remove();addFriendDialog()};$('broadcastBtn').onclick=()=>{$('modalBack').remove();broadcastDialog()};$('soundBtn').onclick=()=>{setSoundEnabled(!soundEnabled());$('modalBack').remove();toast('Suara notifikasi '+(soundEnabled()?'dinyalakan':'dimatikan'))};$('soundTestBtn').onclick=()=>{if(!soundEnabled()){toast('Aktifkan suara notifikasi dulu');return}unlockAudio();const played=playPingSound();toast(played?'Tes suara PING diputar':'Audio browser tidak tersedia')};$('logoutBtn').onclick=()=>sb.auth.signOut().then(()=>{stopInbox();me=null;renderAuth()})}
 async function lookupFriendIdentifier(identifier){
  if(identifier.includes('@'))return sb.rpc('find_profile_by_email',{p_email:identifier});
  return sb.rpc('find_profile_by_pin',{p_pin:identifier.toUpperCase().replace(/\s/g,'')});
