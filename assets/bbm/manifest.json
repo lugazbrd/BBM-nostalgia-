@@ -18,8 +18,8 @@
     "receiptDelivered": "drawable-xhdpi-v4/ic_item_message_delivered.png",
     "receiptRead": "drawable-xhdpi-v4/ic_item_message_read.png",
     "availability": "drawable-xhdpi-v4/ic_item_message_available.png",
-    "pingSound": null,
-    "messageSound": null,
-    "emoticon": null
+    "pingSound": "raw/bbm_notification.wav",
+    "messageSound": "raw/beep.ogg",
+    "emoticon": "emoticon/emoticon_001.png"
   }
 }
