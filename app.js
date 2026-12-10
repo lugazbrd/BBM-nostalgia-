@@ -250,7 +250,7 @@ function isPasswordRecoveryRoute(){
 }
 async function start(){
  try{
-  const {data,error}=await sb.auth.getSession();if(error)throw error;
+  const {data,error}=await withUiTimeout(sb.auth.getSession(),8000,'Sesi login');if(error)throw error;
   if(passwordRecoveryMode||isPasswordRecoveryRoute()){
    if(data?.session){passwordRecoveryMode=true;me=data.session.user;renderPasswordReset();return}
    if(isPasswordRecoveryRoute()){
@@ -323,6 +323,7 @@ async function renderHome(){
  app.innerHTML=`<div class="app-shell"><header class="topbar"><div class="brand"><img class="bm-mark bbm-original-logo" data-bbm-asset="logo" src="./icons/bbmate.svg" alt="Logo BBMate"><span>BBM Chats</span></div><div class="top-spacer"></div><button class="icon-btn" id="menuBtn" title="Menu">⋮</button></header><nav class="main-tabs"><button class="tab active" data-tab="chats"><span class="tab-icon"><img data-bbm-asset="chats" alt="" src="./icons/bbmate.svg"></span>OBROLAN</button><button class="tab" data-tab="contacts"><span class="tab-icon"><img data-bbm-asset="contacts" alt="" src="./icons/bbmate.svg"></span>KONTAK</button><button class="tab" data-tab="groups"><span class="tab-icon"><img data-bbm-asset="groups" alt="" src="./icons/bbmate.svg"></span>GRUP</button><button class="tab" data-tab="feeds"><span class="tab-icon"><img data-bbm-asset="updates" alt="" src="./icons/bbmate.svg"></span>UPDATE</button><button class="tab" data-tab="invites"><span class="tab-icon"><img data-bbm-asset="invites" alt="" src="./icons/bbmate.svg"></span>UNDANGAN</button></nav><main class="workspace" id="workspace"><aside class="sidebar"><div class="self-card"><div class="avatar">${avatar(name,'')}</div><div class="self-info"><strong>${esc(name)}</strong><div class="status">Memuat profil…</div></div><button class="icon-btn" id="sharePinBtn" title="Bagikan PIN dan QR">▦</button><button class="icon-btn" id="profileBtn" title="Profil">✎</button></div><div class="searchbox"><input id="filter" placeholder="Cari kontak atau percakapan…"></div><div class="list-heading" id="listHeading">OBROLAN TERBARU</div><div class="people-list" id="peopleList"><div class="empty-list">Memuat kontak…</div></div></aside><section class="chat-panel"><div class="chat-head" id="chatHead"><div class="welcome"><strong>BBMate</strong><small>Pilih kontak untuk memulai obrolan</small></div></div><div class="conversation" id="conversation"><div class="welcome"><div class="welcome-icon">✉</div><strong>Ayo mulai obrolan</strong><span>Obrolan klasik dimulai dari sini.</span></div></div><div class="composer" id="composer" hidden><button id="emojiToggle" title="Emoticon"><img data-bbm-asset="emoji" src="./icons/bbmate.svg" alt="Emotikon"></button><button id="attachBtn" title="Kirim file"><img data-bbm-asset="attach" src="./icons/bbmate.svg" alt="Lampiran"></button><button id="shareLocationBtn" type="button" title="Bagikan lokasi" aria-label="Bagikan lokasi">📍</button><button id="voiceNoteBtn" class="voice-note-btn" type="button" title="Rekam pesan suara" aria-label="Rekam pesan suara">🎙</button><input id="fileInput" type="file" hidden accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm"><div id="messageInput" class="composer-input" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div><button id="pingBtn" title="Kirim Ping"><img data-bbm-asset="ping" src="./icons/bbmate.svg" alt="PING"></button><button class="send-btn" id="sendBtn"><img data-bbm-asset="send" src="./icons/bbmate.svg" alt="">KIRIM</button></div><div class="emoji-panel" id="emojiPanel" hidden></div></section></main><button class="android-fab" id="newChatFab" type="button" aria-label="Mulai chat baru" title="Mulai chat baru">＋</button></div>`;
  setBBMUiMode(getBBMUiMode());applyBBMAssets();
  const newChatFab=$('newChatFab');if(newChatFab)newChatFab.onclick=startNewChat;
+ const sharePinButton=$('sharePinBtn');if(sharePinButton)sharePinButton.disabled=true;
  document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>switchTab(button.dataset.tab));
  $('menuBtn').onclick=showMenu;$('profileBtn').onclick=editProfile;$('sharePinBtn').onclick=()=>showMyPinQr(profile?.bbm_pin||'');
  $('filter').oninput=renderPeople;$('sendBtn').onclick=sendMsg;
@@ -351,12 +352,17 @@ async function renderHome(){
   const selfAvatar=document.querySelector('.self-card .avatar');
   if(selfAvatar)selfAvatar.innerHTML=avatar(displayName,avatarUrl);
   const selfInfo=document.querySelector('.self-card .self-info');
+  if(sharePinButton)sharePinButton.disabled=!profile.bbm_pin;
   if(selfInfo){
    const verified=profile.is_verified?'<span class="verified" title="Pemilik BBMate">✓</span>':'';
    const presence=profile.status==='Busy'?'Sibuk':'Tersedia';
    selfInfo.innerHTML='<strong>'+esc(displayName)+' '+verified+'</strong><div class="status '+(presence==='Sibuk'?'busy':'')+'">'+esc(presence)+' · PIN '+esc(profile.bbm_pin||'Belum aktif')+'</div>'+(profile.status_text?'<div class="personal-message">'+esc(profile.status_text)+'</div>':'');
   }
- }).catch(error=>{console.warn('Profile metadata delayed:',error?.message||error)});
+ }).catch(error=>{
+  const selfInfo=document.querySelector('.self-card .self-info');
+  if(selfInfo)selfInfo.innerHTML='<strong>'+esc(me?.email||'Pengguna')+'</strong><div class="status">Profil belum tersedia · data akan dimuat ulang saat dibuka</div>';
+  console.warn('Profile metadata delayed:',error?.message||error);
+ });
 
  // Contact loading also runs in the background. A slow backend gets a retry affordance.
  withUiTimeout(loadFriends(),12000,'Daftar kontak').catch(error=>{
