@@ -445,3 +445,19 @@ html[data-bbm-ui="android"] .composer #voiceNoteBtn.recording{background:#8e2525
 
 html[data-bbm-ui="android"] .group-picture-message[role="button"]{cursor:zoom-in;outline-offset:2px}
 html[data-bbm-ui="android"] .group-picture-message[role="button"]:focus-visible{outline:2px solid #1689c5}
+
+/* Main home screen: native Android BBM 2013 compose action. */
+html[data-bbm-ui="android"] .app-shell[data-screen="chats"]{position:relative}
+html[data-bbm-ui="android"] .android-fab{
+ position:absolute;z-index:8;right:18px;bottom:78px;
+ width:56px;height:56px;min-width:56px;min-height:56px;
+ display:grid;place-items:center;padding:0;
+ border:1px solid #0875b4;border-radius:50%;
+ background:linear-gradient(#28a1df,#0875b4);
+ color:#fff;font-size:32px;font-weight:300;line-height:1;
+ box-shadow:0 3px 8px #0004, inset 0 1px #ffffff55;
+ cursor:pointer;
+}
+html[data-bbm-ui="android"] .android-fab:active{transform:scale(.96);box-shadow:0 1px 4px #0004}
+html[data-bbm-ui="android"] .android-fab:focus-visible{outline:3px solid #8bd7fa;outline-offset:3px}
+@media(max-width:360px){html[data-bbm-ui="android"] .android-fab{right:14px;bottom:74px;width:52px;height:52px;min-width:52px;min-height:52px}}
