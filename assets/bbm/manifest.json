@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "source": "Original BBMate vector artwork; BBM APK used only as visual reference.",
+  "source": "Mixed asset bundle: BBMate-authored SVGs plus legacy BBM drawable raster references; confirm redistribution rights. Audio, avatar and emoticon slots remain BBMate-owned fallbacks.",
   "slots": {
     "logo": "drawable-xhdpi-v4/bbm_logo_splash.png",
     "chats": "drawable-xhdpi-v4/ic_nav_chats.png",
