@@ -185,12 +185,15 @@ function setBBMUiMode(){document.documentElement.dataset.bbmUi='android';return 
 document.documentElement.dataset.bbmUi='android';
 
 // Original BBM emoticon files with legacy token aliases.
-const LEGACY_EMOTICON_MAP={"smile":"001","grin":"002","laugh":"003","wink":"004","love":"005","kiss":"006","cool":"007","sad":"008","cry":"009","angry":"010","shock":"011","sick":"012","tongue":"013","think":"014","blush":"015","sleep":"016","thumb":"017","heart":"018","pray":"019","party":"020"};
-let EMOTICONS=Array.from({length:200},(_,i)=>{const id=String(i+1).padStart(3,'0');return [id,'Emotikon '+(i+1)]});
+const LEGACY_EMOTICON_MAP={"smile":"01","grin":"03","laugh":"04","wink":"02","love":"0b","kiss":"0c","cool":"25","sad":"18","cry":"19","angry":"1a","shock":"1e","sick":"16","tongue":"09","think":"34","blush":"1b","sleep":"41","thumb":"36","heart":"38","pray":"06","party":"08"};
+const BBM2013_EMOTICONS=[["01","SMILE"],["02","WINK"],["03","BIG_SMILE"],["04","LAUGHING"],["05","ROTFL"],["06","BIG_HUG"],["07","DANCING"],["08","PARTY"],["09","TONGUE_OUT"],["0a","EYELASHES"],["0b","LOVE_STRUCK"],["0c","KISS"],["0d","STRAIGHT_FACE"],["0e","RAISED_EYEBROW"],["0f","SARCASTIC"],["10","NOT_INTERESTED"],["12","TALK_TO_THE_HAND"],["13","EYES_ROLLING"],["14","DONT_KNOW"],["15","CONFUSED"],["16","SICK"],["17","FEELING_BEAT_UP"],["18","SAD"],["19","CRYING"],["1a","ANGRY"],["1b","EMBARRASSED"],["1c","WHEW"],["1d","HUH"],["1e","SURPRISED"],["1f","CANT_WATCH"],["20","YAWN"],["21","LIPS_SEALED"],["22","ANGEL"],["23","DEVIL"],["24","NERD"],["25","COOL"],["26","ON_THE_PHONE"],["27","ONE_MOMENT"],["28","CALL_ME"],["29","COFFEE"],["2a","BEER"],["2b","WINE"],["2c","DINNERWARE"],["2d","ROSE_FLOWER"],["2e","GIFT"],["2f","BIRTHDAY_CAKE"],["30","GOLD_STAR"],["31","AEROPLANE"],["32","DRIVING"],["33","MUSIC_NOTE"],["34","THINKING"],["35","WAITING"],["36","YES"],["37","NO"],["38","HEART"],["39","BROKEN_HEART"],["3c","EARS_COVERED"],["3d","ROCK_ON"],["41","SLEEPING"],["42","CRAZY"],["43","DIZZY"],["44","DROOLING"],["45","DOH"],["46","STEAM_FROM_EARS"],["48","PEACE_SIGN"],["4c","SNOW"],["4d","SUN"],["4e","RAIN"],["4f","STORM"],["53","PICTURE"],["55","IDEA"],["58","GTG"],["5b","BLANK"]];
+let EMOTICONS=BBM2013_EMOTICONS;
 function customEmoticonData(name){
- const raw=LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '');
- const id=Math.min(200,Math.max(1,parseInt(raw,10)||1));
- return './assets/bbm/emoticon/emoticon_'+String(id).padStart(3,'0')+'.png';
+ const raw=LEGACY_EMOTICON_MAP[String(name||'')]||String(name||'').replace(/^emoticon_/, '').replace(/^0x/i,'');
+ const code=String(raw).toLowerCase().padStart(2,'0');
+ if(BBM2013_EMOTICONS.some(([id])=>id===code))return './assets/bbm/android2013/res/drawable/emoticon_0x'+code+'.png';
+ const numeric=parseInt(raw,16)||1;
+ return './assets/bbm/emoticon/emoticon_'+String(numeric).padStart(3,'0')+'.png';
 }
 function emoticonFile(name){return customEmoticonData(name)}
 function emoticonHTMLImage(name,size=26){const src=emoticonFile(name);return src?'<img class="bbm-emoticon-image" src="'+esc(src)+'" alt="Emotikon" width="'+size+'" height="'+size+'" loading="lazy">':''}
