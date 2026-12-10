@@ -18,8 +18,8 @@
     "receiptDelivered": null,
     "receiptRead": null,
     "availability": null,
-    "pingSound": null,
-    "messageSound": null,
+    "pingSound": "raw/bbm_notification.wav",
+    "messageSound": "raw/beep.ogg",
     "emoticon": null
   }
 }
