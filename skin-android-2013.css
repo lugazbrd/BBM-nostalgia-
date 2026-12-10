@@ -212,3 +212,14 @@ html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(
 html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy strong{color:#111;font-size:17px}
 
 html[data-bbm-ui="android"] .bbm-2013-contact-toolbar{grid-column:1/-1}
+
+html[data-bbm-ui="android"] .settings-modal{max-height:min(82dvh,620px);overflow:auto}
+html[data-bbm-ui="android"] .settings-option{display:flex;align-items:flex-start;gap:10px;padding:12px 2px;border-bottom:1px solid #ddd;color:#222;text-align:left}
+html[data-bbm-ui="android"] .settings-option input{width:18px;height:18px;flex:none;margin:2px 0 0}
+html[data-bbm-ui="android"] .settings-option span{display:flex;flex-direction:column;gap:3px}
+html[data-bbm-ui="android"] .settings-option strong,html[data-bbm-ui="android"] .settings-field>strong{font-size:14px;font-weight:600}
+html[data-bbm-ui="android"] .settings-option small,html[data-bbm-ui="android"] .settings-note{color:#777;font-size:12px;line-height:1.4}
+html[data-bbm-ui="android"] .settings-field{padding:12px 2px;border-bottom:1px solid #ddd;text-align:left}
+html[data-bbm-ui="android"] .settings-choice{display:flex;gap:22px;margin-top:10px}
+html[data-bbm-ui="android"] .settings-choice label{display:flex;align-items:center;gap:6px;font-size:13px}
+html[data-bbm-ui="android"] .settings-note{margin:12px 0}
