@@ -1,6 +1,6 @@
 -- BBMate consolidated setup for a FRESH Supabase project only.
 -- Existing projects must apply only their next unapplied migration; do not rerun this bundle.
--- Generated in migration order from migrations 0001-0011. One transaction; errors roll back.
+-- Generated in migration order from migrations 0001-0022. One transaction; errors roll back.
 -- Never expose service_role keys in frontend code.
 
 begin;
