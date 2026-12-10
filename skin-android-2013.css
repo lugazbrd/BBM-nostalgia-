@@ -114,3 +114,9 @@ html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal h3{margin:0;padding:1
 html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal button{display:block;width:100%;min-height:46px;margin:0;padding:9px 14px;border:0;border-bottom:1px solid #ccc;border-radius:0;background:#f5f5f5;color:#222;text-align:left;font-size:16px;font-weight:400}
 html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal button:active{background:#ddd}
 @keyframes bbm13-drawer-in{from{transform:translateX(-24px);opacity:.7}to{transform:translateX(0);opacity:1}}
+
+/* Native 2013 drawer header acts as the profile entry; no duplicate top-bar overflow button. */
+html[data-bbm-ui="android"] .topbar #menuBtn{display:none}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head{width:100%;border:0;border-radius:0;color:#fff;text-align:left;cursor:pointer}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head:active{background:#404040}
+html[data-bbm-ui="android"] .bbm-2013-drawer-chevron{margin-left:auto;color:#aaa;font-size:25px}
