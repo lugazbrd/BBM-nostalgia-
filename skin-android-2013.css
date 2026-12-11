@@ -461,3 +461,36 @@ html[data-bbm-ui="android"] .android-fab{
 html[data-bbm-ui="android"] .android-fab:active{transform:scale(.96);box-shadow:0 1px 4px #0004}
 html[data-bbm-ui="android"] .android-fab:focus-visible{outline:3px solid #8bd7fa;outline-offset:3px}
 @media(max-width:360px){html[data-bbm-ui="android"] .android-fab{right:14px;bottom:74px;width:52px;height:52px;min-width:52px;min-height:52px}}
+
+/* Component #1: conversation message bubble ported from BBM Android 2013 resources.
+   Layout source: res/layout/list_item_message_incoming.xml and _outgoing.xml.
+   Values source: res/values/dimens.xml and res/values/colors.xml.
+   Nine-patch backgrounds are referenced directly from drawable-xhdpi-v4. */
+html[data-bbm-ui="android"] .bubble{
+  min-width:64px;
+  max-width:78%;
+  padding:8px 10px 19px!important;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:#ff000000;
+  background-color:transparent;
+  background-image:url('./assets/bbm/android2013/res/drawable-xhdpi-v4/chat_bubble_incoming.9.png');
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  line-height:1.35;
+  overflow:visible;
+}
+html[data-bbm-ui="android"] .bubble.mine{
+  background-image:url('./assets/bbm/android2013/res/drawable-xhdpi-v4/chat_bubble_outgoing.9.png');
+  background-color:transparent;
+  border:0;
+  color:#ff000000;
+}
+html[data-bbm-ui="android"] .bubble:after,
+html[data-bbm-ui="android"] .bubble.mine:after{content:none;display:none}
+html[data-bbm-ui="android"] .bubble .message-body{color:#ff000000;white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bubble .bubble-meta{position:absolute;right:7px;bottom:3px;margin:0;color:#ff7c7e81;font-size:10px;line-height:12px;letter-spacing:normal}
+html[data-bbm-ui="android"] .bubble.mine .bubble-meta{color:#ff7c7e81}
+html[data-bbm-ui="android"] .bubble.ping-message,
+html[data-bbm-ui="android"] .bubble.mine.ping-message{background-image:none;background-color:#fff;color:#ffff0000}
