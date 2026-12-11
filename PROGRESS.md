@@ -50,3 +50,32 @@ Legend: **Full** = implementation exists with verified end-to-end acceptance; **
 - Production domain, Worker name/routes, or deployment target.
 - Supabase service-role secrets; never expose them client-side.
 - Do not resume porting additional screens/features until live app shell renders and the boot failure is diagnosed.
+
+
+# CORE-only pass (2026-12-11)
+
+Scope locked per owner instruction: **Chat, PIN, Profile, Status, Emoticon only.** Groups/Feed/Block/other non-core features are frozen placeholders; do not modify them in this pass.
+
+## Required visual acceptance checklist
+Status values are deliberately conservative. Source code/resource inventory was inspected; no live browser render or Android-vs-web screenshot comparison was available in this session. Therefore none is marked “Ketes & sesuai referensi”.
+
+| Item | Status | Current evidence / difference assessment |
+|---|---|---|
+| Chat list | Dikerjakan, belum ketes | App code includes chat-list rendering and recent-chat refresh; imported BBM source resources exist. Need actual rendered screenshot and side-by-side comparison of avatar/name/preview/time/unread, colors/text/dividers. Differences not yet measured. |
+| Chat room | Dikerjakan, belum ketes | Code contains conversation draw/message handlers and composer controls. Need screenshot compare for bubble shape/color/alignment/time/receipts, bottom composer and header. Pixel/spacing parity not verified. |
+| PIN/profile PIN display | Dikerjakan, belum ketes | PIN/profile functionality is present in project scope/source docs; must locate/verify exact rendered PIN and copy/share/add-contact flow. Direct test not performed. |
+| Add contact by PIN | Dikerjakan, belum ketes | No live interaction test evidence captured; input/search result and error/empty states need screenshots. |
+| Profile | Dikerjakan, belum ketes | Profile screen implementation is referenced in app/audit; layout, avatar, display name, PIN/status and edit flow require live test and comparison. |
+| Status | Dikerjakan, belum ketes | Status/feed code and status-post realtime handlers exist; create/update display and propagation to chat list remain unverified in live app. |
+| Emoticon picker | Dikerjakan, belum ketes | BBM emoticon IDs/resource mappings and picker-related code are present. Grid geometry and source glyph fidelity need rendered comparison. |
+| Emoticon send/render | Dikerjakan, belum ketes | Token/map and message rendering implementation exist; send round-trip, persistence and display in bubble not tested end-to-end. |
+
+## Screenshot evidence ledger
+- **Current implementation screenshots:** none captured in this session; live Browser tool is unavailable without originating browser context. Do not substitute a code read for screenshot evidence.
+- **Original BBM reference screenshots:** no standalone screen capture files were confirmed during this audit. Repository has imported original Android drawable/layout resources and catalog/preview documentation; those are source references, not automatically equivalent to a full screenshot. A widget preview asset exists in the APK resource inventory, but it is not a verified screenshot for each checklist screen.
+- **Comparison result:** not assessed. No item can be called “sama persis” or accepted.
+
+## Session action / next
+- Scope restriction recorded; only core UI will be addressed next.
+- To produce required render screenshots, launch the deployed app in an available browser/device and capture actual screens. Until browser runtime access is restored, work is source audit only and must be labeled **belum ketes langsung**.
+- No schema, migration, domain, deployment target, or non-core feature changes authorized.
