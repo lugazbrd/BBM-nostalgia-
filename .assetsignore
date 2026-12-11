@@ -47,3 +47,14 @@ wrangler*
 # Publish only the two original BBM sound files referenced by the app manifest.
 !/assets-reserve/bbm-all/res/raw/high_priority.wav
 !/assets-reserve/bbm-all/res/raw/beep.ogg
+
+# Node dependencies and development tooling (never publish these as static assets)
+/node_modules/
+**/node_modules/**
+/.npm/
+/.cache/
+/coverage/
+/.vscode/
+/.idea/
+.env
+.env.*
