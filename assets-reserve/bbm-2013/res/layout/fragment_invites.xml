@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:custom="http://schemas.android.com/apk/res/com.bbm">
+    <com.bbm.ui.SegmentedControl android:layout_gravity="center_horizontal" android:id="@id/listSelector" android:layout_width="fill_parent" android:layout_height="wrap_content" custom:leftOption="@string/invites_received" custom:rightOption="@string/invites_sent" />
+    <ImageView android:id="@id/greyDividingLine" android:layout_width="fill_parent" android:layout_height="wrap_content" android:src="@drawable/grey_divider_line" android:scaleType="fitXY" android:contentDescription="@string/blank">
+        <requestFocus android:layout_width="fill_parent" android:layout_height="wrap_content" />
+    </ImageView>
+    <FrameLayout android:background="@color/white" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <ListView android:id="@id/invitesListReceived" android:layout_width="fill_parent" android:layout_height="fill_parent" android:listSelector="@color/white" android:divider="@drawable/list_item_default_divider" />
+        <ListView android:id="@id/invitesListSent" android:layout_width="fill_parent" android:layout_height="fill_parent" android:listSelector="@color/white" android:divider="@drawable/list_item_default_divider" />
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:id="@id/noInvite" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/no_invitations" android:contentDescription="@string/blank" />
+            <TextView android:textSize="@dimen/no_invites_text_size" android:textColor="@android:color/black" android:id="@id/noInviteText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/no_invites_image_margin" android:text="@string/invite_no_new_invitations" />
+            <Button android:id="@id/inviteButton" android:layout_marginTop="@dimen/no_invites_label_margin" android:text="@string/invite_to_bbm" style="@style/EmptyViewButton" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

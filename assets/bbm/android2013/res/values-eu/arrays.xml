@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pref_led_notifications_colours">
+        <item>@string/pref_led_notifications_red</item>
+        <item>@string/pref_led_notifications_white</item>
+        <item>@string/pref_led_notifications_yellow</item>
+        <item>@string/pref_led_notifications_green</item>
+        <item>@string/pref_led_notifications_cyan</item>
+        <item>@string/pref_led_notifications_blue</item>
+        <item>@string/pref_led_notifications_purple</item>
+        <item>Bat ere ez</item>
+    </string-array>
+    <string-array name="group_list_item_sort">
+        <item>Epemuga</item>
+        <item>Lehentasuna</item>
+        <item>Kategoria</item>
+        <item>Esleitu honi</item>
+    </string-array>
+    <string-array name="group_admin_actions_list">
+        <item>Taldearen deskribapena eguneratu</item>
+        <item>Beste norbait administratzaile izendatu</item>
+        <item>Kideek beste batzuk gonbidatzea ekidin</item>
+        <item>Berriketak eta argazkiak ezabatu</item>
+        <item>Argazkiaren xehetasunak aldatu</item>
+        <item>Taldea (eta datu guztiak) ezabatu</item>
+    </string-array>
+    <string-array name="invite_activity_security_title">
+        <item>Bat ere ez</item>
+        <item>Urtebetetzea</item>
+        <item>Maskota</item>
+        <item>Eskola</item>
+        <item>Hiria</item>
+        <item>Pertsonalizatu</item>
+    </string-array>
+    <string-array name="invite_activity_security_question">
+        <item></item>
+        <item>Zein hilabetetan jaio nintzen?</item>
+        <item>Zein maskota daukat?</item>
+        <item>Zein haur-eskolatara joan nintzen?</item>
+        <item>Zein hiritan bizi naiz orain?</item>
+        <item></item>
+    </string-array>
+    <string-array name="settings_activity_contacts_layout_values">
+        <item>Sareta</item>
+        <item>Zerrenda</item>
+    </string-array>
+    <string-array name="legal_option_list_label">
+        <item>Iturburu irekiko lizentziak</item>
+        <item>Pribatutasun-politika</item>
+        <item>Zerbitzuaren baldintzak</item>
+    </string-array>
+    <string-array name="legal_option_list_url">
+        <item>http://www.blackberry.com/bbmthirdparty</item>
+        <item>http://www.blackberry.com/legal/privacy</item>
+        <item>http://www.blackberry.com/legal/bbm-tos</item>
+    </string-array>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s aktív csevegés</item>
+        <item quantity="one">{1} aktív csevegés</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s partner</item>
+        <item quantity="one">{1} partner</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s csoport</item>
+        <item quantity="one">1 csoport</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s új frissítés</item>
+        <item quantity="one">1 új frissítés</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s új meghívás</item>
+        <item quantity="one">1 új meghívás</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Körözvényadási üzenet elküldve %1$s partnernek</item>
+        <item quantity="one">Körözvényadási üzenet elküldve 1 partnernek</item>
+    </plurals>
+</resources>

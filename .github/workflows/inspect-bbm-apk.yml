@@ -1,0 +1,106 @@
+name: Inspect BBM Android 1.0.0.72
+
+on:
+  push:
+    branches: [feat/fase5-assets]
+    paths:
+      - "incoming-apk/**"
+      - ".github/workflows/inspect-bbm-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate APK archive
+        run: |
+          set -euo pipefail
+          APK_ZIP="incoming-apk/BBM_elqy 1.0.0.72.zip"
+          test -s "$APK_ZIP"
+          unzip -t "$APK_ZIP"
+          mkdir -p work
+          unzip -q "$APK_ZIP" -d work/package
+          test -f work/package/AndroidManifest.xml
+          test -f work/package/resources.arsc
+          echo "APK archive valid; package structure detected."
+      - name: Decode and stage original Android resources
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y apktool aapt zip
+          apktool d -f "incoming-apk/BBM_elqy 1.0.0.72.zip" -o work/decoded
+          aapt dump badging "incoming-apk/BBM_elqy 1.0.0.72.zip" > work/badging.txt
+          find work/decoded/res -type f | sort > work/resource-files.txt
+          find work/decoded/assets -type f 2>/dev/null | sort > work/asset-files.txt || true
+          find work/decoded -type f | sort > work/all-files.txt
+          {
+            echo "# BBM Android 1.0.0.72 APK inspection"
+            echo
+            echo "## Package metadata"
+            cat work/badging.txt
+            echo
+            echo "## Counts"
+            echo "- Resource files: $(wc -l < work/resource-files.txt)"
+            echo "- Asset files: $(wc -l < work/asset-files.txt)"
+            echo "- Decoded files: $(wc -l < work/all-files.txt)"
+            echo
+            echo "## Resource inventory"
+            cat work/resource-files.txt
+            echo
+            echo "## Asset inventory"
+            cat work/asset-files.txt
+          } > work/BBM_APK_INSPECTION.md
+          # Keep a complete private decoded source tree for future reference/audit.
+          mkdir -p assets-reserve/bbm-2013
+          cp -a work/decoded/res assets-reserve/bbm-2013/
+          if [[ -d work/decoded/assets ]]; then cp -a work/decoded/assets assets-reserve/bbm-2013/; fi
+          cp work/decoded/AndroidManifest.xml work/decoded/apktool.yml work/BBM_APK_INSPECTION.md work/badging.txt work/resource-files.txt work/asset-files.txt assets-reserve/bbm-2013/
+          # Publish the supplied version's full original resource tree for use by the web port.
+          mkdir -p assets/bbm/android2013
+          cp -a work/decoded/res assets/bbm/android2013/
+          if [[ -d work/decoded/assets ]]; then cp -a work/decoded/assets assets/bbm/android2013/; fi
+          cp work/BBM_APK_INSPECTION.md assets/bbm/android2013/
+          cat > assets/bbm/android2013/PORTING_MANIFEST.json <<'JSON'
+          {
+            "source": "BBM Android 1.0.0.72",
+            "package": "com.bbm",
+            "versionCode": 72,
+            "versionName": "1.0.0.72",
+            "sourcePath": "incoming-apk/BBM_elqy 1.0.0.72.zip",
+            "resourceRoot": "res/",
+            "note": "Original decoded Android resources. Android Java/native runtime is not bundled or executed by the web app."
+          }
+          JSON
+          cp work/BBM_APK_INSPECTION.md work/decoded/
+          cp work/badging.txt work/decoded/
+          cp work/resource-files.txt work/decoded/
+          cp work/asset-files.txt work/decoded/
+          cd work && zip -qr ../BBM_1.0.0.72_decoded.zip decoded
+      - name: Commit source archive and web-port resource tree
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets-reserve/bbm-2013 assets/bbm/android2013
+          if git diff --cached --quiet; then echo "No resource changes."; else
+            git commit -m "Port original BBM 1.0.0.72 resources into web asset tree"
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BBM-1.0.0.72-decoded-source
+          path: |
+            BBM_1.0.0.72_decoded.zip
+            work/BBM_APK_INSPECTION.md
+            work/badging.txt
+            work/resource-files.txt
+            work/asset-files.txt
+          retention-days: 14

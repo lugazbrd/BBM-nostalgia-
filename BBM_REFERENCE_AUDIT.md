@@ -1,6 +1,6 @@
 # BBM reference audit for BBMate
 
-**Reference baseline:** BlackBerry Messenger for Android 1.0 (2013), with selected 2013–2014 cross-platform additions. This is the nostalgia target currently implied by BBMate's visual direction, not a claim that every BBM release had the same feature set.
+**Reference baseline:** the user's uploaded **BBM 2.13.1.14 Android APK** (`BBM 2.13.1.14(cara.my.id).zip.apk`). This is a later BBM Android release than the original 2013 launch; its resource tree includes Channels, stickers, voice/video calling, group albums/events/lists, location sharing, broadcast, multi-person chat, QR/barcode, and voice notes. The web app ports browser-compatible behaviors onto BBMate's existing Supabase model; it does not execute the Android APK or copy its native Java runtime.
 
 ## Product model
 
@@ -12,25 +12,40 @@ The Android 1.0 guide describes the main navigation and behaviors: Chats open by
 
 | Classic BBM capability | BBMate implementation observed | Coverage / gap |
 |---|---|---|
-| BBM ID / profile | Email/password account; display name, avatar, availability, personal message, generated 8-digit PIN | Partial. No PIN barcode/QR, saved status presets, previous status history, or separate contact-profile screen. |
+| BBM ID / profile | Email/password account; display name, avatar, availability, personal message, generated 8-digit PIN; PIN QR share/scan added | Partial. No saved status presets or previous status history. |
 | Contact discovery | Exact email or PIN lookup; outgoing pending request; incoming accept | Partial. No QR/NFC invitation. Lookup rate limiting still needs implementation. |
 | Two-way contact consent | Pending friendship and recipient acceptance | Present in core flow. Must be runtime-tested with two accounts. |
 | One-to-one chat | Supabase Realtime text chat, history paging, reply/copy/forward, edit/retract | Present, but delivery semantics and reconnect behavior need runtime testing. |
 | Message status D/R | Read receipt RPC and UI label for read; sent checkmark | Partial. No explicit delivered (D) state in UI; database has delivered_at but current frontend does not use it. |
 | Typing indicator | No typing/presence channel found in frontend | Missing. |
 | Ping | Special message body, receiver-side vibration/toast while chat is open | Partial. Not a full native/device-level attention alert; browser background behavior differs. |
-| Pictures and files | Private one-to-one attachments, 10 MB limit, signed URLs | Partial. No group attachments; no in-app camera or voice-note recording. |
+| Pictures and files | Private one-to-one attachments, 10 MB limit, signed URLs; private/group location sharing; voice-note recording/playback in private chats | Partial. No group attachments, in-app camera, or native call transport. |
 | Voice notes | No recording/playback workflow found | Missing. |
 | Emoticons / AutoText | 20 original vector emoticons and a categorized AutoText picker | Partial. Not the original BlackBerry asset set. |
 | Broadcast message | No broadcast composer or recipient selection flow found | Missing. |
 | Multi-person chat | No ad-hoc multi-person chat flow found | Missing. Persistent groups are a different feature. |
-| BBM Groups | Create group, email-based add-member RPC, realtime text chat, reactions | Partial. No group albums, shared calendar/events, lists/tasks, group activity feed, member roster screen, or documented 30-person cap. Current invitation adds members directly rather than a pending accept flow. |
+| BBM Groups | Create group, email-based add-member RPC, realtime text chat, reactions, member roster, event cards/RSVP and shared checklists encoded as group_messages | Partial. No group albums/picture comments or dedicated group activity feed. Current invitation adds members directly rather than a pending accept flow. |
 | Updates / Feeds | 24-hour text status_posts feed | Partial. Classic BBM Updates also surfaced contact profile-picture and personal-message changes; those event types are not implemented. |
 | Contact management | Contacts and invitations tabs | Partial. No contact categories, custom per-contact names, delete/block UI, or hidden-update controls. |
 | Chat history | Persistent server history, 50-message paging, search among loaded messages | Partial. No per-user save-history setting. |
 | Account recovery | Password reset email flow | Present in code; needs runtime test against configured redirect URLs. |
 | PWA / web access | Static SPA, service worker, manifest, Supabase Auth/DB/Storage/Realtime | Web-first implementation; not a native BlackBerry client. |
 | Legal / trust | Independence disclaimer in auth/menu | Partial. Footer About/Terms/Privacy labels are not links; terms and privacy pages are absent. |
+
+## APK 2.13.1.14 resource inventory
+
+The APK archive passed ZIP integrity validation and contains 5,149 entries: 534 assets, 4,574 resources, 17 native libraries, compiled Android manifest/resources, and DEX bytecode. The Fase 4 repartition archive contains 5,153 entries. The active web asset pack maps 213 UI/feature assets (201 emoticon PNGs, default avatar, navigation/action icons, and notification audio); 4,936 unused/native/SDK resources are retained in the archive's reserve tree rather than deployed as web assets.
+
+Resource names confirm these additional native screens/components:
+- Channels: `fragment_channels_main`, `activity_channel_chat_list`, `activity_channel_owner_profile`, channel post/profile/feed layouts.
+- Voice/video calling: `ic_voice_call`, `ic_voice_video`, `chat_bubble_call_event`, call notification sounds.
+- Voice notes: `chat_bubble_voicenote`, `view_quick_share_voicenote`, recording start/stop sounds.
+- Group collaboration: group pictures/albums, comments, events, shared lists, list items, member screens, group updates.
+- Multi-person chat and barcode: `activity_mpc_profile`, `activity_team_chat_barcode`, `ic_mpc_barcode`.
+- Location: location and Glympse message bubble layouts.
+- Broadcast, private-chat requests, blocked contacts, and sticker/emoticon store resources.
+
+The APK resource tree is evidence of native feature surfaces, not proof that those native services remain available. Features that require a new shared data model, realtime signaling, media transport, or platform-only APIs cannot be made fully functional by copying image files alone. Under the current scope, database, core auth/system, and security are frozen; those features must either use existing tables/channels safely or remain clearly marked as pending rather than being faked.
 
 ## BBMate architecture observed
 

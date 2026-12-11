@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s berriketa aktibo</item>
+        <item quantity="one">1 berriketa aktibo</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s kontaktu</item>
+        <item quantity="one">1 kontaktu</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s talde</item>
+        <item quantity="one">1 talde</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s eguneratze berri</item>
+        <item quantity="one">1 eguneratze berri</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s gonbidapen berri</item>
+        <item quantity="one">1 gonbidapen berri</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Difusio-mezua %1$s kontakturi bidali zaie</item>
+        <item quantity="one">Difusio-mezua kontaktu bati bidali zaio</item>
+    </plurals>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s Etkin Sohbet</item>
+        <item quantity="one">1 Etkin Sohbet</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s Kişi</item>
+        <item quantity="one">1 Kişi</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s Grup</item>
+        <item quantity="one">1 Grup</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s Yeni Güncelleme</item>
+        <item quantity="one">1 Yeni Güncelleme</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s Yeni Davet</item>
+        <item quantity="one">1 Yeni Davet</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Yayın Mesajı %1$s kişiye gönderildi</item>
+        <item quantity="one">Yayın Mesajı 1 kişiye gönderildi</item>
+    </plurals>
+</resources>

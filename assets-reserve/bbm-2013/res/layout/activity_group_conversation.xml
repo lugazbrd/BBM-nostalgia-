@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<view android:id="@id/conversationRoot" android:background="@color/conversation_pane_background" class="com.bbm.ui.ConversationLayout"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <LinearLayout android:orientation="vertical" android:id="@id/message_root_layout" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_above="@id/footer_action_bar">
+            <com.bbm.ui.activities.TopAlignedListLayout android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="@dimen/conversation_chat_bubble_padding" android:layout_weight="1.0">
+                <ListView android:id="@id/list_messages" android:layout_width="fill_parent" android:layout_height="wrap_content" android:listSelector="#00000000" android:stackFromBottom="true" android:transcriptMode="normal" android:cacheColorHint="#00000000" android:divider="@null" android:dividerHeight="0.0dip" android:foregroundGravity="fill_horizontal|center|top" />
+            </com.bbm.ui.activities.TopAlignedListLayout>
+            <LinearLayout android:orientation="horizontal" android:id="@id/message_input_area" android:background="@color/conversation_input_background" android:paddingLeft="@dimen/conversation_message_input_box_margin" android:paddingTop="@dimen/conversation_message_input_box_margin" android:paddingRight="@dimen/conversation_keyboard_button_vertical_padding" android:paddingBottom="@dimen/conversation_message_input_box_margin" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                <com.bbm.ui.ChatEditText android:textSize="@dimen/conversation_message_input_box_text_size" android:gravity="fill_horizontal|center" android:id="@id/message_input_text" android:padding="@dimen/conversation_message_input_box_padding" android:nextFocusLeft="@id/message_input_area" android:nextFocusRight="@id/message_input_area" android:layout_width="0.0dip" android:layout_height="wrap_content" android:layout_marginRight="@dimen/conversation_keyboard_button_vertical_padding" android:hint="@string/conversation_enter_a_message" android:maxLines="@integer/conversation_input_box_row_count" android:layout_weight="1.0" android:inputType="textAutoCorrect|textCapSentences|textMultiLine" android:imeOptions="actionSend" style="@style/BB10Edit">
+                    <requestFocus />
+                </com.bbm.ui.ChatEditText>
+                <ImageButton android:layout_gravity="center" android:id="@id/keyboard_button" android:background="@null" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/selector_emoticon_button" />
+            </LinearLayout>
+            <ImageView android:id="@id/divider_line" android:layout_width="fill_parent" android:layout_height="@dimen/emoticon_picker_divider_height" android:src="@drawable/emoticon_divider" android:scaleType="fitXY" />
+            <com.bbm.ui.EmoticonPicker android:id="@id/emoticon_picker" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <include layout="@layout/view_merge_footer_actionbar_dropshadow" />
+    </RelativeLayout>
+</view>

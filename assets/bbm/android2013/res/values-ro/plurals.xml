@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s de chaturi active</item>
+        <item quantity="one">1 chat activ</item>
+        <item quantity="few">%1$s chaturi active</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s de contacte</item>
+        <item quantity="one">1 contact</item>
+        <item quantity="few">%1$s contacte</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s de grupuri</item>
+        <item quantity="one">1 grup</item>
+        <item quantity="few">%1$s grupuri</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s de actualizări noi</item>
+        <item quantity="one">1 actualizare nouă</item>
+        <item quantity="few">%1$s actualizări noi</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s de invitaţii noi</item>
+        <item quantity="one">1 invitaţie nouă</item>
+        <item quantity="few">%1$s invitaţii noi</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Mesaj difuzat trimis către %1$s contacte</item>
+        <item quantity="one">Mesaj difuzat trimis către 1 contact</item>
+    </plurals>
+</resources>

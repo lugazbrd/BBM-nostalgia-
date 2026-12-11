@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView android:orientation="vertical" android:id="@id/activity_send_broadcast_root" android:background="@android:color/white" android:layout_width="fill_parent" android:layout_height="fill_parent" android:isScrollContainer="true"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <TextView android:textSize="16.0sp" android:textStyle="italic" android:textColor="@android:color/darker_gray" android:id="@id/broadcast_to" android:paddingLeft="5.0dip" android:paddingTop="5.0dip" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/invite_activity_to" />
+        <RelativeLayout android:orientation="horizontal" android:id="@id/broadcast_top_container" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+            <com.bbm.ui.CustomGridView android:id="@id/broadcast_grid" android:paddingLeft="5.0dip" android:paddingRight="5.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:numColumns="2" android:layout_alignParentLeft="true" android:layout_alignParentTop="true" />
+            <FrameLayout android:id="@id/broadcast_from_contact_list_frame" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="10.0dip" android:layout_below="@id/broadcast_grid">
+                <EditText android:id="@id/broadcast_input" android:paddingLeft="5.0dip" android:paddingRight="5.0dip" android:nextFocusLeft="@id/broadcast_to" android:nextFocusRight="@id/broadcast_to" android:layout_width="fill_parent" android:layout_height="wrap_content" android:ems="10" android:inputType="text" android:imeOptions="actionDone" style="@style/BB10EditNoBox" />
+                <LinearLayout android:layout_gravity="bottom|center|right" android:orientation="horizontal" android:id="@id/broadcast_contact_add" android:background="@drawable/invite_from_contact_list_background" android:paddingLeft="10.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </FrameLayout>
+            <ImageView android:layout_width="fill_parent" android:layout_height="wrap_content" android:src="@drawable/divider_one_px" android:scaleType="fitXY" android:layout_alignBottom="@id/broadcast_from_contact_list_frame" android:layout_alignParentLeft="true" android:contentDescription="@string/blank" />
+        </RelativeLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/broadcast_suggestion_container" android:background="#ffdddddd" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <com.bbm.ui.CustomListView android:id="@id/broadcast_contact_suggestion" android:paddingLeft="5.0dip" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" android:divider="#ffaaaaaa" android:dividerHeight="1.0dip" />
+        </LinearLayout>
+        <RelativeLayout android:id="@id/broadcast_message_container" android:background="@android:color/white" android:paddingBottom="5.0dip" android:visibility="visible" android:layout_width="fill_parent" android:layout_height="fill_parent">
+            <EditText android:gravity="center|left|top" android:id="@id/broadcast_message" android:background="@drawable/edit_background" android:nextFocusLeft="@id/broadcast_to" android:nextFocusRight="@id/broadcast_to" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_margin="10.0dip" android:hint="@string/broadcast_activity_enter_a_message" android:lines="3" android:ems="10" android:inputType="textMultiLine" android:imeOptions="actionDone" style="@style/BB10Edit" />
+        </RelativeLayout>
+    </LinearLayout>
+</ScrollView>

@@ -2,13 +2,17 @@
 
 Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah setup tidak diulang tanpa alasan.
 
-## Posisi terakhir yang diketahui
+## Posisi terakhir yang diketahui — diperbarui 10 Desember 2026
 
-- Frontend dan skema backend untuk migrasi **0001–0016** sudah ada di repository. Database aktif dilaporkan sudah menjalankan migrasi 0001–0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026.
-- Database Supabase dilaporkan sudah menjalankan **0001–0016** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
-- Migrasi **0009–0015 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role`; migrasi 0015 membatasi akses email profil.
-- Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
-- Database aktif sudah dilaporkan sampai 0016. Jangan jalankan ulang migrasi mana pun atau file ALL_IN_ONE pada database ini.
+- Repository aktif: branch `feat/fase5-assets`, PR #10 masih terbuka. Jangan menganggap perubahan branch ini sudah masuk ke branch produksi.
+- Pemeriksaan GitHub Actions pada revisi terbaru yang diperiksa lulus: syntax JavaScript, aset wajib, SQL transaction envelope, migration/bundle parity, pemeriksaan aset publik, dan export ZIP.
+- Database live diperiksa langsung: RLS aktif pada tabel publik yang diaudit; kolom `profiles.avatar_url`, `profiles.status_text`, dan `messages.delivered_at` tersedia; RPC `mark_message_delivered`, `mark_message_read`, `get_my_bbm_pin`, `find_profile_by_email`, dan `find_profile_by_pin` tersedia.
+- Migrasi 0021 (delivery receipt/realtime) dan 0022 (foreign key grup) telah diterapkan. Foreign key `group_members.group_id` dan `group_messages.group_id` telah diverifikasi mengarah ke `chat_groups(id)`. Jangan jalankan ulang migrasi ini atau bundle All-in-One pada database aktif.
+- Audit izin fungsi menemukan fungsi SECURITY DEFINER di schema public tidak dapat dieksekusi oleh role `anon`; fungsi yang memang dipakai aplikasi dapat dieksekusi oleh `authenticated`.
+- `supabase/BBMate_ALL_IN_ONE.sql` berisi migrasi 0001–0022 untuk database baru. Komentar rentang migrasinya sudah diperbaiki agar tidak lagi menyebut 0001–0011.
+- Hosting live adalah Cloudflare Worker `bbmate` dengan Workers Static Assets, bukan Pages. Versi Worker 218 terakhir terlihat aktif pada 100% traffic (10 Desember 2026, 16:41 UTC). Versi ini terbit setelah perubahan shortcut profil di header chat; hubungan persis antara versi Worker dan commit GitHub belum diverifikasi.
+- Audit ulang pohon APK menemukan 4.563 file resource (11.175.543 byte). Tidak ditemukan paket 230 PNG bendera negara, 14 JPG avatar tambahan, atau halaman bantuan HTML seperti yang tertulis pada inventaris lama; tersedia `flags.json`, variasi density `default_avatar.png`, ikon bantuan, dan `help.xml`.
+- Uji dua akun pada HP fisik, audio pada browser Android, realtime, storage, dan tampilan visual masih harus dilakukan. Pemeriksaan CI/static bukan pengganti uji runtime.
 
 ## Fitur yang sudah tersedia di kode
 
@@ -19,6 +23,15 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | Tambah kontak via email dan terima permintaan | Ada | Perlu uji dua akun |
 | Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
 | Ping | Ada | Dikirim sebagai pesan khusus |
+| Typing indicator | Ada di kode | Realtime Broadcast sementara; tidak disimpan ke database |
+| Voice note pribadi | Ada di kode | Rekam via MediaRecorder dan kirim sebagai audio/webm atau audio/ogg melalui bucket lampiran privat |
+| Broadcast pesan | Ada di kode | Mengirim satu pesan privat terpisah ke kontak accepted yang dipilih |
+| PIN QR / barcode | Ada di kode | Membuat QR PIN; scan kamera memakai BarcodeDetector bila browser mendukung |
+| Daftar anggota grup | Ada di kode | Membaca group_members dan menampilkan profil/role; tidak mengubah skema |
+| Chat multi-orang | Ada di kode | Setup grup dapat menambahkan beberapa email melalui RPC add_group_member yang sudah ada |
+| Berbagi lokasi | Ada di kode | Browser geolocation, dikirim sebagai pesan pribadi atau pesan grup biasa; tidak membuat tabel baru |
+| Acara grup | Ada di kode | Kartu acara dan RSVP disimpan sebagai pesan grup bertipe khusus di group_messages |
+| Daftar bersama grup | Ada di kode | Checklist bersama dengan update state melalui pesan grup; tanpa tabel baru |
 | Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
 | Update/status 24 jam | Ada | Migrasi 0014 membatasi visibilitas ke pemilik dan kontak accepted; perlu uji RLS |
 | Buat grup dan chat grup | Ada | Migrasi 0010 dan kompatibilitas role 0012 dilaporkan sukses; perlu uji dua akun |
@@ -168,5 +181,14 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 ## Fase pelaksanaan (status saat ini)
 
 - **Fase 3 — Keamanan: BELUM SELESAI.** Audit/hardening berjalan; masih ada temuan SECURITY DEFINER dan leaked-password protection yang sebelumnya dilaporkan belum aktif. RLS, Auth, CAPTCHA, SMTP, serta uji tiga akun wajib dituntaskan dan diverifikasi.
-- **Fase 4 — UI + aset: DALAM PENGERJAAN.** Pilihan skin BBM Original/Android telah dicatat; inventaris dan pemetaan aset tersedia, tetapi payload binary belum seluruhnya berada di branch dan uji runtime lintas mode belum selesai.
+- **Fase 4 — UI + aset: DALAM PENGERJAAN.** Skin BBM Original/Android, aset utama APK, emotikon, audio, typing indicator, voice note privat, dan broadcast sudah masuk ke branch pengembangan. Uji runtime dua akun dan penyelesaian fitur parity lainnya masih berjalan.
 - **Fase 5 — Penggantian aset dan rilis publik: BELUM DIMULAI / BLOCKED.** Ganti atau hapus aset tanpa izin, simpan bukti izin di `docs/permission/`, jalankan pemeriksaan publik, dan selesaikan checklist DEPLOY.md sebelum membuka akses publik.
+
+
+## Catatan parity BBM 2.13.1.14 — 10 Desember 2026
+
+- APK referensi `BBM 2.13.1.14(cara.my.id).zip.apk` dan paket aset Fase 4 ditemukan di Library, diekstrak, dan arsip lulus `testzip()`.
+- Referensi memuat 5.149 entri APK, 201 file emotikon, resource UI, dan audio asli. Paket aset aktif berisi 213 aset UI/fitur yang dipetakan; ribuan resource native/iklan/SDK yang tidak dipakai web disimpan sebagai arsip cadangan, bukan disalin membabi buta ke deployment.
+- Frontend ditambah typing indicator Realtime Broadcast, voice note privat (MediaRecorder + bucket chat-attachments yang sudah menerima audio/webm dan audio/ogg), dan broadcast ke kontak terpilih melalui tabel messages yang sudah ada.
+- Tidak ada SQL, migration, RLS, Auth, security setting, atau perubahan konfigurasi Supabase pada pekerjaan ini.
+- GitHub Actions static checks lulus pada commit `7b733c2a6779bca4d6ac168a77e59b42253c1a7e`. Ini bukan bukti runtime voice note dua akun; izin mikrofon dan pengiriman/pemutaran harus dites di perangkat HTTPS.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">การแชทที่ใช้งานอยู่ %1$s รายการ</item>
+        <item quantity="one">การแชทที่ใช้งานอยู่ 1 รายการ</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">ผู้ติดต่อ %1$s ราย</item>
+        <item quantity="one">ผู้ติดต่อ 1 ราย</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s กลุ่ม</item>
+        <item quantity="one">1 กลุ่ม</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">การอัปเดตใหม่ %1$s รายการ</item>
+        <item quantity="one">การอัปเดตใหม่ 1 รายการ</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">การเชิญใหม่ %1$s รายการ</item>
+        <item quantity="one">การเชิญใหม่ 1 รายการ</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">ข้อความบรอดแคสต์ถูกส่งไปยังผู้ติดต่อ %1$s รายแล้ว</item>
+        <item quantity="one">ข้อความบรอดแคสต์ถูกส่งไปยังผู้ติดต่อ 1 รายแล้ว</item>
+    </plurals>
+</resources>

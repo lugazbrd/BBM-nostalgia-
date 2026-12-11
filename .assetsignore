@@ -1,4 +1,9 @@
 # Files and folders excluded from Cloudflare static asset deployment
+# Never upload Git metadata; Wrangler scans the whole assets directory.
+.git/
+.git/**
+/.git/
+/.git/**
 *.zip
 /incoming/
 /assets-reserve/
@@ -23,3 +28,33 @@ wrangler*
 !_headers
 !icons/**
 !assets/bbm/**
+
+# Keep the complete extracted APK res/ tree publicly addressable for faithful asset porting.
+/assets-reserve/bbm-2013/
+!/assets-reserve/bbm-all/
+/assets-reserve/bbm-all/*
+!/assets-reserve/bbm-all/res/
+!/assets-reserve/bbm-all/res/**
+
+# Keep other Android sound resources out of the public bundle.
+/assets-reserve/bbm-all/res/**/*.wav
+/assets-reserve/bbm-all/res/**/*.ogg
+/assets-reserve/bbm-all/res/**/*.mp3
+/assets-reserve/bbm-all/res/**/*.m4a
+/assets-reserve/bbm-all/res/**/*.aac
+/assets-reserve/bbm-all/res/**/*.3gp
+
+# Publish only the two original BBM sound files referenced by the app manifest.
+!/assets-reserve/bbm-all/res/raw/high_priority.wav
+!/assets-reserve/bbm-all/res/raw/beep.ogg
+
+# Node dependencies and development tooling (never publish these as static assets)
+/node_modules/
+**/node_modules/**
+/.npm/
+/.cache/
+/coverage/
+/.vscode/
+/.idea/
+.env
+.env.*

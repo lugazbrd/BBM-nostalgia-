@@ -1,0 +1,72 @@
+/* BBMate nostalgia skin — independent recreation of the 2013–2014 mobile-messenger feel. */
+html[data-bbm-ui="android"]{
+  --bbm-blue:#1683c7;--bbm-blue-dark:#0868a9;--bbm-blue-light:#48a9e5;
+  --bbm-android-bg:#f2f4f5;--bbm-android-line:#e1e6e9;
+  font-family:Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html[data-bbm-ui="android"] body{background:#d7dde1}
+html[data-bbm-ui="android"] .app-shell{background:#f2f4f5;box-shadow:0 0 22px #1b34431c}
+html[data-bbm-ui="android"] .topbar{background:linear-gradient(#2198d2,#0878b8);border-bottom:1px solid #086da7;box-shadow:0 2px 4px #17384a24}
+html[data-bbm-ui="android"] .topbar .brand{font-weight:500;letter-spacing:0;text-shadow:0 1px #075d91}
+html[data-bbm-ui="android"] .topbar .brand .bbm-original-logo{display:block;width:30px;height:30px;padding:3px;border-radius:4px;background:#fff;object-fit:contain}
+html[data-bbm-ui="android"] .main-tabs{height:58px;min-height:58px;flex-basis:58px;background:#fff;border-bottom:1px solid #dce3e7;box-shadow:0 1px 2px #26343b0a}
+html[data-bbm-ui="android"] .tab{height:58px;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:3px 1px 4px;background:#fff;color:#77858d;font-size:9px;font-weight:600;letter-spacing:.15px}
+html[data-bbm-ui="android"] .tab .tab-icon{display:grid!important;width:100%;height:30px;place-items:center}
+html[data-bbm-ui="android"] .tab .tab-icon img{width:23px;height:23px;filter:none;opacity:.72}
+html[data-bbm-ui="android"] .tab.active{background:#fff;color:#087fbd}
+html[data-bbm-ui="android"] .tab.active .tab-icon img{opacity:1}
+html[data-bbm-ui="android"] .tab.active:after{height:3px;background:#168fd0}
+html[data-bbm-ui="android"] .sidebar{background:#f3f5f6}
+html[data-bbm-ui="android"] .self-card{background:#fff;border-bottom:1px solid #e0e5e8}
+html[data-bbm-ui="android"] .self-card .avatar{border:1px solid #d4dfe4;background:linear-gradient(#fff,#e4edf1)}
+html[data-bbm-ui="android"] .searchbox{background:#f2f4f5;border-bottom:1px solid #e1e6e9}
+html[data-bbm-ui="android"] .searchbox input{border:1px solid #d6dfe3;border-radius:4px;box-shadow:inset 0 1px 2px #152c3708}
+html[data-bbm-ui="android"] .list-heading{background:#f2f4f5;color:#849198;border-bottom:0;font-weight:600}
+html[data-bbm-ui="android"] .person{background:#fff;border-bottom:1px solid #edf0f2}
+html[data-bbm-ui="android"] .person:hover,html[data-bbm-ui="android"] .person.selected{background:#eaf5fb}
+html[data-bbm-ui="android"] .person .avatar,html[data-bbm-ui="android"] .person .avatar.small{border:1px solid #e1e7ea;background:linear-gradient(#f8fbfc,#e4edf1)}
+html[data-bbm-ui="android"] .person-copy strong{color:#2b3940;font-weight:500}
+html[data-bbm-ui="android"] .person-copy small{color:#849198}
+html[data-bbm-ui="android"] .person-time{color:#98a2a7}
+html[data-bbm-ui="android"] .chat-head{background:linear-gradient(#2198d2,#0878b8);border-bottom:1px solid #086da7}
+html[data-bbm-ui="android"] .conversation{background:#edf1f3}
+html[data-bbm-ui="android"] .bubble{border:1px solid #dce3e7;background:#fff;border-radius:5px 12px 12px 12px;box-shadow:0 1px 2px #21323a0d}
+html[data-bbm-ui="android"] .bubble:after{background:#fff;border-color:#dce3e7}
+html[data-bbm-ui="android"] .bubble.mine{background:#dff1fb;border-color:#c0e0ef;border-radius:12px 5px 12px 12px}
+html[data-bbm-ui="android"] .bubble.mine:after{background:#dff1fb;border-color:#c0e0ef}
+html[data-bbm-ui="android"] .bubble.ping-message,html[data-bbm-ui="android"] .bubble.mine.ping-message{background:#fff2c7;border-color:#e2c96f;color:#6a541b}
+html[data-bbm-ui="android"] .bubble.ping-message:after{background:#fff2c7;border-color:#e2c96f}
+html[data-bbm-ui="android"] .bubble-meta{color:#87949b}
+html[data-bbm-ui="android"] .composer{background:#f8fafb;border-top:1px solid #dce3e7;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+html[data-bbm-ui="android"] .composer-input{border:1px solid #d3dde2;border-radius:4px;background:#fff}
+html[data-bbm-ui="android"] .composer button{color:#1683c7}
+html[data-bbm-ui="android"] .composer .send-btn,html[data-bbm-ui="android"] .primary{background:linear-gradient(#2198d2,#0878b8);border:1px solid #086da7;color:#fff}
+html[data-bbm-ui="android"] .composer .send-btn{min-width:48px}
+html[data-bbm-ui="android"] .composer .send-btn img{width:19px;height:19px}
+html[data-bbm-ui="android"] .emoji-panel{background:#fff;border-top:1px solid #dce3e7}
+html[data-bbm-ui="android"] .emoticon-grid button{background:#fff;border:1px solid #edf0f2;border-radius:4px}
+html[data-bbm-ui="android"] .group-feature-card{border-radius:5px;border-color:#d7e5ec;background:#fff}
+html[data-bbm-ui="android"] .group-feature-actions button{border-radius:4px}
+html[data-bbm-ui="android"] .modal{border-radius:5px;border-top:3px solid #1683c7}
+html[data-bbm-ui="android"] .toast{border-radius:4px}
+html[data-bbm-ui="original"] .topbar{background:linear-gradient(#4b555b,#20272b)}
+html[data-bbm-ui="original"] .main-tabs{background:linear-gradient(#3c464b,#20272b)}
+html[data-bbm-ui="original"] .tab.active{background:linear-gradient(#168fd5,#0867a9)}
+html[data-bbm-ui="original"] .bubble.mine{background:#e7f1e4;border-color:#c4d5bd}
+html[data-bbm-ui="original"] .composer .send-btn,html[data-bbm-ui="original"] .primary{background:linear-gradient(#83a96e,#557d40);border-color:#496b39}
+html[data-bbm-ui="original"] .group-feature-card{border-radius:2px}
+@media(max-width:360px){
+ html[data-bbm-ui="android"] .tab{font-size:8px}
+ html[data-bbm-ui="android"] .tab .tab-icon img{width:21px;height:21px}
+ html[data-bbm-ui="android"] .person{padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-bbm-ui="android"] *,html[data-bbm-ui="original"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+html[data-bbm-ui="android"] .emoticon-pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 10px;border-top:1px solid #e8edf0;background:#f8fafb;color:#63727a;font-size:12px}
+html[data-bbm-ui="android"] .emoticon-pager button{width:34px;height:30px;border:1px solid #d8e1e5;border-radius:4px;background:#fff;color:#1683c7;font-size:20px;line-height:1}
+html[data-bbm-ui="android"] .emoticon-pager button:disabled{opacity:.35}
+html[data-bbm-ui="original"] .emoticon-pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:7px;border-top:1px solid #b9c5bb;background:#edf1ed;color:#52616a;font-size:12px}
+html[data-bbm-ui="original"] .emoticon-pager button{width:34px;height:29px;border:1px solid #b9c5bb;border-radius:2px;background:#fff;color:#557d40;font-size:20px}
+html[data-bbm-ui="original"] .emoticon-pager button:disabled{opacity:.35}

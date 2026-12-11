@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s xats actius</item>
+        <item quantity="one">1 xat actiu</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s contactes</item>
+        <item quantity="one">1 contacte</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s grups</item>
+        <item quantity="one">1 grup</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s actualitzacions noves</item>
+        <item quantity="one">1 actualització nova</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s invitacions noves</item>
+        <item quantity="one">1 invitació nova</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">"El missatge de difusió s'ha enviat a %1$s contactes"</item>
+        <item quantity="one">"El missatge de difusió s'ha enviat a 1 contacte"</item>
+    </plurals>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/contacts_fragment_root" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:custom="http://schemas.android.com/apk/res/com.bbm">
+    <LinearLayout android:orientation="vertical" android:id="@id/contacts_nonempty_layout" android:focusableInTouchMode="true" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <com.bbm.ui.SearchEditText android:id="@id/searchContacts" android:layout_width="fill_parent" android:layout_height="@dimen/contacts_search_area_height" custom:hint="@string/contacts_search" />
+        <ImageView android:layout_width="fill_parent" android:layout_height="wrap_content" android:src="@drawable/grey_divider_line" android:scaleType="fitXY" android:contentDescription="@string/blank">
+            <requestFocus />
+        </ImageView>
+        <com.bbm.ui.ListHeaderView android:id="@id/listHeader" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/contacts_header_bottom_margin" custom:label="@string/contacts" custom:count="0" />
+        <GridView android:id="@id/contacts_grid" android:layout_width="fill_parent" android:layout_height="0.0dip" android:horizontalSpacing="@dimen/contacts_grid_spacing" android:verticalSpacing="@dimen/contacts_grid_spacing" android:numColumns="@integer/contacts_grid_column_count" android:layout_weight="1.0" />
+        <ListView android:id="@id/contacts_list" android:layout_width="fill_parent" android:layout_height="wrap_content" android:divider="@drawable/list_item_default_divider" android:footerDividersEnabled="true" />
+    </LinearLayout>
+    <RelativeLayout android:orientation="vertical" android:id="@id/contacts_empty_layout" android:background="@color/white" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <TextView android:textSize="@dimen/contacts_status_text_size" android:textColor="@color/message" android:layout_gravity="center_vertical" android:id="@id/no_contacts_label" android:paddingTop="@dimen/contacts_status_padding" android:paddingBottom="@dimen/contacts_status_padding" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/contacts_status_no_contacts" android:layout_centerInParent="true" />
+        <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/no_contacts_guy" android:layout_above="@id/no_contacts_label" android:layout_centerHorizontal="true" android:contentDescription="@string/blank" />
+        <Button android:id="@id/add_first_contact_button" android:text="@string/invite_to_bbm" android:layout_below="@id/no_contacts_label" android:layout_centerHorizontal="true" style="@style/EmptyViewButton" />
+    </RelativeLayout>
+</FrameLayout>

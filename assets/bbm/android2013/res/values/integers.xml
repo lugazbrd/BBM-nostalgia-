@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="contacts_grid_column_count">3</integer>
+    <integer name="conversation_input_box_row_count">4</integer>
+    <integer name="emoticon_picker_row_count">4</integer>
+    <integer name="emoticon_picker_visible_columns_count">8</integer>
+    <integer name="first_launch_overlay_animation_alpha_duration">250</integer>
+    <integer name="first_launch_overlay_animation_translate_duration">500</integer>
+    <integer name="footer_actionbar_weight_sum">1000</integer>
+    <integer name="footer_actionbar_weight_back">208</integer>
+    <integer name="footer_actionbar_weight_overflow">200</integer>
+    <integer name="footer_actionbar_no_back_weight_sum">700</integer>
+    <integer name="group_picture_grid_numColumns">3</integer>
+    <integer name="actionbar_single_button_button_weight">275</integer>
+    <integer name="actionbar_single_button_button_padding_weight">27</integer>
+    <integer name="actionbar_single_button_text_weight">671</integer>
+    <integer name="actionbar_two_buttons_button_weight">262</integer>
+    <integer name="actionbar_two_buttons_text_weight">422</integer>
+    <integer name="actionbar_weight_sum">1000</integer>
+    <integer name="main_tab_bar_view_tab_count">5</integer>
+</resources>

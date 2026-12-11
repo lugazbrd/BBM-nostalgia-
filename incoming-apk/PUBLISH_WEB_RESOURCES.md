@@ -1,0 +1,1 @@
+Trigger resource publishing pass. The source APK remains in this private folder.

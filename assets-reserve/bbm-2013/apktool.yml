@@ -1,0 +1,27 @@
+!!brut.androlib.meta.MetaInfo
+apkFileName: BBM_elqy 1.0.0.72.zip
+compressionType: false
+doNotCompress:
+- assets/alaska_a_githash
+- assets/bbgroups/bbgroups.cfg
+- assets/bbmcore/bbmcore.cfg
+- assets/transport/transport.cfg
+- png
+isFrameworkApk: false
+packageInfo:
+  forcedPackageId: '127'
+  renameManifestPackage: null
+sdkInfo:
+  minSdkVersion: '14'
+  targetSdkVersion: '17'
+sharedLibrary: false
+sparseResources: false
+unknownFiles: {}
+usesFramework:
+  ids:
+  - 1
+  tag: null
+version: 2.7.0-dirty
+versionInfo:
+  versionCode: '72'
+  versionName: 1.0.0.72

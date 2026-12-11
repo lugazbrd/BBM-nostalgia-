@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s aktivnih čavrljanja</item>
+        <item quantity="one">1 aktivno čavrljanje</item>
+        <item quantity="few">%1$s aktivna čavrljanja</item>
+        <item quantity="many">%1$s aktivnih čavrljanja</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s kontakata</item>
+        <item quantity="one">1 kontakt</item>
+        <item quantity="few">%1$s kontakta</item>
+        <item quantity="many">%1$s kontakata</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s grupa</item>
+        <item quantity="one">1 grupa</item>
+        <item quantity="few">%1$s grupe</item>
+        <item quantity="many">%1$s grupa</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s novih ažuriranja</item>
+        <item quantity="one">1 novo ažuriranje</item>
+        <item quantity="few">%1$s nova ažuriranja</item>
+        <item quantity="many">%1$s novih ažuriranja</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s novih pozivnica</item>
+        <item quantity="one">1 nova pozivnica</item>
+        <item quantity="few">%1$s nove pozivnice</item>
+        <item quantity="many">%1$s novih pozivnica</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Emitirana poruka poslana za %1$s kontakata</item>
+        <item quantity="one">Emitirana poruka poslana 1 kontaktu</item>
+    </plurals>
+</resources>

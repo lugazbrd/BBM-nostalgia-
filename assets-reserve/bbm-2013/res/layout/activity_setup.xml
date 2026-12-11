@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@color/setup_background" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:id="@id/spacer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0" />
+    <TextView android:gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/setup_margin" android:text="@string/setup_you_need_to_signin_to_blackberry_id" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/setup_margin" />
+    <TextView android:textColor="@color/setup_foreground" android:gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/setup_margin" android:text="@string/setup_learn_more_about_blackberry_id" />
+    <TextView android:textColor="@color/setup_foreground" android:gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/setup_margin" android:text="@string/setup_if_you_already_have_a_blackberry_id" />
+    <TextView android:id="@id/TextView01" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1.0" />
+    <Button android:textColor="@color/setup_button_foreground" android:background="@drawable/setup_button_background" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/setup_margin" android:layout_marginTop="@dimen/setup_margin" android:layout_marginRight="@dimen/setup_margin" android:text="@string/setup_create_new" android:onClick="onClickCreateNew" />
+    <Button android:textColor="@color/setup_button_foreground" android:background="@drawable/setup_button_background" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/setup_margin" android:text="@string/setup_sign_in" android:onClick="onClickSignIn" />
+    <include layout="@layout/setup_report_problem" />
+</LinearLayout>

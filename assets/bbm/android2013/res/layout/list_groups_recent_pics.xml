@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.bbm.ui.SquaredObservingImageView android:layout_gravity="center" android:id="@id/group_pic" android:layout_width="fill_parent" android:layout_height="wrap_content" android:scaleType="centerCrop" android:layout_alignParentLeft="true" android:layout_alignParentTop="true" android:layout_alignParentRight="true" android:layout_alignParentBottom="true" />
+    <TextView android:textSize="@dimen/group_picture_comment_count_text_size" android:textColor="@android:color/black" android:gravity="center" android:id="@id/group_pic_comment_count" android:background="@drawable/group_bubble_comment_count" android:paddingBottom="@dimen/group_picture_comment_count_padding_bottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/group_picture_comment_count_margin_left" android:layout_alignParentLeft="true" android:layout_alignParentBottom="true" android:textIsSelectable="false" />
+</RelativeLayout>

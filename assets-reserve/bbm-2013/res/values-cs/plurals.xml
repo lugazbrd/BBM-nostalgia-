@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">Počet aktivních chatů: %1$s</item>
+        <item quantity="one">1 aktivní chat</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">Počet kontaktů: %1$s</item>
+        <item quantity="one">1 kontakt</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">Počet skupin: %1$s</item>
+        <item quantity="one">1 skupina</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">Počet nových aktualizací: %1$s</item>
+        <item quantity="one">1 nová aktualizace</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">Počet nových pozvání: %1$s</item>
+        <item quantity="one">1 nové pozvání</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Počet kontaktů, kterým byla zaslána hromadná zpráva: %1$s</item>
+        <item quantity="one">Hromadná zpráva byla zaslána 1 kontaktu.</item>
+    </plurals>
+</resources>

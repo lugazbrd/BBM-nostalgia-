@@ -1,0 +1,214 @@
+# BBM Android 1.0.0.72 — Exhaustive Screen Port Matrix
+
+Scope: all source layouts in the owner-provided Android 1.0.0.72 APK. This matrix tracks visual porting separately from the final functionality and regression pass.
+
+Rules:
+- Keep BBMate Supabase/server/database and existing BBMate features.
+- Port source hierarchy, controls, states, typography, dimensions, drawables, icons and screen transitions to responsive web UI.
+- Native Android APIs are mapped to browser equivalents where possible; unsupported APIs are documented rather than falsely marked identical.
+- “Asset imported” means source files exist in the versioned resource tree, not that every screen is already ported.
+
+## Current pass status
+
+- Source resource tree: imported (2,016 files under res/).
+- Main shell: partial port; native 2013 bottom bar/drawer/overflow present. Pixel-perfect comparison remains open.
+- Conversation composer: emoticon, attachment, send, PING, location and voice-record controls use original drawable assets; voice record/stop states switch between source icons.
+- Chat, contacts, groups, updates, invites, own profile, blocked contacts, settings, QR/PIN, PING and existing BBMate chat flows: partial web implementations.
+- Group hub: lobby, pictures, updates, events, lists, members, profile and settings surfaces exist; shared lists use the source APK's three-column grid and picture gallery uses a native tile grid. The hub now reads shared events, shared lists and list-item patches, RSVP responses, recent group activity, live member roles, owner and administrator directory from the existing `group_messages`, `group_members`, `chat_groups` and `profiles` data. Group pictures now support image selection, local preview, upload to the existing `chat-attachments` storage bucket, metadata messages in `group_messages`, gallery rendering, inline group-chat previews, in-app full-screen viewing and threaded per-picture comments. Migration `0023_group_picture_storage_access.sql` plus `NEXT_0023.sql` and the all-in-one SQL now add member-scoped read access to only picture files referenced by group metadata; migration `group_picture_storage_access` is applied to the connected Supabase project and its authenticated SELECT policy is verified in `pg_policies`; end-to-end upload/read still needs live browser verification; privileged admin mutations remain incomplete.
+- Resource gallery: all 181 catalogued layout IDs resolve to a specific preview category, and all 49 unique dedicated feature keys have a matching preview surface. Original BBM emoticon images, PING preview and 98 references to original drawable assets across 302 verified drawable files are rendered in applicable previews; the feature icon manifest now exposes 39 verified source-asset slots; the gallery also has an in-app full-screen group-picture viewer. CI static checks and ZIP export passed on the earlier implementation snapshot; the newest catalog-browser and group-list layout edits have passed local JavaScript syntax checks, with a fresh workflow run still pending. The preview gallery now distinguishes full activities, dialog surfaces, reusable view components, fragments and list-item rows, and includes a searchable browser for all 302 imported `drawable-mdpi-v4` assets and a third catalog for all 2,016 imported `res/` files, with image/audio/XML previews where the file type supports them; both catalogs are included in the service-worker precache for offline browsing after first install. This is navigation/preview coverage, not proof of full source hierarchy, control states, source-asset completeness or 360px visual parity. Individual layout checkboxes remain unchecked until verified against the APK.
+- All other entries below remain in the visual-port queue until their actual web screen is implemented and checked.
+- Automated CI is not a substitute for device/browser visual acceptance.
+
+## All source layouts (181)
+
+- [ ] `activity_admin_add.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_admin_edit.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_admin_password.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_attach.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_audio_player.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_avatar_viewer.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_blocked_contacts.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_change_status.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_conversation.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_edit_list_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_first_launch_overlay.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_chat_history_setting.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_chats.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_conversation.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_events.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_events_add.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_list_items.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_lists.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_lists_comment.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_lobby.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_picture.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_picture_comments.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_picture_share.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_picture_upload.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_profile.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_select_new_admin.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_group_settings.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_groups_icon.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_image_viewer.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_legal.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_main.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_new_group.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_new_list.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_own_profile.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_profile.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_profile_icon.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_profile_icon_source.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_received_pending_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_report_problem.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_select_contact.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_send_broadcast.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_sent_pending_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_set_as.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_settings.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_complete.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_error.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_for_all.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_in_progress.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_loading.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_switch_devices.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_setup_upgrade_needed.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_share.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_show_barcode.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_show_group_barcode.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `activity_tap_to_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `bookmark_picker_list_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `capture.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `cropimage.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `dialog_datetime.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `dialog_info_and_checkboxes.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `dialog_info_and_input.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `divider_common.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `emoticon_picker.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `encode.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_blocked_contacts.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_chats.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_contacts.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_group_details.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_group_members.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_group_updates.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_groups.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_invites.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_own_profile_details.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_own_profile_updates.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_profile_details.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_profile_updates.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_slide_menu.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `fragment_updates.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `help.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `history_list_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_contact_picker.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_group_pic.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_groups_recent_pics.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_invite_target.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_admin.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_attach.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_blocked_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_bottom_slide_menu.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_broadcast_suggestion.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_category.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_change_status.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_chat.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_contact_grid.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_contact_list.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_contact_suggestion.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_empty.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_chat.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_chat_history_setting.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_event.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_icon.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_list.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_list_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_list_item_spinner.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_member.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_pic_comment.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_group_update.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_invite.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_call_event.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_incoming.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_invite_request.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_location.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_non_existent.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_not_available.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_other.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_outgoing.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_picture.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_message_reinvite_request.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_profile_icon.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_profile_updates.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_security_question_dropdown.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_security_question_head.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_select_contact.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_select_new_admin.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_set_as.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_slide_menu.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_spinner_head.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_spinner_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_status.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_top_slide_menu.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `list_item_update.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `search_book_contents.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `search_book_contents_header.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `search_book_contents_list_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `setup_report_problem.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `share.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `shunt_settings.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `slidingmenumain.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_cancel.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_contact_status.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_group.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_group_admin.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_group_profile.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_group_subtitle.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_profile.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_single_button.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_title.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_title_centered.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_actionbar_two_buttons.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_appwidget.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_appwidget_chat_row.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_back_button.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_button_settings_full_width.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_custom_action_mode.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_custom_toast.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_datetimepicker.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_emoticon_picker.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_footer_actionbar.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_footer_actionbar_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_invite_menu_list_item.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_list_header.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_location_timezone_container.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_main_tab_bar.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_merge_footer_actionbar_dropshadow.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_merge_header_actionbar_divider_line.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_merge_invite_pin_input.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_playback_progress_bar.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_profile_fragment_selector.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_search_edit_text.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_secondary_slide_menu.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_segmented_control.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_self_header.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_setup_footer.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_slide_menu.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_sms_actionbar.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_three_segment_control.xml` — source layout imported; web-screen parity not yet individually accepted
+- [ ] `view_voice_note_recorder.xml` — source layout imported; web-screen parity not yet individually accepted
+
+## Completion criteria
+
+A layout is complete only when:
+1. The corresponding screen or dialog is reachable from the BBMate web UI.
+2. Its major source controls, hierarchy, states and empty/loading states are represented.
+3. Original 1.0.0.72 assets are used where appropriate, with correct density/aspect ratio.
+4. Mobile layout at 360px width has been checked.
+5. Existing BBMate flows and database behavior are preserved.
+6. Functionality is checked in the separate final pass; a visual placeholder is never described as a working native feature.

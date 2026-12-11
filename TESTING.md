@@ -1,21 +1,34 @@
-# Tes dua akun di HP (maks 8 langkah)
-Siapkan 2 akun (A dan B), dua HP / dua browser. Jalankan setelah deploy.
-1. A dan B login. Cek tidak ada error / layar putih.
-2. A tambah B lewat PIN. B terima undangan di tab Undangan.
-3. A kirim teks + emoticon ke B. B menerima langsung tanpa refresh, saat B ada di tab lain.
-4. A tekan PING. B: bunyi, getar, layar goyang, toast. Matikan di menu lalu ulang: harus senyap.
-5. B buka chat. Status baca A berubah (R).
-6. A edit, tarik pesan, beri reaksi, teruskan, cari kata (dialog baru muncul, bukan kotak browser).
-7. Kirim lampiran kecil (gambar). Terbuka di sisi B.
-8. Ganti mode BBM Original <-> Android, ulangi cek tampilan 360px.
-Catat langkah yang gagal + screenshot.
+# BBMate — checklist uji dua akun
 
-Cek otomatis: `node scripts/check-project.mjs`.
-Sudah diuji Claude: render 360px dengan Supabase tiruan (Ping/goyang/toast, dialog, reaksi, ganti mode, tanpa error JS). BELUM diuji ke Supabase asli.
+**Tujuan:** uji alur nyata pada dua akun berbeda. Ini checklist pengujian, bukan klaim bahwa semua tes sudah lulus.
 
-## Fase 2 — delivered + realtime (5 langkah)
-1. Deploy migrasi `0021_delivered_and_realtime.sql` ke Supabase; pastikan RPC dan empat tabel terdaftar di publication `supabase_realtime` tanpa mengubah RLS.
-2. Login akun A dan B pada dua browser/HP; A kirim pesan ke B saat inbox B online, lalu cek kolom `delivered_at` terisi untuk pesan itu.
-3. Pastikan pengirim melihat `S` awal, `D` setelah diterima inbox, dan `R` setelah penerima membuka chat; status bertransisi realtime tanpa refresh.
-4. Buat/terima perubahan kontak, reaksi pesan, status/feed, dan keanggotaan grup dari akun lain; daftar/feed terkait saja yang refresh realtime.
-5. Jalankan `node scripts/check-project.mjs`; cek service worker memakai cache `bbmate-v18`, lalu tes reload/offline dasar.
+## Uji inti di dua HP / dua browser
+
+1. **Login:** akun A dan B masuk. Pastikan tidak ada layar putih atau error JavaScript.
+2. **Kontak:** A mencari PIN B dan mengirim permintaan; B menerima dari tab Undangan.
+3. **Profil kontak:** dari tab Kontak, ketuk baris teman; dari tab Chat, ketuk tombol ⓘ pada baris atau tombol ⓘ di header chat. Pastikan nama, avatar, status, dan tombol Chat/PING tampil.
+4. **Chat:** A kirim teks dan emotikon ke B. Pesan harus muncul realtime tanpa refresh.
+5. **PING:** A kirim PING. B harus menerima pesan PING, bunyi asli, getar (jika didukung), animasi layar, dan toast. Coba juga saat chat B sedang terbuka dan saat B berada di tab lain.
+6. **Pengaturan suara:** matikan suara dari menu B, kirim PING lagi, pastikan tidak ada suara. Aktifkan lagi dan tes ulang.
+7. **Status pesan:** cek S (terkirim), D (diterima perangkat/inbox), dan R (dibaca) berubah sesuai alur.
+8. **Aksi pesan:** edit, tarik, reaksi, salin, balas, teruskan, dan cari pesan.
+9. **Lampiran:** kirim gambar kecil dan pesan suara; penerima harus bisa membuka/memutarnya.
+10. **Grup:** buat grup, undang B, pastikan daftar anggota dan pesan grup tampil realtime.
+11. **Tampilan:** ganti BBM Original / BBM Android dan cek lebar layar 360px; pastikan tidak ada tombol tertutup atau horizontal overflow.
+
+Catat langkah yang gagal, perangkat/browser, waktu kejadian, dan screenshot. Jangan kirim data pribadi atau PIN akun ke laporan.
+
+## Pemeriksaan otomatis dan database
+
+- GitHub Actions menjalankan `node --check` untuk skrip, `scripts/check-project.mjs`, `scripts/check-bbm-assets.mjs`, dan `scripts/check-public-assets.mjs`.
+- Pastikan migration parity dan bundle SQL tetap lulus setelah perubahan skema.
+- Pastikan tabel yang memerlukan realtime terdaftar pada publication `supabase_realtime`.
+- Service worker saat ini memakai cache `bbmate-v34`; setelah deploy baru, reload halaman dan pastikan aset versi terbaru dimuat.
+- Pengujian CI/static **tidak menggantikan** uji dua akun di HP dan tidak membuktikan audio berjalan pada setiap browser.
+
+## Status verifikasi terakhir
+
+- Pemeriksaan GitHub Actions pada commit `4bffe3a` (static checks): lulus.
+- RLS aktif pada tabel-tabel publik yang diaudit.
+- Relasi foreign key `group_members` dan `group_messages` telah diverifikasi mengarah ke `chat_groups(id)`.
+- Uji end-to-end dua akun di perangkat fisik: **belum dikonfirmasi**.

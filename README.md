@@ -1,6 +1,6 @@
 # BBMate
 
-BBMate is an independent, browser-based classic-messenger nostalgia project by **Lugas Firdaus**. It uses original interface code and artwork inspired by the general look and feel of classic mobile messengers. It is not affiliated with, endorsed by, or an official product of BlackBerry or classic BBM-era messengers.
+BBMate is an independent, browser-based BBM nostalgia hangout by **Lugas Firdaus**: a playful place to revisit the classic BBM look, sounds, emoticons, PING and social features with friends. It is made for fun and nostalgia, not to compete with WhatsApp or operate as a mission-critical messaging service. It is not affiliated with, endorsed by, or an official product of BlackBerry.
 
 ## Current implementation
 
@@ -20,26 +20,33 @@ BBMate is an independent, browser-based classic-messenger nostalgia project by *
 - Emoji reactions on private and group messages (requires migration 0009)
 - Realtime message updates and private-chat read receipts
 - Emoticon picker and Ping action
+- Realtime typing indicator using ephemeral Supabase Broadcast (no schema changes)
+- Voice-note recording and playback in private chats using the existing private attachment bucket
+- Broadcast messages to selected accepted contacts as separate private messages
+- BBM PIN QR sharing and camera scanning where the browser supports BarcodeDetector
+- Group member roster and multi-person group-chat creation
+- Location sharing in private and group chats via browser geolocation
+- Group event cards with attendance responses and shared checklists using existing group_messages
 - Search within the currently loaded chat history
 - Per-message copy and reply actions; forward text messages to another account by email
 - Responsive classic-inspired layout for phones and desktop
 - Reserved owner verification badge (requires manual activation)
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). The classic BBM feature comparison is documented in [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md). This is not yet production-ready.
+**This is an in-progress nostalgia project for casual use and fun with friends.** The priority is faithful BBM-era presentation, original assets and enjoyable core interactions—not enterprise scale or WhatsApp-level service guarantees. Existing chat and social features remain part of the experience; they are not a promise of mission-critical delivery. Voice notes, location sharing, sticker packs and final visual/device testing remain in progress. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). The classic BBM feature comparison is documented in [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md).
 
 ## Supabase setup
 
 Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
 
-**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0016 in one transaction.
+**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0022 in one transaction. It is only for a brand-new Supabase project.
 
-**Existing database already at 0015 (current project):** run `supabase/NEXT_0016.sql` once to apply the attachment-access hardening. Do not run `NEXT_0015.sql` again, the all-in-one file, or repeat prior migrations. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
+**Current live database:** do not run `BBMate_ALL_IN_ONE.sql` or replay old upgrade scripts. Migrations 0021 (delivered receipts/realtime publication) and 0022 (group foreign-key correction) are applied and verified. The live schema also contains the profile avatar/status fields and delivery receipt column used by the current app. For any future change, inspect the live migration history and schema first, then apply only the next unapplied migration. See [ROADMAP.md](ROADMAP.md).
 
 For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
 
 ### Current security/profile migrations
 
-The development branch includes migrations 0017–0020 for contact lookup, private profile avatars, security hardening, and profile personal-message permissions. The active Supabase project has the corresponding changes applied; do not run the fresh-database bundle on it. See [ROADMAP.md](ROADMAP.md) for the latest database state and verification notes.
+The repository includes migrations 0017–0022 for PIN/email contact lookup, profile avatars, security hardening, profile status-text permissions, delivered receipts/realtime, and group foreign-key alignment. The live schema was checked for `profiles.avatar_url`, `profiles.status_text`, `messages.delivered_at`, the delivery/read RPCs, and `group_members` / `group_messages` foreign keys to `chat_groups(id)`. Do not run the fresh-database bundle on the live project.
 
 ## Owner badge
 
@@ -47,7 +54,7 @@ After the owner's account has been registered, follow `OWNER_BADGE.md` to activa
 
 ## Deploy
 
-The site is static and can be deployed to Cloudflare Pages or another HTTPS static host. The GitHub repository should remain private; Cloudflare Pages can connect to a private repository after authorization. For Cloudflare Pages, use no build command and set the repository root (`/`) as the output directory. The root `_headers` file applies browser security headers and a Content Security Policy. The supplied `config.js` already contains the public Supabase URL and publishable key for this project. Follow `DEPLOY.md` for the exact settings and Supabase Auth redirect configuration.
+The live test site is deployed as a Cloudflare Worker named `bbmate` using Workers Static Assets (not Cloudflare Pages): [open BBMate](https://bbmate.lugas-firdaus01.workers.dev/). The Worker currently serves static assets directly and has no service bindings. Keep the GitHub repository private. Use the root `_headers` file for browser security headers and CSP. The supplied `config.js` contains only the browser-safe Supabase URL and publishable key. Follow `DEPLOY.md` for deployment and Supabase Auth redirect settings.
 
 ## Privacy and security notes
 
@@ -56,6 +63,8 @@ The site is static and can be deployed to Cloudflare Pages or another HTTPS stat
 - Migration 0014 limits status visibility to the owner and accepted contacts.
 - Migration 0015 removes direct profile-email read access and narrows the email-lookup RPC to return only account ID.
 - Migration 0016 restricts recipient file access to the exact attachment path referenced by a message addressed to that recipient.
+- Migration 0021 adds recipient-only delivery receipts and publishes the realtime tables used by the app.
+- Migration 0022 retargets `group_members.group_id` and `group_messages.group_id` to `chat_groups(id)`; this was verified on the live database.
 - Friend requests can only be created by the sender and accepted by the recipient.
 - Message inserts require an accepted friendship.
 - Group-message membership policy needs migration 0010 before public use.

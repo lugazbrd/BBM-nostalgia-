@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">진행 중인 채팅 %1$s개</item>
+        <item quantity="one">진행 중인 채팅 1개</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">대화 상대 %1$s명</item>
+        <item quantity="one">대화 상대 1명</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">그룹 %1$s개</item>
+        <item quantity="one">그룹 1개</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">새 업데이트 %1$s개</item>
+        <item quantity="one">새 업데이트 1개</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">새 초대 %1$s개</item>
+        <item quantity="one">새 초대 1개</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">%1$s명의 대화 상대에게 브로드캐스트 메시지가 전송됨</item>
+        <item quantity="one">1명의 대화 상대에게 브로드캐스트 메시지가 전송됨</item>
+    </plurals>
+</resources>

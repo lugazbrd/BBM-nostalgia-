@@ -85,6 +85,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .person-time{display:flex;flex-direction:column;align-items:flex-end;gap:5px;align-self:flex-start;padding-top:3px;color:#829098;font-size:10px;white-space:nowrap}
 .unread-count{min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 5px;border-radius:10px;background:#168db8;color:#fff;font-size:10px;font-style:normal;font-weight:700}
 .accept-btn{min-height:34px;padding:6px 10px;border:1px solid #07658e;border-radius:2px;background:linear-gradient(#1598c3,#0875a2);color:#fff;font-size:11px;font-weight:700}
+.contact-profile-trigger{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border:1px solid #b9cbd3;border-radius:50%;background:#f3f9fb;color:#087ba7;font-size:20px;font-weight:700}
+.contact-profile-trigger:active{background:#d9eff7}
 .empty-list{padding:19px 15px;color:#85939a;font-size:13px;line-height:1.55}
 
 /* Conversation */
@@ -103,7 +105,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .bubble.ping-message,.bubble.mine.ping-message{background:#fff4c8;border-color:#e4c55d;color:#70520b;font-weight:700}
 .bubble.ping-message:after{background:#fff4c8;border-color:#e4c55d}
 .message-body{white-space:pre-wrap;overflow-wrap:anywhere}
-.bubble-meta{display:block;margin-top:5px;text-align:right;color:#87959b;font-size:10px;letter-spacing:.05px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.bubble-meta{display:block;margin-top:5px;text-align:right;color:#87959b;font-size:10px;letter-spacing:.05px;max-width:100%;white-space:nowrap;overflow-wrap:normal}
 .load-older{align-self:center;margin:4px 0 8px;padding:7px 14px;border:1px solid #b9c8ce;border-radius:16px;background:#f7fbfc;color:#087fae;font-size:12px;font-weight:700;cursor:pointer}
 .load-older:disabled{opacity:.65;cursor:wait}
 .bubble.mine .bubble-meta{color:#668998}
@@ -196,6 +198,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .composer-input:focus{border-color:#168ab8;box-shadow:0 0 0 2px #168ab81c}
 .composer-emot,.preview-emot{display:inline-flex;align-items:center;vertical-align:middle}
 .composer-emot{margin:0 1px}
+.bbm-flag-emoji{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle}
 .preview-emot{margin:0 1px}
 @media(max-width:700px){.composer-input{min-height:40px;padding:9px 8px;font-size:14px}}
 
@@ -244,3 +247,103 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .bubble{min-width:64px;max-width:78%;position:relative;padding-bottom:19px!important}.bubble-meta{position:absolute;right:7px;bottom:3px;white-space:nowrap;overflow:visible;display:inline-flex;flex-wrap:nowrap;max-width:none;font-size:10px;line-height:12px}.person .avatar,.chat-list-row .avatar{width:48px;height:48px;flex:0 0 48px}.chat-list-row{min-height:64px}.chat-list-row .person-copy{min-width:0}.chat-list-row .person-copy strong{font-weight:700}.chat-list-row .person-preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.chat-list-row .person-time{margin-left:auto;align-self:flex-start;white-space:nowrap;flex:none}.story-compose{padding:12px;background:#fff;border-bottom:1px solid var(--bbm-line);display:grid;gap:8px}.story-compose label{font-weight:700}.story-compose textarea{width:100%;min-height:65px;padding:9px;border:1px solid var(--bbm-line)}.story-row{display:flex;gap:11px;padding:12px;background:#fff;border-bottom:1px solid var(--bbm-line)}.story-avatar{width:48px;height:48px;flex:0 0 48px}.story-copy{min-width:0;flex:1}.story-copy strong,.story-copy small{display:block}.story-copy small{color:var(--bbm-muted);font-size:11px;margin:3px 0 8px}.story-text{white-space:pre-wrap;overflow-wrap:anywhere}.emoji-picker-content{max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain}.emoticon-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 
 .person .avatar{position:relative}.person .avatar:after{content:"";position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#28a745;box-shadow:0 0 0 1px #aeb8bc}.person .avatar:has(img[alt="Foto profil"]):after{background:#28a745}
+
+/* FASE 5 — original BBM image assets */
+.topbar{background:linear-gradient(180deg,#3b4146,#1e2428 76%,#151a1d);border-bottom:1px solid #11171a;box-shadow:inset 0 1px #ffffff22;color:#fff}
+.topbar .brand{gap:9px;font-size:18px;letter-spacing:.25px}
+.topbar .brand .bbm-original-logo{width:32px;height:32px;padding:2px;object-fit:contain;background:#fff;border-radius:3px}
+.account-chip,.ui-mode-switch{display:none!important}
+.menu-mode-row{display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:8px;background:#f0f3f5;border:1px solid #d4dce0;border-radius:4px;color:#53636c;font-size:12px}
+.menu-mode-row span{margin-right:auto;font-weight:700}
+.menu-mode-row button{padding:6px 9px;border:1px solid #aab8bf;border-radius:3px;background:#fff;color:#42545e}
+.tab .tab-icon{display:grid;place-items:center;width:24px;height:23px}
+.tab .tab-icon img{display:block;width:22px;height:22px;object-fit:contain}
+#emojiToggle img,#attachBtn img,#pingBtn img{display:block;width:22px;height:22px;object-fit:contain}
+#emojiToggle,#attachBtn,#pingBtn{display:grid;place-items:center;min-width:40px;min-height:40px;padding:7px}
+.send-btn{display:flex;align-items:center;justify-content:center;gap:7px}
+.send-btn img{width:19px;height:19px;object-fit:contain;filter:brightness(0) invert(1)}
+.bbm-emoticon-image{display:inline-block;max-width:100%;object-fit:contain;vertical-align:middle}
+.inline-emot.bbm-emoticon-image{width:26px;height:26px}
+.preview-emot.bbm-emoticon-image{width:16px;height:16px}
+.emoticon-grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;max-height:min(52vh,390px);overflow-y:auto;overscroll-behavior:contain;padding:7px}
+.emoticon-grid button{display:grid;place-items:center;min-width:0;min-height:48px;padding:4px;border:1px solid #e0e5e8;border-radius:4px;background:#fff}
+.emoticon-grid button img{width:34px;height:34px;object-fit:contain}
+.emoji-picker-content{max-height:min(56vh,430px);overflow-y:auto;overscroll-behavior:contain}
+.availability-indicator{display:block;position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;object-fit:contain;border:2px solid #fff;border-radius:50%;background:#fff}
+.person .avatar:after{display:none!important}
+.receipt-icon{display:inline-block;width:13px;height:13px;object-fit:contain;vertical-align:-2px}
+.receipt-fallback{font-size:10px;font-weight:800;color:#1687bd}
+.ping-message-icon{display:inline-block;width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:5px}
+.bubble.ping-message .message-body{display:flex;align-items:center;gap:5px}
+.bubble.ping-message .ping-message-icon{flex:none}
+.auth-brand .auth-mark{object-fit:contain}
+
+/* FASE 5: original emoticon assets inside the editable composer. */
+.composer-emot{display:inline-flex;align-items:center;vertical-align:middle;margin:0 2px;user-select:none}
+.composer-emot img{display:block;width:22px;height:22px;object-fit:contain}
+.chat-actions button img{display:block;width:21px;height:21px;object-fit:contain;filter:brightness(0) invert(1)}
+.availability-indicator.busy{background:#d89b32;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #aeb8bc}
+
+.availability-indicator.available{background:#28a745}
+
+/* BBM 2.13 parity: voice notes and broadcast composer */
+.voice-note-btn{flex:0 0 38px;min-width:38px;height:38px;border:0;border-radius:50%;background:#eaf3f8;color:#1679ae;font-size:19px;display:grid;place-items:center;cursor:pointer}
+.voice-note-btn.recording{background:#d93d43;color:#fff;animation:bbm-record-pulse 1s infinite}
+.voice-note-btn:disabled{opacity:.65;cursor:wait}
+@keyframes bbm-record-pulse{50%{box-shadow:0 0 0 7px #d93d4326}}
+.voice-note-player{display:block;width:min(250px,65vw);height:38px;margin:5px 0 2px}
+.broadcast-modal{max-height:85vh;overflow:auto}
+.broadcast-modal>p{font-size:12px;color:#71818b;line-height:1.45}
+.broadcast-modal textarea{width:100%;min-height:88px;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid #d6e0e5;border-radius:7px;font:inherit;resize:vertical}
+.broadcast-list{max-height:32vh;overflow:auto;border:1px solid #e1e7ea;border-radius:7px;margin:8px 0}
+.broadcast-contact{display:flex;align-items:center;gap:9px;min-height:46px;padding:5px 9px;border-bottom:1px solid #edf0f2}
+.broadcast-contact:last-child{border-bottom:0}
+.broadcast-contact .avatar{width:32px;height:32px;flex:0 0 32px}
+.broadcast-contact strong{font-size:13px;font-weight:500}
+
+.group-members-modal{max-height:82vh;overflow:auto}
+.group-member-list{max-height:55vh;overflow:auto;margin:10px 0}
+.group-member-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #e8edef}
+.group-member-row .avatar{width:38px;height:38px;flex:0 0 38px}
+.group-member-row strong,.group-member-row small{display:block}
+.group-member-row strong{font-size:13px;font-weight:600}
+.group-member-row small{font-size:11px;color:#78868e;margin-top:2px}
+
+/* BBM PIN barcode / QR sharing */
+.secondary-action{display:block;width:100%;margin:8px 0;padding:9px;border:1px solid #d3e1e8;border-radius:6px;background:#eef6fa;color:#176f9f;font:inherit}
+.pin-qr-modal{text-align:center}
+.pin-qr-code{display:flex;justify-content:center;align-items:center;min-height:220px;margin:12px auto;background:#fff}
+.pin-qr-code img,.pin-qr-code canvas{max-width:100%;height:auto}
+.pin-qr-number{display:block;font-size:24px;letter-spacing:3px;color:#087fae}
+.pin-qr-modal p{font-size:12px;color:#71818b;line-height:1.45}
+.pin-qr-video{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin:8px 0;background:#111}
+
+.location-message-link{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;background:#e7f4fb;color:#087fae;text-decoration:none;font-size:13px;font-weight:600}
+html[data-bbm-ui="original"] .location-message-link{border-radius:2px;background:#e6f3ff;color:#075c9a}
+
+/* BBM Groups: event cards and shared checklists */
+.group-feature-card{min-width:210px;max-width:min(360px,72vw);padding:11px;border:1px solid #cbdce5;border-radius:8px;background:#f5fbff;color:#26343b}
+.group-feature-card>strong{display:block;font-size:14px;margin-bottom:6px}
+.group-feature-card p{font-size:12px;white-space:pre-wrap;margin:7px 0}
+.group-feature-meta{display:block;font-size:11px;color:#71818b;margin:4px 0}
+.group-feature-actions{display:flex;gap:7px;margin-top:9px}
+.group-feature-actions button{flex:1;padding:7px 9px;border:1px solid #b8d0de;border-radius:6px;background:#fff;color:#176f9f;font-size:12px}
+.group-rsvp-line{display:block;font-size:12px;color:#54717f}
+.group-list-items{display:grid;gap:7px;margin:8px 0}
+.group-list-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.group-list-item input{width:17px;height:17px;accent-color:#1683c7}
+.group-list-item .done{text-decoration:line-through;color:#87949a}
+html[data-bbm-ui="original"] .group-feature-card{border-radius:2px;background:#fff;border-color:#b9c5bb}
+html[data-bbm-ui="original"] .group-feature-actions button{border-radius:2px}
+
+/* Contact profile card */
+.contact-profile{position:relative;width:min(360px,calc(100vw - 36px));max-height:88dvh;overflow:auto;padding:24px 20px 20px;text-align:center;border-top-color:#168bb7}
+.contact-profile .profile-close{position:absolute;top:8px;right:10px;width:34px;height:34px;border:0;background:transparent;color:#60747d;font-size:28px;line-height:1}
+.contact-profile .profile-large-avatar{width:92px;height:92px;margin:8px auto 14px;border-radius:50%;overflow:hidden;font-size:36px}
+.contact-profile .profile-large-avatar img{width:100%;height:100%;object-fit:cover}
+.contact-profile h2{margin:0 0 7px;color:#263b45;font-size:20px;overflow-wrap:anywhere}
+.contact-profile .profile-status{margin:0 auto 7px;color:#607680;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.contact-profile .profile-presence{margin:0 0 18px;color:#168653;font-size:12px;font-weight:700}
+.contact-profile .profile-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.contact-profile .profile-actions .primary{margin:0}
+.contact-profile .profile-actions .danger{border-color:#9d3434;background:linear-gradient(#c75a5a,#a83c3c)}

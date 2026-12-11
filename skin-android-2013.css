@@ -1,0 +1,496 @@
+/* BBM Android 1.0.0.72 (2013) source-based shell reconstruction.
+   Values and structure mapped from the owner-supplied APK res/layout, res/values and drawables. */
+html[data-bbm-ui="android"]{--bbm13-actionbar:#1689c5;--bbm13-actionbar-deep:#0875b4;--bbm13-tab-top:#313131;--bbm13-tab-bottom:#252525;--bbm13-tab-active-top:#3d3d3d;--bbm13-tab-active-bottom:#323232;--bbm13-menu:#101010;--bbm13-divider:#282828;--bbm13-list-title:#000;--bbm13-list-subtitle:#7d7d7d;--bbm13-conversation:#dbdbdb}
+html[data-bbm-ui="android"] body{background:#222;color:#111}
+html[data-bbm-ui="android"] .app-shell{display:flex;flex-direction:column;width:min(100%,480px);height:100dvh;height:100svh;max-width:480px;min-height:0;margin:0 auto;border:0;border-radius:0;overflow:hidden;background:#fff;box-shadow:0 0 18px #0002}
+html[data-bbm-ui="android"] .topbar{order:0;flex:0 0 64px;min-height:64px;height:64px;padding:0 12px;background:var(--bbm13-actionbar);background-image:url("./assets/bbm/android2013/res/drawable-mdpi-v4/actionbar_background.png");background-repeat:repeat-x;background-size:auto 64px;border:0;border-bottom:1px solid #075f94;box-shadow:0 1px 3px #0003;color:#fff}
+html[data-bbm-ui="android"] .topbar .brand{gap:9px;color:#fff;font-size:20px;font-weight:600;letter-spacing:0}
+html[data-bbm-ui="android"] .topbar .brand .bbm-original-logo{display:none}
+html[data-bbm-ui="android"] .topbar .brand span{font-size:20px;line-height:1.2}
+html[data-bbm-ui="android"] .topbar .icon-btn{color:#fff}
+html[data-bbm-ui="android"] .workspace{order:1;position:relative;display:flex;flex:1 1 auto;min-height:0;overflow:hidden;background:#fff}
+html[data-bbm-ui="android"] .sidebar{display:flex;flex:1 1 100%;width:100%;min-width:0;min-height:0;border:0;background:#fff}
+html[data-bbm-ui="android"] .chat-panel{display:none;flex:1 1 100%;width:100%;min-width:0;min-height:0;background:var(--bbm13-conversation)}
+html[data-bbm-ui="android"] .workspace.chat-open .sidebar{display:none}
+html[data-bbm-ui="android"] .workspace.chat-open .chat-panel{display:flex}
+html[data-bbm-ui="android"] .self-card{display:none!important}
+html[data-bbm-ui="android"] .searchbox{display:none;padding:8px 9px;background:#f2f2f2;border:0}
+html[data-bbm-ui="android"] .searchbox input{min-height:40px;padding:7px 10px;border:1px solid #bbb;border-radius:2px;background:#fff;font-size:15px}
+html[data-bbm-ui="android"] .list-heading{display:none;padding:7px 10px;margin:0;background:#eee;border-bottom:1px solid #d3d3d3;color:#555;font-size:13px;font-weight:600;letter-spacing:0}
+html[data-bbm-ui="android"] .people-list{flex:1;min-height:0;overflow-y:auto;background:#fff}
+html[data-bbm-ui="android"] .person{min-height:69px;padding:7px 10px;gap:10px;background:#fff;border:0;border-bottom:1px solid #dedede;border-radius:0}
+html[data-bbm-ui="android"] .person.selected,html[data-bbm-ui="android"] .person:hover{padding-left:10px;background:#eaf5fb;border-left:0}
+html[data-bbm-ui="android"] .person .avatar,html[data-bbm-ui="android"] .person .avatar.small{width:55px;height:55px;min-width:55px;flex:0 0 55px;border:0;border-radius:0;background:#eee}
+html[data-bbm-ui="android"] .person-copy strong{color:var(--bbm13-list-title);font-size:19px;font-weight:400}
+html[data-bbm-ui="android"] .person-copy small{color:var(--bbm13-list-subtitle);font-size:16px;line-height:1.25}
+html[data-bbm-ui="android"] .person-time{color:#7c7e81;font-size:12px}
+html[data-bbm-ui="android"] .main-tabs{order:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:0 0 62.5px;height:62.5px;min-height:62.5px;padding:0;background:#000;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+html[data-bbm-ui="android"] .main-tabs .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;height:62.5px;padding:7px 2px 5px;margin:0;border:0;border-right:1px solid #111;border-radius:0;background:linear-gradient(var(--bbm13-tab-top),var(--bbm13-tab-bottom));color:#eee;font-size:11px;font-weight:500;line-height:1.15;text-transform:none;letter-spacing:0}
+html[data-bbm-ui="android"] .main-tabs .tab .tab-icon{display:grid!important;width:100%;height:29px;place-items:center;color:#fff}
+html[data-bbm-ui="android"] .main-tabs .tab .tab-icon img{width:26px;height:26px;object-fit:contain;filter:none;opacity:1}
+html[data-bbm-ui="android"] .main-tabs .tab.active{background:linear-gradient(var(--bbm13-tab-active-top),var(--bbm13-tab-active-bottom));color:#fff}
+html[data-bbm-ui="android"] .main-tabs .tab.active:after{top:0;bottom:auto;left:0;right:0;height:2px;background:#777}
+html[data-bbm-ui="android"] .main-tabs .bbm-tab-menu,html[data-bbm-ui="android"] .main-tabs .bbm-tab-overflow{justify-content:center;padding:0}
+html[data-bbm-ui="android"] .main-tabs .bbm-tab-menu img,html[data-bbm-ui="android"] .main-tabs .bbm-tab-overflow img{width:26px;height:26px;object-fit:contain}
+html[data-bbm-ui="android"] .main-tabs .bbm-overflow-route{display:none!important}
+html[data-bbm-ui="android"] .main-tabs .tab[data-tab="feeds"],html[data-bbm-ui="android"] .main-tabs .tab[data-tab="invites"]{display:none!important}
+html[data-bbm-ui="android"] .main-tabs .tab[data-tab="contacts"].active:after,html[data-bbm-ui="android"] .main-tabs .tab[data-tab="groups"].active:after,html[data-bbm-ui="android"] .main-tabs .tab[data-tab="chats"].active:after{background:#888}
+html[data-bbm-ui="android"] .chat-head{flex:0 0 56px;height:56px;padding:0 9px;background:#1689c5;border:0;color:#fff}
+html[data-bbm-ui="android"] .chat-head strong{color:#fff;font-size:18px;font-weight:500}
+html[data-bbm-ui="android"] .chat-head small{color:#e4f4fc}
+html[data-bbm-ui="android"] .conversation{flex:1;min-height:0;padding:10px;background:var(--bbm13-conversation);gap:3px}
+html[data-bbm-ui="android"] .bubble{max-width:86%;padding:8px 10px 18px!important;border:0;border-radius:0;background:#fff;box-shadow:none;color:#000;font-size:16px}
+html[data-bbm-ui="android"] .bubble.mine{background:#fff;border:0}
+html[data-bbm-ui="android"] .bubble:after{display:none}
+html[data-bbm-ui="android"] .bubble-meta{color:#777;font-size:11px}
+html[data-bbm-ui="android"] .composer{flex:none;gap:4px;padding:7px 6px;background:#333;border-top:1px solid #111}
+html[data-bbm-ui="android"] .composer-input{min-height:42px;border:1px solid #aaa;border-radius:2px;background:#fff;color:#111;font-size:16px}
+html[data-bbm-ui="android"] .composer button{min-width:36px;min-height:42px;padding:4px;border:0;border-radius:0;background:transparent;color:#fff}
+html[data-bbm-ui="android"] .composer .send-btn,html[data-bbm-ui="android"] .primary{min-width:48px;border:1px solid #075f94;border-radius:2px;background:#1689c5;color:#fff}
+html[data-bbm-ui="android"] .emoji-panel{background:#333;border-top:1px solid #111}
+html[data-bbm-ui="android"] .empty-list{padding:22px 16px;color:#666;text-align:center}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:2px;padding:0;background:#ddd}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card{position:relative;display:block;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;overflow:hidden;background:#ddd;border:0}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card .avatar{position:absolute;inset:0;width:100%;height:100%;min-width:0;border-radius:0;background:#ddd}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card .avatar img{width:100%;height:100%;object-fit:cover}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card .person-copy{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:5px 6px;background:#a0000000;color:#fff}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card .person-copy strong{display:block;overflow:hidden;color:#fff;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card .person-copy small,html[data-bbm-ui="android"] .bbm-2013-contacts-grid .bbm-contact-grid-card .person-time{display:none}
+html[data-bbm-ui="android"] .bbm-2013-drawer-back{position:fixed;z-index:1000;inset:0;display:flex;background:#0008}
+html[data-bbm-ui="android"] .bbm-2013-drawer{display:flex;flex-direction:column;width:min(82vw,320px);height:100%;background:#101010;color:#fff;box-shadow:3px 0 14px #0006}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head{display:flex;align-items:center;gap:12px;min-height:92px;padding:14px;background:#333;border-bottom:1px solid #282828}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head .avatar{width:50px;height:50px;flex:0 0 50px;border-radius:0;background:#555}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head strong{display:block;color:#fff;font-size:22px;font-weight:400}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head small{display:block;margin-top:3px;color:#909090;font-size:13px}
+html[data-bbm-ui="android"] .bbm-2013-drawer-list{flex:1;overflow:auto;padding:8px 0}
+html[data-bbm-ui="android"] .bbm-2013-drawer-item{display:flex;align-items:center;gap:13px;width:100%;min-height:55px;padding:7px 12px;border:0;border-bottom:1px solid #282828;background:transparent;color:#fff;text-align:left;font-size:17px}
+html[data-bbm-ui="android"] .bbm-2013-drawer-item img{width:35px;height:35px;object-fit:contain}
+html[data-bbm-ui="android"] .bbm-2013-drawer-item:active{background:#282828}
+html[data-bbm-ui="android"] .bbm-2013-drawer-foot{min-height:55px;border-top:1px solid #282828}
+html[data-bbm-ui="android"] .bbm-2013-contact-grid-card .contact-profile-trigger{position:absolute;z-index:3;top:4px;right:4px}
+@media(max-width:360px){html[data-bbm-ui="android"] .main-tabs .tab{font-size:10px}html[data-bbm-ui="android"] .person-copy strong{font-size:17px}}
+
+/* Screen-specific native fragments: contacts search/header, invites segmented control, group grid. */
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .searchbox{display:flex}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .list-heading{display:block}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments{display:flex;flex:0 0 46px;min-height:46px;padding:5px 10px;background:#f1f1f1;border-bottom:1px solid #ccc}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments[hidden]{display:none}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments button{flex:1;border:1px solid #888;border-radius:0;background:#ddd;color:#333;font-size:15px}
+html[data-bbm-ui="android"] .bbm-2013-invite-segments button.active{background:#333;color:#fff}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:3px;padding:3px;background:#fff}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card{position:relative;display:block;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;overflow:hidden;background:#ddd;border:0}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .avatar{position:absolute;inset:0;width:100%;height:100%;min-width:0;border-radius:0;background:#ddd}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .avatar img{width:100%;height:100%;object-fit:cover}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .person-copy{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:5px;background:#a0000000}
+html[data-bbm-ui="android"] .bbm-2013-groups-grid .bbm-group-grid-card .person-copy strong{display:block;overflow:hidden;color:#fff;font-size:13px;font-weight:500;white-space:nowrap;text-overflow:ellipsis}
+html[data-bbm-ui="android"] .bbm-2013-group-create{grid-column:1/-1;padding:7px;background:#eee}
+html[data-bbm-ui="android"] .bbm-2013-group-create .primary{width:100%;min-height:38px;border-radius:2px}
+html[data-bbm-ui="android"] .app-shell[data-screen="feeds"] .people-list,html[data-bbm-ui="android"] .app-shell[data-screen="invites"] .people-list{background:#fff}
+
+/* BBM 1.0.0.72 conversation message rows: 40dp sender avatar, sender/date header, inline body. */
+html[data-bbm-ui="android"] .conversation{background:#dbdbdb}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-items:start;column-gap:8px;row-gap:2px;width:100%;max-width:none;min-width:0;margin:0;padding:8px;background:transparent;border:0;border-bottom:1px solid #c8c8c8;border-radius:0;box-shadow:none;color:#000}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row.incoming .bbm-2013-message-avatar{grid-column:3;grid-row:1/4;justify-self:end;width:40px;height:40px;min-width:40px;border-radius:0}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row.outgoing .bbm-2013-message-avatar{grid-column:1;grid-row:1/4;width:40px;height:40px;min-width:40px;border-radius:0}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-avatar img{width:40px;height:40px;object-fit:cover}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-sender{grid-row:1;min-width:0;overflow:hidden;color:#333;font-size:14px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+html[data-bbm-ui="android"] .conversation .incoming .bbm-2013-message-sender{grid-column:1/3}
+html[data-bbm-ui="android"] .conversation .outgoing .bbm-2013-message-sender{grid-column:2/4}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row .bubble-meta{grid-row:1;justify-self:end;align-self:start;white-space:nowrap;color:#777;font-size:11px}
+html[data-bbm-ui="android"] .conversation .incoming .bubble-meta{grid-column:2}
+html[data-bbm-ui="android"] .conversation .outgoing .bubble-meta{grid-column:3}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row .message-body{grid-row:2/4;min-width:0;padding:3px 0 0;color:#000;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .conversation .incoming .message-body{grid-column:1/3}
+html[data-bbm-ui="android"] .conversation .outgoing .message-body{grid-column:2/4}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row.ping-message{background:#dbdbdb;color:#000}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row .message-reactions{grid-column:1/4;grid-row:3}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row .attachment-link{color:#0875b4}
+html[data-bbm-ui="android"] .conversation .bbm-2013-message-row .voice-note-player{grid-column:1/4;max-width:100%}
+
+/* Native-style action overflow and drawer motion. */
+html[data-bbm-ui="android"] .bbm-2013-drawer{animation:bbm13-drawer-in .18s ease-out}
+html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal{width:min(92vw,360px);max-height:82vh;overflow:auto;padding:0;border:1px solid #777;border-radius:0;background:#eee;box-shadow:0 6px 24px #0006}
+html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal h3{margin:0;padding:12px 14px;background:#1689c5;color:#fff;font-size:18px;font-weight:500}
+html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal button{display:block;width:100%;min-height:46px;margin:0;padding:9px 14px;border:0;border-bottom:1px solid #ccc;border-radius:0;background:#f5f5f5;color:#222;text-align:left;font-size:16px;font-weight:400}
+html[data-bbm-ui="android"] .bbm-2013-overflow-back .modal button:active{background:#ddd}
+@keyframes bbm13-drawer-in{from{transform:translateX(-24px);opacity:.7}to{transform:translateX(0);opacity:1}}
+
+/* Native 2013 drawer header acts as the profile entry; no duplicate top-bar overflow button. */
+html[data-bbm-ui="android"] .topbar #menuBtn{display:none}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head{width:100%;border:0;border-radius:0;color:#fff;text-align:left;cursor:pointer}
+html[data-bbm-ui="android"] .bbm-2013-drawer-head:active{background:#404040}
+html[data-bbm-ui="android"] .bbm-2013-drawer-chevron{margin-left:auto;color:#aaa;font-size:25px}
+
+
+/* BBM 2013 blocked-contact management */
+html[data-bbm-ui="android"] .blocked-contact-list{display:flex;flex-direction:column;gap:0;max-height:min(58vh,520px);overflow:auto}
+html[data-bbm-ui="android"] .blocked-contact-row{display:flex;align-items:center;gap:10px;min-height:58px;padding:7px 0;border-bottom:1px solid #ddd}
+html[data-bbm-ui="android"] .blocked-contact-row .avatar{flex:0 0 40px;width:40px;height:40px}
+html[data-bbm-ui="android"] .blocked-contact-row strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-bbm-ui="android"] .blocked-contact-row button{flex:0 0 auto;border:1px solid #999;border-radius:2px;background:#eee;color:#222;padding:7px 9px;font-size:12px}
+
+
+/* Conversation rows mapped from BBM 1.0.0.72 incoming/outgoing message XML. */
+html[data-bbm-ui="android"] .conversation{align-items:stretch;gap:0;padding:6px 7px;background:#d8d8d8}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-self:stretch;width:100%;max-width:none;min-height:54px;box-sizing:border-box;padding:7px 6px!important;margin:0;background:transparent;border:0;border-bottom:1px solid #c6c6c6;border-radius:0;box-shadow:none;color:#222;gap:1px 7px;line-height:1.35}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row:after{display:none}
+html[data-bbm-ui="android"] .bbm-2013-message-row .bbm-2013-message-avatar{grid-column:1;grid-row:1/4;width:40px;height:40px;min-width:40px;border-radius:0;background:#bbb;overflow:hidden}
+html[data-bbm-ui="android"] .bbm-2013-message-row .bbm-2013-message-avatar img{width:40px;height:40px;object-fit:cover}
+html[data-bbm-ui="android"] .bbm-2013-message-row .bbm-2013-message-sender{grid-column:2;grid-row:1;min-width:0;overflow:hidden;color:#1683b9;font-size:13px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+html[data-bbm-ui="android"] .bbm-2013-message-row .message-body{grid-column:2/4;grid-row:2;min-width:0;padding:1px 0 2px;color:#222;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm-2013-message-row .bubble-meta{grid-column:3;grid-row:1;align-self:center;margin:0;color:#888;font-size:10px}
+html[data-bbm-ui="android"] .bbm-2013-message-row .receipt-icon{width:13px;height:13px;vertical-align:middle}
+html[data-bbm-ui="android"] .bbm-2013-message-row .message-action{grid-column:3;grid-row:3;justify-self:end;min-height:24px;margin:0}
+html[data-bbm-ui="android"] .bbm-2013-message-row .message-reactions{grid-column:2/4;grid-row:3;margin-top:2px}
+html[data-bbm-ui="android"] .bbm-2013-message-row .attachment-link,html[data-bbm-ui="android"] .bbm-2013-message-row .voice-note-player{grid-column:2/4;max-width:100%}
+html[data-bbm-ui="android"] .bbm-2013-message-row.ping-message{background:#fff4d6;border-bottom-color:#e0c36a;color:#5d4b20}
+html[data-bbm-ui="android"] .bbm-2013-message-row.ping-message .message-body{color:#5d4b20}
+html[data-bbm-ui="android"] .bbm-2013-message-row .inline-emot{width:26px;height:26px;object-fit:contain;vertical-align:middle}
+html[data-bbm-ui="android"] .composer{gap:2px;padding:5px 4px;background:#333;border-top:1px solid #111}
+html[data-bbm-ui="android"] .composer button{flex:0 0 34px;min-width:34px;width:34px;min-height:42px;padding:3px}
+html[data-bbm-ui="android"] .composer button img{width:25px;height:25px;object-fit:contain}
+html[data-bbm-ui="android"] .composer .send-btn{flex:0 0 54px;min-width:54px;width:54px;padding:3px;font-size:10px}
+html[data-bbm-ui="android"] .composer-input{flex:1 1 auto;min-width:0;max-height:104px;overflow-y:auto;padding:9px 7px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .emoji-panel{max-height:230px;padding:7px;background:#333;border-top:1px solid #111;color:#fff}
+html[data-bbm-ui="android"] .emoji-modebar{gap:4px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #555}
+html[data-bbm-ui="android"] .emoji-modebar button{min-height:32px;padding:5px 8px;border:1px solid #777;border-radius:0;background:#444;color:#eee;font-size:11px}
+html[data-bbm-ui="android"] .emoji-modebar button.active{border-color:#1689c5;background:#1689c5;color:#fff}
+html[data-bbm-ui="android"] .emoticon-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+html[data-bbm-ui="android"] .emoticon-grid button{min-width:0;min-height:42px;border:1px solid #555;border-radius:0;background:#414141}
+html[data-bbm-ui="android"] .emoticon-grid button:active{background:#1689c5}
+html[data-bbm-ui="android"] .emoticon-grid .bbm-emoticon-image{width:30px;height:30px;object-fit:contain}
+html[data-bbm-ui="android"] .emoticon-pager{display:flex;align-items:center;justify-content:center;gap:18px;padding:5px 0;color:#ddd;font-size:11px}
+html[data-bbm-ui="android"] .emoticon-pager button{min-width:32px;min-height:28px;border:1px solid #666;border-radius:0;background:#444;color:#fff}
+html[data-bbm-ui="android"] .autotext-category>strong{color:#eee}
+html[data-bbm-ui="android"] .autotext-item{border:1px solid #555;border-radius:0;background:#444;color:#eee}
+@media(max-width:380px){
+ html[data-bbm-ui="android"] .composer{gap:1px;padding-inline:2px}
+ html[data-bbm-ui="android"] .composer button{flex-basis:30px;min-width:30px;width:30px}
+ html[data-bbm-ui="android"] .composer .send-btn{flex-basis:48px;min-width:48px;width:48px}
+ html[data-bbm-ui="android"] .bbm-2013-message-row{column-gap:5px}
+}
+
+/* Incoming Android rows place the contact photo on the right, as in the source XML. */
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming{grid-template-columns:minmax(0,1fr) 40px auto}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bbm-2013-message-avatar{grid-column:2;grid-row:1/4}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bbm-2013-message-sender{grid-column:1;grid-row:1}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .message-body{grid-column:1/3;grid-row:2}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row.incoming .bubble-meta{grid-column:3;grid-row:1}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .attachment-link,html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .voice-note-player{grid-row:3}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .message-reactions{grid-row:4}
+html[data-bbm-ui="android"] .bubble.bbm-2013-message-row .message-action{grid-row:4}
+
+/* Native-style attachment preview row shown before sending a selected file. */
+html[data-bbm-ui="android"] .attachment-preview{flex:none;padding:7px 9px;background:#252525;border-top:1px solid #111}
+html[data-bbm-ui="android"] .attachment-preview[hidden]{display:none!important}
+html[data-bbm-ui="android"] .attachment-preview-card{display:flex;align-items:center;gap:9px;min-width:0;color:#fff}
+html[data-bbm-ui="android"] .attachment-preview-image{width:54px;height:54px;flex:0 0 54px;object-fit:cover;background:#444;border:1px solid #555}
+html[data-bbm-ui="android"] .attachment-preview-icon{width:54px;height:54px;display:grid;place-items:center;flex:0 0 54px;background:#444;color:#fff;font-size:27px}
+html[data-bbm-ui="android"] .attachment-preview-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+html[data-bbm-ui="android"] .attachment-preview-details strong{overflow:hidden;font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+html[data-bbm-ui="android"] .attachment-preview-details small{color:#bbb;font-size:11px}
+html[data-bbm-ui="android"] .attachment-preview-actions{display:flex;gap:5px}
+html[data-bbm-ui="android"] .attachment-preview-actions button{min-height:36px;padding:0 10px;border:1px solid #666;border-radius:2px;background:#444;color:#fff;font-size:12px}
+html[data-bbm-ui="android"] .attachment-preview-actions .attachment-preview-send{border-color:#075f94;background:#1689c5}
+html[data-bbm-ui="android"] .attachment-preview-actions button:disabled{opacity:.55}
+
+html[data-bbm-ui="android"] .attachment-image-link{display:block;max-width:min(260px,70vw);margin-top:5px;overflow:hidden;border:1px solid #bbb;background:#eee}
+html[data-bbm-ui="android"] .attachment-image-preview{display:block;width:auto;max-width:100%;max-height:260px;object-fit:contain}
+html[data-bbm-ui="android"] .attachment-image-name{display:block;max-width:260px;margin-top:3px;color:#666;font-size:11px;overflow-wrap:anywhere}
+
+/* Contacts source screen: search, count and grid/list presentation switch. */
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .searchbox{display:block;flex:none;padding:7px 9px;background:#eee;border-bottom:1px solid #ccc}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .searchbox input{width:100%;min-height:36px;border:1px solid #bbb;border-radius:2px;background:#fff;color:#222;font-size:14px}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:#f3f3f3;border-bottom:1px solid #d5d5d5;color:#555;font-size:12px}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar>div{display:flex;gap:3px}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar button{min-width:32px;height:28px;border:1px solid #aaa;border-radius:2px;background:#fff;color:#555}
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar button.active{border-color:#1689c5;background:#d9eef9;color:#075f94}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid){display:flex;flex-direction:column;align-content:stretch;gap:0;padding:0;background:#fff}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card{display:flex;align-items:center;min-height:69px;aspect-ratio:auto;padding:7px 10px;background:#fff;border-bottom:1px solid #dedede}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .avatar{position:relative;inset:auto;width:55px;height:55px;min-width:55px;flex:0 0 55px}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy{position:static;flex:1;min-width:0;padding:0 10px;background:transparent}
+html[data-bbm-ui="android"] .app-shell[data-screen="contacts"] .people-list:not(.bbm-2013-contacts-grid) .bbm-contact-grid-card .person-copy strong{color:#111;font-size:17px}
+
+html[data-bbm-ui="android"] .bbm-2013-contact-toolbar{grid-column:1/-1}
+
+html[data-bbm-ui="android"] .settings-modal{max-height:min(82dvh,620px);overflow:auto}
+html[data-bbm-ui="android"] .settings-option{display:flex;align-items:flex-start;gap:10px;padding:12px 2px;border-bottom:1px solid #ddd;color:#222;text-align:left}
+html[data-bbm-ui="android"] .settings-option input{width:18px;height:18px;flex:none;margin:2px 0 0}
+html[data-bbm-ui="android"] .settings-option span{display:flex;flex-direction:column;gap:3px}
+html[data-bbm-ui="android"] .settings-option strong,html[data-bbm-ui="android"] .settings-field>strong{font-size:14px;font-weight:600}
+html[data-bbm-ui="android"] .settings-option small,html[data-bbm-ui="android"] .settings-note{color:#777;font-size:12px;line-height:1.4}
+html[data-bbm-ui="android"] .settings-field{padding:12px 2px;border-bottom:1px solid #ddd;text-align:left}
+html[data-bbm-ui="android"] .settings-choice{display:flex;gap:22px;margin-top:10px}
+html[data-bbm-ui="android"] .settings-choice label{display:flex;align-items:center;gap:6px;font-size:13px}
+html[data-bbm-ui="android"] .settings-note{margin:12px 0}
+
+
+/* Source-layout port: BBM 1.0.0.72 group lobby, profile, picture, updates and settings. */
+html[data-bbm-ui="android"] .bbm13-group-hub-back{position:fixed;z-index:1200;inset:0;margin:auto;width:min(100%,480px);height:100dvh;background:#fff;color:#171717;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax #0008}
+html[data-bbm-ui="android"] .bbm13-hub-header{height:56px;min-height:56px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#1689c5;color:#fff;box-shadow:0 1px 3px #0003}
+html[data-bbm-ui="android"] .bbm13-hub-header button{width:36px;height:40px;border:0;background:transparent;color:#fff;font-size:28px}
+html[data-bbm-ui="android"] .bbm13-hub-header div{display:flex;flex:1;min-width:0;flex-direction:column}
+html[data-bbm-ui="android"] .bbm13-hub-header strong{font-size:18px;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-hub-header small{font-size:12px;color:#e4f4fc}
+html[data-bbm-ui="android"] .bbm13-hub-content{flex:1;min-height:0;overflow:auto;background:#fff}
+html[data-bbm-ui="android"] .bbm13-group-lobby-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#ddd}
+html[data-bbm-ui="android"] .bbm13-lobby-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:155px;padding:0;border:1px solid #bbb;background:#eee;color:#fff;overflow:hidden}
+html[data-bbm-ui="android"] .bbm13-lobby-art{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#777}
+html[data-bbm-ui="android"] .bbm13-lobby-tile strong{position:relative;padding:10px 8px;background:#000a;text-align:left;font-size:15px;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-group-shortcuts{display:flex;gap:8px;padding:12px}
+html[data-bbm-ui="android"] .bbm13-group-shortcuts button,.bbm13-hub-content button[data-hub-create-event],.bbm13-hub-content button[data-hub-create-list],.bbm13-hub-content button[data-hub-add-picture],.bbm13-hub-content button[data-hub-members],.bbm13-profile-card button{padding:10px 14px;border:1px solid #aaa;border-radius:2px;background:#f5f5f5;color:#147db6}
+html[data-bbm-ui="android"] .bbm13-hub-section{padding:12px}
+html[data-bbm-ui="android"] .bbm13-hub-section h4{margin:4px 0 8px;padding-bottom:7px;border-bottom:1px solid #ccc;font-size:13px;color:#444}
+html[data-bbm-ui="android"] .bbm13-empty-picture,.bbm13-hub-empty{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#777}
+html[data-bbm-ui="android"] .bbm13-empty-picture img,.bbm13-hub-empty img{width:76px;height:76px;object-fit:contain;opacity:.9}
+html[data-bbm-ui="android"] .bbm13-empty-picture strong,.bbm13-hub-empty strong{font-size:17px;color:#333;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-empty-picture span,.bbm13-hub-empty span{font-size:13px}
+html[data-bbm-ui="android"] .bbm13-picture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;min-height:12px}
+html[data-bbm-ui="android"] .bbm13-hub-segments{display:grid;grid-template-columns:repeat(3,1fr);height:44px;border-bottom:1px solid #bbb}
+html[data-bbm-ui="android"] .bbm13-hub-segments button{border:0;border-bottom:3px solid transparent;background:#f7f7f7;color:#555}
+html[data-bbm-ui="android"] .bbm13-hub-segments button.active{border-bottom-color:#1689c5;color:#1689c5}
+html[data-bbm-ui="android"] .bbm13-profile-card{padding:28px 14px;text-align:center}
+html[data-bbm-ui="android"] .bbm13-group-avatar{width:92px;height:92px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#1689c5;color:#fff;font-size:42px}
+html[data-bbm-ui="android"] .bbm13-profile-card h2{margin:6px 0;font-size:21px;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-settings-list{padding:12px 16px}
+html[data-bbm-ui="android"] .bbm13-settings-list>button,.bbm13-settings-row{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border:0;border-bottom:1px solid #ddd;background:#fff;color:#222;text-align:left}
+html[data-bbm-ui="android"] .bbm13-settings-row span{display:flex;flex-direction:column;gap:4px}
+html[data-bbm-ui="android"] .bbm13-settings-row small{color:#777;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-settings-list>button span{color:#1689c5;font-size:22px}
+@media(max-width:360px){html[data-bbm-ui="android"] .bbm13-lobby-tile{min-height:130px}}
+
+/* BBM 2013 group sub-screens: image picker, administrators and password */
+html[data-bbm-ui="android"] .bbm13-hub-subpage{position:absolute;inset:0;z-index:5;background:#f7f7f7;overflow:auto;color:#222}
+html[data-bbm-ui="android"] .bbm13-hub-subpage>header{height:56px;display:flex;align-items:center;gap:18px;padding:0 14px;background:#1689c5;color:#fff;box-shadow:0 2px 3px #0002}
+html[data-bbm-ui="android"] .bbm13-hub-subpage>header button{border:0;background:transparent;color:white;font-size:28px}
+html[data-bbm-ui="android"] .bbm13-hub-subpage>header strong{font-size:18px;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-hub-subpage>main{padding:22px 18px;display:flex;flex-direction:column;align-items:stretch;gap:14px}
+html[data-bbm-ui="android"] .bbm13-subpage-art{margin:8px auto;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:#dceef7;color:#1689c5;font-size:44px}
+html[data-bbm-ui="android"] .bbm13-hub-subpage h3{margin:0;text-align:center;font-size:20px;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-hub-subpage p{margin:0;text-align:center;color:#777}
+html[data-bbm-ui="android"] .bbm13-hub-subpage main>button{padding:12px;border:0;border-radius:2px;background:#1689c5;color:#fff;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-hub-subpage label{display:flex;flex-direction:column;gap:6px;color:#555;font-size:13px}
+html[data-bbm-ui="android"] .bbm13-hub-subpage label input{padding:12px;border:0;border-bottom:1px solid #aaa;background:#fff;font-size:16px}
+html[data-bbm-ui="android"] .bbm13-subpage-row{display:flex;justify-content:space-between;padding:16px 4px;border-bottom:1px solid #ddd}
+
+/* BBM 2013 contact profile hierarchy */
+html[data-bbm-ui="android"] .contact-profile{padding:0 0 18px;overflow:hidden;max-width:440px}
+html[data-bbm-ui="android"] .bbm13-contact-cover{height:112px;background:linear-gradient(135deg,#0b78b7,#22a4d1);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;letter-spacing:3px;font-size:22px;font-weight:700}
+html[data-bbm-ui="android"] .bbm13-contact-cover small{font-size:9px;letter-spacing:2px;font-weight:500;opacity:.85;margin-top:4px}
+html[data-bbm-ui="android"] .bbm13-contact-identity{display:flex;flex-direction:column;align-items:center;margin-top:-42px;padding:0 18px 15px}
+html[data-bbm-ui="android"] .bbm13-contact-identity .profile-large-avatar{width:84px;height:84px;border:4px solid #fff;box-shadow:0 1px 4px #0002}
+html[data-bbm-ui="android"] .bbm13-contact-identity h2{margin:8px 0 4px;font-size:22px;font-weight:500;color:#222}
+html[data-bbm-ui="android"] .bbm13-contact-presence{font-size:12px}
+html[data-bbm-ui="android"] .bbm13-contact-presence.available{color:#47a86a}
+html[data-bbm-ui="android"] .bbm13-contact-presence.busy{color:#d88b31}
+html[data-bbm-ui="android"] .bbm13-contact-status{margin:0 18px;padding:14px;background:#f4f6f7;border:1px solid #e2e6e8}
+html[data-bbm-ui="android"] .bbm13-contact-status small{font-size:10px;letter-spacing:1px;color:#84919a}
+html[data-bbm-ui="android"] .bbm13-contact-status p{margin:7px 0 0;color:#333;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-contact-actions{display:grid;grid-template-columns:1fr 1fr;padding:16px 18px;margin:0}
+html[data-bbm-ui="android"] .bbm13-contact-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+html[data-bbm-ui="android"] .bbm13-contact-options{margin:0 18px;border-top:1px solid #e4e7e9;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+html[data-bbm-ui="android"] .bbm13-contact-options>div{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center}
+html[data-bbm-ui="android"] .bbm13-contact-options>div>span{grid-row:span 2;color:#1689c5;font-size:21px}
+html[data-bbm-ui="android"] .bbm13-contact-options strong{font-size:13px;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-contact-options small{font-size:11px;color:#879198}
+html[data-bbm-ui="android"] .bbm13-contact-options button{border:0;background:transparent;color:#c94d4d;font-size:12px}
+
+/* Searchable Android 2013 APK layout gallery and live visual surface previews */
+.bbm13-gallery-back{position:fixed;inset:0;z-index:1500;background:#e9edf0;display:flex;justify-content:center;overflow:auto;color:#25333b;font-family:Roboto,"Arial",sans-serif}
+.bbm13-gallery{width:min(100%,520px);min-height:100dvh;background:#f4f6f7;box-shadow:0 0 22px #0002;display:flex;flex-direction:column}
+.bbm13-gallery>header{position:sticky;top:0;z-index:2;background:#1689c5;color:white;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:58px;box-shadow:0 2px 5px #0002}
+.bbm13-gallery>header button,.bbm13-gallery>header [data-close]{border:0;background:transparent;color:white;font-size:28px;padding:0 6px}
+.bbm13-gallery>header div{display:flex;flex-direction:column;flex:1}.bbm13-gallery>header strong{font-size:16px}.bbm13-gallery>header small{font-size:11px;opacity:.8;margin-top:3px}.bbm13-gallery-count{border:1px solid #ffffff66;border-radius:18px;padding:4px 9px;font-size:12px}
+.bbm13-gallery-search{padding:12px;background:#1689c5}.bbm13-gallery-search input{width:100%;box-sizing:border-box;border:0;border-radius:3px;background:#fff;padding:13px;font-size:15px;outline:none}
+.bbm13-gallery-list{padding:4px 0 24px;overflow:auto}.bbm13-gallery-list h4{font-size:11px;letter-spacing:1px;color:#75838b;margin:16px 15px 7px;text-transform:uppercase}
+.bbm13-gallery-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid #e4e8ea;background:#fff;padding:12px 15px;min-height:60px;color:#26343b}.bbm13-gallery-row>span:nth-child(2){display:flex;flex-direction:column;flex:1}.bbm13-gallery-row strong{font-size:14px;font-weight:500}.bbm13-gallery-row small{font-size:11px;color:#89959b;margin-top:4px}.bbm13-gallery-row>span:last-child{font-size:24px;color:#8b989e}.bbm13-gallery-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e3f1f8;color:#1689c5;font-size:18px}.bbm13-gallery-empty{padding:20px;text-align:center;color:#777}
+.bbm13-gallery-detail{padding:12px 14px 24px;background:#e8edf0}.bbm13-preview-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:10px;color:#75838b}.bbm13-preview-top button{border:0;background:transparent;color:#1689c5;font-size:13px;padding:8px 0}.bbm13-preview-phone{max-width:360px;margin:auto;background:#fff;border:1px solid #cbd3d8;border-radius:5px;overflow:hidden;box-shadow:0 3px 12px #0001}.bbm13-preview-status{background:#126fa8;color:#fff;padding:4px 9px;font-size:10px}.bbm13-preview-bar{display:flex;align-items:center;justify-content:space-between;background:#1689c5;color:#fff;padding:13px 15px}.bbm13-preview-bar strong{font-size:16px;font-weight:500}.bbm13-preview-content{padding:22px 18px;display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:330px}.bbm13-preview-avatar{width:66px;height:66px;border-radius:50%;background:#dceef7;color:#1689c5;display:grid;place-items:center;font-size:30px;align-self:center}.bbm13-preview-content h3{font-size:20px;text-align:center;margin:0;font-weight:500}.bbm13-preview-content p{text-align:center;color:#7e8b92;font-size:12px;margin:0}.bbm13-preview-card{display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid #e1e7ea;background:#f7f9fa}.bbm13-preview-card small{font-size:10px;color:#1689c5;letter-spacing:1px}.bbm13-preview-card strong{font-size:14px}.bbm13-preview-card span{font-size:12px;color:#7c878d;line-height:1.5}.bbm13-preview-lines{display:flex;flex-direction:column;gap:8px}.bbm13-preview-lines i{height:7px;background:#edf0f2;border-radius:5px;width:100%}.bbm13-preview-lines i:nth-child(2){width:83%}.bbm13-preview-lines i:nth-child(3){width:65%}.bbm13-preview-content button{min-height:42px;border:0;background:#1689c5;color:white;border-radius:2px;font-weight:600}.bbm13-preview-content button.secondary{background:#edf1f3;color:#56636a}.bbm13-preview-note{font-size:11px;line-height:1.5;color:#75838b;text-align:center;max-width:360px;margin:12px auto}
+
+.bbm13-feature-back{position:fixed;inset:0;z-index:1510;background:#e8edf0;display:flex;justify-content:center;overflow:auto;color:#25333b;font-family:Roboto,Arial,sans-serif}
+.bbm13-feature-sheet{width:min(100%,520px);min-height:100dvh;background:#f5f7f8;box-shadow:0 0 20px #0002}
+.bbm13-feature-sheet>header{position:sticky;top:0;z-index:3;background:#1689c5;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:54px}
+.bbm13-feature-sheet>header button{border:0;background:transparent;color:white;font-size:25px}
+.bbm13-feature-sheet>header div{flex:1;display:flex;flex-direction:column}.bbm13-feature-sheet>header small{font-size:10px;opacity:.8;margin-top:3px}
+.bbm13-feature-sheet main{padding:12px 0 28px}.bbm13-feature-hero{padding:22px 18px;text-align:center;background:#fff;border-bottom:1px solid #e3e8eb}
+.bbm13-feature-hero>span{display:grid;place-items:center;margin:auto;width:66px;height:66px;border-radius:50%;background:#e1f1fa;color:#1689c5;font-size:32px}
+.bbm13-feature-hero h2{font-size:20px;font-weight:500;margin:12px 0 5px}.bbm13-feature-hero p{font-size:12px;color:#78868d;margin:0}
+.bbm13-feature-row{width:100%;display:flex;align-items:center;gap:13px;text-align:left;border:0;border-bottom:1px solid #e4e8eb;background:#fff;padding:15px;color:#2a3941;min-height:52px}
+.bbm13-feature-row span:first-child{color:#1689c5;font-size:18px}.bbm13-feature-row strong{font-size:14px;font-weight:500;flex:1}.bbm13-feature-row span:last-child{color:#89969c;font-size:22px}.bbm13-feature-row.selected{background:#e5f3fb}
+.bbm13-feature-field{display:block;margin:12px 15px;font-size:12px;color:#65747c}.bbm13-feature-field input{display:block;box-sizing:border-box;width:100%;padding:13px;margin-top:6px;border:1px solid #d5dfe4;background:white;border-radius:2px;font-size:15px}
+.bbm13-feature-primary{display:block;width:calc(100% - 30px);margin:18px 15px 8px;background:#1689c5;color:white;border:0;border-radius:2px;min-height:46px;font-weight:600}
+.bbm13-feature-footnote{text-align:center;font-size:10px;color:#87949a;padding:5px 15px}.bbm13-feature-menu{position:absolute;right:12px;top:54px;background:white;box-shadow:0 3px 12px #0003;padding:8px;display:grid}.bbm13-feature-menu button{border:0;background:white;padding:12px 25px;text-align:left}
+
+/* Interactive APK resource preview states */
+.bbm13-port-row[role="button"]{cursor:pointer;outline-offset:-2px}
+.bbm13-port-row[role="button"]:focus-visible{outline:2px solid #2b78c5}
+.bbm13-port-row.selected,.bbm13-port-row[aria-pressed="true"]{background:#e4f1fb;border-color:#8bbce3;color:#174b75}
+.bbm13-port-row.selected .bbm13-port-chevron{color:#1675bd;font-weight:700}
+
+/* Group hub live content surfaces */
+html[data-bbm-ui="android"] .bbm13-hub-loading{margin:14px;padding:16px;background:#fff;border:1px solid #d6d6d6;color:#777;font-size:13px;text-align:center}
+html[data-bbm-ui="android"] .bbm13-hub-content>h4{margin:14px 12px 7px;padding:0 0 6px;border-bottom:1px solid #d8d8d8;color:#777;font-size:11px;font-weight:700;letter-spacing:.5px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-card{margin:8px 10px;padding:12px;background:#fff;border:1px solid #d2d2d2;border-radius:2px;box-shadow:0 1px 1px #0000000a}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-card>strong{display:block;margin-bottom:7px;color:#222;font-size:16px;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-meta{display:block;margin:4px 0;color:#777;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #eee;font-size:14px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item input{width:17px;height:17px;accent-color:#1689c5}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-list-item .done{text-decoration:line-through;color:#999}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-actions{display:flex;gap:8px;margin-top:10px}
+html[data-bbm-ui="android"] .bbm13-hub-content .group-feature-actions button{flex:1;min-height:34px;border:1px solid #1689c5;border-radius:2px;background:#fff;color:#0875b4;font-size:13px}
+html[data-bbm-ui="android"] .bbm13-hub-activity-row{padding:11px 13px;border-bottom:1px solid #ddd;background:#fff;color:#444;font-size:13px}
+
+html[data-bbm-ui="android"] .bbm13-admin-list{margin:12px 0;border-top:1px solid #ddd}
+html[data-bbm-ui="android"] .bbm13-admin-list .bbm13-subpage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #e5e5e5;color:#333;font-size:14px}
+html[data-bbm-ui="android"] .bbm13-admin-list .bbm13-subpage-row span{color:#777;font-size:12px}
+
+html[data-bbm-ui="android"] .bbm13-feature-native-icon{display:block;width:42px;height:42px;object-fit:contain;image-rendering:auto}
+html[data-bbm-ui="android"] .bbm13-feature-hero>span:has(.bbm13-feature-native-icon){display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin:0 auto 12px;background:#1689c5;border-radius:3px}
+html[data-bbm-ui="android"] .bbm13-feature-hero>span:has(.bbm13-feature-native-icon) .bbm13-feature-native-icon{filter:brightness(0) invert(1)}
+
+html[data-bbm-ui="android"] .bbm13-hub-member-row{display:flex;align-items:center;gap:11px;min-height:64px;padding:7px 13px;border-bottom:1px solid #dedede;background:#fff}
+html[data-bbm-ui="android"] .bbm13-hub-member-avatar{width:46px;height:46px;flex:0 0 46px;overflow:hidden;background:#eee}
+html[data-bbm-ui="android"] .bbm13-hub-member-avatar .avatar{width:100%;height:100%;border-radius:0}
+html[data-bbm-ui="android"] .bbm13-hub-member-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+html[data-bbm-ui="android"] .bbm13-hub-member-copy strong{color:#222;font-size:16px;font-weight:500}
+html[data-bbm-ui="android"] .bbm13-hub-member-copy small{color:#888;font-size:12px}
+
+html[data-bbm-ui="android"] .bbm13-profile-live-meta{margin:14px 0 0;border-top:1px solid #ddd;text-align:left;color:#666;font-size:13px}
+html[data-bbm-ui="android"] .bbm13-profile-live-meta>div{padding:9px 3px;border-bottom:1px solid #e7e7e7}
+
+html[data-bbm-ui="android"] .bbm13-native-emoticon-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0;padding:9px;background:#f4f4f4;border:1px solid #ddd}
+html[data-bbm-ui="android"] .bbm13-native-emoticon-grid button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:4px;border:1px solid #ddd;background:#fff}
+html[data-bbm-ui="android"] .bbm13-native-emoticon-grid img{width:30px;height:30px;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-native-ping-preview{margin:10px 0;padding:12px;background:#f0f0f0;border:1px solid #ddd}
+
+html[data-bbm-ui="android"] .bbm13-subpage-art img{display:block;width:100%;max-height:240px;object-fit:contain;background:#eee}
+
+html[data-bbm-ui="android"] .bbm13-feature-local-preview{display:block;width:min(100%,260px);max-height:220px;object-fit:contain;margin:14px auto 0;border:1px solid #ddd;background:#eee}
+
+html[data-bbm-ui="android"] .bbm13-feature-file-preview{max-width:calc(100% - 30px);margin:14px auto 0;padding:12px;border:1px solid #d5dfe4;background:#f2f5f6;color:#52636d;font-size:13px;overflow-wrap:anywhere}
+
+html[data-bbm-ui="android"] .bbm13-group-picture-card{min-width:0;overflow:hidden;background:#fff;border:1px solid #d8d8d8}
+html[data-bbm-ui="android"] .bbm13-group-picture-card a{display:block;aspect-ratio:1/1;background:#eee}
+html[data-bbm-ui="android"] .bbm13-group-picture-card img{display:block;width:100%;height:100%;object-fit:cover}
+html[data-bbm-ui="android"] .bbm13-group-picture-card small{display:block;padding:6px 7px;color:#777;font-size:11px;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-picture-unavailable{display:grid;place-items:center;aspect-ratio:1/1;background:#eee;color:#888;font-size:12px}
+html[data-bbm-ui="android"] .group-picture-message{display:block;max-width:min(260px,72vw);max-height:320px;object-fit:contain;margin-top:7px;background:#eee}
+html[data-bbm-ui="android"] .group-picture-caption{font-size:12px;color:#777;margin:3px 0}
+html[data-bbm-ui="android"] .bbm13-hub-subpage [data-upload]{display:block;width:100%;margin-top:12px;min-height:40px;border:0;background:#1689c5;color:#fff;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-hub-subpage [data-upload]:disabled{opacity:.5}
+
+html[data-bbm-ui="android"] .bbm13-group-picture-card .bbm13-picture-open{display:block;width:100%;padding:0;border:0;background:transparent;aspect-ratio:1/1;cursor:zoom-in}
+html[data-bbm-ui="android"] .bbm13-picture-viewer{position:fixed;z-index:10020;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 12px 18px;background:#080808f5}
+html[data-bbm-ui="android"] .bbm13-picture-viewer>img{display:block;max-width:100%;max-height:78vh;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-picture-viewer-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:0;border-radius:50%;background:#333;color:#fff;font-size:28px}
+html[data-bbm-ui="android"] .bbm13-picture-viewer-caption{max-width:100%;padding:12px 8px;color:#eee;text-align:center;font-size:13px;overflow-wrap:anywhere}
+
+html[data-bbm-ui="android"] .bbm13-native-resource-strip{margin:16px 0 4px;padding:10px;background:#f2f3f4;border:1px solid #d4d8da}
+html[data-bbm-ui="android"] .bbm13-native-resource-strip>strong{display:block;margin:0 0 9px;color:#777;font-size:10px;letter-spacing:.8px}
+html[data-bbm-ui="android"] .bbm13-native-resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html[data-bbm-ui="android"] .bbm13-native-resource-grid figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:76px;margin:0;padding:6px 3px;background:#fff;border:1px solid #ddd}
+html[data-bbm-ui="android"] .bbm13-native-resource-grid img{display:block;max-width:100%;width:auto;height:42px;max-height:42px;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-native-resource-grid figcaption{width:100%;color:#777;font-size:9px;text-align:center;overflow-wrap:anywhere}
+
+html[data-bbm-ui="android"] .bbm13-picture-comments{padding:7px;background:#fafafa;border-top:1px solid #e3e3e3}
+html[data-bbm-ui="android"] .bbm13-picture-comments>p{margin:0;padding:5px 1px;border-bottom:1px solid #eee;color:#555;font-size:11px;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-picture-comment-compose{display:flex;gap:4px;margin-top:7px}
+html[data-bbm-ui="android"] .bbm13-picture-comment-compose input{width:0;min-width:0;flex:1;height:32px;padding:4px 7px;border:1px solid #ccc;background:#fff;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-picture-comment-compose button{min-width:48px;border:1px solid #1689c5;background:#fff;color:#0875b4;font-size:12px}
+
+html[data-bbm-ui="android"] .bbm13-preview-phone[data-layout-type="dialog"] .bbm13-preview-content{position:relative;display:flex;align-items:center;justify-content:center;padding:20px 12px;background:#0007}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface{width:100%;max-width:330px;padding:14px;background:#f7f7f7;border:1px solid #aaa;box-shadow:0 8px 24px #0006}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface .bbm13-preview-avatar{display:none}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #ddd;text-align:left;font-size:18px}
+html[data-bbm-ui="android"] .bbm13-native-dialog-surface>p{margin:0 0 10px;text-align:left;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-preview-phone[data-layout-type="list-item"] .bbm13-preview-content{padding:0;background:#fff}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface .bbm13-preview-avatar{display:inline-grid;float:left;width:44px;height:44px;margin:10px;border-radius:0;background:#eee;font-size:22px}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface h3{margin:10px 10px 3px;text-align:left;font-size:16px}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface>p{margin:0 10px 10px;text-align:left;font-size:12px}
+html[data-bbm-ui="android"] .bbm13-native-list-item-surface .bbm13-port-panel{clear:both;margin:0}
+html[data-bbm-ui="android"] .bbm13-preview-phone[data-layout-type="component"] .bbm13-preview-content{padding:12px;background:#ececec}
+html[data-bbm-ui="android"] .bbm13-native-component-surface .bbm13-preview-avatar{display:none}
+html[data-bbm-ui="android"] .bbm13-native-component-surface h3{margin:5px 0 8px;text-align:left;font-size:15px}
+html[data-bbm-ui="android"] .bbm13-native-fragment-tabs{display:grid;grid-template-columns:repeat(5,1fr);min-height:38px;background:#333}
+html[data-bbm-ui="android"] .bbm13-native-fragment-tabs span{display:grid;place-items:center;padding:4px 1px;color:#ddd;font-size:9px;border-right:1px solid #555}
+html[data-bbm-ui="android"] .bbm13-native-fragment-tabs span.active{color:#fff;border-bottom:2px solid #1689c5;background:#444}
+
+html[data-bbm-ui="android"] .bbm13-gallery-modes{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 10px;background:#e7e7e7;border-bottom:1px solid #c8c8c8}
+html[data-bbm-ui="android"] .bbm13-gallery-modes button{min-height:38px;border:0;border-bottom:3px solid transparent;background:transparent;color:#666;font-size:13px;font-weight:600}
+html[data-bbm-ui="android"] .bbm13-gallery-modes button.active{border-bottom-color:#1689c5;color:#0875b4}
+html[data-bbm-ui="android"] .bbm13-drawable-browser-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px}
+html[data-bbm-ui="android"] .bbm13-drawable-browser-card{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:104px;padding:8px 5px;border:1px solid #d4d4d4;border-radius:2px;background:#fff;color:#444}
+html[data-bbm-ui="android"] .bbm13-drawable-browser-card img{display:block;max-width:100%;width:auto;height:54px;max-height:54px;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-drawable-browser-card small{width:100%;font-size:9px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-drawable-detail{margin:12px;padding:14px;background:#fff;border:1px solid #d4d4d4;text-align:center}
+html[data-bbm-ui="android"] .bbm13-drawable-detail h3{font-size:15px;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-drawable-detail-image{display:grid;place-items:center;min-height:180px;margin:10px 0;background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50%/18px 18px}
+html[data-bbm-ui="android"] .bbm13-drawable-detail-image img{display:block;max-width:100%;max-height:55vh;object-fit:contain}
+html[data-bbm-ui="android"] .bbm13-drawable-detail>small{color:#888;font-size:11px;overflow-wrap:anywhere}
+
+html[data-bbm-ui="android"] .bbm13-gallery-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-bbm-ui="android"] .bbm13-gallery-modes button{font-size:11px}
+html[data-bbm-ui="android"] .bbm13-resource-source{display:block;max-height:58vh;overflow:auto;padding:10px;background:#fff;color:#333;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.4 ui-monospace,monospace}
+html[data-bbm-ui="android"] .bbm13-drawable-detail-image audio{width:min(100%,320px)}
+
+html[data-bbm-ui="android"] .bbm13-group-list-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;background:#f5f5f5}
+html[data-bbm-ui="android"] .bbm13-group-list-grid .group-list-card{min-width:0;margin:0;padding:8px 6px}
+html[data-bbm-ui="android"] .bbm13-group-list-grid .group-list-card>strong{font-size:13px;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-group-list-grid .group-list-item{align-items:flex-start;gap:4px;padding:6px 0;font-size:11px;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bbm13-group-list-grid .group-list-item input{width:14px;height:14px;flex:0 0 14px}
+html[data-bbm-ui="android"] .bbm13-group-list-grid .group-feature-meta{font-size:10px}
+
+html[data-bbm-ui="android"] .composer #shareLocationBtn img,html[data-bbm-ui="android"] .composer #voiceNoteBtn img{display:block;width:24px;height:24px;object-fit:contain}
+html[data-bbm-ui="android"] .composer #shareLocationBtn,html[data-bbm-ui="android"] .composer #voiceNoteBtn{display:grid;place-items:center;min-width:36px;max-width:40px;padding:5px;background:#333;border:0}
+html[data-bbm-ui="android"] .composer #voiceNoteBtn.recording{background:#8e2525}
+
+html[data-bbm-ui="android"] .group-picture-message[role="button"]{cursor:zoom-in;outline-offset:2px}
+html[data-bbm-ui="android"] .group-picture-message[role="button"]:focus-visible{outline:2px solid #1689c5}
+
+/* Main home screen: native Android BBM 2013 compose action. */
+html[data-bbm-ui="android"] .app-shell[data-screen="chats"]{position:relative}
+html[data-bbm-ui="android"] .android-fab{
+ position:absolute;z-index:8;right:18px;bottom:78px;
+ width:56px;height:56px;min-width:56px;min-height:56px;
+ display:grid;place-items:center;padding:0;
+ border:1px solid #0875b4;border-radius:50%;
+ background:linear-gradient(#28a1df,#0875b4);
+ color:#fff;font-size:32px;font-weight:300;line-height:1;
+ box-shadow:0 3px 8px #0004, inset 0 1px #ffffff55;
+ cursor:pointer;
+}
+html[data-bbm-ui="android"] .android-fab:active{transform:scale(.96);box-shadow:0 1px 4px #0004}
+html[data-bbm-ui="android"] .android-fab:focus-visible{outline:3px solid #8bd7fa;outline-offset:3px}
+@media(max-width:360px){html[data-bbm-ui="android"] .android-fab{right:14px;bottom:74px;width:52px;height:52px;min-width:52px;min-height:52px}}
+
+/* Component #1: conversation message bubble ported from BBM Android 2013 resources.
+   Layout source: res/layout/list_item_message_incoming.xml and _outgoing.xml.
+   Values source: res/values/dimens.xml and res/values/colors.xml.
+   Nine-patch backgrounds are referenced directly from drawable-xhdpi-v4. */
+html[data-bbm-ui="android"] .bubble{
+  min-width:64px;
+  max-width:78%;
+  padding:8px 10px 19px!important;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:#ff000000;
+  background-color:transparent;
+  background-image:url('./assets/bbm/android2013/res/drawable-xhdpi-v4/chat_bubble_incoming.9.png');
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  line-height:1.35;
+  overflow:visible;
+}
+html[data-bbm-ui="android"] .bubble.mine{
+  background-image:url('./assets/bbm/android2013/res/drawable-xhdpi-v4/chat_bubble_outgoing.9.png');
+  background-color:transparent;
+  border:0;
+  color:#ff000000;
+}
+html[data-bbm-ui="android"] .bubble:after,
+html[data-bbm-ui="android"] .bubble.mine:after{content:none;display:none}
+html[data-bbm-ui="android"] .bubble .message-body{color:#ff000000;white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-bbm-ui="android"] .bubble .bubble-meta{position:absolute;right:7px;bottom:3px;margin:0;color:#ff7c7e81;font-size:10px;line-height:12px;letter-spacing:normal}
+html[data-bbm-ui="android"] .bubble.mine .bubble-meta{color:#ff7c7e81}
+html[data-bbm-ui="android"] .bubble.ping-message,
+html[data-bbm-ui="android"] .bubble.mine.ping-message{background-image:none;background-color:#fff;color:#ffff0000}

@@ -9,12 +9,30 @@ if (!fs.existsSync(manifestPath)) { fail('assets/bbm/manifest.json missing'); pr
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const slots = manifest.slots ?? {};
 for (const [slot, relative] of Object.entries(slots)) {
-  const p = path.join(root, 'assets/bbm', relative);
-  if (!fs.existsSync(p)) fail('Missing active asset for slot ' + slot + ': ' + relative);
+  if (typeof relative !== 'string' || !relative.trim()) {
+    fail('Invalid active asset path for slot ' + slot);
+    continue;
+  }
+  let p;
+  if (relative.startsWith('../assets-reserve/')) {
+    const reserved = relative.slice('../assets-reserve/'.length);
+    if (!reserved || reserved.split(/[\\/]/).includes('..')) {
+      fail('Unsafe reserved asset path for slot ' + slot + ': ' + relative);
+      continue;
+    }
+    p = path.join(root, 'assets-reserve', reserved);
+  } else {
+    if (path.isAbsolute(relative) || relative.split(/[\\/]/).includes('..')) {
+      fail('Unsafe active asset path for slot ' + slot + ': ' + relative);
+      continue;
+    }
+    p = path.join(root, 'assets/bbm', relative);
+  }
+  if (!fs.existsSync(p) || !fs.statSync(p).isFile()) fail('Missing active asset for slot ' + slot + ': ' + relative);
 }
 const ignore = fs.existsSync(path.join(root, '.assetsignore'))
   ? fs.readFileSync(path.join(root, '.assetsignore'), 'utf8') : '';
-if (!ignore.split(/\\r?\\n/).some(line => line.trim() === '/assets-reserve/')) {
+if (!ignore.split(/\r?\n/).some(line => line.trim() === '/assets-reserve/')) {
   fail('.assetsignore must exclude /assets-reserve/ from deployment');
 }
 if (publicMode) {

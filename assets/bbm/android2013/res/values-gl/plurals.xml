@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s chats activos</item>
+        <item quantity="one">1 chat activo</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s contactos</item>
+        <item quantity="one">1 contacto</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s grupos</item>
+        <item quantity="one">1 grupo</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s novas actualizacións</item>
+        <item quantity="one">1 nova actualización</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s novas invitacións</item>
+        <item quantity="one">1 nova invitación</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Mensaxe de difusión enviada a %1$s contactos</item>
+        <item quantity="one">Mensaxe de difusión enviada a un contacto</item>
+    </plurals>
+</resources>

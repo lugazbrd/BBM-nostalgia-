@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="slide_menu_active_chats">
+        <item quantity="other">%1$s aktiva chattar</item>
+        <item quantity="one">1 aktiv chatt</item>
+    </plurals>
+    <plurals name="slide_menu_total_contacts">
+        <item quantity="other">%1$s kontakter</item>
+        <item quantity="one">1 kontakt</item>
+    </plurals>
+    <plurals name="slide_menu_total_groups">
+        <item quantity="other">%1$s grupper</item>
+        <item quantity="one">1 grupp</item>
+    </plurals>
+    <plurals name="slide_menu_new_updates">
+        <item quantity="other">%1$s nya uppdateringar</item>
+        <item quantity="one">1 ny uppdatering</item>
+    </plurals>
+    <plurals name="slide_menu_new_invites">
+        <item quantity="other">%1$s nya inbjudningar</item>
+        <item quantity="one">1 ny inbjudan</item>
+    </plurals>
+    <plurals name="broadcast_activity_done">
+        <item quantity="other">Massmeddelande skickat till %1$s kontakter</item>
+        <item quantity="one">Massmeddelande skickat till 1 kontakt</item>
+    </plurals>
+</resources>
