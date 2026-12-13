@@ -6,7 +6,11 @@
 - [x] ZIP v20 ditemukan dan instruksi di dalamnya dibaca.
 - [x] Basis branch dipilih dari riwayat yang sudah memiliki migrasi 0001–0023 agar migrasi 0021 tidak hilang.
 - [ ] Front-end lama dibersihkan dari branch kerja.
-- [ ] Halaman login baru memakai identitas BBM Nostalgia.
+- [x] Halaman login baru memakai identitas BBM Nostalgia.
+- [x] Login berhasil mengarahkan ke halaman Chats.
+- [x] Chats mengambil profiles, friendships, dan messages langsung dari Supabase.
+- [x] Chats berlangganan Realtime untuk perubahan messages dan friendships.
+- [ ] Uji end-to-end melalui akun pengguna di preview.
 - [ ] Preview Cloudflare diperiksa lewat URL publik.
 
 ## Tahap 1 — UI
@@ -23,9 +27,9 @@
 
 | Area | Cek kode | Tes fungsi | Cek visual | Produksi |
 |---|---|---|---|---|
-| Login | Belum | Belum | Belum | Belum |
-| UI layar | Belum | Belum | Belum | Belum |
-| Supabase | Belum | Belum | Belum | Belum |
+| Login | Ya | Perlu uji ulang pengguna | Sudah | Preview |
+| Chats | Ya | Menunggu uji akun pengguna | Menunggu cek pengguna | Preview |
+| Supabase | Query schema/RLS diperiksa | Query data tervalidasi | Belum | Preview |
 | Chat realtime | Belum | Belum | Belum | Belum |
 | PING | Belum | Belum | Belum | Belum |
 
