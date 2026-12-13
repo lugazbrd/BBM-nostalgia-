@@ -4,6 +4,9 @@ import path from 'node:path';
 const root = process.cwd();
 const required = [
   'index.html',
+  'chats.html',
+  'chats.js',
+  'chats.css',
   'app.js',
   'style.css',
   'config.js',
@@ -23,6 +26,19 @@ if (!html.includes('BBM Nostalgia') || html.includes('BBMate')) {
   process.exitCode = 1;
 }
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const chats = fs.readFileSync(path.join(root, 'chats.js'), 'utf8');
+if (!chats.includes("from('profiles')") || !chats.includes("from('friendships')") || !chats.includes("from('messages')")) {
+  console.error('Chats must read real Supabase profiles, friendships, and messages');
+  process.exitCode = 1;
+}
+if (!chats.includes("postgres_changes")) {
+  console.error('Chats Realtime subscriptions are missing');
+  process.exitCode = 1;
+}
+if (!app.includes("./chats.html")) {
+  console.error('Login must redirect authenticated users to Chats');
+  process.exitCode = 1;
+}
 if (app.includes('bbmate-remember-session')) {
   console.error('Legacy session key is still present');
   process.exitCode = 1;

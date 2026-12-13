@@ -28,13 +28,7 @@
 
   function showSignedIn() {
     try { window.sessionStorage.setItem(SESSION_KEY, 'active'); } catch (error) {}
-    authForm.hidden = true;
-    authForm.classList.add('hidden');
-    resetForm.hidden = true;
-    resetForm.classList.add('hidden');
-    signedInPanel.hidden = false;
-    signedInPanel.classList.remove('hidden');
-    message('Sesi akun aktif di tab/peramban ini.');
+    window.location.replace('./chats.html');
   }
 
   function showAuth() {
@@ -177,8 +171,7 @@
       var result = await client.auth.updateUser({ password: password });
       if (result.error) throw result.error;
       window.history.replaceState({}, document.title, window.location.pathname);
-      showSignedIn();
-      message('Kata sandi berhasil diperbarui.');
+      window.location.replace('./chats.html');
     } catch (error) {
       message('Kata sandi belum berhasil diperbarui. Minta tautan reset baru jika sudah kedaluwarsa.', true);
     } finally {
