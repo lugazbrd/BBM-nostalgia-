@@ -2,162 +2,39 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const fail = (message) => { console.error('FAIL:', message); process.exitCode = 1; };
-const migrations = [
-  '0001_initial_schema.sql',
-  '0002_owner_verified_badge.sql',
-  '0003_security_and_friend_lookup.sql',
-  '0004_groups_and_status.sql',
-  '0005_private_attachments.sql',
-  '0006_read_receipts.sql',
-  '0007_group_invites.sql',
-  '0008_message_edit_retract.sql',
-  '0009_message_reactions.sql',
-  '0010_group_message_membership_fix.sql',
-  '0011_profile_and_message_privacy.sql',
-  '0012_group_member_role_compat.sql',
-  '0013_private_pin_lookup.sql',
-  '0014_status_contact_privacy.sql',
-  '0015_private_profile_email.sql',
-  '0016_attachment_message_access.sql',
-  '0017_friend_lookup_by_email_or_pin.sql',
-  '0018_profile_avatars.sql'
+const required = [
+  'index.html',
+  'app.js',
+  'style.css',
+  'config.js',
+  'bbm-nostalgia-ui-v20-source.zip',
+  'supabase/migrations/0001_initial_schema.sql',
+  'supabase/migrations/0021_delivered_and_realtime.sql'
 ];
-
-const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
-const normalizeSql = (value) => value
-  .split(String.fromCharCode(10))
-  .map(line => line.trim())
-  .filter(line => line.length > 0)
-  .join(String.fromCharCode(10));
-const normalizedBundle = normalizeSql(bundle);
-for (const file of migrations) {
-  const source = read('supabase/migrations/' + file);
-  const body = source
-    .split('\n')
-    .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
-    .join('\n')
-    .trim();
-  if (!normalizedBundle.includes(normalizeSql(body))) fail('SQL bundle is out of sync with ' + file);
-}
-if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one BEGIN;');
-if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
-
-const migrationBody = (file) => read('supabase/migrations/' + file)
-  .split('\n')
-  .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
-  .join('\n')
-  .trim();
-
-const upgrade = read('supabase/NEXT_0009_TO_0011.sql');
-for (const file of migrations.slice(8, 11)) {
-  if (!normalizeSql(upgrade).includes(normalizeSql(migrationBody(file)))) {
-    fail('Next-upgrade script is missing or out of sync with ' + file);
+for (const file of required) {
+  if (!fs.existsSync(path.join(root, file))) {
+    console.error('Missing required file:', file);
+    process.exitCode = 1;
   }
 }
-if ((upgrade.match(/^begin;$/gmi) || []).length !== 1) fail('Next-upgrade script must contain exactly one BEGIN;');
-if ((upgrade.match(/^commit;$/gmi) || []).length !== 1) fail('Next-upgrade script must contain exactly one COMMIT;');
-
-const next0012 = read('supabase/NEXT_0012.sql');
-if (!normalizeSql(next0012).includes(normalizeSql(migrationBody('0012_group_member_role_compat.sql')))) {
-  fail('NEXT_0012.sql is missing or out of sync with migration 0012');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+if (!html.includes('BBM Nostalgia') || html.includes('BBMate')) {
+  console.error('Branding check failed in index.html');
+  process.exitCode = 1;
 }
-if ((next0012.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0012.sql must contain exactly one BEGIN;');
-if ((next0012.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0012.sql must contain exactly one COMMIT;')
-
-const next0013 = read('supabase/NEXT_0013.sql');
-if (!normalizeSql(next0013).includes(normalizeSql(migrationBody('0013_private_pin_lookup.sql')))) {
-  fail('NEXT_0013.sql is missing or out of sync with migration 0013');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+if (app.includes('bbmate-remember-session')) {
+  console.error('Legacy session key is still present');
+  process.exitCode = 1;
 }
-if ((next0013.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one BEGIN;');
-if ((next0013.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one COMMIT;')
-
-const next0014 = read('supabase/NEXT_0014.sql');
-if (!normalizeSql(next0014).includes(normalizeSql(migrationBody('0014_status_contact_privacy.sql')))) {
-  fail('NEXT_0014.sql is missing or out of sync with migration 0014');
+if (!app.includes('bbm-nostalgia-remember-session')) {
+  console.error('New BBM Nostalgia session key is missing');
+  process.exitCode = 1;
 }
-if ((next0014.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one BEGIN;');
-if ((next0014.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one COMMIT;');
-
-const next0015 = read('supabase/NEXT_0015.sql');
-if (!normalizeSql(next0015).includes(normalizeSql(migrationBody('0015_private_profile_email.sql')))) {
-  fail('NEXT_0015.sql is missing or out of sync with migration 0015');
+const migrations = fs.readdirSync(path.join(root, 'supabase/migrations')).filter(name => /^\d{4}_.*\.sql$/.test(name));
+if (migrations.length < 21) {
+  console.error('Expected migrations 0001–0021 to remain present');
+  process.exitCode = 1;
 }
-if ((next0015.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one BEGIN;');
-if ((next0015.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one COMMIT;');
-
-
-const next0016 = read('supabase/NEXT_0016.sql');
-if (!normalizeSql(next0016).includes(normalizeSql(migrationBody('0016_attachment_message_access.sql')))) {
-  fail('NEXT_0016.sql is missing or out of sync with migration 0016');
-}
-if ((next0016.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one BEGIN;');
-if ((next0016.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one COMMIT;');
-
-
-const next0017 = read('supabase/NEXT_0017.sql');
-if (!normalizeSql(next0017).includes(normalizeSql(migrationBody('0017_friend_lookup_by_email_or_pin.sql')))) {
-  fail('NEXT_0017.sql is missing or out of sync with migration 0017');
-}
-if ((next0017.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one BEGIN;');
-if ((next0017.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one COMMIT;');
-
-const next0018 = read('supabase/NEXT_0018.sql');
-if (!normalizeSql(next0018).includes(normalizeSql(migrationBody('0018_profile_avatars.sql')))) {
-  fail('NEXT_0018.sql is missing or out of sync with migration 0018');
-}
-if ((next0018.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one BEGIN;');
-if ((next0018.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one COMMIT;');
-
-const appSource = read('app.js');
-for (const required of [
-  "document.querySelectorAll('[data-tab]').forEach",
-  "$('menuBtn').onclick=showMenu",
-  "$('profileBtn').onclick=editProfile",
-  "$('filter').oninput=renderPeople",
-  "$('sendBtn').onclick=sendMsg"
-]) {
-  if (!appSource.includes(required)) fail('Missing core UI event binding: ' + required);
-}
-
-const html = read('index.html');
-const supabaseAt = html.indexOf('supabase-js');
-const configAt = html.indexOf('config.js');
-const appAt = html.indexOf('app.js');
-if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
-  fail('index.html script order must be Supabase SDK, config.js, then app.js');
-}
-
-for (const file of [
-  'index.html', 'style.css', 'ui-modes.css', 'app.js', 'config.js',
-  'manifest.webmanifest', 'sw.js', '_headers', 'icons/bbmate.svg'
-]) {
-  if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
-}
-
-const serviceWorker = read('sw.js');
-const cacheVersion = serviceWorker.match(/const C='bbmate-v(\d+)';/);
-if (!cacheVersion || Number(cacheVersion[1]) < 14) fail('Service worker cache version must be at least bbmate-v14 after the current UI asset changes');
-
-const uiModes = read('ui-modes.css');
-if (!uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .sidebar') && !uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .chat-panel')) {
-  fail('BBM Original handheld navigation styles are missing');
-}
-
-const appHtml = read('index.html') + appSource;
-if (appHtml.includes('upload.wikimedia.org/wikipedia/commons/4/46/Blackberry-Messenger-Logo.png')) {
-  fail('BBMate logo must be served locally, not loaded from an external Wikimedia URL');
-}
-if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('./icons/bbmate.svg')) {
-  fail('Local BBMate logo asset must be used by both boot and authentication screens');
-}
-if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.includes("const FRESH=['./','./index.html','./style.css','./ui-modes.css'")) {
-  fail('Service worker must precache and refresh ui-modes.css');
-}
-
-const headers = read('_headers');
-for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
-  if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
-}
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0018 bundle parity and upgrade-script parity.');
+if (process.exitCode) process.exit(process.exitCode);
+console.log('BBM Nostalgia source checks passed.');

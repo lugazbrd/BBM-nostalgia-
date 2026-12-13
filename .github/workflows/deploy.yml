@@ -1,0 +1,46 @@
+name: Deploy BBM Nostalgia preview
+
+on:
+  push:
+    branches:
+      - bbm-nostalgia/rebuild-v20
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy preview
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate source
+        run: |
+          node --check app.js
+          node scripts/check-project.mjs
+
+      - name: Build static preview from v20 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+          unzip -q bbm-nostalgia-ui-v20-source.zip -d dist
+          if [[ -d dist/bbmate-ui ]]; then
+            mv dist/bbmate-ui dist/bbm-nostalgia-ui
+          fi
+          find dist/bbm-nostalgia-ui -type f \( -name '*.html' -o -name '*.md' \) -exec sed -i 's/BBMate/BBM Nostalgia/g' {} +
+          cp index.html app.js style.css config.js manifest.webmanifest preview.html _headers dist/
+          test -f dist/index.html
+          test -f dist/bbm-nostalgia-ui/assets/settings/bbm_logo.png
+          echo "Preview build ready." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy isolated Cloudflare Worker preview
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --name bbm-nostalgia-preview --assets ./dist --compatibility-date 2026-12-14

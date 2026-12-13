@@ -1,6 +1,6 @@
 -- BBMate consolidated setup for a FRESH Supabase project only.
 -- Existing projects must apply only their next unapplied migration; do not rerun this bundle.
--- Generated in migration order from migrations 0001-0011. One transaction; errors roll back.
+-- Generated in migration order from migrations 0001-0022. One transaction; errors roll back.
 -- Never expose service_role keys in frontend code.
 
 begin;
@@ -952,5 +952,148 @@ using (
   bucket_id = 'profile-avatars'
   and (storage.foldername(name))[1] = auth.uid()::text
 );
+
+-- ==================== 0019_security_hardening.sql ====================
+-- BBMate security hardening: close an unintended group-join policy and
+-- remove public RPC access to trigger-only SECURITY DEFINER functions.
+-- Keep the group_members_join policy, which requires an existing group member
+-- or owner to add their own membership row.
+
+drop policy if exists "Users join groups" on public.group_members;
+
+-- This helper is called by the trusted profile-creation trigger. It is not an
+-- application RPC and must not be callable by browser roles.
+alter function public.generate_bbm_pin() set search_path = '';
+
+revoke execute on function public.generate_bbm_pin() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.new_profile() from public, anon, authenticated;
+revoke execute on function public.protect_profile_verification() from public, anon, authenticated;
+
+-- Pin search_path for every remaining exposed SECURITY DEFINER RPC.
+-- These functions retain their intended authenticated access; their bodies
+-- enforce the caller's identity and ownership before returning or changing data.
+alter function public.add_group_member(uuid,text) set search_path = '';
+alter function public.can_view_group_member(uuid,uuid) set search_path = '';
+alter function public.edit_message(uuid,text) set search_path = '';
+alter function public.find_profile_by_email(text) set search_path = '';
+alter function public.find_profile_by_pin(text) set search_path = '';
+alter function public.get_my_bbm_pin() set search_path = '';
+alter function public.mark_message_read(uuid) set search_path = '';
+alter function public.retract_message(uuid) set search_path = '';
+
+alter function public.protect_profile_verification() set search_path = '';
+
+-- ==================== 0020_profile_status_text_permissions.sql ====================
+-- Restore the profile personal-message field used by the BBMate profile and contact UI.
+-- RLS still limits SELECT to the signed-in user and linked profiles, and UPDATE to the owner's row.
+grant select (status_text), update (status_text) on table public.profiles to authenticated;
+
+-- ==================== 0021_delivered_and_realtime.sql ====================
+-- BBMate migration 0021: delivered receipts and realtime publication tables
+create or replace function public.mark_message_delivered(p_ids uuid[])
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_ids is null or cardinality(p_ids) = 0 then
+    return;
+  end if;
+  if cardinality(p_ids) > 200 then
+    raise exception 'too many ids';
+  end if;
+  update public.messages m
+  set delivered_at = now()
+  where m.id = any(p_ids)
+    and m.recipient_id = auth.uid()
+    and m.delivered_at is null;
+end;
+$$;
+
+revoke all on function public.mark_message_delivered(uuid[]) from public, anon;
+grant execute on function public.mark_message_delivered(uuid[]) to authenticated;
+
+do $$
+declare
+  table_name text;
+begin
+  foreach table_name in array array['friendships','message_reactions','status_posts','group_members'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = table_name
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', table_name);
+    end if;
+  end loop;
+end;
+$$;
+
+
+-- ==================== 0022_group_chat_foreign_keys.sql ====================
+-- BBMate migration 0022: align group membership and messages with chat_groups.
+-- The original schema created legacy public.groups first, so CREATE TABLE IF NOT EXISTS
+-- in migration 0004 did not replace the existing group_id foreign keys.
+
+do $$
+begin
+  if exists (
+    select 1 from public.group_members gm
+    left join public.chat_groups cg on cg.id = gm.group_id
+    where cg.id is null
+  ) then
+    raise exception 'Cannot retarget group_members: rows exist without a matching chat_groups record';
+  end if;
+
+  if exists (
+    select 1 from public.group_messages gm
+    left join public.chat_groups cg on cg.id = gm.group_id
+    where cg.id is null
+  ) then
+    raise exception 'Cannot retarget group_messages: rows exist without a matching chat_groups record';
+  end if;
+end
+$$;
+
+alter table public.group_members
+  drop constraint if exists group_members_group_id_fkey;
+alter table public.group_members
+  add constraint group_members_group_id_fkey
+  foreign key (group_id) references public.chat_groups(id) on delete cascade;
+
+alter table public.group_messages
+  drop constraint if exists group_messages_group_id_fkey;
+alter table public.group_messages
+  add constraint group_messages_group_id_fkey
+  foreign key (group_id) references public.chat_groups(id) on delete cascade;
+
+-- ==================== 0023_group_picture_storage_access.sql ====================
+-- Group picture uploads live under <uploader UUID>/groups/<group UUID>/<filename>.
+-- A group member can read only files referenced by a picture metadata message.
+drop policy if exists "group_picture_files_read_members" on storage.objects;
+create policy "group_picture_files_read_members"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'chat-attachments'
+  and (storage.foldername(name))[2] = 'groups'
+  and exists (
+    select 1
+    from public.group_messages gm
+    join public.group_members viewer
+      on viewer.group_id = gm.group_id
+     and viewer.user_id = auth.uid()
+    where gm.group_id::text = (storage.foldername(name))[3]
+      and gm.sender_id::text = (storage.foldername(name))[1]
+      and strpos(
+        gm.body,
+        '%22path%22%3A%22' || replace(name, '/', '%2F') || '%22'
+      ) > 0
+      and gm.body like 'BBMATE_PICTURE::%'
+  )
+);
+
 
 commit;

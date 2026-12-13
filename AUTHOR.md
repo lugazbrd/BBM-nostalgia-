@@ -1,6 +1,6 @@
 # Author
 
 **Lugas Firdaus**  
-Creator / Author of BBMate
+Garut, Jawa Barat, Indonesia 🇮🇩
 
-Project: https://github.com/lugazbrd/bbm-rewind
+Proyek independen: BBM Nostalgia.
