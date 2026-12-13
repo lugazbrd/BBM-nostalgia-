@@ -37,6 +37,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .auth-mark{width:62px;height:62px;margin:0 auto 7px}
 .auth-brand-name{font-size:24px;font-weight:700;letter-spacing:.2px;text-shadow:0 1px 1px #064b6a}
 .auth-tagline{margin-top:4px;color:#e5f7fc;font-size:12px}
+.auth-author-note{max-width:340px;margin:11px auto 0;color:#f2fbff;font-size:11.5px;line-height:1.45;font-weight:400}
+.auth-author-note span{display:block;margin-top:5px;color:#d4f0fb;font-size:10.5px;font-weight:600;letter-spacing:.1px}
 .auth-panel{margin:15px 14px 0;padding:15px 14px 12px;background:#fff;border:1px solid #c5d0d5;border-radius:2px;box-shadow:inset 0 1px #fff}
 .auth-panel-title{padding-bottom:12px;border-bottom:1px solid #e0e6e9;color:#42616e;font-size:14px;font-weight:700;text-align:left}
 .auth form{display:grid;gap:9px;margin-top:13px}
