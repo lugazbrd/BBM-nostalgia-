@@ -163,3 +163,36 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Skin Original memakai nuansa handheld BlackBerry klasik; skin Android mempertahankan antarmuka biru BBMate yang sudah ada sebagai basis BBM Android awal.
 - Tidak ada migrasi database dan tidak ada perubahan pada kebijakan RLS.
 - Status verifikasi: perubahan kode sudah ditulis ke branch pengembangan. Tetap perlu pemeriksaan sintaks/CI dan uji dua akun nyata untuk memastikan pesan lintas mode, pergantian mode saat chat aktif, serta tampilan ponsel. Belum di-merge dan belum di-deploy ke produksi.
+
+
+## UI porting roadmap — APK asli 1.0.0.72 (source of truth)
+
+**Aturan status:** checkbox hanya boleh menjadi `[x]` setelah bukti asset/source dan uji browser dicatat. Klaim dokumentasi lama tidak otomatis dianggap lulus. `[~]` = sebagian; `[ ]` = belum; `[!]` = mismatch/placeholder terdeteksi. Setiap tahap yang disetujui dikunci pada commit SHA; jangan mengubah file tahap lulus kecuali ada bug/regresi terkonfirmasi atau permintaan pemilik. Perubahan tahap berikutnya wajib terisolasi dan tidak melakukan refactor massal.
+
+### Tahapan dan gerbang kelulusan
+- [x] **G0 — Referensi sumber:** APK user diidentifikasi sebagai baseline yang disebut dokumentasi repo, BBM Android 1.0.0.72; APK adalah rujukan utama, bukan desain ulang.
+- [~] **G1 — Inventaris & provenance aset:** aset tab, emoticon, logo, bubble, group, input, attachment sudah ada sebagian. Belum ada manifest audit per-file (APK path → repo path → hash/dimensi → penggunaan runtime); dokumentasi emoticon dan implementasi perlu rekonsiliasi.
+- [!] **G2 — Welcome/login/setup:** belum lulus. Login web saat ini adalah adaptasi auth email/password; logo memakai kelas bernama placeholder dan CSS menyebut penggunaan logo sebagai approximation. Cocokkan visual/aset dengan layar APK; bedakan UI auth web yang memang tambahan dari onboarding BBM asli.
+- [~] **G3 — Shell/navigasi utama:** ikon tab original tersedia; struktur, urutan, overflow, ukuran, state aktif, dan layout harus dicocokkan serta diuji.
+- [~] **G4 — Kontak & undangan:** aset/search/list ada; avatar placeholder, state/actions, serta semua ikon dan layout perlu verifikasi terhadap APK.
+- [~] **G5 — Chat & composer:** bubble asli tersedia; composer saat ini memiliki attachment emoji, tombol PING dan tombol kirim eksplisit. Bandingkan satu per satu dengan APK; adaptasi web boleh, tetapi jangan mengklaim pixel/behavior original jika berbeda.
+- [~] **G6 — Emoticon:** verifikasi seluruh daftar APK (jumlah, kode, nama/shortcut, gambar, mapping, tampilan dan insert) terhadap aset repo dan runtime; jangan hanya cek jumlah file.
+- [~] **G7 — Profil/PIN/status:** cek avatar/default, status presence, PIN, tombol dan layout; hilangkan placeholder jika aset original tersedia.
+- [~] **G8 — Grup & feed:** verifikasi fitur inti yang disepakati dan aset/layout yang dipakai; fitur non-inti boleh dicatat sebagai deferred, bukan dianggap selesai.
+- [ ] **G9 — Integrasi/runtime regression:** smoke test browser mobile, auth backend, kontak/chat/realtime, ping, emoticon, refresh/reconnect, serta console/network error.
+- [ ] **G10 — Final release gate:** semua MUST-HAVE ditandai [x], tidak ada placeholder aset original yang belum dijelaskan, audit visual dan runtime lulus, README/asset manifest/known limitations sinkron, ZIP/deploy final baru dibuat.
+
+### Baseline audit saat roadmap dibuat
+- Branch yang diaudit: `preview/bbm-original-ui-fixes` (jangan mengubah `main`).
+- Login: `bbm-setup-logo-placeholder` masih dipakai di HTML/JS; CSS menjelaskan logo `bbm_logo.png` sebagai approximation. **Belum lulus.**
+- Avatar: CSS/JS menyediakan fallback inisial/warna; perlu audit apakah aset default BBM yang cocok tersedia dan harus digunakan sesuai sumber.
+- Composer: implementasi memiliki attachment button berbasis karakter 📎 serta tombol PING/send; dibandingkan dengan XML APK sebelum final.
+- Emoticon: daftar alias di `bbm.js` dan PNG repo belum dibuktikan satu-ke-satu terhadap inventaris APK. **Belum lulus.**
+- Aset attachment original ada di repo; keberadaan file belum membuktikan seluruh screen/flow menggunakan aset tersebut.
+
+### Change-freeze / anti-regresi
+1. Setelah tahap lolos, catat commit SHA, file yang disetujui, bukti (APK resource, hash/screenshot/test), lalu tandai [x].
+2. Pekerjaan berikutnya hanya menyentuh file/komponen tahap berjalan. Jangan format ulang/refactor file tahap lain.
+3. Jika kebutuhan lintas tahap tak terhindarkan, tulis alasan dan dampak, minta persetujuan, lalu regression-test tahap terkait sebelum mengubah status.
+4. Jangan mengganti aset original dengan SVG/emoji/gradient/initials buatan bila asset original ditemukan. Jika tidak ada aset, dokumentasikan keputusan web-adaptation dan jangan menyebutnya original.
+5. Status [x] berarti evidence-backed dan tested; bukan sekadar file sudah ditulis, CI statis hijau, atau preview terlihat.
