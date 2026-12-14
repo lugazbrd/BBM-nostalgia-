@@ -1,28 +1,32 @@
-# Deploy BBMate (Cloudflare Pages)
+# Deploy BBM Nostalgia (Cloudflare Pages)
 
-BBMate is a static site: no build command and no server-side runtime are required. Keep the GitHub repository **private**; Cloudflare Pages can connect to a private GitHub repository after you authorize the Cloudflare GitHub app.
+BBM Nostalgia is a static site. The Cloudflare Pages project `bbm-nostalgia-preview` is connected to the private GitHub repository `lugazbrd/BBM-nostalgia-`. The preview branch is `preview/bbm-original-ui-fixes`; pushes to that branch are deployed automatically as Pages preview deployments.
 
-## Cloudflare Pages settings
+The site has no build step:
 
-1. In Cloudflare Dashboard, open **Workers & Pages → Create → Pages → Connect to Git**.
-2. Select the private repository `lugazbrd/bbm-rewind` and branch `main`.
-3. Set **Framework preset** to **None**.
-4. Leave **Build command** empty.
-5. Set **Build output directory** to `.` (repository root, where `index.html` is located).
-6. Deploy. Cloudflare Pages will serve `index.html` over HTTPS and apply the root `_headers` security rules.
+- Framework preset: **None**
+- Build command: leave empty
+- Build output directory: `.` (repository root containing `index.html`)
 
-Do not make the GitHub repository public just to deploy it. Do not add a Supabase `service_role` key anywhere in this frontend.
+Cloudflare applies the root `_headers` file when serving the deployment. Keep the GitHub repository private and do not add a Supabase `service_role` key to the frontend.
+
+The deployment for commit `ede084bf9079851a749a8549699b3e71e943fd80` was reported successful by the Cloudflare Pages check:
+
+- Commit-specific preview: https://6d99625d.bbm-nostalgia-preview.pages.dev
+- Pages project: `bbm-nostalgia-preview`
+
+Commit-specific preview URLs change on subsequent deployments. Use the latest **Cloudflare Pages** check on the preview branch for the current deployment URL.
 
 ## Supabase Auth URL configuration
 
-After Cloudflare gives you the production `*.pages.dev` URL:
+After configuring a production deployment and receiving its `*.pages.dev` URL:
 
 1. Open Supabase Dashboard → Authentication → URL Configuration.
-2. Set **Site URL** to the exact production URL, for example `https://your-project.pages.dev`.
-3. Add the production URL and any intended custom domain to **Redirect URLs**. If you use Cloudflare preview deployments, add only the preview pattern you actually need.
+2. Set **Site URL** to the exact production URL.
+3. Add the production URL and any intended custom domain to **Redirect URLs**. Add the preview URL pattern only if preview authentication flows need to be tested.
 4. Save. Test signup confirmation and password login using the production domain.
 
-## Current project configuration
+## Current Supabase configuration
 
 - `config.js` already contains this project's Supabase URL and public publishable key.
 - The publishable key is intended for browser use; never substitute a secret or `service_role` key.
