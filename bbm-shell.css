@@ -149,6 +149,36 @@ body {
   overscroll-behavior: contain;
 }
 
+#conversation {
+  width: 100%;
+  overscroll-behavior: contain;
+}
+
+.bbm-message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bbm-input-bar {
+  flex: 0 0 auto;
+}
+
+.bbm-input-bar .ping-button,
+.bbm-input-bar .send-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 3px;
+  padding: 6px 9px;
+  background: #0d8dc6;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bbm-input-bar .send-button {
+  margin-left: 4px;
+}
+
 .bbm-chat-row {
   width: 100%;
   text-align: left;
