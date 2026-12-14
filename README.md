@@ -4,7 +4,7 @@ BBM Nostalgia adalah proyek messenger berbasis browser yang dikembangkan oleh Lu
 
 ## Status
 
-Halaman masuk menggunakan Supabase Auth. Setelah masuk, halaman Obrolan menampilkan kontak yang sudah terhubung beserta pesan terbaru dari Supabase. Proyek ini masih dalam pengembangan dan belum siap untuk penggunaan produksi. Preview branch kerja: [BBM Nostalgia Preview](https://8297018a.bbm-nostalgia-preview.pages.dev) — bukan situs produksi.
+Halaman masuk menggunakan Supabase Auth. Setelah masuk, halaman Obrolan menampilkan kontak yang sudah terhubung beserta pesan terbaru dari Supabase. Proyek ini masih dalam pengembangan dan belum siap untuk penggunaan produksi. Preview branch kerja: [BBM Nostalgia Preview](https://preview-bbm-original-ui-fixe.bbm-nostalgia-preview.pages.dev) — bukan situs produksi.
 
 ## Menjalankan
 
