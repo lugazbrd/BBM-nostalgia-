@@ -17,3 +17,12 @@ Untuk konfigurasi database dan deployment, ikuti [DEPLOY.md](DEPLOY.md). Status 
 - Pengembang: Lugas Firdaus
 - Donasi opsional: [Saweria](https://saweria.co/Lugas)
 - Aset visual BBM merupakan milik BlackBerry dan digunakan di sini untuk tujuan nostalgia non-komersil.
+
+
+## Status porting UI
+
+Repository ini **belum dinyatakan final**. Targetnya adalah port web BBM Android 1.0.0.72 dengan aset visual asli APK dan fitur utama yang dipilih, bukan remake bergaya BBM. Auth, database, storage, dan realtime boleh memakai layanan web milik proyek; adaptasi platform harus dicatat terpisah dari elemen UI/aset original.
+
+Progress memakai gerbang evidence di [ROADMAP.md](ROADMAP.md): checklist baru boleh dicentang setelah cocok dengan resource APK, dipakai oleh UI aktual, dan diuji. Aset yang sekadar tersimpan di folder tidak dihitung selesai. Placeholder/emoji/gambar buatan tidak boleh menggantikan aset original yang tersedia.
+
+**Kebijakan stabilitas:** tahap yang sudah lulus dibekukan pada commit SHA. Perubahan tahap selanjutnya tidak boleh mengutak-atik komponen yang sudah disetujui tanpa alasan bug/regresi yang jelas dan tes ulang. Audit dan roadmap adalah catatan status, bukan klaim semua fitur telah selesai.
