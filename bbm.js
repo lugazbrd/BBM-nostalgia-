@@ -61,6 +61,18 @@ const BBM_EMOTICONS = [
   ['0x55', '*BULB*'], ['0x58', '*GTG*'], ['0x5b', '*BLANK*']
 ];
 
+const BBM_AUTOTEXT_ALIASES = new Map(
+  BBM_EMOTICONS.map(([code, shortcut]) => [shortcut.toLowerCase(), code])
+);
+BBM_AUTOTEXT_ALIASES.set('(ɔ˘_˘)♥', '0x06');
+const BBM_AUTOTEXT_PATTERN = new RegExp(
+  `\\[bbm:(0x[0-9a-f]{2})\\]|(${[...BBM_AUTOTEXT_ALIASES.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((shortcut) => shortcut.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')})`,
+  'giu'
+);
+
 function showLogin(message = '') {
   activeUserId = null;
   profile = {};
@@ -1805,11 +1817,10 @@ async function openChat(friendId) {
 
   function renderMessageBody(element, value) {
     const source = String(value || '');
-    const tokenPattern = /\[bbm:(0x[0-9a-f]{2})\]/gi;
     const supported = new Set(BBM_EMOTICONS.map(([code]) => code));
     let offset = 0;
-    for (const match of source.matchAll(tokenPattern)) {
-      const code = match[1].toLowerCase();
+    for (const match of source.matchAll(BBM_AUTOTEXT_PATTERN)) {
+      const code = match[1]?.toLowerCase() || BBM_AUTOTEXT_ALIASES.get(match[2].toLowerCase());
       if (!supported.has(code)) continue;
       if (match.index > offset) element.append(document.createTextNode(source.slice(offset, match.index)));
       const image = document.createElement('img');
