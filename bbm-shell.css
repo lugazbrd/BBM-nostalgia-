@@ -218,6 +218,21 @@ body {
   cursor: pointer;
 }
 
+.bbm-feed-create {
+  padding: 10px;
+  background: #ffffff;
+  border-bottom: 1px solid #d6d6d6;
+}
+
+.bbm-feed-create .bbm-setup-btn {
+  width: 100%;
+}
+
+.bbm-feed-status {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .sign-out:focus-visible,
 .bbm-chat-row:focus-visible,
 .bbm-tab:focus-visible {

@@ -13,6 +13,7 @@ let rememberSession = readRememberPreference();
 let activeUserId = null;
 let profile = {};
 let loadSequence = 0;
+let feedLoadSequence = 0;
 let passwordRecoveryMode = false;
 let currentTab = 'chats';
 let friends = [];
@@ -419,6 +420,10 @@ function renderTabContent() {
   }
   if (currentTab === 'groups') {
     void loadGroups();
+    return;
+  }
+  if (currentTab === 'feeds') {
+    void loadFeed();
     return;
   }
   const empty = document.createElement('p');
@@ -1084,6 +1089,145 @@ async function acceptFriendRequest(friend) {
     return;
   }
   await loadFriends();
+}
+
+async function loadFeed() {
+  const list = document.getElementById('chatList');
+  if (!list || currentTab !== 'feeds') return;
+  const sequence = ++feedLoadSequence;
+  const feed = document.createElement('div');
+  feed.className = 'bbm-updates-list';
+  const createArea = document.createElement('div');
+  createArea.className = 'bbm-feed-create';
+  const createButton = document.createElement('button');
+  createButton.className = 'bbm-setup-btn';
+  createButton.type = 'button';
+  createButton.textContent = '＋ Bagikan status';
+  createButton.addEventListener('click', statusDialog);
+  createArea.append(createButton);
+  const content = document.createElement('div');
+  const loading = document.createElement('p');
+  loading.className = 'bbm-chat-loading';
+  loading.textContent = 'Memuat pembaruan…';
+  content.append(loading);
+  feed.append(createArea, content);
+  list.replaceChildren(feed);
+
+  const { data: statuses, error } = await window.bbmSupabase
+    .from('status_posts')
+    .select('id,user_id,body,created_at,expires_at')
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (sequence !== feedLoadSequence || currentTab !== 'feeds') return;
+  if (error) {
+    const failure = document.createElement('p');
+    failure.className = 'bbm-chat-error';
+    failure.setAttribute('role', 'alert');
+    failure.textContent = `Pembaruan gagal dimuat: ${error.message}`;
+    content.replaceChildren(failure);
+    return;
+  }
+  const updates = statuses || [];
+  const userIds = [...new Set(updates.map((status) => status.user_id))];
+  const peopleById = new Map();
+  if (userIds.length) {
+    const { data: people, error: peopleError } = await window.bbmSupabase
+      .from('profiles')
+      .select('id,display_name')
+      .in('id', userIds);
+    if (sequence !== feedLoadSequence || currentTab !== 'feeds') return;
+    if (peopleError) {
+      const failure = document.createElement('p');
+      failure.className = 'bbm-chat-error';
+      failure.setAttribute('role', 'alert');
+      failure.textContent = `Nama pemilik pembaruan gagal dimuat: ${peopleError.message}`;
+      content.replaceChildren(failure);
+      return;
+    }
+    for (const person of people || []) peopleById.set(person.id, person.display_name || 'Pengguna BBM');
+  }
+  if (!updates.length) {
+    const empty = document.createElement('p');
+    empty.className = 'bbm-chat-empty';
+    empty.textContent = 'Belum ada pembaruan aktif. Bagikan status untuk memulai.';
+    content.replaceChildren(empty);
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  for (const status of updates) {
+    const name = peopleById.get(status.user_id) || 'Pengguna BBM';
+    const row = document.createElement('article');
+    row.className = 'bbm-update-row';
+    const avatar = document.createElement('div');
+    avatar.className = 'bbm-update-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = initials(name);
+    const body = document.createElement('div');
+    body.className = 'bbm-update-body';
+    const title = document.createElement('div');
+    title.className = 'bbm-update-title';
+    const author = document.createElement('b');
+    author.textContent = name;
+    title.append(author, document.createTextNode(` membagikan status: ${status.body || ''}`));
+    const date = document.createElement('div');
+    date.className = 'bbm-update-date';
+    date.textContent = new Date(status.created_at).toLocaleString('id-ID');
+    body.append(title, date);
+    row.append(avatar, body);
+    fragment.append(row);
+  }
+  content.replaceChildren(fragment);
+}
+
+function statusDialog() {
+  const userId = activeUserId;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'bbm-native-dialog';
+  dialog.setAttribute('aria-labelledby', 'statusDialogTitle');
+  dialog.innerHTML = `
+    <form class="bbm-setup-body app-login-form">
+      <h2 class="bbm-setup-title" id="statusDialogTitle">Bagikan status</h2>
+      <textarea class="bbm-ownprofile-mood" id="statusBody" maxlength="1000" rows="4" placeholder="Apa yang sedang kamu pikirkan?" required></textarea>
+      <p class="login-note" id="statusSaveNote" role="status" aria-live="polite">Status akan aktif selama 24 jam.</p>
+      <button class="bbm-setup-btn" id="publishStatus" type="submit">Bagikan</button>
+      <button class="bbm-setup-btn" id="cancelStatus" type="button">Batal</button>
+    </form>`;
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.querySelector('#cancelStatus').addEventListener('click', () => dialog.close());
+  dialog.querySelector('form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const body = dialog.querySelector('#statusBody').value.trim();
+    const note = dialog.querySelector('#statusSaveNote');
+    const button = dialog.querySelector('#publishStatus');
+    if (!body) {
+      note.textContent = 'Tulis status terlebih dahulu.';
+      return;
+    }
+    if (activeUserId !== userId) {
+      note.textContent = 'Sesi akun berubah. Tutup dan buka kembali formulir status.';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Membagikan…';
+    note.classList.remove('bbm-profile-error');
+    try {
+      const { error } = await window.bbmSupabase
+        .from('status_posts')
+        .insert({ user_id: userId, body });
+      if (error) throw error;
+      dialog.close();
+      if (currentTab === 'feeds') void loadFeed();
+    } catch (error) {
+      note.classList.add('bbm-profile-error');
+      note.textContent = `Status gagal dibagikan: ${error?.message || 'Coba lagi.'}`;
+      button.disabled = false;
+      button.textContent = 'Bagikan';
+    }
+  });
+  dialog.showModal();
+  dialog.querySelector('#statusBody').focus();
 }
 
 async function loadGroups() {
