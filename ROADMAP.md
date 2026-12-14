@@ -202,3 +202,11 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - [x] Login page — pemilik menyatakan sudah sesuai; freeze.
 - [x] Emoticon — pemilik menyatakan aset original dan fitur sudah sesuai; freeze.
 - Kedua item ini tidak masuk lingkup audit ulang/pekerjaan berikutnya. Hanya dibuka kembali bila ada bug/regresi terkonfirmasi atau permintaan pemilik.
+
+
+## Audit navigasi APK asli — 14 Desember 2026
+
+- APK BBM Android 2013 yang diunggah pengguna diperiksa langsung. `res/layout/view_main_tab_bar.xml` adalah Binary XML; struktur memuat lima area tab utama beserta dua area overflow di sisi bar. Resource APK juga memuat ikon asli `ic_tab_taboverflow`, `ic_tab_actionoverflow_centered`, dan lima ikon tab utama.
+- Web saat ini baru menampilkan lima tab fungsional (Obrolan, Kontak, Grup, Pembaruan, Undangan). Dua area overflow belum dipasang karena perilaku/aksi aslinya belum dibuktikan; tidak akan diberi fungsi rekaan.
+- Penyesuaian CSS pada commit `db1e8c16418c0b1460001f622765f639ac73a8ec`: ukuran ikon tab menjadi 28,5 CSS px, sesuai aset PNG 57×57 pada density xhdpi (28,5 dp); jarak ikon-label dihapus. Latar hitam dan tinggi bar 31 px dipertahankan.
+- Status: penyesuaian ukuran visual selesai; navigasi belum dinyatakan identik 100% karena selector latar aktif, dimensi detail, serta perilaku dua overflow belum seluruhnya dipetakan dari resource APK.
