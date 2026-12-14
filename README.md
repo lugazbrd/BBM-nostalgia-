@@ -26,3 +26,9 @@ Repository ini **belum dinyatakan final**. Targetnya adalah port web BBM Android
 Progress memakai gerbang evidence di [ROADMAP.md](ROADMAP.md): checklist baru boleh dicentang setelah cocok dengan resource APK, dipakai oleh UI aktual, dan diuji. Aset yang sekadar tersimpan di folder tidak dihitung selesai. Placeholder/emoji/gambar buatan tidak boleh menggantikan aset original yang tersedia.
 
 **Kebijakan stabilitas:** tahap yang sudah lulus dibekukan pada commit SHA. Perubahan tahap selanjutnya tidak boleh mengutak-atik komponen yang sudah disetujui tanpa alasan bug/regresi yang jelas dan tes ulang. Audit dan roadmap adalah catatan status, bukan klaim semua fitur telah selesai.
+
+
+### Owner-verified checkpoints (14 Dec 2026)
+- [x] Login page — owner confirms it is correct; frozen against unnecessary edits.
+- [x] Original emoticon assets and feature — owner confirms correct; frozen against unnecessary edits.
+- See [ROADMAP.md](ROADMAP.md) for remaining stages and freeze/change-control rules. Do not reopen these checkpoints absent a confirmed bug/regression or owner request.
