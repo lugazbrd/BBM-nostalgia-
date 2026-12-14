@@ -140,12 +140,13 @@ function createChatShell() {
   document.getElementById('signOutBtn').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
-    const { error } = await window.bbmSupabase.auth.signOut();
-    if (error) {
-      button.disabled = false;
-      showChatError(`Gagal keluar: ${error.message}`);
-    } else {
+    try {
+      const { error } = await window.bbmSupabase.auth.signOut();
+      if (error) throw error;
       showLogin();
+    } catch (error) {
+      button.disabled = false;
+      showChatError(`Gagal keluar: ${error?.message || 'Coba lagi.'}`);
     }
   });
 }
@@ -293,7 +294,11 @@ async function showChats(user) {
 }
 
 async function start() {
-  if (!window.supabase?.createClient || !window.BBM_CONFIG?.supabaseUrl || !window.BBM_CONFIG?.supabaseAnonKey) {
+  if (!window.supabase?.createClient) {
+    document.getElementById('authNote').textContent = 'Supabase SDK tidak dapat dimuat. Periksa koneksi internet.';
+    return;
+  }
+  if (!window.BBM_CONFIG?.supabaseUrl || !window.BBM_CONFIG?.supabaseAnonKey) {
     document.getElementById('authNote').textContent = 'Konfigurasi Supabase tidak tersedia.';
     return;
   }
