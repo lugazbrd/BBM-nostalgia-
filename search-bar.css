@@ -88,7 +88,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr); /* integer/contacts_grid_column_count = 3 (verified) */
   gap: 1px; /* contacts_grid_spacing 2dip/2 */
-  background: #e8e8e8;
+  background: transparent; /* Empty grid tracks must not become a large grey block. */
 }
 .bbm-contacts-favorit-cell {
   background: #ffffff;

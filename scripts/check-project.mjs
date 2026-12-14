@@ -14,6 +14,8 @@ const normalizeSql = (value) => value
 const index = read('index.html');
 const app = read('bbm.js');
 const worker = read('sw.js');
+const shellCss = read('bbm-shell.css');
+const contactsCss = read('search-bar.css');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
 
@@ -88,6 +90,8 @@ if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif
 }
 if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat history must be paged');
 if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
+if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('Native hidden state must override component display rules');
+if (!/\.bbm-contacts-favorit-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Empty favorite-grid tracks must not render as a grey block');
 if (/service_role|sb_secret_/i.test(read('config.js'))) fail('A secret/service_role key must never be stored in frontend config');
 
 const headers = read('_headers');

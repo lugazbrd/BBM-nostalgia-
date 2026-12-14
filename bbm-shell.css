@@ -1,3 +1,8 @@
+/* Preserve the native HTML hidden state over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
 }
