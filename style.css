@@ -223,3 +223,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .remember-session span{display:flex;flex-direction:column;gap:3px}
 .remember-session strong{color:#365663;font-size:12px}
 .remember-session small{margin:0!important;color:#7b8d95!important;font-size:11px!important}
+
+/* Setup-welcome based authentication panel (preview branch). */
+.bbm-setup-screen{min-height:100dvh;display:flex;flex-direction:column;background:#f4f4f4;color:#222;font-family:Roboto,Arial,sans-serif}
+.bbm-setup-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:22px 24px 26px;background:#f4f4f4}
+.bbm-setup-logo-placeholder{width:76px;height:76px;align-self:center;margin:10px auto 14px;border-radius:50%;background:#1688b5;position:relative;box-shadow:inset 0 1px 3px #ffffff70}
+.bbm-setup-logo-placeholder:after{content:"BBM";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:21px;font-weight:700;letter-spacing:-1px}
+.bbm-setup-title{font-size:17px;line-height:1.45;font-weight:500;text-align:center}
+.bbm-setup-link{color:#1684b0;text-align:center;font-size:14px;padding:2px}
+.bbm-setup-text{font-size:13px;line-height:1.5;color:#666;text-align:center}
+.bbm-setup-name-input{width:100%;min-height:46px;padding:11px 12px;border:1px solid #b8c4ca;border-radius:3px;background:#fff;font:inherit;font-size:15px}
+.bbm-setup-remember{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#444;padding:3px}
+.bbm-setup-remember input{width:18px;height:18px;accent-color:#1688b5}
+.bbm-setup-btn{min-height:46px;width:100%;padding:10px 16px;border:1px solid #08749b;border-radius:3px;background:linear-gradient(#21a0cb,#087ba5);color:#fff;font-size:15px;font-weight:600}
+.bbm-setup-btn[type=button]{background:linear-gradient(#fff,#e8edf0);color:#167ca2;border-color:#aebdc4}
+.bbm-setup-footer{display:flex;justify-content:flex-end;padding:10px 16px;background:#e5e8e9;border-top:1px solid #c8d0d3}
+.bbm-setup-footer-btn{min-height:40px;padding:8px 18px;border:0;background:transparent;color:#167da4;font-size:14px;font-weight:600}
+.bbm-setup-screen .auth-link{align-self:center}
+.bbm-setup-screen .auth-footer{margin:6px 0 0;padding-top:8px;border-top:1px solid #d7dddf}
+@media(min-width:600px){.bbm-setup-screen{width:min(430px,100%);min-height:650px;margin:24px auto;border:1px solid #c8d0d3;box-shadow:0 5px 22px #0002}.bbm-setup-body{padding:28px 30px}}
