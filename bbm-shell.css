@@ -1,0 +1,243 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #e5e5e5;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.app-screen.bbm-screen {
+  width: min(100%, 430px);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  margin: 0 auto;
+  box-shadow: none;
+}
+
+.app-screen > .bbm-setup-screen {
+  min-height: 0;
+  flex: 1;
+}
+
+.app-login-form {
+  width: 100%;
+  min-height: 0;
+}
+
+.login-spacer {
+  flex: 1;
+  min-height: 12px;
+}
+
+.bbm-setup-logo-placeholder {
+  flex: 0 0 auto;
+}
+
+.bbm-setup-title {
+  margin: 10px 0 4px;
+}
+
+.bbm-setup-text {
+  max-width: 320px;
+}
+
+.login-label {
+  width: min(100%, 320px);
+  margin: 12px 0 0;
+  color: #404040;
+  font-size: 13px;
+  text-align: left;
+}
+
+.login-input {
+  width: min(100%, 320px);
+  max-width: 320px;
+  margin: 2px 0 0;
+  padding: 11px 8px;
+  border: 1px solid #aeb4b8;
+  border-radius: 3px;
+  background: #ffffff;
+  text-align: left;
+}
+
+.login-input:focus {
+  outline: 2px solid #087fae;
+  outline-offset: 1px;
+}
+
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  margin-top: 16px;
+  color: #303030;
+  font-size: 14px;
+  text-align: left;
+}
+
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #087fae;
+}
+
+.login-note {
+  min-height: 34px;
+  max-width: 320px;
+  margin: 10px 0;
+  color: #404040;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.login-submit {
+  flex: 0 0 auto;
+  width: min(100%, 320px);
+}
+
+.login-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.login-footer {
+  justify-content: center;
+  color: #ffffff;
+  font-size: 11px;
+}
+
+.chat-actionbar {
+  padding-right: 10px;
+}
+
+.chat-actionbar .bbm-actionbar-title-wrap {
+  padding-left: 10px;
+}
+
+.sign-out {
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 3px;
+  padding: 5px 8px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sign-out:focus-visible,
+.bbm-chat-row:focus-visible,
+.bbm-tab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+.bbm-chat-list {
+  overscroll-behavior: contain;
+}
+
+.bbm-chat-row {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+
+.bbm-chat-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  background: #087fae;
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.bbm-chat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bbm-chat-date {
+  max-width: 54px;
+  text-align: right;
+}
+
+.bbm-chat-empty,
+.bbm-chat-loading,
+.bbm-chat-error {
+  margin: 0;
+  padding: 24px 16px;
+  color: #555555;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.bbm-chat-error {
+  color: #9b1c1c;
+}
+
+.bbm-tab {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: none;
+}
+
+.bbm-tab img {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 480px) {
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .app-screen.bbm-screen {
+    height: min(840px, calc(100dvh - 48px));
+    min-height: 480px;
+    box-shadow: 0 0 0 1px #cccccc, 0 12px 36px rgb(0 0 0 / 12%);
+  }
+}
+
+@media (max-height: 560px) {
+  .app-login-form {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .login-spacer {
+    min-height: 0;
+  }
+
+  .bbm-setup-logo-placeholder {
+    width: 56px;
+    height: 56px;
+    margin: 8px 0;
+  }
+
+  .login-note {
+    min-height: 0;
+    margin: 6px 0;
+  }
+}
