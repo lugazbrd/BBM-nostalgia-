@@ -13,9 +13,7 @@
   height: 62.5px;
   min-height: 62.5px;
   box-sizing: border-box;
-  overflow: visible;
-  position: relative;
-  z-index: 20;
+  overflow: hidden;
   background: #000000;
 }
 
@@ -147,50 +145,4 @@
   .bbm-tab-main > span {
     font-size: 9px;
   }
-}
-
-
-/* Functional overflow menus; menu panels are web interaction, not APK artwork. */
-.bbm-overflow-menu {
-  position: absolute;
-  z-index: 50;
-  bottom: calc(100% + 4px);
-  display: flex;
-  flex-direction: column;
-  min-width: 168px;
-  padding: 4px 0;
-  border: 1px solid #4b4b4b;
-  background: #252525;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
-}
-
-.bbm-overflow-menu[hidden] {
-  display: none;
-}
-
-.bbm-overflow-menu-left {
-  left: 2px;
-}
-
-.bbm-overflow-menu-right {
-  right: 2px;
-}
-
-.bbm-overflow-menu > button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  background: transparent;
-  color: #ffffff;
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.bbm-overflow-menu > button:focus-visible,
-.bbm-overflow-menu > button:active {
-  outline: 1px solid #80c7e7;
-  background: #3d3d3d;
 }

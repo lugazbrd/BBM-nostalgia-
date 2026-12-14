@@ -319,7 +319,7 @@ function createChatShell() {
     </nav>`;
 
   document.querySelectorAll('[data-tab]').forEach((button) => {
-    button.addEventListener('click', () => { closeOverflowMenus(); void switchTab(button.dataset.tab); });
+    button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
   document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
   document.getElementById('profileBtn').addEventListener('click', () => void editProfile());
