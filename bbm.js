@@ -264,6 +264,7 @@ function createChatShell() {
   app.innerHTML = `
     <header class="bbm-actionbar chat-actionbar" id="actionBar">
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">Obrolan</div></div>
+      <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
       <button class="sign-out" id="signOutBtn" type="button">Keluar</button>
     </header>
     <main class="bbm-screen-body bbm-chat-list" id="chatList" aria-live="polite" role="list">
@@ -298,6 +299,7 @@ function createChatShell() {
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
+  document.getElementById('addFriendBtn').addEventListener('click', addFriendDialog);
   document.getElementById('sendBtn').addEventListener('click', () => void sendMsg());
   document.getElementById('pingBtn').addEventListener('click', () => void sendPing());
   document.getElementById('emojiToggle').addEventListener('click', () => {
@@ -350,7 +352,9 @@ function switchTab(tab) {
   if (actionBar) {
     actionBar.innerHTML = `
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${labels[tab]}</div></div>
+      <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
       <button class="sign-out" id="signOutBtn" type="button">Keluar</button>`;
+    document.getElementById('addFriendBtn').addEventListener('click', addFriendDialog);
     document.getElementById('signOutBtn').addEventListener('click', async (event) => {
       const button = event.currentTarget;
       button.disabled = true;
@@ -379,8 +383,8 @@ function renderTabContent() {
     renderChatRows(friends, recentMessages, activeUserId);
     return;
   }
-  if (currentTab === 'contacts') {
-    renderContacts();
+  if (currentTab === 'contacts' || currentTab === 'invites') {
+    renderPeople();
     return;
   }
   const empty = document.createElement('p');
@@ -393,49 +397,96 @@ function renderTabContent() {
   list.replaceChildren(empty);
 }
 
-function renderContacts() {
+function renderPeople() {
   const list = document.getElementById('chatList');
   if (!list) return;
-  const contacts = friends.filter((friend) => friend.status === 'accepted');
-  if (contacts.length === 0) {
-    const empty = document.createElement('p');
-    empty.className = 'bbm-chat-empty';
-    empty.textContent = 'Belum ada kontak.';
-    list.replaceChildren(empty);
+  if (currentTab === 'chats') {
+    renderChatRows(friends, recentMessages, activeUserId);
     return;
   }
-  const fragment = document.createDocumentFragment();
-  for (const friend of contacts) {
-    const row = document.createElement('div');
-    row.className = 'bbm-contact-row';
-    row.setAttribute('role', 'listitem');
-    row.tabIndex = 0;
-    const avatarWrap = document.createElement('div');
-    avatarWrap.className = 'bbm-contact-avatar-wrap';
-    const avatar = document.createElement('div');
-    avatar.className = 'bbm-contact-avatar';
-    avatar.textContent = initials(friend.display_name);
-    avatarWrap.append(avatar);
-    const copy = document.createElement('div');
-    copy.className = 'bbm-contact-text';
-    const title = document.createElement('div');
-    title.className = 'bbm-contact-title';
-    title.textContent = friend.display_name || 'Pengguna BBM';
-    const subtitle = document.createElement('div');
-    subtitle.className = 'bbm-contact-subtitle';
-    subtitle.textContent = friend.status_text || friend.status || 'Tersedia';
-    copy.append(title, subtitle);
-    row.append(avatarWrap, copy);
-    row.addEventListener('click', () => void openChat(friend.id));
-    row.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        void openChat(friend.id);
+  const people = currentTab === 'contacts'
+    ? friends.filter((friend) => friend.status === 'accepted')
+    : friends.filter((friend) => friend.status === 'pending');
+  if (people.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'bbm-chat-empty';
+    empty.textContent = currentTab === 'contacts' ? 'Belum ada kontak.' : 'Tidak ada undangan baru.';
+    list.replaceChildren(empty);
+  } else {
+    const fragment = document.createDocumentFragment();
+    for (const friend of people) {
+      if (currentTab === 'invites') {
+        const row = document.createElement('div');
+        row.className = 'bbm-invite-row';
+        row.setAttribute('role', 'listitem');
+        const avatar = document.createElement('img');
+        avatar.className = 'bbm-invite-avatar';
+        avatar.alt = '';
+        if (friend.avatar_signed_url) avatar.src = friend.avatar_signed_url;
+        const name = document.createElement('div');
+        name.className = 'bbm-invite-username';
+        name.textContent = friend.display_name || 'Pengguna BBM';
+        const date = document.createElement('div');
+        date.className = 'bbm-invite-date';
+        date.textContent = friend.incoming ? 'Masuk' : 'Terkirim';
+        const greeting = document.createElement('div');
+        greeting.className = 'bbm-invite-greeting';
+        greeting.textContent = friend.incoming ? 'Permintaan kontak masuk' : 'Menunggu konfirmasi';
+        row.append(avatar, name, date, greeting);
+        if (friend.incoming) {
+          const actions = document.createElement('div');
+          actions.className = 'bbm-invite-actions';
+          const accept = document.createElement('button');
+          accept.className = 'bbm-invite-btn accept';
+          accept.type = 'button';
+          accept.textContent = 'Terima';
+          accept.addEventListener('click', () => void acceptFriendRequest(friend));
+          actions.append(accept);
+          row.append(actions);
+        }
+        fragment.append(row);
+        continue;
       }
-    });
-    fragment.append(row);
+
+      const row = document.createElement('div');
+      row.className = 'bbm-contact-row';
+      row.setAttribute('role', 'listitem');
+      row.tabIndex = 0;
+      const avatarWrap = document.createElement('div');
+      avatarWrap.className = 'bbm-contact-avatar-wrap';
+      const avatar = document.createElement('div');
+      avatar.className = 'bbm-contact-avatar';
+      if (friend.avatar_signed_url) {
+        const image = document.createElement('img');
+        image.src = friend.avatar_signed_url;
+        image.alt = '';
+        image.loading = 'lazy';
+        avatar.append(image);
+      } else {
+        avatar.textContent = initials(friend.display_name);
+      }
+      avatarWrap.append(avatar);
+      const copy = document.createElement('div');
+      copy.className = 'bbm-contact-text';
+      const title = document.createElement('div');
+      title.className = 'bbm-contact-title';
+      title.textContent = friend.display_name || 'Pengguna BBM';
+      const subtitle = document.createElement('div');
+      subtitle.className = 'bbm-contact-subtitle';
+      subtitle.textContent = friend.status_text || (friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia');
+      copy.append(title, subtitle);
+      row.append(avatarWrap, copy);
+      row.addEventListener('click', () => void openChat(friend.id));
+      row.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          void openChat(friend.id);
+        }
+      });
+      fragment.append(row);
+    }
+    list.replaceChildren(fragment);
   }
-  list.replaceChildren(fragment);
 }
 
 function showChatError(message) {
@@ -506,7 +557,15 @@ function renderChatRows(friends, messages, userId) {
     const avatar = document.createElement('div');
     avatar.className = 'bbm-chat-avatar';
     avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = initials(name);
+    if (friend.avatar_signed_url) {
+      const image = document.createElement('img');
+      image.src = friend.avatar_signed_url;
+      image.alt = '';
+      image.loading = 'lazy';
+      avatar.append(image);
+    } else {
+      avatar.textContent = initials(name);
+    }
 
     const body = document.createElement('div');
     body.className = 'bbm-chat-row-body';
@@ -549,8 +608,7 @@ async function showChats(user) {
   try {
     const { data: relationships, error: relationshipsError } = await window.bbmSupabase
       .from('friendships')
-      .select('user_id,friend_id')
-      .eq('status', 'accepted')
+      .select('id,user_id,friend_id,status')
       .or(`user_id.eq.${user.id},friend_id.eq.${user.id}`);
     if (relationshipsError) throw relationshipsError;
     if (sequence !== loadSequence || activeUserId !== user.id) return;
@@ -584,10 +642,23 @@ async function showChats(user) {
       const friendId = relationship.user_id === user.id ? relationship.friend_id : relationship.user_id;
       linksByFriend.set(friendId, relationship);
     }
-    friends = (profilesResult.data || []).filter((profile) => allowedFriends.has(profile.id)).map((profile) => ({
-      ...profile,
-      status: linksByFriend.get(profile.id)?.status || 'pending'
-    }));
+    friends = await Promise.all((profilesResult.data || [])
+      .filter((profile) => allowedFriends.has(profile.id))
+      .map(async (profile) => {
+        const relationship = linksByFriend.get(profile.id);
+        const image = profile.avatar_url
+          ? await window.bbmSupabase.storage.from('profile-avatars').createSignedUrl(profile.avatar_url, 3600)
+          : { data: null, error: null };
+        if (image.error) console.error('Unable to load contact avatar:', image.error.message);
+        return {
+          ...profile,
+          presence: profile.status,
+          status: relationship?.status || 'pending',
+          request_id: relationship?.id,
+          incoming: relationship?.friend_id === user.id,
+          avatar_signed_url: image.data?.signedUrl || ''
+        };
+      }));
     recentMessages = (messagesResult.data || []).filter((message) => {
       const peerId = message.sender_id === user.id ? message.recipient_id : message.sender_id;
       return allowedFriends.has(peerId);
@@ -598,6 +669,168 @@ async function showChats(user) {
       showChatError(`Obrolan tidak dapat dimuat: ${error?.message || 'Periksa koneksi dan akses Supabase.'}`);
     }
   }
+}
+
+async function loadFriends() {
+  const { data: relationships, error: relationshipError } = await window.bbmSupabase
+    .from('friendships')
+    .select('id,user_id,friend_id,status')
+    .or(`user_id.eq.${activeUserId},friend_id.eq.${activeUserId}`);
+  if (relationshipError) {
+    showChatError(`Daftar kontak gagal dimuat: ${relationshipError.message}`);
+    return;
+  }
+  const links = relationships || [];
+  const friendIds = [...new Set(links.map((link) => (
+    link.user_id === activeUserId ? link.friend_id : link.user_id
+  )).filter((id) => id && id !== activeUserId))];
+  if (!friendIds.length) {
+    friends = [];
+    renderPeople();
+    return;
+  }
+  const { data: profiles, error: profileError } = await window.bbmSupabase
+    .from('profiles')
+    .select('id,display_name,avatar_url,status,status_text')
+    .in('id', friendIds);
+  if (profileError) {
+    showChatError(`Profil kontak gagal dimuat: ${profileError.message}`);
+    return;
+  }
+  friends = await Promise.all((profiles || []).map(async (person) => {
+    const relationship = links.find((link) => link.user_id === person.id || link.friend_id === person.id);
+    const image = person.avatar_url
+      ? await window.bbmSupabase.storage.from('profile-avatars').createSignedUrl(person.avatar_url, 3600)
+      : { data: null, error: null };
+    if (image.error) console.error('Unable to load contact avatar:', image.error.message);
+    return {
+      ...person,
+      presence: person.status,
+      status: relationship?.status || 'pending',
+      request_id: relationship?.id,
+      incoming: relationship?.friend_id === activeUserId,
+      avatar_signed_url: image.data?.signedUrl || ''
+    };
+  }));
+  renderPeople();
+}
+
+function lookupFriendIdentifier(identifier) {
+  const value = identifier.trim();
+  if (value.includes('@')) {
+    return window.bbmSupabase.rpc('find_profile_by_email', { p_email: value });
+  }
+  return window.bbmSupabase.rpc('find_profile_by_pin', { p_pin: value.toUpperCase().replace(/\s/g, '') });
+}
+
+function addFriendDialog() {
+  if (currentTab !== 'contacts') switchTab('contacts');
+  const list = document.getElementById('chatList');
+  if (!list) return;
+  const section = document.createElement('form');
+  section.className = 'bbm-pin-section';
+  section.id = 'addFriendForm';
+  const label = document.createElement('label');
+  label.className = 'bbm-pin-label';
+  label.htmlFor = 'friendIdentifier';
+  label.textContent = 'PIN atau email kontak:';
+  const input = document.createElement('input');
+  input.className = 'bbm-pin-input';
+  input.id = 'friendIdentifier';
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.placeholder = 'Masukkan PIN atau email';
+  input.required = true;
+  const divider = document.createElement('div');
+  divider.className = 'bbm-pin-divider';
+  const status = document.createElement('div');
+  status.className = 'bbm-pin-result';
+  status.id = 'friendLookupStatus';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  const submit = document.createElement('button');
+  submit.className = 'bbm-setup-btn';
+  submit.type = 'submit';
+  submit.textContent = 'Kirim permintaan';
+  const cancel = document.createElement('button');
+  cancel.className = 'bbm-setup-btn';
+  cancel.type = 'button';
+  cancel.textContent = 'Batal';
+  cancel.addEventListener('click', () => renderPeople());
+  section.append(label, input, divider, status, submit, cancel);
+  list.replaceChildren(section);
+
+  section.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const identifier = input.value.trim();
+    if (!identifier) return;
+    submit.disabled = true;
+    status.textContent = 'Mencari akun…';
+    try {
+      const { data, error } = await lookupFriendIdentifier(identifier);
+      if (error) throw error;
+      const target = Array.isArray(data) ? data[0] : data;
+      if (!target) {
+        status.textContent = 'Akun tidak ditemukan. Periksa email atau PIN.';
+        return;
+      }
+      if (target.id === activeUserId) {
+        status.textContent = 'Tidak bisa menambahkan diri sendiri.';
+        return;
+      }
+      const outgoing = await window.bbmSupabase.from('friendships')
+        .select('id,status')
+        .eq('user_id', activeUserId)
+        .eq('friend_id', target.id)
+        .maybeSingle();
+      if (outgoing.error) throw outgoing.error;
+      if (outgoing.data) {
+        status.textContent = outgoing.data.status === 'accepted'
+          ? 'Kalian sudah berteman.'
+          : 'Permintaan kontak sudah pernah dikirim.';
+        return;
+      }
+      const incoming = await window.bbmSupabase.from('friendships')
+        .select('id,status')
+        .eq('user_id', target.id)
+        .eq('friend_id', activeUserId)
+        .maybeSingle();
+      if (incoming.error) throw incoming.error;
+      if (incoming.data?.status === 'accepted') {
+        status.textContent = 'Kalian sudah berteman.';
+        return;
+      }
+      if (incoming.data) {
+        const { error: acceptError } = await window.bbmSupabase.from('friendships')
+          .update({ status: 'accepted' })
+          .eq('id', incoming.data.id);
+        if (acceptError) throw acceptError;
+        status.textContent = 'Permintaan teman yang masuk diterima.';
+      } else {
+        const { error: insertError } = await window.bbmSupabase.from('friendships')
+          .insert({ user_id: activeUserId, friend_id: target.id, status: 'pending' });
+        if (insertError) throw insertError;
+        status.textContent = 'Permintaan kontak dikirim.';
+      }
+      await loadFriends();
+    } catch (error) {
+      status.textContent = `Pencarian atau permintaan gagal: ${error?.message || 'Coba lagi.'}`;
+    } finally {
+      if (submit.isConnected) submit.disabled = false;
+    }
+  });
+  input.focus();
+}
+
+async function acceptFriendRequest(friend) {
+  const { error } = await window.bbmSupabase.from('friendships')
+    .update({ status: 'accepted' })
+    .eq('id', friend.request_id);
+  if (error) {
+    showChatError(`Permintaan kontak gagal diterima: ${error.message}`);
+    return;
+  }
+  await loadFriends();
 }
 
 async function openChat(friendId) {
