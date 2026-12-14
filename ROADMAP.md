@@ -239,3 +239,13 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Aset ikon tetap memakai file APK yang sudah diverifikasi hash sebelumnya. Tidak ada aset baru yang dibuat.
 - **Biaya:** tidak ditambahkan layanan berbayar, domain berbayar, atau proses build berbayar. Deploy yang direncanakan memakai Cloudflare Pages free tier dan Supabase free tier yang sudah dikonfigurasi. Batas gratis dapat berubah/terlampaui; pastikan kedua akun tetap pada paket Free dan jangan aktifkan billing/upgrade. Jika kuota habis, fitur dapat berhenti/terbatas—jangan otomatis beralih ke layanan berbayar.
 - Belum ada uji runtime menu pada browser ponsel atau verifikasi screenshot terhadap BBM Android asli. Status rilis tetap belum final.
+
+
+## Audit kode aktif — 15 Desember 2026
+
+- Daftar Grup sudah memiliki empty state ketika tidak ada grup. Tab Pembaruan juga sudah memiliki empty state ketika tidak ada status aktif. Temuan lama bahwa keduanya tidak muncul tidak berlaku pada kode aktif yang diperiksa.
+- Pagination chat pribadi dan grup sudah memuat 50 pesan terbaru, lalu menyediakan tombol untuk memuat riwayat sebelumnya. Belum diuji terhadap dataset besar di runtime.
+- Ping pribadi sudah dirender sebagai system notice merah. Masalah yang benar-benar ditemukan: membuka ulang chat dapat memutar ulang suara Ping lama karena renderer yang sama dipakai untuk riwayat dan realtime. Perbaikan: notifikasi suara hanya dipicu dari event realtime baru; render riwayat dan pesan buatan sendiri tidak memicu notifikasi masuk.
+- Service worker sebelumnya menunjuk file lama yang tidak ada (`app.js`, `style.css`, `ui-modes.css`, `icons/bbmate.svg`) dan tidak didaftarkan oleh frontend. Akibatnya instalasi cache dapat gagal dan worker tidak berjalan. Sudah diperbaiki: shell cache kini mengikuti file aktual dari `index.html`, versi cache menjadi `bbmate-v17`, dan frontend mendaftarkan `sw.js` pada origin secure.
+- Manifest aktif sudah memakai theme color biru `#087fae`; temuan lama bahwa warnanya hijau tidak berlaku pada file aktif.
+- Pemeriksaan statis belum membuktikan perilaku service worker atau notifikasi pada browser Android. Perlu uji browser nyata.

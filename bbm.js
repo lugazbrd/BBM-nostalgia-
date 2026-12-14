@@ -1713,7 +1713,7 @@ async function openChat(friendId) {
             (message.sender_id === activeUserId && message.recipient_id === friendId)
             || (message.sender_id === friendId && message.recipient_id === activeUserId)
           )) return;
-          draw(message);
+          draw(message, true);
           updateRecentMessage(message);
           if (message.sender_id !== activeUserId && message.id && !message.read_at) {
             void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
@@ -2022,7 +2022,7 @@ function escapeHtml(value) {
     })[character]);
   }
 
-function draw(message) {
+function draw(message, notifyIncomingPing = false) {
     const conversation = document.getElementById('conversation');
     if (!conversation || !activeChatId) return;
     const existing = message.id
@@ -2056,7 +2056,7 @@ function draw(message) {
       notice.append(text, time);
       conversation.append(notice);
       conversation.scrollTop = conversation.scrollHeight;
-      if (message.sender_id !== activeUserId) {
+      if (notifyIncomingPing && message.sender_id !== activeUserId) {
         const sound = document.getElementById('pingSound');
         if (sound) {
           sound.currentTime = 0;
