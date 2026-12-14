@@ -210,3 +210,14 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Web saat ini baru menampilkan lima tab fungsional (Obrolan, Kontak, Grup, Pembaruan, Undangan). Dua area overflow belum dipasang karena perilaku/aksi aslinya belum dibuktikan; tidak akan diberi fungsi rekaan.
 - Penyesuaian CSS pada commit `db1e8c16418c0b1460001f622765f639ac73a8ec`: ukuran ikon tab menjadi 28,5 CSS px, sesuai aset PNG 57×57 pada density xhdpi (28,5 dp); jarak ikon-label dihapus. Latar hitam dan tinggi bar 31 px dipertahankan.
 - Status: penyesuaian ukuran visual selesai; navigasi belum dinyatakan identik 100% karena selector latar aktif, dimensi detail, serta perilaku dua overflow belum seluruhnya dipetakan dari resource APK.
+
+
+## Koreksi navigasi berbasis pembacaan Binary XML — 14 Desember 2026
+
+- `view_main_tab_bar.xml` berhasil dibaca sampai atribut tiap child view. Urutan layout: `tab_leftmenu`, `tab_invites`, `tab_updates`, `tab_chats`, `tab_contacts`, `tab_groups`, `tab_overflow`.
+- `tab_invites` dan `tab_updates` memiliki `visibility=GONE` pada layout awal. Lima slot yang terlihat: menu kiri, Chats, Contacts, Groups, menu aksi kanan. `main_tab_bar_view_tab_count=5` juga terkonfirmasi di `resources.arsc`.
+- Ukuran sumber terverifikasi: bar 62.5dp; ikon Chats 28.5×28.5dp; Contacts 28.5×28.5dp; Groups 31.5×26dp; menu kiri 40.5×40.5dp; ikon menu kanan 4×17dp. Jarak ikon atas 12dp; margin label bawah 8dp; label 10sp, putih, shadow hitam dengan dy=1 dan radius=1.
+- Warna selector tab terverifikasi: tidak aktif top `#313131` ke bottom `#252525`; aktif top `#3D3D3D` ke bottom `#323232`. Garis pemisah tidak aktif `#484848`; garis aktif `#00A8DF`. Root bar hitam `#000000`.
+- Commit ini mengganti lima tab web yang sebelumnya tampil serentak menjadi lima slot visual awal sesuai APK. Tombol overflow kiri/kanan ditampilkan memakai PNG asli dan sengaja dinonaktifkan sementara; tidak ada perilaku rekaan. Fitur Updates/Invites tetap ada di kode, tetapi belum ditautkan ke menu overflow.
+- CSS memakai ikon asli yang sudah ada dan aset pendukung yang baru ditambahkan byte-for-byte. Label Indonesia dipertahankan sebagai lokalisasi; struktur dan ukuran mengikuti layout APK.
+- **Batas verifikasi:** pemetaan layout/resource sudah evidence-backed, tetapi kesamaan piksel akhir belum boleh diklaim 100% sampai screenshot browser pada ukuran layar target dibandingkan berdampingan dengan screenshot/emulator APK yang sama. Status G3 tetap [~] sampai uji visual itu lulus.

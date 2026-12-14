@@ -1,52 +1,148 @@
 /*
- * BBMate — Bottom navigation bar
- * Sumber: res/layout/view_main_tab_bar.xml (BBM 1.0.0.72 APK), ikon asli
- * res/drawable-xhdpi/ic_tab_*.png, warna dari resources.arsc.
+ * BBM 1.0.0.72 — bottom tab bar web port.
+ * Values below are transcribed from the supplied APK:
+ * res/layout/view_main_tab_bar.xml, resources.arsc and drawable selectors.
+ * Source PNGs in assets/tabbar-original/ are kept byte-for-byte.
  */
 
 .bbm-tab-bar {
   display: flex;
+  flex: 0 0 62.5px;
   align-items: stretch;
-  background: #000000; /* color/black, diverifikasi dari resources.arsc */
-  height: 31px; /* main_tab_bar_height = 62.5dip (xhdpi), dip-equivalent dibagi 2 */
+  width: 100%;
+  height: 62.5px;
+  min-height: 62.5px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #000000;
 }
 
 .bbm-tab {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 62.5px;
+  margin: 0 1px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  box-sizing: border-box;
   color: #ffffff;
-  border-right: 0.5px solid #000;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: default;
+  opacity: 1;
 }
 
-.bbm-tab img {
+.bbm-tab:disabled {
+  color: #ffffff;
+  opacity: 1;
+  -webkit-text-fill-color: #ffffff;
+}
+
+.bbm-tab-main {
+  background-color: #252525;
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_base_line.9.png"),
+    linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-repeat: repeat-x, no-repeat;
+  background-position: left top, left top;
+  background-size: 0.5px 4.5px, 100% 100%;
+}
+
+.bbm-tab-main.active {
+  background-color: #323232;
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_high_line.9.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+}
+
+.bbm-tab-main > img {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  transform: translateX(-50%);
+}
+
+.bbm-tab-chats > img,
+.bbm-tab-contacts > img {
   width: 28.5px;
   height: 28.5px;
+}
+
+.bbm-tab-groups > img {
+  width: 31.5px;
+  height: 26px;
+}
+
+.bbm-tab-main > span {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  display: block;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: normal;
+  line-height: normal;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px #000000;
+}
+
+.bbm-tab-overflow-left {
+  background-color: #252525;
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_base_line.9.png"),
+    linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-repeat: repeat-x, no-repeat;
+  background-position: left top, left top;
+  background-size: 0.5px 4.5px, 100% 100%;
+}
+
+.bbm-tab-overflow-left > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 40.5px;
+  height: 40.5px;
   object-fit: contain;
+  transform: translate(-50%, -50%);
 }
 
-.bbm-tab span {
-  font-size: 8px;
-  text-shadow: 0 1px 1px #000; /* shadowColor/shadowDy/shadowRadius ada di layout asli, diverifikasi arahnya */
+.bbm-tab-overflow-right {
+  margin-right: 0;
+  background-color: #000000;
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_overflow_shadow.png"),
+    linear-gradient(to bottom, #000000 0%, #000000 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center top, left top;
+  background-size: 63px 63px, 100% 100%;
 }
 
-.bbm-tab.active {
-  background: #1a1a1a; /* belum diverifikasi — placeholder highlight state, style selector belum didekode */
+.bbm-tab-overflow-right > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 4px;
+  height: 17px;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
 }
 
-/* CATATAN JUJUR:
-   - Urutan tab di layout XML asli sebenarnya 7 slot:
-     [ic_tab_taboverflow (tanpa label)] [Invites] [Updates] [Chats] [Contacts]
-     [Groups] [ic_tab_actionoverflow_centered (tanpa label)]
-   - Dua slot "overflow" di ujung kiri/kanan TIDAK diikutkan di komponen ini
-     karena belum jelas itu beneran tab navigasi biasa atau elemen UI lain
-     (misal tombol menu/search). Kalau mau tetap disertakan, kasih tau,
-     nanti ditambahkan dengan status "belum diverifikasi perannya".
-   - 5 tab yang disertakan di bawah (Chats/Contacts/Groups/Updates/Invites)
-     ikonnya 100% file asli dari APK, label teksnya pun string asli.
-   - Warna background (hitam) dan tinggi bar (62.5dip) diverifikasi dari
-     resources.arsc. Warna highlight tab aktif BELUM diverifikasi (placeholder).
-*/
+@media (max-width: 360px) {
+  .bbm-tab-main > span {
+    font-size: 9px;
+  }
+}
