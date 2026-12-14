@@ -1,6 +1,6 @@
 -- BBMate consolidated setup for a FRESH Supabase project only.
 -- Existing projects must apply only their next unapplied migration; do not rerun this bundle.
--- Generated in migration order from migrations 0001-0011. One transaction; errors roll back.
+-- Generated in migration order from migrations 0001-0023. One transaction; errors roll back.
 -- Never expose service_role keys in frontend code.
 
 begin;
@@ -849,7 +849,6 @@ using (
   )
 );
 
-
 -- Owner badge: after account creation, follow OWNER_BADGE.md for manual activation.
 
 -- ==================== 0017_friend_lookup_by_email_or_pin.sql ====================
@@ -984,12 +983,10 @@ alter function public.retract_message(uuid) set search_path = '';
 
 alter function public.protect_profile_verification() set search_path = '';
 
-
 -- ==================== 0020_profile_status_text_permissions.sql ====================
 -- Restore the profile personal-message field used by the BBMate profile and contact UI.
 -- RLS still limits SELECT to the signed-in user and linked profiles, and UPDATE to the owner's row.
 grant select (status_text), update (status_text) on table public.profiles to authenticated;
-
 
 -- ==================== 0021_delivered_and_realtime.sql ====================
 -- BBMate migration 0021: delivered status and realtime table publication.
@@ -1034,12 +1031,10 @@ begin
 end;
 $$;
 
-
 -- ==================== 0022_group_chat_foreign_keys.sql ====================
 -- BBMate migration 0022: align group membership and messages with chat_groups.
 -- The original schema created legacy public.groups first, so CREATE TABLE IF NOT EXISTS
 -- in migration 0004 did not replace the existing group_id foreign keys.
-begin;
 
 do $$
 begin
@@ -1073,12 +1068,8 @@ alter table public.group_messages
   add constraint group_messages_group_id_fkey
   foreign key (group_id) references public.chat_groups(id) on delete cascade;
 
-commit;
-
-
 -- ==================== 0023_group_picture_storage_access.sql ====================
 -- BBMate migration 0023: allow group members to read the group pictures referenced in group messages.
-begin;
 drop policy if exists "group_picture_files_read_members" on storage.objects;
 create policy "group_picture_files_read_members"
 on storage.objects for select to authenticated
@@ -1100,6 +1091,5 @@ using (
       and gm.body like 'BBMATE_PICTURE::%'
   )
 );
-commit;
 
 commit;
