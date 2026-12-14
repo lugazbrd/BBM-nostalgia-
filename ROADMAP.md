@@ -49,9 +49,9 @@ Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah 
 | 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
 | 0014 | Privasi status: hanya akun sendiri dan kontak accepted | Sukses menurut laporan pengguna |
 | 0015 | Privasi email profil: email tidak lagi terbaca lewat query profil biasa | Sukses menurut laporan pengguna (8 Desember 2026) |
-| 0016 | Akses lampiran penerima dibatasi ke file yang benar-benar terhubung ke pesan untuknya | Sukses menurut laporan pengguna (8 Desember 2026) |
+| 0016 | Akses lampiran penerima dibatasi ke file yang benar-benar terhubung ke pesan untuknya | Sudah diterapkan sebelum audit ini |\n| 0017 | Pencarian teman melalui email atau PIN | Tercatat di riwayat migrasi aktif |\n| 0018 | Avatar profil privat | Tercatat di riwayat migrasi aktif |\n| 0019 | Security hardening | Tidak tercatat di riwayat; efek hardening terlihat pada konfigurasi fungsi aktif. Jangan jalankan ulang. |\n| 0020 | Izin kolom status_text profil | Tercatat di riwayat migrasi aktif |\n| 0021 | Status delivered dan publikasi realtime | Tercatat di riwayat migrasi aktif |\n| 0022 | Foreign key chat grup | Tercatat di riwayat migrasi aktif |\n| 0023 | Akses storage gambar grup | Tercatat di riwayat migrasi aktif |
 
-**Status database aktif:** migrasi 0001–0016 dilaporkan sudah sukses oleh pengguna pada 8 Desember 2026. Jangan jalankan ulang `NEXT_0016.sql`, migrasi 0001–0016, atau `ALL_IN_ONE` pada database aktif.
+**Status database aktif:** riwayat migrasi aktif mencatat 0017, 0018, dan 0020–0023. Efek 0019 terlihat pada konfigurasi fungsi aktif, meski riwayat migrasi tidak mencatatnya. Jangan jalankan ulang migrasi apa pun atau `ALL_IN_ONE` pada database aktif.
 
 **Catatan keamanan:** migrasi 0011 sudah menghapus PIN dari hasil `find_profile_by_email` dan membatasi kolom profil yang dapat dibaca. Migrasi 0013 menyediakan RPC self-only untuk menampilkan PIN milik akun aktif. Tetap lakukan uji dua akun untuk memastikan pembatasan ini bekerja pada runtime.
 
@@ -68,7 +68,7 @@ Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. 
 - Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
 
 ### Tahap 2 — Database dan keamanan
-- Migrasi 0001–0016 dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
+- Migrasi aktif telah diaudit sampai 0023 (dengan catatan khusus 0019 di atas). Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
 - Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status (termasuk privasi kontak di 0014), dan storage.
 - Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
 - Uji upload, unduh, dan penghapusan lampiran privat.

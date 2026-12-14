@@ -30,7 +30,7 @@ After configuring a production deployment and receiving its `*.pages.dev` URL:
 
 - `config.js` already contains this project's Supabase URL and public publishable key.
 - The publishable key is intended for browser use; never substitute a secret or `service_role` key.
-- The database is reported by the owner to be at migrations 0001–0016. Do not rerun SQL during deployment.
+- Live migration history records 0017, 0018, and 0020–0023. Migration 0019 is absent from the history table, but its hardening effects are visible in active function configuration. Do not rerun any migration or `BBMate_ALL_IN_ONE.sql` on the active database. No live SQL was executed during the latest audit.
 - Static checks do not prove live authentication, RLS, realtime, storage, or two-account behavior. Run those tests before inviting other users.
 
 ## Before public launch
