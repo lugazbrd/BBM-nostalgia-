@@ -393,3 +393,33 @@ body {
     margin: 6px 0;
   }
 }
+
+/* Composer controls: keep the native BBM emoticon button comfortably tappable. */
+.bbm-input-bar .bbm-input-emoticon-btn {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.bbm-input-bar #emojiToggle img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.bbm-input-bar .bbm-attachment-button {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  margin-right: 8px;
+  padding: 5px;
+}
