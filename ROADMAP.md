@@ -171,8 +171,8 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ### Tahapan dan gerbang kelulusan
 - [x] **G0 — Referensi sumber:** APK user diidentifikasi sebagai baseline yang disebut dokumentasi repo, BBM Android 1.0.0.72; APK adalah rujukan utama, bukan desain ulang.
-- [~] **G1 — Inventaris & provenance aset:** aset tab, emoticon, logo, bubble, group, input, attachment sudah ada sebagian. Belum ada manifest audit per-file (APK path → repo path → hash/dimensi → penggunaan runtime); dokumentasi emoticon dan implementasi perlu rekonsiliasi.
-- [!] **G2 — Welcome/login/setup:** belum lulus. Login web saat ini adalah adaptasi auth email/password; logo memakai kelas bernama placeholder dan CSS menyebut penggunaan logo sebagai approximation. Cocokkan visual/aset dengan layar APK; bedakan UI auth web yang memang tambahan dari onboarding BBM asli.
+- [~] **G1 — Inventaris & provenance aset:** emoticon dan login telah diverifikasi langsung oleh pemilik proyek (lihat log verifikasi). Inventaris aset lainnya (APK path → repo path → hash/dimensi → penggunaan runtime) masih perlu disusun; G1 belum menyeluruh.
+- [x] **G2 — Login page:** LULUS verifikasi visual/fungsi oleh pemilik proyek. Dikunci (freeze); jangan audit ulang atau ubah tanpa bug nyata/regresi atau instruksi pemilik. Email/password sebagai adaptasi auth web diterima untuk proyek.
 - [~] **G3 — Shell/navigasi utama:** ikon tab original tersedia; struktur, urutan, overflow, ukuran, state aktif, dan layout harus dicocokkan serta diuji.
 - [~] **G4 — Kontak & undangan:** aset/search/list ada; avatar placeholder, state/actions, serta semua ikon dan layout perlu verifikasi terhadap APK.
 - [~] **G5 — Chat & composer:** bubble asli tersedia; composer saat ini memiliki attachment emoji, tombol PING dan tombol kirim eksplisit. Bandingkan satu per satu dengan APK; adaptasi web boleh, tetapi jangan mengklaim pixel/behavior original jika berbeda.
@@ -184,7 +184,7 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 
 ### Baseline audit saat roadmap dibuat
 - Branch yang diaudit: `preview/bbm-original-ui-fixes` (jangan mengubah `main`).
-- Login: `bbm-setup-logo-placeholder` masih dipakai di HTML/JS; CSS menjelaskan logo `bbm_logo.png` sebagai approximation. **Belum lulus.**
+- Login page: pemilik telah memverifikasi tampilan/fungsi dan menyatakan sesuai. Status lulus; catatan placeholder/logo approximation lama di kode/dokumentasi tidak boleh dipakai untuk membuka ulang tahap ini tanpa bukti bug atau arahan pemilik.
 - Avatar: CSS/JS menyediakan fallback inisial/warna; perlu audit apakah aset default BBM yang cocok tersedia dan harus digunakan sesuai sumber.
 - Composer: implementasi memiliki attachment button berbasis karakter 📎 serta tombol PING/send; dibandingkan dengan XML APK sebelum final.
 - Emoticon: daftar alias di `bbm.js` dan PNG repo belum dibuktikan satu-ke-satu terhadap inventaris APK. **Belum lulus.**
@@ -196,3 +196,9 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 3. Jika kebutuhan lintas tahap tak terhindarkan, tulis alasan dan dampak, minta persetujuan, lalu regression-test tahap terkait sebelum mengubah status.
 4. Jangan mengganti aset original dengan SVG/emoji/gradient/initials buatan bila asset original ditemukan. Jika tidak ada aset, dokumentasikan keputusan web-adaptation dan jangan menyebutnya original.
 5. Status [x] berarti evidence-backed dan tested; bukan sekadar file sudah ditulis, CI statis hijau, atau preview terlihat.
+
+
+### Log verifikasi pemilik — 14 Desember 2026
+- [x] Login page — pemilik menyatakan sudah sesuai; freeze.
+- [x] Emoticon — pemilik menyatakan aset original dan fitur sudah sesuai; freeze.
+- Kedua item ini tidak masuk lingkup audit ulang/pekerjaan berikutnya. Hanya dibuka kembali bila ada bug/regresi terkonfirmasi atau permintaan pemilik.
