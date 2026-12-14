@@ -11,6 +11,7 @@ function readRememberPreference() {
 
 let rememberSession = readRememberPreference();
 let activeUserId = null;
+let profile = {};
 let loadSequence = 0;
 let passwordRecoveryMode = false;
 let currentTab = 'chats';
@@ -61,6 +62,7 @@ const BBM_EMOTICONS = [
 
 function showLogin(message = '') {
   activeUserId = null;
+  profile = {};
   activeChatId = null;
   activeGroupId = null;
   removeConversationChannel();
@@ -269,6 +271,7 @@ function createChatShell() {
     <header class="bbm-actionbar chat-actionbar" id="actionBar">
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">Obrolan</div></div>
       <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
+      <button class="sign-out" id="profileBtn" type="button">Profil</button>
       <button class="sign-out" id="signOutBtn" type="button">Keluar</button>
     </header>
     <main class="bbm-screen-body bbm-chat-list" id="chatList" aria-live="polite" role="list">
@@ -287,6 +290,8 @@ function createChatShell() {
       <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
         <img src="assets/inputbar/emoticon_button.png" alt="">
       </button>
+      <button class="bbm-input-emoticon-btn bbm-attachment-button" id="attachBtn" type="button" aria-label="Kirim lampiran">📎</button>
+      <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <input id="messageInput" type="text" placeholder="Ketik pesan…" autocomplete="off">
       <button class="ping-button" id="pingBtn" type="button">PING</button>
       <button class="send-button" id="sendBtn" type="button" aria-label="Kirim pesan">➤</button>
@@ -304,6 +309,15 @@ function createChatShell() {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
   document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
+  document.getElementById('profileBtn').addEventListener('click', () => void editProfile());
+  document.getElementById('attachBtn').addEventListener('click', () => {
+    if (!activeChatId || activeGroupId) {
+      showConversationError('Pilih obrolan pribadi sebelum mengirim lampiran.');
+      return;
+    }
+    document.getElementById('fileInput').click();
+  });
+  document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
   document.getElementById('sendBtn').addEventListener('click', () => {
     if (activeGroupId) void sendGroupMsg();
     else void sendMsg();
@@ -362,8 +376,10 @@ function switchTab(tab) {
     actionBar.innerHTML = `
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${labels[tab]}</div></div>
       <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
+      <button class="sign-out" id="profileBtn" type="button">Profil</button>
       <button class="sign-out" id="signOutBtn" type="button">Keluar</button>`;
     document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
+    document.getElementById('profileBtn').addEventListener('click', () => void editProfile());
     document.getElementById('signOutBtn').addEventListener('click', async (event) => {
       const button = event.currentTarget;
       button.disabled = true;
@@ -613,6 +629,223 @@ function renderChatRows(friends, messages, userId) {
   list.replaceChildren(fragment);
 }
 
+async function loadOwnProfile(userId = activeUserId) {
+  const { data, error } = await window.bbmSupabase
+    .from('profiles')
+    .select('id,display_name,avatar_url,status,status_text')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  const loadedProfile = { ...(data || {}), avatar_signed_url: '' };
+  if (loadedProfile.avatar_url) {
+    const avatar = await window.bbmSupabase.storage
+      .from('profile-avatars')
+      .createSignedUrl(loadedProfile.avatar_url, 3600);
+    if (avatar.error) throw avatar.error;
+    loadedProfile.avatar_signed_url = avatar.data?.signedUrl || '';
+  }
+  if (activeUserId === userId) profile = loadedProfile;
+  return loadedProfile;
+}
+
+async function editProfile() {
+  const profileUserId = activeUserId;
+  let ownProfile;
+  try {
+    ownProfile = await loadOwnProfile(profileUserId);
+  } catch (error) {
+    const message = `Profil gagal dimuat: ${error?.message || 'Coba lagi.'}`;
+    if (activeChatId || activeGroupId) showConversationError(message);
+    else showChatError(message);
+    return;
+  }
+  if (activeUserId !== profileUserId) return;
+  const oldAvatar = ownProfile.avatar_url || '';
+  const dialog = document.createElement('dialog');
+  dialog.className = 'bbm-native-dialog';
+  dialog.setAttribute('aria-labelledby', 'profileDialogTitle');
+  dialog.innerHTML = `
+    <form class="bbm-setup-body app-login-form">
+      <h2 class="bbm-setup-title" id="profileDialogTitle">Profil BBM</h2>
+      <div class="bbm-profile-avatar-editor">
+        <div class="bbm-profile-avatar" id="avatarPreview" aria-label="Foto profil"></div>
+        <div>
+          <label class="bbm-setup-btn" for="avatarFile">Ganti foto profil</label>
+          <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          <small>JPG, PNG, WebP, atau GIF · maksimal 3 MB</small>
+        </div>
+      </div>
+      <label class="login-label" for="displayName">Nama tampilan</label>
+      <input class="login-input" id="displayName" maxlength="40" autocomplete="nickname" required>
+      <label class="login-label" for="profilePresence">Ketersediaan</label>
+      <select class="bbm-ownprofile-spinner" id="profilePresence">
+        <option value="Available">Tersedia</option>
+        <option value="Busy">Sibuk</option>
+      </select>
+      <label class="login-label" for="profileStatusText">Pesan pribadi</label>
+      <textarea class="bbm-ownprofile-mood" id="profileStatusText" maxlength="80" rows="2" placeholder="Apa yang Anda pikirkan?"></textarea>
+      <p class="login-note" id="profileSaveNote" role="status" aria-live="polite"></p>
+      <button class="bbm-setup-btn" id="saveProfile" type="submit">Simpan perubahan</button>
+      <button class="bbm-setup-btn" id="cancelProfile" type="button">Batal</button>
+    </form>`;
+  document.body.append(dialog);
+  const form = dialog.querySelector('form');
+  const preview = dialog.querySelector('#avatarPreview');
+  const fileInput = dialog.querySelector('#avatarFile');
+  const nameInput = dialog.querySelector('#displayName');
+  const presenceInput = dialog.querySelector('#profilePresence');
+  const statusInput = dialog.querySelector('#profileStatusText');
+  const note = dialog.querySelector('#profileSaveNote');
+  const saveButton = dialog.querySelector('#saveProfile');
+  let selectedAvatar = null;
+  let previewUrl = '';
+  nameInput.value = ownProfile.display_name || '';
+  presenceInput.value = ownProfile.status === 'Busy' ? 'Busy' : 'Available';
+  statusInput.value = ownProfile.status_text || '';
+  if (ownProfile.avatar_signed_url) {
+    const image = document.createElement('img');
+    image.src = ownProfile.avatar_signed_url;
+    image.alt = '';
+    preview.append(image);
+  } else {
+    preview.textContent = initials(profile.display_name || 'BBM');
+  }
+  const releasePreview = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = '';
+  };
+  dialog.addEventListener('close', () => {
+    releasePreview();
+    dialog.remove();
+  });
+  dialog.querySelector('#cancelProfile').addEventListener('click', () => {
+    releasePreview();
+    dialog.close();
+  });
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+      note.textContent = 'Format foto harus JPG, PNG, WebP, atau GIF.';
+      fileInput.value = '';
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      note.textContent = 'Ukuran foto maksimal 3 MB.';
+      fileInput.value = '';
+      return;
+    }
+    selectedAvatar = file;
+    releasePreview();
+    previewUrl = URL.createObjectURL(file);
+    preview.replaceChildren();
+    const image = document.createElement('img');
+    image.src = previewUrl;
+    image.alt = 'Pratinjau foto profil';
+    preview.append(image);
+    note.classList.remove('bbm-profile-error');
+    note.textContent = '';
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const displayName = nameInput.value.trim();
+    if (!displayName) {
+      note.textContent = 'Nama tampilan tidak boleh kosong.';
+      return;
+    }
+    if (activeUserId !== profileUserId) {
+      note.textContent = 'Sesi akun berubah. Tutup dan buka kembali pengaturan profil.';
+      return;
+    }
+    saveButton.disabled = true;
+    saveButton.textContent = 'Menyimpan…';
+    note.classList.remove('bbm-profile-error');
+    let uploadedPath = '';
+    try {
+      let avatarUrl = oldAvatar;
+      if (selectedAvatar) {
+        const extension = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp',
+          'image/gif': 'gif'
+        }[selectedAvatar.type];
+        uploadedPath = `${profileUserId}/${crypto.randomUUID()}.${extension}`;
+        const upload = await window.bbmSupabase.storage
+          .from('profile-avatars')
+          .upload(uploadedPath, selectedAvatar, {
+            upsert: false,
+            contentType: selectedAvatar.type,
+            cacheControl: '3600'
+          });
+        if (upload.error) throw upload.error;
+        avatarUrl = uploadedPath;
+      }
+      const { data: updatedProfile, error } = await window.bbmSupabase
+        .from('profiles')
+        .update({
+          display_name: displayName,
+          status: presenceInput.value,
+          status_text: statusInput.value.trim(),
+          avatar_url: avatarUrl
+        })
+        .eq('id', profileUserId)
+        .select('id')
+        .maybeSingle();
+      if (error) {
+        if (uploadedPath) {
+          const cleanup = await window.bbmSupabase.storage.from('profile-avatars').remove([uploadedPath]);
+          if (cleanup.error) throw new Error(`${error.message}. Foto baru juga gagal dibersihkan: ${cleanup.error.message}`);
+        }
+        throw error;
+      }
+      if (!updatedProfile) {
+        if (uploadedPath) {
+          const cleanup = await window.bbmSupabase.storage.from('profile-avatars').remove([uploadedPath]);
+          if (cleanup.error) throw new Error(`Profil tidak ditemukan atau tidak dapat diperbarui. Foto baru juga gagal dibersihkan: ${cleanup.error.message}`);
+        }
+        throw new Error('Profil tidak ditemukan atau tidak dapat diperbarui.');
+      }
+      profile = {
+        ...profile,
+        display_name: displayName,
+        status: presenceInput.value,
+        status_text: statusInput.value.trim(),
+        avatar_url: avatarUrl
+      };
+      let warning = '';
+      if (uploadedPath) {
+        const signed = await window.bbmSupabase.storage
+          .from('profile-avatars')
+          .createSignedUrl(uploadedPath, 3600);
+        if (signed.error) warning = `Profil tersimpan, tetapi foto baru gagal dimuat: ${signed.error.message}`;
+        else profile.avatar_signed_url = signed.data?.signedUrl || '';
+      } else {
+        profile.avatar_signed_url = profile.avatar_signed_url || '';
+      }
+      if (uploadedPath && oldAvatar) {
+        const cleanup = await window.bbmSupabase.storage.from('profile-avatars').remove([oldAvatar]);
+        if (cleanup.error) warning += `${warning ? ' ' : ''}Foto profil lama gagal dihapus: ${cleanup.error.message}`;
+      }
+      note.textContent = warning || 'Profil berhasil diperbarui.';
+      saveButton.disabled = false;
+      saveButton.textContent = 'Simpan perubahan';
+      if (!warning) {
+        releasePreview();
+        dialog.close();
+        dialog.remove();
+      }
+    } catch (error) {
+      note.classList.add('bbm-profile-error');
+      note.textContent = `Gagal menyimpan profil: ${error?.message || 'Coba lagi.'}`;
+      saveButton.disabled = false;
+      saveButton.textContent = 'Simpan perubahan';
+    }
+  });
+  dialog.showModal();
+  nameInput.focus();
+}
+
 async function showChats(user) {
   if (!user) {
     showLogin();
@@ -624,6 +857,8 @@ async function showChats(user) {
   if (changedUser || !document.getElementById('chatList')) createChatShell();
 
   try {
+    await loadOwnProfile(user.id);
+    if (sequence !== loadSequence || activeUserId !== user.id) return;
     const { data: relationships, error: relationshipsError } = await window.bbmSupabase
       .from('friendships')
       .select('id,user_id,friend_id,status')
@@ -1016,6 +1251,7 @@ async function openGroup(groupId) {
   composer.hidden = false;
   composer.querySelector('#messageInput').placeholder = 'Pesan ke grup…';
   composer.querySelector('#pingBtn').hidden = true;
+  composer.querySelector('#attachBtn').hidden = true;
   if (nav) nav.hidden = true;
   conversation.replaceChildren();
   const loading = document.createElement('p');
@@ -1187,6 +1423,8 @@ async function openChat(friendId) {
     composer.hidden = false;
     if (nav) nav.hidden = true;
     composer.querySelector('#messageInput').placeholder = 'Ketik pesan…';
+    composer.querySelector('#pingBtn').hidden = false;
+    composer.querySelector('#attachBtn').hidden = false;
     conversation.replaceChildren();
     const loading = document.createElement('p');
     loading.className = 'bbm-chat-empty';
@@ -1295,6 +1533,60 @@ async function openChat(friendId) {
     } catch (error) {
       showConversationError(`Pesan gagal dikirim: ${error?.message || 'Coba lagi.'}`);
     } finally {
+      if (button?.isConnected) button.disabled = false;
+    }
+  }
+
+  async function uploadAttachment() {
+    const input = document.getElementById('fileInput');
+    const file = input?.files?.[0];
+    if (!file) return;
+    if (!activeChatId || activeGroupId) {
+      showConversationError('Lampiran hanya dapat dikirim dalam obrolan pribadi.');
+      input.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showConversationError('Ukuran maksimal lampiran adalah 10 MB.');
+      input.value = '';
+      return;
+    }
+    const recipientId = activeChatId;
+    const button = document.getElementById('attachBtn');
+    button.disabled = true;
+    try {
+      const path = `${activeUserId}/${recipientId}/${crypto.randomUUID()}`;
+      const { error: uploadError } = await window.bbmSupabase.storage
+        .from('chat-attachments')
+        .upload(path, file, {
+          upsert: false,
+          contentType: file.type || 'application/octet-stream',
+          cacheControl: '3600'
+        });
+      if (uploadError) throw uploadError;
+      const { data, error } = await window.bbmSupabase
+        .from('messages')
+        .insert({
+          sender_id: activeUserId,
+          recipient_id: recipientId,
+          body: '',
+          attachment_path: path,
+          attachment_name: file.name,
+          attachment_type: file.type || 'application/octet-stream'
+        })
+        .select('*')
+        .single();
+      if (error) {
+        const cleanup = await window.bbmSupabase.storage.from('chat-attachments').remove([path]);
+        if (cleanup.error) throw new Error(`${error.message}. File yang gagal terkirim juga gagal dibersihkan: ${cleanup.error.message}`);
+        throw error;
+      }
+      if (activeChatId === recipientId) draw(data);
+      updateRecentMessage(data);
+    } catch (error) {
+      showConversationError(`Lampiran gagal dikirim: ${error?.message || 'Coba lagi.'}`);
+    } finally {
+      input.value = '';
       if (button?.isConnected) button.disabled = false;
     }
   }
@@ -1516,6 +1808,32 @@ function draw(message) {
     body.className = 'bbm-message-body';
     renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
     bubble.append(body);
+    if (message.attachment_path && !message.retracted_at) {
+      const attachment = document.createElement('a');
+      attachment.className = 'bbm-message-attachment';
+      attachment.href = '#';
+      attachment.textContent = `Lampiran: ${message.attachment_name || 'Buka file'}`;
+      attachment.addEventListener('click', async (event) => {
+        event.preventDefault();
+        const target = window.open('about:blank', '_blank');
+        if (!target) {
+          showConversationError('Izinkan pop-up untuk membuka lampiran.');
+          return;
+        }
+        target.opener = null;
+        try {
+          const result = await window.bbmSupabase.storage
+            .from('chat-attachments')
+            .createSignedUrl(message.attachment_path, 3600);
+          if (result.error) throw result.error;
+          target.location.replace(result.data.signedUrl);
+        } catch (error) {
+          target.close();
+          showConversationError(`Lampiran tidak dapat dibuka: ${error?.message || 'Coba lagi.'}`);
+        }
+      });
+      bubble.append(attachment);
+    }
     if (message.attachment_name) {
       const attachment = document.createElement('div');
       attachment.className = 'bbm-message-attachment';

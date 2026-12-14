@@ -138,6 +138,86 @@ body {
   cursor: pointer;
 }
 
+.bbm-native-dialog {
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(90dvh, 700px);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: auto;
+}
+
+.bbm-native-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.bbm-native-dialog .bbm-setup-body {
+  gap: 8px;
+  padding: 20px;
+}
+
+.bbm-native-dialog .bbm-setup-title {
+  text-align: center;
+}
+
+.bbm-native-dialog .bbm-ownprofile-details {
+  width: 100%;
+}
+
+.bbm-native-dialog .bbm-ownprofile-mood,
+.bbm-native-dialog .bbm-ownprofile-spinner,
+.bbm-native-dialog .login-input {
+  width: 100%;
+  max-width: none;
+}
+
+.bbm-native-dialog .bbm-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  background: #087fae;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.bbm-native-dialog .bbm-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bbm-profile-avatar-editor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.bbm-profile-avatar-editor small,
+.bbm-profile-hint {
+  color: #555555;
+  font-size: 12px;
+}
+
+.bbm-profile-error {
+  color: #9b1c1c;
+}
+
+.bbm-message-attachment {
+  display: block;
+  margin-top: 6px;
+  color: #087fae;
+  overflow-wrap: anywhere;
+}
+
+.bbm-attachment-button {
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
 .sign-out:focus-visible,
 .bbm-chat-row:focus-visible,
 .bbm-tab:focus-visible {
