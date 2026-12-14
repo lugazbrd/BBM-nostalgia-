@@ -1,0 +1,53 @@
+/*
+ * BBMate — Contact profile detail (status, PIN, location)
+ * Sumber: res/layout/fragment_profile_details.xml, string & dimens terkait
+ * (termasuk string Bahasa Indonesia asli dari APK: "Status:", "Tidak Ada
+ * Pesan Status").
+ */
+
+.bbm-contact-profile {
+  background: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.bbm-contact-mood {
+  padding: 3.5px 5px; /* 7dip/10dip asli, dibagi 2 */
+  font-size: 16px;
+  color: #000000; /* profile_mood_text_color — diverifikasi */
+}
+
+.bbm-contact-status-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3.5px 5px;
+}
+
+.bbm-contact-status-label {
+  font-size: 16px;
+  color: #000000; /* profile_status_label_color — diverifikasi */
+}
+
+.bbm-contact-status-value {
+  font-size: 16px;
+  color: #000000; /* profile_status_text_color — diverifikasi */
+}
+
+.bbm-contact-divider {
+  height: 0.5px; /* profile_divider_height = 1dip asli, dibagi 2 */
+  background: #e0e0e0; /* warna divider belum diverifikasi */
+}
+
+.bbm-contact-location {
+  padding: 3.5px 5px;
+  font-size: 14px;
+  color: #7c7e81; /* dipakai warna sekunder yang sudah diverifikasi di komponen lain */
+}
+
+/* CATATAN JUJUR:
+   - Padding, text size, dan fakta bahwa semua warna teks di layar ini
+     adalah hitam (#000000): DIVERIFIKASI dari resources.arsc.
+   - String asli Bahasa Indonesia "Status:" dan "Tidak Ada Pesan Status":
+     DIVERIFIKASI, diambil langsung dari tabel string APK (bukan terjemahan
+     manual).
+   - Warna divider dan warna teks location: BELUM diverifikasi, placeholder.
+*/

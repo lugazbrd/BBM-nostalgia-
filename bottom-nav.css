@@ -1,0 +1,52 @@
+/*
+ * BBMate — Bottom navigation bar
+ * Sumber: res/layout/view_main_tab_bar.xml (BBM 1.0.0.72 APK), ikon asli
+ * res/drawable-xhdpi/ic_tab_*.png, warna dari resources.arsc.
+ */
+
+.bbm-tab-bar {
+  display: flex;
+  align-items: stretch;
+  background: #000000; /* color/black, diverifikasi dari resources.arsc */
+  height: 31px; /* main_tab_bar_height = 62.5dip (xhdpi), dip-equivalent dibagi 2 */
+}
+
+.bbm-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #ffffff;
+  border-right: 0.5px solid #000;
+}
+
+.bbm-tab img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.bbm-tab span {
+  font-size: 8px;
+  text-shadow: 0 1px 1px #000; /* shadowColor/shadowDy/shadowRadius ada di layout asli, diverifikasi arahnya */
+}
+
+.bbm-tab.active {
+  background: #1a1a1a; /* belum diverifikasi — placeholder highlight state, style selector belum didekode */
+}
+
+/* CATATAN JUJUR:
+   - Urutan tab di layout XML asli sebenarnya 7 slot:
+     [ic_tab_taboverflow (tanpa label)] [Invites] [Updates] [Chats] [Contacts]
+     [Groups] [ic_tab_actionoverflow_centered (tanpa label)]
+   - Dua slot "overflow" di ujung kiri/kanan TIDAK diikutkan di komponen ini
+     karena belum jelas itu beneran tab navigasi biasa atau elemen UI lain
+     (misal tombol menu/search). Kalau mau tetap disertakan, kasih tau,
+     nanti ditambahkan dengan status "belum diverifikasi perannya".
+   - 5 tab yang disertakan di bawah (Chats/Contacts/Groups/Updates/Invites)
+     ikonnya 100% file asli dari APK, label teksnya pun string asli.
+   - Warna background (hitam) dan tinggi bar (62.5dip) diverifikasi dari
+     resources.arsc. Warna highlight tab aktif BELUM diverifikasi (placeholder).
+*/

@@ -1,0 +1,81 @@
+/*
+ * BBMate — Invite List Item (daftar permintaan invite PIN masuk)
+ * Sumber: res/layout/list_item_invite.xml (com.bbm, APK BBM_elqy_1.0.0.72)
+ */
+
+.bbm-invite-row {
+  position: relative;
+  width: 100%;
+  min-height: 55px;
+  padding: 5px 5px 0.5px 0; /* padding-right/bottom sama seperti contact-list.css */
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.bbm-invite-avatar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 27.5px; /* avatar_size xhdpi / 2, reused */
+  height: 27.5px;
+  margin-right: 5px; /* invites_list_item_avatar_margin = 10dip (xhdpi) / 2 */
+  border-radius: 4px;
+  background: #cfcfcf;
+  object-fit: cover;
+}
+
+.bbm-invite-username {
+  position: absolute;
+  left: 37.5px;
+  right: 60px;
+  top: 0;
+  font-size: 15px;  /* fontSizeListItemTitle 19sp, dibesarkan utk keterbacaan sama seperti contact-list */
+  color: #000000;   /* color/listItemTitle (verified) */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bbm-invite-date {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 10.5px; /* contact_list_date_text_size 12sp */
+  color: #7c7e81;    /* color/listItemDate (verified) */
+}
+
+.bbm-invite-greeting {
+  position: absolute;
+  left: 37.5px;
+  right: 10px;
+  top: 20px;
+  font-size: 12.5px; /* fontSizeListItemSubTitle 16sp */
+  color: #7d7d7d;    /* color/listItemSubtitle (verified) */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bbm-invite-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 0 8px 37.5px;
+}
+
+.bbm-invite-btn {
+  border: none;
+  border-radius: 3px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bbm-invite-btn.accept {
+  background: #00a8df; /* aksen cyan BBM, dipakai ulang — bukan nilai literal dari layout ini */
+  color: #ffffff;
+}
+.bbm-invite-btn.decline {
+  background: #e0e0e0;
+  color: #333333;
+}

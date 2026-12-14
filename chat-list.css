@@ -1,0 +1,80 @@
+/*
+ * BBMate — Chat list row component
+ * Geometri & warna diekstrak langsung dari BBM 1.0.0.72 APK:
+ *   - res/layout/list_item_chat.xml
+ *   - res/layout/fragment_chats.xml
+ *   - res/drawable/list_item_default_background.xml (selector: normal/pressed/activated)
+ *   - res/values (dimens & colors referenced below, didekode numerik dari resources.arsc)
+ */
+
+.bbm-chat-list {
+  background: #ffffff;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.bbm-chat-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 5px 0.5px 0; /* contact_list_item_padding_right=10dip halved to 5px dip-equiv, padding_bottom=1px (as-is, already px not dip) */
+  height: 31px; /* contact_list_item_title_height 25dip (halved=12.5) + judul & subjudul; nilai final disesuaikan di demo, lihat README */
+  border-bottom: 1px solid #e0e0e0; /* divider warna belum diverifikasi — placeholder */
+  cursor: pointer;
+}
+
+.bbm-chat-row:active,
+.bbm-chat-row.selected {
+  background: #00a8df; /* color/selection_and_info = #ff00a8df — diverifikasi dari resources.arsc */
+}
+
+.bbm-chat-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%; /* bentuk MpcAvatarView diasumsikan bulat (style ListItemAvatar belum didekode detail) */
+  background: #cfd3d6;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.bbm-chat-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bbm-chat-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bbm-chat-subtitle {
+  font-size: 12px;
+  color: #7c7e81; /* listItemDate = #ff7c7e81, diverifikasi; dipakai di sini untuk konsistensi warna sekunder */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bbm-chat-date {
+  font-size: 10px; /* contact_list_date_text_size asli = 12sp xhdpi; dibulatkan ke atas dari hasil konversi literal (6px) supaya tetap terbaca — bukan nilai literal hasil ekstraksi */
+  color: #7c7e81; /* color/listItemDate = #ff7c7e81 — diverifikasi dari resources.arsc */
+  margin-left: 2.5px; /* contact_list_date_margin_left = 5dip halved */
+  margin-top: 2px;    /* contact_list_date_margin_top = 4dip halved */
+  flex-shrink: 0;
+}
+
+/* CATATAN JUJUR:
+   - Warna row & selection (#00a8df) dan warna tanggal (#7c7e81): DIVERIFIKASI,
+     diambil langsung dari resources.arsc.
+   - Bentuk avatar (bulat) dan warna divider antar baris: BELUM diverifikasi —
+     style ListItemAvatar & warna divider actual belum berhasil didekode di
+     pass ini.
+   - Font-size di atas pakai dip-equivalent approksimasi (nilai asli dalam
+     satuan sp/dip pada resource xhdpi dibagi 2); untuk presisi penuh perlu
+     kalibrasi terhadap base font-size yang dipakai body/html.
+*/

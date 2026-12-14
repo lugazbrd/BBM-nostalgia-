@@ -1,0 +1,89 @@
+/*
+ * BBMate — Chat bubble component
+ * Geometry derived directly from BBM 1.0.0.72 APK resources:
+ *   - res/drawable-xhdpi/chat_bubble_incoming.9.png (126x80, nine-patch)
+ *   - res/drawable-xhdpi/chat_bubble_outgoing.9.png (126x80, nine-patch)
+ *   - res/values/dimens.xml -> conversation_chat_bubble_* (padding 8dip, avatar 40dip, etc.)
+ *   - res/values/colors.xml -> conversation_chat_content = #ff000000
+ * Nine-patch stretch/padding regions decoded from the PNG npTc chunk:
+ *   incoming: xDivs 75-76/126 yDivs 24-25/80, content padding L70 R40 T22 B49 (xhdpi px)
+ *   outgoing: xDivs 50-51/126 yDivs 24-25/80, content padding L40 R70 T22 B49 (xhdpi px)
+ * xhdpi = 2x mdpi, so all px values below are the xhdpi figures halved to
+ * approximate the dip baseline used elsewhere in this stylesheet.
+ */
+
+.bbm-chat-screen {
+  background: #d9dde0; /* BBM classic chat background grey */
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  padding: 8px 0;
+}
+
+.bbm-message-row {
+  display: flex;
+  align-items: flex-end;
+  padding: 4px 8px; /* conversation_chat_bubble_padding = 8dip, halved for row gap */
+  gap: 6px;
+}
+
+.bbm-message-row.outgoing {
+  flex-direction: row-reverse;
+}
+
+.bbm-avatar {
+  width: 20px;  /* conversation_chat_bubble_avatar_size = 40dip (xhdpi) -> 20px dip-equivalent */
+  height: 20px;
+  border-radius: 2px;
+  background: #cfd3d6;
+  flex-shrink: 0;
+}
+
+.bbm-bubble {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 70%;
+  font-size: 13px;
+  color: #000000; /* conversation_chat_content = #ff000000 */
+  line-height: 1.35;
+  border-style: solid;
+  border-image-repeat: stretch;
+  width: fit-content;
+  flex-shrink: 0;
+}
+
+.bbm-bubble.incoming {
+  border-image-source: url("assets/chat_bubble_incoming_clean.png");
+  border-image-slice: 24 50 55 75 fill;
+  border-width: 12px 25px 27.5px 37.5px;
+  padding: 11px 20px 24.5px 35px;
+}
+
+.bbm-bubble.outgoing {
+  border-image-source: url("assets/chat_bubble_outgoing_clean.png");
+  border-image-slice: 24 75 55 50 fill;
+  border-width: 12px 37.5px 27.5px 25px;
+  padding: 11px 37.5px 24.5px 20px;
+}
+
+.bbm-sender-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: #3a6ea5;
+  margin-bottom: 2px;
+}
+
+.bbm-timestamp {
+  font-size: 10px;
+  color: #7c7e81; /* approximate — ConversationDate style color not yet decoded, flagged below */
+  margin-top: 2px;
+  text-align: right;
+}
+
+/* NOTE: ConversationDate / ConversationSender exact text color and size were
+   referenced by style IDs (@com.bbm:style/ConversationDate /
+   ConversationSender) but the style table itself was not decoded in this
+   pass — values above for sender/timestamp color are NOT verified against
+   source and should be treated as "Dikerjakan, belum diverifikasi", not
+   "Diverifikasi sesuai referensi". Everything else in this file (bubble
+   shape, slice geometry, avatar size, row padding, text color #000000) is
+   decoded directly from the APK's compiled resources.
+*/

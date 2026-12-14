@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Contact List + Search Demo</title>
+<link rel="stylesheet" href="contact-list.css">
+<link rel="stylesheet" href="search-bar.css">
+<link rel="stylesheet" href="invite-list.css">
+<style>
+  body { margin:0; font-family: sans-serif; background:#f2f2f2; }
+  .section-label { font-size:11px; color:#999; padding:6px 10px 2px; background:#f2f2f2; }
+</style>
+</head>
+<body>
+
+<div class="bbm-search-bar is-active has-text">
+  <div class="bbm-search-input-wrap">
+    <input class="bbm-search-input" value="Dika">
+    <button class="bbm-search-clear"></button>
+  </div>
+  <button class="bbm-search-cancel-btn">Batal</button>
+</div>
+
+<div class="section-label">KONTAK</div>
+<div class="bbm-contact-row is-busy">
+  <div class="bbm-contact-avatar-wrap">
+    <div class="bbm-contact-avatar"></div>
+    <div class="bbm-contact-busy-badge"></div>
+  </div>
+  <div class="bbm-contact-text">
+    <div class="bbm-contact-title">Dika Pratama</div>
+    <div class="bbm-contact-subtitle">Lagi sibuk, jangan diganggu dulu ya</div>
+  </div>
+</div>
+<div class="bbm-contact-row">
+  <div class="bbm-contact-avatar-wrap">
+    <div class="bbm-contact-avatar"></div>
+    <div class="bbm-contact-busy-badge"></div>
+  </div>
+  <div class="bbm-contact-text">
+    <div class="bbm-contact-title">Sari Wulandari</div>
+    <div class="bbm-contact-subtitle">BBM pertama di Android, nostalgia banget 😄</div>
+  </div>
+</div>
+<div class="bbm-contact-row">
+  <div class="bbm-contact-avatar-wrap">
+    <div class="bbm-contact-avatar"></div>
+  </div>
+  <div class="bbm-contact-text">
+    <div class="bbm-contact-title">Budi Santoso</div>
+    <div class="bbm-contact-subtitle">PING!!!</div>
+  </div>
+</div>
+
+<div class="section-label">PERMINTAAN INVITE</div>
+<div class="bbm-invite-row">
+  <div class="bbm-invite-avatar"></div>
+  <div class="bbm-invite-username">Rizky Ramadhan</div>
+  <div class="bbm-invite-date">12/12</div>
+  <div class="bbm-invite-greeting">Halo, kenalan yuk! 👋</div>
+  <div class="bbm-invite-actions">
+    <button class="bbm-invite-btn decline">Tolak</button>
+    <button class="bbm-invite-btn accept">Terima</button>
+  </div>
+</div>
+
+</body>
+</html>

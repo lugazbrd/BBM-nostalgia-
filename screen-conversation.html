@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Layar Percakapan (full screen)</title>
+<link rel="stylesheet" href="phone-frame.css">
+<link rel="stylesheet" href="action-bar.css">
+<link rel="stylesheet" href="chat-bubble.css">
+<link rel="stylesheet" href="system-notice.css">
+<link rel="stylesheet" href="input-bar.css">
+<link rel="stylesheet" href="emoticon-picker.css">
+<style>
+  body{margin:0;background:#e5e5e5;}
+  .bbm-screen-body { background:#fff; }
+  .picker-collapsed { display:none; }
+</style>
+</head>
+<body>
+<div class="bbm-screen-label">LAYAR: PERCAKAPAN (1-on-1, dengan ping + emoticon picker)</div>
+<div class="bbm-screen">
+  <div class="bbm-actionbar">
+    <div class="bbm-actionbar-back"></div>
+    <div class="bbm-actionbar-contact is-busy">
+      <div class="bbm-actionbar-contact-avatar-wrap">
+        <div class="bbm-actionbar-contact-avatar"></div>
+        <div class="bbm-actionbar-contact-busy"></div>
+      </div>
+      <div class="bbm-actionbar-contact-text">
+        <div class="bbm-actionbar-contact-name">Sari Wulandari</div>
+        <div class="bbm-actionbar-contact-status">Lagi nostalgia pake BBM jadul 😄</div>
+      </div>
+    </div>
+    <div class="bbm-actionbar-quickchat"></div>
+  </div>
+
+  <div class="bbm-screen-body">
+    <div class="bbm-chat-screen">
+      <div class="bbm-message-row incoming">
+        <div class="bbm-avatar"></div>
+        <div class="bbm-bubble incoming">
+          Woy inget BBM gak? 😂
+          <div class="bbm-timestamp">14:20</div>
+        </div>
+      </div>
+      <div class="bbm-message-row outgoing">
+        <div class="bbm-bubble outgoing">
+          Inget banget, ini lagi nostalgia pake APK jadulnya
+          <div class="bbm-timestamp">14:21 ✓✓</div>
+        </div>
+      </div>
+      <div class="bbm-system-notice">
+        <div class="bbm-system-notice-text ping">PING!!!</div>
+        <div class="bbm-system-notice-time">14:21</div>
+      </div>
+      <div class="bbm-message-row incoming">
+        <div class="bbm-avatar"></div>
+        <div class="bbm-bubble incoming">
+          Wkwkwk apaan tuh 😄
+          <div class="bbm-timestamp">14:22</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bbm-emoticon-picker picker-collapsed" id="picker"></div>
+  <div class="bbm-input-bar">
+    <input placeholder="Ketik pesan...">
+    <button class="bbm-input-emoticon-btn"><img src="assets/inputbar/emoticon_button.png"></button>
+    <button onclick="kirimPing()" style="background:#0D8DC6;color:#fff;border:none;border-radius:4px;padding:0 10px;font-weight:bold;">PING</button>
+  </div>
+</div>
+<audio id="ping-sound" src="assets/sounds/beep.ogg" preload="auto"></audio>
+<script>
+/* beep.ogg = suara PING asli, diambil dari res/raw/beep.ogg APK BBM (verified) */
+function kirimPing() {
+  document.getElementById('ping-sound').currentTime = 0;
+  document.getElementById('ping-sound').play().catch(()=>{});
+  const row = document.createElement('div');
+  row.className = 'bbm-system-notice';
+  row.innerHTML = '<div class="bbm-system-notice-text ping">PING!!!</div><div class="bbm-system-notice-time">' +
+    new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) + '</div>';
+  const body = document.querySelector('.bbm-chat-screen');
+  body.appendChild(row);
+  body.scrollTop = body.scrollHeight;
+}
+</script>
+</body>
+</html>

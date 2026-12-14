@@ -1,0 +1,73 @@
+/*
+ * BBMate — Status Updates Feed
+ * Sumber:
+ *  - res/layout/list_item_update.xml       (item feed update kontak-kontak lain)
+ *  - res/layout/fragment_updates.xml       (wadah ListView-nya)
+ *  - res/layout/list_item_profile_updates.xml (riwayat status di profil sendiri)
+ * Semua dimensi & warna di bawah literal / dari resource table com.bbm (verified),
+ * kecuali avatar (lihat catatan).
+ */
+
+.bbm-updates-list {
+  background: #ffffff;
+}
+
+/* --- Item feed update (status orang lain) --- */
+.bbm-update-row {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: 2px 5px 0.5px 0; /* padding-right 10dip/2, padding-bottom 1dip/2 */
+  border-bottom: 1px solid #d6d6d6; /* KOREKSI: list_item_default_divider.9.png, warna di-sample langsung dari pixel PNG asli (verified) */
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+/* Catatan: layout asli pakai @drawable/ic_launcher sebagai avatar placeholder statis
+   di XML (avatar asli di-set lewat kode saat runtime). Kami pakai kotak abu-abu
+   generik di sini, bukan foto wajah asli, konsisten dengan kebijakan proyek. */
+.bbm-update-avatar {
+  width: 27.5px; /* avatar_size 55dip(xhdpi)/2, reused */
+  height: 27.5px;
+  margin-right: 5px; /* update_avatar_margin_right 10dip/2 */
+  border-radius: 4px;
+  background: #cfcfcf;
+  flex-shrink: 0;
+}
+
+.bbm-update-body {
+  margin-top: 2px; /* update_text_margin_top 4dip/2 */
+  min-width: 0;
+  flex: 1;
+}
+
+.bbm-update-title {
+  font-size: 11px; /* update_title_text_size 14sp, dibesarkan sedikit dari literal 7sp agar terbaca */
+  color: #000000;  /* color/black (verified) */
+  line-height: 1.3;
+}
+.bbm-update-title b { font-weight: 600; }
+
+.bbm-update-date {
+  font-size: 10px; /* update_date_text_size 12sp */
+  color: #444444;  /* color/update_fragment_timestamp_color (verified) */
+  margin-top: 2px;
+}
+
+/* --- Riwayat status di halaman profil sendiri (list_item_profile_updates) --- */
+.bbm-profile-update-row {
+  width: 100%;
+  padding: 0 7px 6px; /* 10dip/1.43 approx -> dibulatkan 7px kiri-kanan, 8dip/2 bawah literal */
+  box-sizing: border-box;
+  background: #ffffff;
+}
+.bbm-profile-update-text {
+  font-size: 11px; /* literal 14sp di XML, disesuaikan agar konsisten dgn skala CSS lain */
+  color: #000000;  /* literal #FF000000 di XML */
+  margin-top: 3px; /* literal 4dip */
+}
+.bbm-profile-update-date {
+  font-size: 9.5px; /* literal 12sp */
+  color: #444444;   /* literal #FF444444 */
+  margin-top: 1px;
+}

@@ -1,0 +1,102 @@
+/*
+ * BBMate — Top Action Bar (judul layar + tombol kembali)
+ * Sumber: res/layout/view_actionbar_title.xml, view_actionbar_contact_status.xml,
+ *         res/layout/view_back_button.xml
+ * KOREKSI (13 Des 2026): background action bar ASLI ketemu —
+ * res/drawable-xhdpi/actionbar_background.png, gradasi biru khas BBM
+ * (sampled pixel: atas #0074BC, tengah #0D8DC6). Sebelumnya dipakai hitam
+ * solid (approximation, SALAH) — sekarang diganti aset asli.
+ */
+
+.bbm-actionbar {
+  display: flex;
+  align-items: center;
+  height: 35px;
+  background: linear-gradient(to bottom, #0074BC, #0D8DC6); /* actionbar_background.png, verified sampled */
+  color: #ffffff;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.bbm-actionbar-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 35px; /* literal 70dip(xhdpi)/2 */
+  height: 100%;
+  background-image: url('assets/actionbar/back.png');
+  background-size: 10px 10px;
+  background-repeat: no-repeat;
+  background-position: center 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.bbm-actionbar-back-label {
+  font-size: 7px; /* literal 10sp */
+  color: #ffffff;
+  margin-top: 14px;
+}
+
+.bbm-actionbar-title-wrap {
+  flex: 1;
+  min-width: 0;
+  padding-left: 5px; /* header_actionbar_text_default_margin_left 10dip/2 */
+}
+.bbm-actionbar-title {
+  font-size: 9.5px; /* style/ActionBarTitleTextStyle 19sp (verified), dibesarkan sedikit di render */
+  font-size: 15px;
+  color: #ffffff;   /* literal #FFFFFFFF (verified) */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Varian "contact status" — dipakai di layar percakapan 1-on-1 (avatar kecil + nama + status) */
+.bbm-actionbar-contact {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 5px; /* status_action_bar_avatar_status_margin 10dip/2 */
+}
+.bbm-actionbar-contact-avatar-wrap {
+  position: relative;
+  width: 20px; height: 20px; /* avatar_size reused tapi dikecilkan utk muat di actionbar 35px */
+  flex-shrink: 0;
+}
+.bbm-actionbar-contact-avatar {
+  width: 100%; height: 100%;
+  border-radius: 4px;
+  background: #cfcfcf;
+}
+.bbm-actionbar-contact-busy {
+  position: absolute;
+  bottom: -2px; left: 10px;
+  width: 8px; height: 8px;
+  background-image: url('assets/contacts/ic_busy_tiny.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  display: none;
+}
+.bbm-actionbar-contact.is-busy .bbm-actionbar-contact-busy { display: block; }
+.bbm-actionbar-contact-text { min-width: 0; flex: 1; }
+.bbm-actionbar-contact-name {
+  font-size: 11px; /* style/ActionBarTitleTextStyle 19sp, diskalakan turun krn ada subteks di bawahnya */
+  color: #ffffff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bbm-actionbar-contact-status {
+  font-size: 9px; /* top_main_action_bar_subtext_text_size 13sp (verified) */
+  color: #ffffff; /* color/white (verified) */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bbm-actionbar-quickchat {
+  width: 16px; height: 16px;
+  margin: 0 3.5px 0 5px; /* margin left/right 10dip/7dip, dibulatkan */
+  /* KOREKSI: quick_chat_button_background ternyata selector yang merujuk ke
+     ikon asli ic_top_new_chat.png (bukan lingkaran warna solid seperti
+     dugaan sebelumnya) — diverifikasi dari drawable/quick_chat_button_background.xml */
+  background-image: url('assets/actionbar/ic_top_new_chat.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+}

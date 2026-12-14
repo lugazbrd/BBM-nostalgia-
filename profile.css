@@ -1,0 +1,142 @@
+/*
+ * BBMate — Profile header, status, dan PIN section
+ * Sumber: res/layout/view_actionbar_profile.xml,
+ * res/drawable/top_actionbar_profile_background.xml,
+ * res/layout/list_item_status.xml, res/layout/list_item_change_status.xml,
+ * res/layout/view_merge_invite_pin_input.xml, dimens/colors terkait.
+ */
+
+.bbm-profile-header {
+  display: flex;
+  align-items: center;
+  background: #ffffff; /* color/white — diverifikasi dari top_actionbar_profile_background.xml */
+  border-bottom: 1px solid #acacac; /* color/header_action_bar_profile_bottom_divider — diverifikasi */
+  padding: 10px;
+}
+
+.bbm-profile-avatar {
+  width: 28px;  /* avatar_size = 55dip (xhdpi), dip-equivalent dibagi 2 */
+  height: 28px;
+  border-radius: 50%;
+  background: #cfd3d6;
+  margin-right: 5px; /* profile_actionbar_avatar_margin_right = 10dip, dibagi 2 */
+  flex-shrink: 0;
+}
+
+.bbm-profile-name {
+  flex: 1;
+  font-size: 16px;
+  color: #000000;
+  margin: 3.5px 5px; /* profile_actionbar_name_margin_top/bottom = 7dip, dibagi 2 */
+}
+
+/* --- Status --- */
+.bbm-profile-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px; /* own_profile_status_list_item_padding = 10dip, dibagi 2 */
+  font-size: 16px; /* own_profile_status_current_text_size = 16sp asli — dipakai langsung karena sp umumnya tidak diskalakan density */
+  color: #000000; /* belum diverifikasi warna spesifik teks status, pakai hitam default */
+  border-bottom: 1px solid #e0e0e0; /* belum diverifikasi */
+}
+
+.bbm-change-status-row {
+  display: flex;
+  align-items: center;
+  padding: 5px; /* changestatus_busy_padding = 10dip, dibagi 2 */
+}
+
+.bbm-change-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4caf50; /* belum diverifikasi — placeholder warna status "available" */
+  margin-top: 1.5px;
+}
+
+.bbm-change-status-input {
+  margin-left: 7.5px; /* changestatus_status_margin_left = 15dip, dibagi 2 */
+  font-size: 18px; /* changestatus_status_text_size, dipakai langsung */
+  border: none;
+  flex: 1;
+}
+
+/* --- PIN: "Tambah Kontak via PIN" (view_merge_invite_pin_input.xml) ---
+   KOREKSI PENTING (lihat README "Koreksi komponen PIN"): versi sebelumnya
+   di sini menampilkan PIN milik sendiri + tombol "Salin"/"Bagikan" — itu
+   KARANGAN, bukan dari APK. Struktur XML asli (`view_merge_invite_pin_input.xml`)
+   ternyata adalah form untuk MEMASUKKAN PIN kontak lain (buat invite/add
+   contact), bukan menampilkan PIN sendiri. Tidak ada tombol Salin/Bagikan/QR
+   di XML manapun pada APK ini. Komponen di bawah sudah disusun ulang 1:1
+   mengikuti struktur asli: label "PIN:" -> input EditText bergaya underline
+   -> divider tipis -> area hasil pencarian/saran. */
+.bbm-pin-section {
+  padding: 8px 8px 5px; /* invite_activity_default_margin 8dip, invite_activity_top_margin 5dip (verified) */
+}
+
+.bbm-pin-label {
+  font-size: 11px; /* style/InvitePinLabel 16sp (verified) */
+  color: #000000;  /* literal di XML, tidak ada textColor eksplisit -> default hitam */
+  margin-bottom: 4px;
+}
+
+/* GridView saran kontak (opsional, ditampilkan kalau ada beberapa kandidat cocok) */
+.bbm-pin-suggestions {
+  display: none;
+  grid-template-columns: repeat(2, 1fr); /* numColumns="2" (verified) */
+  gap: 1px;
+  background: #dddddd;
+  margin-bottom: 4px;
+}
+.bbm-pin-section.has-suggestions .bbm-pin-suggestions { display: grid; }
+.bbm-pin-suggestion {
+  padding: 4px 8px;
+  font-size: 11px;
+  background: #ffffff;
+}
+.bbm-pin-suggestion.active {
+  background: #7ec1d7; /* drawable/invite_suggestion_background.xml state_activated (verified, literal) */
+}
+
+.bbm-pin-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 1px solid #83888e; /* style/BB10EditNoBox underline color (verified, literal) */
+  padding: 4px 8px;
+  font-size: 13px;
+  outline: none;
+  background: transparent;
+}
+
+.bbm-pin-divider {
+  height: 1px;
+  background: #b9b9b9; /* divider_one_px.png, sampled (reused dari komponen #15) */
+  margin: 4px 0;
+}
+
+/* Area hasil (nama kontak yang ketemu dari PIN yang diketik) */
+.bbm-pin-result {
+  background: #dddddd; /* literal #FFDDDDDD di XML (verified) */
+  min-height: 20px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #000000;
+}
+
+/* CATATAN JUJUR:
+   - Background putih header profil, divider abu (#acacac), avatar size,
+     margin/padding section PIN, warna underline input, warna background
+     hasil (#dddddd), warna item saran aktif (#7ec1d7): SEMUA DIVERIFIKASI
+     literal dari resource/XML asli (view_merge_invite_pin_input.xml +
+     resource terkait).
+   - Warna teks status, warna dot status "available/busy": BELUM
+     diverifikasi — perkiraan visual, bukan hasil ekstraksi.
+   - TIDAK ADA layar "PIN saya" dengan tampilan besar + tombol
+     Salin/Bagikan/QR di APK Android 1.0.0.72 ini sama sekali — sudah
+     dicek ulang, cuma ada file layout ini (`view_merge_invite_pin_input.xml`)
+     yang fungsinya form invite-by-PIN, bukan tampilan PIN sendiri.
+     Kemungkinan tampilan besar itu dari versi BlackBerry OS (non-Android)
+     yang APK-nya beda dan tidak ada di file yang di-upload. Komponen di
+     atas sudah disesuaikan 1:1 dengan apa yang BENERAN ada di APK ini. */

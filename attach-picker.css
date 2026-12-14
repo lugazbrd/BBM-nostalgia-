@@ -1,0 +1,29 @@
+/*
+ * BBMate — Attachment picker list item
+ * Sumber: res/layout/list_item_attach.xml (nilai padding/margin/textSize
+ * ditulis literal di XML, bukan lewat resource dims terpisah — jadi pasti
+ * akurat).
+ */
+
+.bbm-attach-item {
+  display: flex;
+  align-items: center;
+  padding: 3.5px; /* 7dip asli, dibagi 2 */
+}
+
+.bbm-attach-item img {
+  width: 20px;
+  height: 20px;
+  margin: 0.5px 3.5px 0 0.5px; /* paddingLeft/Top 1dip, paddingRight 7dip asli, dibagi 2 */
+}
+
+.bbm-attach-item span {
+  font-size: 15px; /* 17sp asli, dibulatkan turun sedikit untuk web */
+  color: #000000; /* #FF000000 — diverifikasi, nilai literal di XML */
+  margin-top: 3.5px; /* 7dip asli, dibagi 2 */
+}
+
+/* CATATAN JUJUR: semua nilai di atas DIVERIFIKASI karena ditulis literal di
+   XML asli (bukan lewat resource dims terpisah yang perlu didekode dari
+   resources.arsc). Ikon tiap jenis attachment (kamera, galeri, lokasi, dll)
+   belum diekstrak/dipasang di komponen ini — baru kerangka satu baris. */

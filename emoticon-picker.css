@@ -1,0 +1,58 @@
+/*
+ * BBMate — Emoticon picker grid
+ * Sumber: res/raw/emoticons.json (mapping nama & shortcut teks asli),
+ * res/drawable/emoticon_0x*.png (73 gambar emoticon asli, ukuran asli 96x76px),
+ * res/layout/view_emoticon_picker.xml, integer/emoticon_picker_row_count = 4.
+ * Footer page indicator: res/drawable-xhdpi/emoticon_page_selected.png /
+ * emoticon_page_unselected.png (asli).
+ *
+ * KOREKSI dari versi sebelumnya: struktur asli BUKAN grid vertikal 6 kolom
+ * yang di-scroll ke bawah — itu asumsi awal yang salah. Struktur asli
+ * `view_emoticon_picker.xml` adalah GridLayout dengan rowCount TETAP = 4
+ * (integer/emoticon_picker_row_count), dibungkus horizontal ScrollView —
+ * artinya emoticon tersusun 4 baris dan di-scroll/paging ke SAMPING, bukan
+ * ke bawah. CSS di bawah sudah diperbaiki mengikuti struktur ini.
+ */
+
+.bbm-emoticon-picker {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr); /* rowCount=4, diverifikasi dari integer/emoticon_picker_row_count */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(50px, 1fr);
+  gap: 2px;
+  background: #e8e8e8;
+  padding: 6px;
+  overflow-x: auto; /* diverifikasi: wadah asli adalah horizontal ScrollView, bukan vertical scroll */
+}
+
+.bbm-emoticon-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 96 / 76;
+  background: #ffffff;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.bbm-emoticon-cell:active {
+  background: #cdeaf5; /* belum diverifikasi, placeholder warna tekan */
+}
+
+.bbm-emoticon-cell img {
+  max-width: 80%;
+  max-height: 80%;
+}
+
+.bbm-emoticon-footer {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  background: #e8e8e8;
+}
+
+.bbm-emoticon-footer img {
+  width: 8px;
+  height: 8px;
+}

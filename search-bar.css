@@ -1,0 +1,134 @@
+/*
+ * BBMate — Search Bar (dipakai di layar Contacts, dan bisa dipakai ulang di Chats)
+ * Sumber: res/layout/view_search_edit_text.xml (com.bbm, APK BBM_elqy_1.0.0.72)
+ */
+
+.bbm-search-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 28px; /* contacts_search_area_height = 56sp (xhdpi) / 2 */
+  background: #e8e8e8; /* com.bbm.ui.SearchEditText adalah custom View — background internalnya didefinisikan di kode Java, bukan di resource XML, jadi TETAP belum bisa diverifikasi literal walau sudah dicek ulang. Dibiarkan abu-abu generik */
+  box-sizing: border-box;
+  padding: 5px; /* view_search_edit_text_margin = 10dip (xhdpi) / 2, dipakai di semua sisi */
+  gap: 5px;
+}
+
+.bbm-search-input-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.bbm-search-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  border-radius: 14px;
+  padding: 0 28px 0 12px; /* ruang kanan utk tombol clear (x) */
+  font-size: 14px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+/* Tombol "x" hapus teks pencarian — contact_search_cancel_mark.png, 42x42px xhdpi -> 21px */
+.bbm-search-clear {
+  position: absolute;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  background-image: url('assets/contacts/contact_search_cancel_mark.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  border: none;
+  cursor: pointer;
+  display: none; /* tampil hanya saat ada teks di input */
+}
+.bbm-search-bar.has-text .bbm-search-clear {
+  display: block;
+}
+
+/* Tombol "Batal" — string/cancel, locale id = "Batal" (verified dari string table APK) */
+.bbm-search-cancel-btn {
+  background: none;
+  border: none;
+  color: #00a8df; /* warna aksen cyan BBM (color/selection_and_info, dipakai ulang dari chat-list.css) */
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 4px;
+  cursor: pointer;
+  display: none; /* tampil hanya saat search bar sedang fokus/aktif, sesuai android:visibility="gone" default di XML asli */
+  white-space: nowrap;
+}
+.bbm-search-bar.is-active .bbm-search-cancel-btn {
+  display: block;
+}
+
+/* --- TAMBAHAN BARU: struktur layar Contacts yang sebenarnya ---
+   Sumber: res/layout/fragment_contacts.xml. Ternyata layar Contacts asli
+   BUKAN cuma search+list biasa — ada garis pemisah asli di bawah search bar,
+   lalu header "Kontak" + grid KONTAK FAVORIT 3 kolom, baru di bawahnya list
+   kontak biasa. Ketemu saat verifikasi ulang, belum ada di versi sebelumnya. */
+.bbm-contacts-divider {
+  height: 1px;
+  background: #c8c8c8; /* grey_divider_line.png, warna di-sample langsung dari pixel PNG asli (verified) */
+}
+.bbm-contacts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 10px 1.25px; /* contacts_header_bottom_margin 2.5dip/2 */
+  font-size: 9px; /* contacts_status_text_size 18sp, dikecilkan proporsional spt komponen lain */
+  font-size: 13px;
+  color: #262626; /* color/message (verified) */
+}
+.bbm-contacts-favorit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* integer/contacts_grid_column_count = 3 (verified) */
+  gap: 1px; /* contacts_grid_spacing 2dip/2 */
+  background: #e8e8e8;
+}
+.bbm-contacts-favorit-cell {
+  background: #ffffff;
+  padding: 6px 4px;
+  text-align: center;
+}
+.bbm-contacts-favorit-avatar {
+  width: 32px; height: 32px;
+  margin: 0 auto 2px;
+  border-radius: 4px;
+  background: #cfcfcf;
+}
+.bbm-contacts-favorit-name {
+  font-size: 10px;
+  color: #000000;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* State kosong "belum ada kontak" — background putih literal, string & tombol asli */
+.bbm-contacts-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  background: #ffffff; /* color/white, literal (verified) */
+  text-align: center;
+}
+.bbm-contacts-empty-text {
+  font-size: 9px; /* contacts_status_text_size 18sp, dikecilkan proporsional */
+  font-size: 13px;
+  color: #262626; /* color/message (verified) */
+  margin: 8px 0 12px;
+}
+.bbm-contacts-empty button {
+  border: 1px solid #00a8df;
+  background: #ffffff;
+  color: #00a8df;
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 12px;
+  font-weight: 600;
+}

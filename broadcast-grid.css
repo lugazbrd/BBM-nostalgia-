@@ -1,0 +1,58 @@
+/*
+ * BBMate — Grid penerima terpilih di layar Broadcast
+ * Sumber struktur luar: res/layout/activity_send_broadcast.xml
+ *   -> com.bbm.ui.CustomGridView, numColumns="2"
+ * CATATAN PENTING: item di dalam grid ini (chip nama+avatar per penerima)
+ * TIDAK ditemukan sebagai layout XML statis terpisah di dalam APK — kemungkinan
+ * di-generate lewat kode Java saat runtime (inflate programatik), bukan dari
+ * res/layout/*.xml. Jadi style di bawah ini BUKAN hasil ekstraksi literal,
+ * melainkan pendekatan visual yang konsisten dengan avatar_size & warna aksen
+ * yang sudah diverifikasi di komponen lain. Ditandai jelas di README.
+ */
+
+.bbm-broadcast-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* numColumns="2" (verified dari XML) */
+  gap: 5px;
+  padding: 2.5px 5px; /* paddingLeft/Right literal 5dip di CustomGridView */
+}
+
+.bbm-broadcast-chip {
+  display: flex;
+  align-items: center;
+  background: #eef7fb;
+  border: 1px solid #00a8df;
+  border-radius: 14px;
+  padding: 3px 8px 3px 3px;
+  gap: 5px;
+}
+
+.bbm-broadcast-chip-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #cfcfcf;
+  flex-shrink: 0;
+}
+
+.bbm-broadcast-chip-name {
+  font-size: 11px;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+}
+
+.bbm-broadcast-chip-remove {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: none;
+  color: #00a8df;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}

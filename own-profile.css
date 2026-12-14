@@ -1,0 +1,95 @@
+/*
+ * BBMate — Layar "Profil Saya" (edit), struktur SEBENARNYA dari APK
+ * Sumber:
+ *  - res/layout/activity_own_profile.xml (segmented control Detail/Pembaruan)
+ *  - res/layout/fragment_own_profile_details.xml (tab "Detail")
+ * KOREKSI PENTING: saat verifikasi ulang PIN (lihat README), ketemu bahwa
+ * di layar INI (bukan di invite form) ternyata ADA tombol asli "Copy PIN"
+ * dengan string literal "PIN: 00000000" / "Copy PIN" (string/profile_default_pin,
+ * string/profile_copy_pin — keduanya tidak diterjemahkan ke locale id, tetap
+ * bahasa Inggris di APK ini, jadi dipakai apa adanya). Ini BEDA dari komponen
+ * "Tambah Kontak via PIN" di profile.css (itu untuk invite orang lain).
+ */
+
+/* --- Segmented control "Detail" / "Pembaruan" --- */
+.bbm-ownprofile-segmented {
+  display: flex;
+  width: 100%;
+}
+.bbm-ownprofile-segmented button {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: #ffffff; /* android:background="#FFFFFFFF" literal di activity_own_profile.xml (verified) */
+  color: #666666; /* belum diverifikasi presisi untuk tab non-aktif */
+}
+.bbm-ownprofile-segmented button.active {
+  color: #00a8df; /* reuse aksen cyan BBM yang sudah diverifikasi di komponen lain */
+  border-bottom-color: #00a8df;
+}
+.bbm-ownprofile-divider {
+  height: 1px;
+  background: #b9b9b9; /* divider_one_px.png, reused (verified) */
+}
+
+/* --- Tab "Detail" (fragment_own_profile_details.xml) --- */
+.bbm-ownprofile-details {
+  padding: 2px 10px 0; /* own_profile_root_padding_left/right 10dip (verified) */
+}
+.bbm-ownprofile-mood {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  font-size: 11px; /* own_profile_mood_text_size 16sp, dikecilkan proporsional spt komponen lain */
+  font-size: 15px;
+  margin-top: 4px; /* own_profile_mood_margin_top 4dip (verified) */
+  padding: 4px 0;
+}
+.bbm-ownprofile-mood::placeholder { color: #999999; }
+
+.bbm-ownprofile-spinner {
+  width: 100%;
+  box-sizing: border-box;
+  height: 20px; /* own_profile_location_container_height 40dip/2, reused krn spinner height sama ordernya */
+  margin-top: 2.5px; /* own_profile_spinner_padding_top 5dip/2 */
+  background: #ebebeb; /* own_profile_status_current_background_normal.9.png, pixel asli (verified) */
+  border: none;
+  border-radius: 2px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #333333;
+}
+
+.bbm-ownprofile-pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 25px; /* literal 50dip/2 */
+  padding: 2.5px 0; /* literal padding top/bottom 5dip/2 */
+  box-sizing: border-box;
+}
+.bbm-ownprofile-pin-label {
+  font-size: 12px;
+  color: #000000; /* tidak ada textColor eksplisit di XML -> default hitam */
+}
+.bbm-ownprofile-pin-copy {
+  width: 60px; /* style/SettingsButton width 120dip/2 */
+  padding: 4px 0;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid #00a8df;
+  background: #ffffff;
+  color: #00a8df;
+  border-radius: 3px;
+}
+
+.bbm-ownprofile-location {
+  border-top: 0.5px solid #cccccc; /* drawable/profile_list_background.xml, literal #FFCCCCCC (verified) */
+  padding: 2.5px 0; /* literal 5dip/2 top & bottom */
+  font-size: 11px;
+  color: #555555;
+}

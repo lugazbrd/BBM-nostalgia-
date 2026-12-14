@@ -1,0 +1,27 @@
+/*
+ * BBMate — Bingkai "phone screen" untuk menampilkan full-screen mockup.
+ * Ini BUKAN komponen dari APK — murni pembungkus visual di dokumentasi ini
+ * supaya gampang lihat gabungan beberapa komponen sebagai satu layar utuh.
+ */
+.bbm-screen {
+  width: 360px;
+  height: 640px;
+  margin: 10px auto;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #ccc;
+  font-family: Arial, sans-serif;
+}
+.bbm-screen-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+.bbm-screen-label {
+  font-size: 11px;
+  color: #999;
+  text-align: center;
+  margin-top: 4px;
+}
