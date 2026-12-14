@@ -2,7 +2,7 @@ name: BBMate static checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'preview/bbm-original-ui-fixes']
   pull_request:
     branches: [main]
 
@@ -16,16 +16,32 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: |
-          node --check app.js
+          node --check bbm.js
           node --check config.js
           node --check sw.js
-          node scripts/check-project.mjs
+          python3 -m json.tool manifest.webmanifest > /dev/null
       - name: Check required app assets
         run: |
           test -f index.html
-          test -f style.css
+          test -f bbm-shell.css
+          test -f bbm.js
+          test -f phone-frame.css
+          test -f setup-wizard.css
+          test -f action-bar.css
+          test -f chat-list.css
+          test -f bottom-nav.css
           test -f manifest.webmanifest
+          test -f assets/settings/bbm_logo.png
+          test -f assets/tabicons/ic_tab_chats.png
+          test -f assets/tabicons/ic_tab_contacts.png
+          test -f assets/tabicons/ic_tab_groups.png
+          test -f assets/tabicons/ic_tab_updates.png
+          test -f assets/tabicons/ic_tab_invites.png
           test -f supabase/BBMate_ALL_IN_ONE.sql
+          test ! -e style.css
+          test ! -e ui-modes.css
+          test ! -e app.js
+          test ! -e icons
       - name: Check consolidated SQL transaction envelope
         run: |
           test "$(grep -Eic '^begin;' supabase/BBMate_ALL_IN_ONE.sql)" -eq 1
