@@ -154,6 +154,21 @@ body {
   overscroll-behavior: contain;
 }
 
+#emojiPanel {
+  flex: 0 0 auto;
+}
+
+.bbm-emoticon-cell {
+  border: 0;
+  padding: 2px;
+}
+
+.bbm-message-emoticon {
+  width: 24px;
+  height: auto;
+  vertical-align: middle;
+}
+
 .bbm-message-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

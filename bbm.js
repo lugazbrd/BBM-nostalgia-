@@ -38,6 +38,24 @@ const authStorage = {
   }
 };
 
+const BBM_EMOTICONS = [
+  ['0x01', ':)'], ['0x02', ';)'], ['0x03', ':D'], ['0x04', '=D'], ['0x05', '=))'],
+  ['0x06', '({})'], ['0x07', '\\=D/'], ['0x08', '<=-P'], ['0x09', ':P'], ['0x0a', ';;)'],
+  ['0x0b', '<3<3'], ['0x0c', ':*'], ['0x0d', ':|'], ['0x0e', '/:)'], ['0x0f', ':>'],
+  ['0x10', '3-|'], ['0x12', '>:/'], ['0x13', '*EYESROLLING*'], ['0x14', ':]Y'], ['0x15', ':S'],
+  ['0x16', ':&'], ['0x17', ':]XX'], ['0x18', ':('], ['0x19', ":'("], ['0x1a', '>:O'],
+  ['0x1b', ':$'], ['0x1c', '#:-S'], ['0x1d', ':/'], ['0x1e', ':O'], ['0x1f', 'X_X'],
+  ['0x20', '(=|'], ['0x21', ':X'], ['0x22', 'O:)'], ['0x23', '>=)'], ['0x24', '*NERD*'],
+  ['0x25', 'B-)'], ['0x26', '=)]'], ['0x27', '=]MIN'], ['0x28', '=-C'], ['0x29', '~O)'],
+  ['0x2a', '*BEER*'], ['0x2b', '*WINE*'], ['0x2c', '*DINE*'], ['0x2d', '@>--'], ['0x2e', '*GIFT*'],
+  ['0x2f', '*BDAY*'], ['0x30', '(*)'], ['0x31', '*FLY*'], ['0x32', '=]()'], ['0x33', '*MUSIC*'],
+  ['0x34', '=-?'], ['0x35', '*...*'], ['0x36', '(Y)'], ['0x37', '(N)'], ['0x38', '<3'],
+  ['0x39', '</3'], ['0x3c', '|:O|'], ['0x3d', '\\M/'], ['0x41', '|-)'], ['0x42', '!-)'],
+  ['0x43', '8-}'], ['0x44', ':G'], ['0x45', 'X-O'], ['0x46', '~:-)'], ['0x48', ':E>'],
+  ['0x4c', '*SNOW*'], ['0x4d', '*SUN*'], ['0x4e', '*RAIN*'], ['0x4f', '*STORM*'], ['0x53', '*PIC*'],
+  ['0x55', '*BULB*'], ['0x58', '*GTG*'], ['0x5b', '*BLANK*']
+];
+
 function showLogin(message = '') {
   activeUserId = null;
   activeChatId = null;
@@ -252,7 +270,14 @@ function createChatShell() {
       <p class="bbm-chat-loading">Memuat obrolan…</p>
     </main>
     <main class="bbm-screen-body bbm-chat-screen" id="conversation" aria-live="polite" hidden></main>
-    <div class="bbm-emoticon-picker" id="emojiPanel" hidden></div>
+    <div id="emojiPanel" hidden>
+      <div class="bbm-emoticon-picker" id="emojiGrid"></div>
+      <div class="bbm-emoticon-footer" aria-hidden="true">
+        <img src="assets/inputbar/emoticon_page_selected.png" alt="">
+        <img src="assets/inputbar/emoticon_page_unselected.png" alt="">
+        <img src="assets/inputbar/emoticon_page_unselected.png" alt="">
+      </div>
+    </div>
     <div class="bbm-input-bar" id="composer" hidden>
       <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
         <img src="assets/inputbar/emoticon_button.png" alt="">
@@ -275,6 +300,11 @@ function createChatShell() {
   });
   document.getElementById('sendBtn').addEventListener('click', () => void sendMsg());
   document.getElementById('pingBtn').addEventListener('click', () => void sendPing());
+  document.getElementById('emojiToggle').addEventListener('click', () => {
+    const panel = document.getElementById('emojiPanel');
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) renderEmojiPicker();
+  });
   document.getElementById('messageInput').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
@@ -755,6 +785,53 @@ async function openChat(friendId) {
     conversation.prepend(button);
   }
 
+  function insertComposerText(value) {
+    const input = document.getElementById('messageInput');
+    if (!input) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.setRangeText(value, start, end, 'end');
+    input.focus();
+  }
+
+  function renderEmojiPicker() {
+    const panel = document.getElementById('emojiGrid');
+    if (!panel) return;
+    panel.replaceChildren();
+    for (const [code, label] of BBM_EMOTICONS) {
+      const button = document.createElement('button');
+      button.className = 'bbm-emoticon-cell';
+      button.type = 'button';
+      button.title = label;
+      button.setAttribute('aria-label', `Emotikon BBM ${label}`);
+      const image = document.createElement('img');
+      image.src = `assets/emoticons/emoticon_${code}.png`;
+      image.alt = label;
+      button.append(image);
+      button.addEventListener('click', () => insertComposerText(`[bbm:${code}]`));
+      panel.append(button);
+    }
+  }
+
+  function renderMessageBody(element, value) {
+    const source = String(value || '');
+    const tokenPattern = /\[bbm:(0x[0-9a-f]{2})\]/gi;
+    const supported = new Set(BBM_EMOTICONS.map(([code]) => code));
+    let offset = 0;
+    for (const match of source.matchAll(tokenPattern)) {
+      const code = match[1].toLowerCase();
+      if (!supported.has(code)) continue;
+      if (match.index > offset) element.append(document.createTextNode(source.slice(offset, match.index)));
+      const image = document.createElement('img');
+      image.className = 'bbm-message-emoticon';
+      image.src = `assets/emoticons/emoticon_${code}.png`;
+      image.alt = BBM_EMOTICONS.find(([itemCode]) => itemCode === code)?.[1] || 'Emotikon BBM';
+      element.append(image);
+      offset = match.index + match[0].length;
+    }
+    if (offset < source.length) element.append(document.createTextNode(source.slice(offset)));
+  }
+
   async function loadOlderMessages(friendId, button) {
     if (button.disabled || activeChatId !== friendId) return;
     button.disabled = true;
@@ -817,7 +894,10 @@ function draw(message) {
     if (existing) {
       if (message.body !== '📣 PING!') {
         const body = existing.querySelector('.bbm-message-body');
-        if (body) body.textContent = message.retracted_at ? 'Pesan ditarik' : (message.body || '');
+        if (body) {
+          body.replaceChildren();
+          renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
+        }
         const timestamp = existing.querySelector('.bbm-timestamp');
         if (timestamp) {
           timestamp.textContent = formatChatTime(message.created_at)
@@ -864,7 +944,7 @@ function draw(message) {
     bubble.className = `bbm-bubble ${outgoing ? 'outgoing' : 'incoming'}`;
     const body = document.createElement('div');
     body.className = 'bbm-message-body';
-    body.textContent = message.retracted_at ? 'Pesan ditarik' : (message.body || '');
+    renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
     bubble.append(body);
     if (message.attachment_name) {
       const attachment = document.createElement('div');
