@@ -1,4 +1,12 @@
 const app = document.getElementById('app');
+
+// Register the app shell worker on HTTPS/localhost. Registration failure must
+// never block authentication or the normal online app.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }, { once: true });
+}
 const rememberKey = 'bbmate-remember-session';
 
 function readRememberPreference() {

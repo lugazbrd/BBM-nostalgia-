@@ -1,21 +1,83 @@
-const C='bbmate-v16';
-const ASSETS=['./','./index.html','./style.css','./ui-modes.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg'];
-const FRESH=['./','./index.html','./style.css','./ui-modes.css','./app.js','./config.js','./manifest.webmanifest','./icons/bbmate.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('bbm')||k.startsWith('bbmate'))&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  const url=new URL(e.request.url);
-  const key=url.pathname==='/'?'./':'.'+url.pathname;
-  if(FRESH.includes(key)){
-    e.respondWith(fetch(e.request).then(response=>{
-      if(response.ok){const copy=response.clone();caches.open(C).then(c=>c.put(e.request,copy))}
-      return response;
-    }).catch(()=>caches.match(e.request)));
+// BBM Nostalgia static app shell. Bump the version whenever shell assets change.
+const CACHE_NAME = 'bbmate-v17';
+const SHELL_ASSETS = [
+  './',
+  './index.html',
+  './bbm.js',
+  './config.js',
+  './manifest.webmanifest',
+  './phone-frame.css',
+  './setup-wizard.css',
+  './action-bar.css',
+  './chat-list.css',
+  './contact-list.css',
+  './search-bar.css',
+  './invite-list.css',
+  './profile.css',
+  './own-profile.css',
+  './status-feed.css',
+  './group-list.css',
+  './chat-bubble.css',
+  './system-notice.css',
+  './input-bar.css',
+  './emoticon-picker.css',
+  './bbm-shell.css',
+  './bottom-nav.css'
+];
+const NETWORK_FIRST = new Set(SHELL_ASSETS);
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) =>
+          (key.startsWith('bbm-') || key.startsWith('bbmate-')) &&
+          key !== CACHE_NAME
+        ).map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+
+  if (NETWORK_FIRST.has(requestUrl.pathname === '/' ? './' : `.${requestUrl.pathname}`)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error())
+    );
     return;
   }
-  e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(C).then(c=>c.put(e.request,copy))}
-    return response;
-  })));
+
+  // Cache local images/fonts after first successful request; new app versions
+  // clear old caches during activation.
+  event.respondWith(
+    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }))
+  );
 });

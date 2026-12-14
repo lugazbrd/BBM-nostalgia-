@@ -20,6 +20,10 @@ jobs:
           node --check config.js
           node --check sw.js
           python3 -m json.tool manifest.webmanifest > /dev/null
+          grep -q "const CACHE_NAME = 'bbmate-v17';" sw.js
+          grep -q "./bbm.js" sw.js
+          grep -q "./bottom-nav.css" sw.js
+          ! grep -Eq "\./(app\.js|style\.css|ui-modes\.css|icons/bbmate\.svg)" sw.js
       - name: Check required app assets
         run: |
           test -f index.html
