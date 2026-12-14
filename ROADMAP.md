@@ -249,3 +249,22 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Service worker sebelumnya menunjuk file lama yang tidak ada (`app.js`, `style.css`, `ui-modes.css`, `icons/bbmate.svg`) dan tidak didaftarkan oleh frontend. Akibatnya instalasi cache dapat gagal dan worker tidak berjalan. Sudah diperbaiki: shell cache kini mengikuti file aktual dari `index.html`, versi cache menjadi `bbmate-v17`, dan frontend mendaftarkan `sw.js` pada origin secure.
 - Manifest aktif sudah memakai theme color biru `#087fae`; temuan lama bahwa warnanya hijau tidak berlaku pada file aktif.
 - Pemeriksaan statis belum membuktikan perilaku service worker atau notifikasi pada browser Android. Perlu uji browser nyata.
+
+
+## Audit backend live — 15 Desember 2026
+
+- Pemeriksaan read-only melalui koneksi Supabase mengonfirmasi organisasi berada pada paket **Free** dan proyek database berstatus **ACTIVE_HEALTHY**. Tidak ada paket, branch database, add-on, atau layanan berbayar yang dibuat.
+- Riwayat migrasi database aktif mencatat: 0017 friend lookup, 0018 profile avatars, 0020 profile status text permissions, 0021 delivered/realtime, 0022 group chat foreign keys, dan 0023 group picture storage access.
+- **0019 tidak tercatat pada tabel riwayat migrasi**, tetapi kondisi fungsi aktif menunjukkan efek hardening-nya sudah ada: helper trigger tidak dapat dieksekusi oleh anon/authenticated dan fungsi terkait memakai search_path kosong. Jangan jalankan ulang 0019 hanya untuk mengisi riwayat.
+- File SQL 0021–0023 sebelumnya hilang dari repository. Isi persisnya berhasil dipulihkan dari tabel `supabase_migrations.schema_migrations` pada database aktif, lalu ditambahkan kembali ke folder migrasi, bersama skrip NEXT 0019–0023. Paket `BBMate_ALL_IN_ONE.sql` kini diselaraskan untuk instalasi baru sampai 0023.
+- **Tidak ada migrasi yang dijalankan oleh audit ini.** Semua query database yang dilakukan hanya SELECT/read-only.
+- Supabase Security Advisor masih memberi peringatan: leaked-password protection nonaktif; beberapa SECURITY DEFINER RPC dapat dipanggil authenticated; ada 33 peringatan optimasi RLS init-plan dan 4 kelompok multiple-permissive-policy. Jangan mencabut EXECUTE RPC secara membabi buta karena frontend memakai beberapa di antaranya.
+- Leaked-password protection membutuhkan paket Supabase Pro atau lebih tinggi menurut dokumentasi resmi. Karena proyek wajib Rp0 dan organisasi saat ini Free, fitur ini tidak diaktifkan. Catat sebagai batas keamanan paket gratis, bukan alasan untuk upgrade.
+- Fungsi `mark_message_delivered(uuid[])` masih memakai `search_path=public`; fungsi membatasi update pada pesan yang penerimanya sama dengan `auth.uid()`, tetapi search_path perlu dipersempit pada migrasi keamanan berikutnya. Belum ada perubahan database.
+- Status runtime: struktur dan metadata backend diperiksa, tetapi alur dua akun, realtime di perangkat, upload, dan seluruh RLS negatif masih harus diuji dari browser nyata.
+
+## Aturan biaya yang telah dicek
+
+- Supabase organisasi: Free (terverifikasi melalui pengaturan akun).
+- Cloudflare Pages: deployment statis tanpa build command; tidak ada Worker berbayar atau add-on yang dibuat dalam pekerjaan ini.
+- Jangan membuat Supabase branch/project baru karena dapat menambah biaya. Jangan mengaktifkan billing atau upgrade. Jika kuota Free habis, batasi/pause pemakaian; jangan beralih otomatis ke layanan berbayar.
