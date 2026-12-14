@@ -16,6 +16,7 @@ const app = read('bbm.js');
 const worker = read('sw.js');
 const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
+const composerJs = read('bbm.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
 
@@ -92,6 +93,8 @@ if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat 
 if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
 if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('Native hidden state must override component display rules');
 if (!/\.bbm-contacts-favorit-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Empty favorite-grid tracks must not render as a grey block');
+if (!composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Composer attachment must use the extracted APK drawable, not an emoji placeholder');
+if (composerJs.includes('id="sendBtn"') || composerJs.includes('>➤</button>')) fail('Native conversation composer has no separate send-arrow button; send with keyboard action');
 if (/service_role|sb_secret_/i.test(read('config.js'))) fail('A secret/service_role key must never be stored in frontend config');
 
 const headers = read('_headers');

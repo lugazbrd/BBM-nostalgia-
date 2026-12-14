@@ -428,3 +428,12 @@ body {
   margin-right: 8px;
   padding: 5px;
 }
+
+
+/* Exact BBM APK attachment drawable: res/drawable-xhdpi/attach.png (81x81). */
+.bbm-input-bar .bbm-attachment-button img {
+  display: block;
+  width: 40.5px;
+  height: 40.5px;
+  object-fit: contain;
+}

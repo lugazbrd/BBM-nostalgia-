@@ -311,11 +311,10 @@ function createChatShell() {
       <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
         <img src="assets/inputbar/emoticon_button.png" alt="">
       </button>
-      <button class="bbm-input-emoticon-btn bbm-attachment-button" id="attachBtn" type="button" aria-label="Kirim lampiran">📎</button>
+      <button class="bbm-input-emoticon-btn bbm-attachment-button" id="attachBtn" type="button" aria-label="Kirim lampiran"><img src="assets/inputbar/attach.png" alt=""></button>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <input id="messageInput" type="text" placeholder="Ketik pesan…" autocomplete="off">
       <button class="ping-button" id="pingBtn" type="button">PING</button>
-      <button class="send-button" id="sendBtn" type="button" aria-label="Kirim pesan">➤</button>
     </div>
     <audio id="pingSound" src="assets/sounds/beep.ogg" preload="auto"></audio>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
@@ -339,10 +338,6 @@ function createChatShell() {
     document.getElementById('fileInput').click();
   });
   document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
-  document.getElementById('sendBtn').addEventListener('click', () => {
-    if (activeGroupId) void sendGroupMsg();
-    else void sendMsg();
-  });
   document.getElementById('pingBtn').addEventListener('click', () => void sendPing());
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
@@ -1791,7 +1786,7 @@ async function openChat(friendId) {
     const body = input?.value.trim();
     if (!body || !activeChatId) return;
     const button = document.getElementById('sendBtn');
-    button.disabled = true;
+    if (button) button.disabled = true;
     try {
       const { data, error } = await window.bbmSupabase
         .from('messages')
