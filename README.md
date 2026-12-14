@@ -32,3 +32,8 @@ Progress memakai gerbang evidence di [ROADMAP.md](ROADMAP.md): checklist baru bo
 - [x] Login page — owner confirms it is correct; frozen against unnecessary edits.
 - [x] Original emoticon assets and feature — owner confirms correct; frozen against unnecessary edits.
 - See [ROADMAP.md](ROADMAP.md) for remaining stages and freeze/change-control rules. Do not reopen these checkpoints absent a confirmed bug/regression or owner request.
+
+
+## Kebijakan biaya
+
+Target operasional proyek adalah **Rp0**: tidak membeli domain, hosting, add-on, langganan, atau layanan berbayar. Deployment direncanakan hanya memakai Cloudflare Pages Free dan Supabase Free yang sudah dikonfigurasi. Jangan mengaktifkan billing, upgrade paket, atau layanan berbayar. Paket gratis memiliki kuota dan kebijakan yang dapat berubah; bila kuota habis, aplikasi boleh dibatasi atau berhenti sementara, bukan dialihkan ke layanan berbayar. Domain `pages.dev` gratis digunakan selama proyek tetap pada layanan tersebut.

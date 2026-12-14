@@ -229,3 +229,13 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Two attempted binary uploads failed hash verification and were deleted; they are not counted as present. The left overflow image path in the app markup was corrected to the existing verified original file under `assets/tabicons/`.
 - The APK layout's default visible children are the left menu slot, Chats, Contacts, Groups, and right action overflow. Invites and Updates are marked GONE in the APK layout's initial state. The five-slot web markup now follows this default arrangement; overflow controls remain disabled until their Android behavior is ported.
 - Pixel-identical status is **not yet proven**. The CSS is a web approximation of Android drawable/nine-patch selectors. A same-device, same-density screenshot comparison against the original APK is still mandatory before this navigation section can be marked complete.
+
+
+## Catatan lanjutan — 15 Desember 2026
+
+- Tombol overflow kiri dan kanan yang sebelumnya nonaktif kini memiliki perilaku web: overflow kiri membuka tab Undangan/Pembaruan; overflow kanan menyediakan Tambah kontak/grup, Profil, dan Keluar.
+- Menu mendukung penutupan dengan klik di luar dan tombol Escape, serta atribut aksesibilitas `aria-expanded`/`aria-controls`.
+- Ini adalah adaptasi interaksi web untuk fitur yang sudah tersedia di aplikasi; susunan item menu belum disahkan sebagai salinan perilaku menu Android asli. Tidak boleh dicentang sebagai porting 1:1 sebelum isi menu dan screenshot aplikasi asli dibandingkan.
+- Aset ikon tetap memakai file APK yang sudah diverifikasi hash sebelumnya. Tidak ada aset baru yang dibuat.
+- **Biaya:** tidak ditambahkan layanan berbayar, domain berbayar, atau proses build berbayar. Deploy yang direncanakan memakai Cloudflare Pages free tier dan Supabase free tier yang sudah dikonfigurasi. Batas gratis dapat berubah/terlampaui; pastikan kedua akun tetap pada paket Free dan jangan aktifkan billing/upgrade. Jika kuota habis, fitur dapat berhenti/terbatas—jangan otomatis beralih ke layanan berbayar.
+- Belum ada uji runtime menu pada browser ponsel atau verifikasi screenshot terhadap BBM Android asli. Status rilis tetap belum final.
