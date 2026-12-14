@@ -12,6 +12,7 @@ function readRememberPreference() {
 let rememberSession = readRememberPreference();
 let activeUserId = null;
 let loadSequence = 0;
+let passwordRecoveryMode = false;
 
 function getSessionStorage() {
   return rememberSession ? window.localStorage : window.sessionStorage;
@@ -50,6 +51,8 @@ function showLogin(message = '') {
         <p class="login-note" id="authNote" role="status" aria-live="polite"></p>
         <div class="login-spacer" aria-hidden="true"></div>
         <button class="bbm-setup-btn login-submit" id="signInBtn" type="submit">Masuk</button>
+        <button class="bbm-setup-btn login-submit" id="signUpBtn" type="button">Daftar akun baru</button>
+        <button class="bbm-setup-link" id="forgotPasswordBtn" type="button">Lupa password?</button>
       </form>
       <footer class="bbm-setup-footer login-footer">
         <span>BBM Nostalgia</span>
@@ -87,35 +90,144 @@ function showLogin(message = '') {
     }
   });
 
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void authenticate('signin');
+  });
+  document.getElementById('signUpBtn').addEventListener('click', () => void authenticate('signup'));
+  document.getElementById('forgotPasswordBtn').addEventListener('click', () => void requestPasswordReset());
+}
+
+function authErrorText(error, mode) {
+  const message = String(error?.message || '').toLowerCase();
+  if (mode === 'signin') {
+    if (message.includes('invalid login credentials') || message.includes('invalid email or password') || message.includes('invalid credentials')) {
+      return 'Email atau password salah. Periksa kembali, lalu coba lagi.';
+    }
+    if (message.includes('email not confirmed')) return 'Email belum dikonfirmasi. Periksa kotak masuk untuk tautan konfirmasi.';
+    if (message.includes('too many requests') || message.includes('rate limit')) return 'Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi.';
+    if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) return 'Koneksi bermasalah. Periksa internet, lalu coba masuk lagi.';
+    return 'Login belum berhasil. Periksa email dan password, lalu coba lagi.';
+  }
+  if (message.includes('already registered') || message.includes('already been registered')) {
+    return 'Email ini sudah terdaftar. Silakan masuk atau gunakan fitur lupa password.';
+  }
+  if (message.includes('password should be at least') || message.includes('weak password')) {
+    return 'Password terlalu lemah. Gunakan password yang lebih kuat.';
+  }
+  if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) {
+    return 'Koneksi bermasalah. Periksa internet, lalu coba daftar lagi.';
+  }
+  return 'Pendaftaran belum berhasil. Periksa data dan coba lagi.';
+}
+
+async function authenticate(mode) {
+  const email = document.getElementById('email')?.value.trim() || '';
+  const password = document.getElementById('password')?.value || '';
+  const note = document.getElementById('authNote');
+  if (!email || password.length < 6) {
+    if (note) note.textContent = 'Masukkan email dan password minimal 6 karakter.';
+    return;
+  }
+  const button = document.getElementById(mode === 'signup' ? 'signUpBtn' : 'signInBtn');
+  if (!button || !note) return;
+  button.disabled = true;
+  button.textContent = mode === 'signup' ? 'Mendaftarkan…' : 'Memasuki…';
+  note.textContent = mode === 'signup' ? 'Membuat akun…' : 'Memeriksa akun…';
+  try {
+    const result = mode === 'signup'
+      ? await window.bbmSupabase.auth.signUp({ email, password })
+      : await window.bbmSupabase.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (mode === 'signup' && !result.data.session) {
+      note.textContent = 'Akun berhasil dibuat. Periksa email untuk konfirmasi, lalu masuk.';
+      return;
+    }
+    await showChats(result.data.user);
+  } catch (error) {
+    if (note.isConnected) note.textContent = authErrorText(error, mode);
+  } finally {
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = mode === 'signup' ? 'Daftar akun baru' : 'Masuk';
+    }
+  }
+}
+
+async function requestPasswordReset() {
+  const email = document.getElementById('email')?.value.trim() || '';
+  const note = document.getElementById('authNote');
+  const button = document.getElementById('forgotPasswordBtn');
+  if (!email || !email.includes('@')) {
+    if (note) note.textContent = 'Masukkan email akun terlebih dahulu.';
+    return;
+  }
+  button.disabled = true;
+  button.textContent = 'Mengirim tautan…';
+  try {
+    const { error } = await window.bbmSupabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${window.location.pathname}?reset=1`
+    });
+    if (error) throw error;
+    if (note?.isConnected) note.textContent = 'Jika email terdaftar, tautan reset password akan dikirim. Periksa Inbox dan Spam.';
+  } catch (error) {
+    if (note?.isConnected) note.textContent = `Gagal mengirim tautan reset: ${error?.message || 'Coba lagi.'}`;
+  } finally {
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = 'Lupa password?';
+    }
+  }
+}
+
+function isPasswordRecoveryRoute() {
+  const query = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  return query.get('reset') === '1' || hash.get('type') === 'recovery';
+}
+
+function renderPasswordReset() {
+  app.innerHTML = `
+    <main class="bbm-setup-screen">
+      <form class="bbm-setup-body app-login-form" id="resetPasswordForm">
+        <div class="login-spacer" aria-hidden="true"></div>
+        <div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>
+        <h1 class="bbm-setup-title">Atur password baru</h1>
+        <p class="bbm-setup-text">Buat password baru untuk akun BBM Nostalgia.</p>
+        <label class="login-label" for="newPassword">Password baru</label>
+        <input class="bbm-setup-name-input login-input" id="newPassword" type="password" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
+        <label class="login-label" for="confirmPassword">Ulangi password baru</label>
+        <input class="bbm-setup-name-input login-input" id="confirmPassword" type="password" placeholder="Ulangi password baru" minlength="6" autocomplete="new-password" required>
+        <p class="login-note" id="resetNote" role="status" aria-live="polite">Gunakan password yang tidak dipakai di akun lain.</p>
+        <div class="login-spacer" aria-hidden="true"></div>
+        <button class="bbm-setup-btn login-submit" id="saveNewPassword" type="submit">Simpan password</button>
+      </form>
+      <footer class="bbm-setup-footer login-footer"><span>BBM Nostalgia</span></footer>
+    </main>`;
+  const form = document.getElementById('resetPasswordForm');
+  const note = document.getElementById('resetNote');
+  const button = document.getElementById('saveNewPassword');
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
     if (!form.reportValidity()) return;
-
-    submitButton.disabled = true;
-    submitButton.textContent = 'Memasuki…';
-    note.textContent = 'Memeriksa akun…';
+    const password = document.getElementById('newPassword').value;
+    if (password !== document.getElementById('confirmPassword').value) {
+      note.textContent = 'Kedua password belum sama.';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
     try {
-      const { data, error } = await window.bbmSupabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await window.bbmSupabase.auth.updateUser({ password });
       if (error) throw error;
+      passwordRecoveryMode = false;
+      history.replaceState({}, document.title, window.location.pathname);
+      note.textContent = 'Password berhasil diperbarui.';
       await showChats(data.user);
     } catch (error) {
-      const detail = String(error?.message || '').toLowerCase();
-      if (detail.includes('invalid login credentials') || detail.includes('invalid credentials')) {
-        note.textContent = 'Email atau password salah. Periksa kembali lalu coba lagi.';
-      } else if (detail.includes('email not confirmed')) {
-        note.textContent = 'Email belum dikonfirmasi. Periksa kotak masuk untuk tautan konfirmasi.';
-      } else if (detail.includes('fetch') || detail.includes('network') || detail.includes('timeout')) {
-        note.textContent = 'Koneksi bermasalah. Periksa internet lalu coba masuk lagi.';
-      } else {
-        note.textContent = 'Login belum berhasil. Periksa email dan password, lalu coba lagi.';
-      }
-    } finally {
-      if (submitButton.isConnected) {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Masuk';
-      }
+      note.textContent = `Gagal memperbarui password: ${error?.message || 'Tautan mungkin kedaluwarsa. Minta tautan reset baru.'}`;
+      button.disabled = false;
+      button.textContent = 'Simpan password';
     }
   });
 }
@@ -319,16 +431,29 @@ async function start() {
 
   window.bbmSupabase.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') {
+      passwordRecoveryMode = false;
       showLogin();
+    } else if (event === 'PASSWORD_RECOVERY') {
+      passwordRecoveryMode = true;
+      renderPasswordReset();
     } else if (event === 'SIGNED_IN' && session?.user) {
-      window.setTimeout(() => showChats(session.user), 0);
+      if (!passwordRecoveryMode) window.setTimeout(() => showChats(session.user), 0);
     }
   });
 
   try {
     const { data, error } = await window.bbmSupabase.auth.getSession();
     if (error) throw error;
-    if (data.session?.user) await showChats(data.session.user);
+    if (isPasswordRecoveryRoute()) {
+      if (data.session?.user) {
+        passwordRecoveryMode = true;
+        renderPasswordReset();
+      } else {
+        showLogin('Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan reset baru.');
+      }
+    } else if (data.session?.user) {
+      await showChats(data.session.user);
+    }
   } catch (error) {
     document.getElementById('authNote').textContent =
       `Tidak dapat memeriksa sesi. Periksa koneksi lalu coba masuk lagi. ${error?.message || ''}`.trim();
