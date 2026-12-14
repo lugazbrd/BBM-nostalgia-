@@ -221,3 +221,11 @@ Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otoma
 - Commit ini mengganti lima tab web yang sebelumnya tampil serentak menjadi lima slot visual awal sesuai APK. Tombol overflow kiri/kanan ditampilkan memakai PNG asli dan sengaja dinonaktifkan sementara; tidak ada perilaku rekaan. Fitur Updates/Invites tetap ada di kode, tetapi belum ditautkan ke menu overflow.
 - CSS memakai ikon asli yang sudah ada dan aset pendukung yang baru ditambahkan byte-for-byte. Label Indonesia dipertahankan sebagai lokalisasi; struktur dan ukuran mengikuti layout APK.
 - **Batas verifikasi:** pemetaan layout/resource sudah evidence-backed, tetapi kesamaan piksel akhir belum boleh diklaim 100% sampai screenshot browser pada ukuran layar target dibandingkan berdampingan dengan screenshot/emulator APK yang sama. Status G3 tetap [~] sampai uji visual itu lulus.
+
+
+### Integrity verification continuation — 15 December 2026
+
+- Rechecked the original APK ZIP bytes against the Git blob hashes of all tab-bar assets currently kept in the preview branch. The existing left overflow icon, centered right overflow icon, dark left overflow variant, both top-line nine-patches, overflow shadow, and pressed-state nine-patch match byte-for-byte.
+- Two attempted binary uploads failed hash verification and were deleted; they are not counted as present. The left overflow image path in the app markup was corrected to the existing verified original file under `assets/tabicons/`.
+- The APK layout's default visible children are the left menu slot, Chats, Contacts, Groups, and right action overflow. Invites and Updates are marked GONE in the APK layout's initial state. The five-slot web markup now follows this default arrangement; overflow controls remain disabled until their Android behavior is ported.
+- Pixel-identical status is **not yet proven**. The CSS is a web approximation of Android drawable/nine-patch selectors. A same-device, same-density screenshot comparison against the original APK is still mandatory before this navigation section can be marked complete.
