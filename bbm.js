@@ -561,7 +561,7 @@ function renderContacts(list, people) {
   contactList.setAttribute('role', 'list');
   for (const friend of people) {
     const name = friend.display_name || 'Pengguna BBM';
-    const statusText = friend.status_text || (friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia');
+    const statusText = contactStatusText(friend);
     const row = document.createElement('div');
     row.className = 'bbm-contact-row';
     row.setAttribute('role', 'listitem');
@@ -652,6 +652,14 @@ function initials(name) {
     .map((part) => part.charAt(0))
     .join('')
     .toUpperCase() || 'BBM';
+}
+
+function contactStatusText(friend) {
+  const statusText = String(friend.status_text || '').trim();
+  if (statusText.toLowerCase().includes('bbm rewind')) {
+    return friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia';
+  }
+  return statusText || (friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia');
 }
 
 function formatChatTime(timestamp) {
@@ -1663,7 +1671,7 @@ async function openChat(friendId) {
         <div class="bbm-actionbar-contact-avatar-wrap"><div class="bbm-actionbar-contact-avatar">${initials(friend.display_name)}</div></div>
         <div class="bbm-actionbar-contact-text">
           <div class="bbm-actionbar-contact-name">${escapeHtml(friend.display_name || 'Pengguna BBM')}</div>
-          <div class="bbm-actionbar-contact-status">${escapeHtml(friend.status_text || friend.status || 'Tersedia')}</div>
+          <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
         </div>
       </div>`;
     document.getElementById('backToChats').addEventListener('click', () => {
