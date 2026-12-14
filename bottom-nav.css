@@ -17,14 +17,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   color: #ffffff;
   border-right: 0.5px solid #000;
 }
 
 .bbm-tab img {
-  width: 18px;
-  height: 18px;
+  width: 28.5px;
+  height: 28.5px;
   object-fit: contain;
 }
 
