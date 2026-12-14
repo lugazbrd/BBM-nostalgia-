@@ -1794,6 +1794,9 @@ async function openChat(friendId) {
       const image = document.createElement('img');
       image.src = `assets/emoticons/emoticon_${code}.png`;
       image.alt = label;
+      image.width = 48;
+      image.height = 38;
+      image.draggable = false;
       button.append(image);
       button.addEventListener('click', () => insertComposerText(`[bbm:${code}]`));
       panel.append(button);
