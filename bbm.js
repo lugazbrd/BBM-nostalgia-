@@ -18,6 +18,9 @@ let friends = [];
 let recentMessages = [];
 let activeChatId = null;
 let chatLoadSequence = 0;
+let conversationChannel = null;
+let privateOffset = 0;
+const privatePageSize = 50;
 
 function getSessionStorage() {
   return rememberSession ? window.localStorage : window.sessionStorage;
@@ -37,6 +40,8 @@ const authStorage = {
 
 function showLogin(message = '') {
   activeUserId = null;
+  activeChatId = null;
+  removeConversationChannel();
   loadSequence += 1;
   app.innerHTML = `
     <main class="bbm-setup-screen">
@@ -256,6 +261,7 @@ function createChatShell() {
       <button class="ping-button" id="pingBtn" type="button">PING</button>
       <button class="send-button" id="sendBtn" type="button" aria-label="Kirim pesan">➤</button>
     </div>
+    <audio id="pingSound" src="assets/sounds/beep.ogg" preload="auto"></audio>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
       <button class="bbm-tab" type="button" data-tab="contacts"><img src="assets/tabicons/ic_tab_contacts.png" alt=""><span>Kontak</span></button>
@@ -266,6 +272,14 @@ function createChatShell() {
 
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
+  });
+  document.getElementById('sendBtn').addEventListener('click', () => void sendMsg());
+  document.getElementById('pingBtn').addEventListener('click', () => void sendPing());
+  document.getElementById('messageInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      void sendMsg();
+    }
   });
   document.getElementById('signOutBtn').addEventListener('click', async (event) => {
     const button = event.currentTarget;
@@ -293,6 +307,7 @@ function switchTab(tab) {
   currentTab = tab;
   activeChatId = null;
   chatLoadSequence += 1;
+  removeConversationChannel();
   const conversation = document.getElementById('conversation');
   const composer = document.getElementById('composer');
   const emojiPanel = document.getElementById('emojiPanel');
@@ -560,6 +575,7 @@ async function openChat(friendId) {
     if (!friend || friend.status !== 'accepted') return;
     activeChatId = friendId;
     const sequence = ++chatLoadSequence;
+    removeConversationChannel();
     const actionBar = document.getElementById('actionBar');
     const list = document.getElementById('chatList');
     const conversation = document.getElementById('conversation');
@@ -597,18 +613,43 @@ async function openChat(friendId) {
     conversation.append(loading);
 
     try {
+      conversationChannel = window.bbmSupabase
+        .channel(`private-${[activeUserId, friendId].sort().join('-')}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => {
+          const message = payload.new;
+          if (!message || !(
+            (message.sender_id === activeUserId && message.recipient_id === friendId)
+            || (message.sender_id === friendId && message.recipient_id === activeUserId)
+          )) return;
+          draw(message);
+          updateRecentMessage(message);
+          if (message.sender_id !== activeUserId && message.id && !message.read_at) {
+            void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
+              .then(({ error }) => {
+                if (error) console.error('Unable to mark incoming message as read:', error.message);
+              });
+          }
+        })
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            showConversationError('Koneksi real-time terputus. Pesan baru mungkin terlambat muncul.');
+          }
+        });
       const { data, error } = await window.bbmSupabase
         .from('messages')
         .select('*')
         .or(`and(sender_id.eq.${activeUserId},recipient_id.eq.${friendId}),and(sender_id.eq.${friendId},recipient_id.eq.${activeUserId})`)
-        .order('created_at', { ascending: true })
-        .order('id', { ascending: true })
-        .limit(50);
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(0, privatePageSize - 1);
       if (error) throw error;
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       conversation.replaceChildren();
-      for (const message of data || []) draw(message);
-      if (!data?.length) {
+      const messages = data || [];
+      for (const message of [...messages].reverse()) draw(message);
+      privateOffset = messages.length;
+      if (messages.length === privatePageSize) addOlderMessagesButton(friendId);
+      if (!messages.length) {
         const empty = document.createElement('p');
         empty.className = 'bbm-chat-empty';
         empty.textContent = 'Belum ada pesan. Mulai obrolan sekarang.';
@@ -621,6 +662,139 @@ async function openChat(friendId) {
         failure.textContent = `Pesan tidak dapat dimuat: ${error?.message || 'Periksa akses Supabase.'}`;
         conversation.replaceChildren(failure);
       }
+    }
+  }
+
+  function removeConversationChannel() {
+    if (!conversationChannel) return;
+    void window.bbmSupabase.removeChannel(conversationChannel);
+    conversationChannel = null;
+  }
+
+  function showConversationError(message) {
+    const conversation = document.getElementById('conversation');
+    if (!conversation) return;
+    let note = conversation.querySelector('.bbm-realtime-note');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'bbm-chat-error bbm-realtime-note';
+      conversation.prepend(note);
+    }
+    note.textContent = message;
+  }
+
+  function updateRecentMessage(message) {
+    if (!message?.sender_id || !message?.recipient_id) return;
+    const peerId = message.sender_id === activeUserId ? message.recipient_id : message.sender_id;
+    if (!friends.some((friend) => friend.id === peerId)) return;
+    recentMessages = recentMessages.filter((item) => item.id !== message.id);
+    recentMessages.unshift(message);
+    if (currentTab === 'chats' && document.getElementById('chatList') && !document.getElementById('chatList').hidden) {
+      renderChatRows(friends, recentMessages, activeUserId);
+    }
+  }
+
+  async function sendMsg() {
+    const input = document.getElementById('messageInput');
+    const body = input?.value.trim();
+    if (!body || !activeChatId) return;
+    const button = document.getElementById('sendBtn');
+    button.disabled = true;
+    try {
+      const { data, error } = await window.bbmSupabase
+        .from('messages')
+        .insert({ sender_id: activeUserId, recipient_id: activeChatId, body })
+        .select('*')
+        .single();
+      if (error) throw error;
+      draw(data);
+      updateRecentMessage(data);
+      input.value = '';
+      input.focus();
+    } catch (error) {
+      showConversationError(`Pesan gagal dikirim: ${error?.message || 'Coba lagi.'}`);
+    } finally {
+      if (button?.isConnected) button.disabled = false;
+    }
+  }
+
+  async function sendPing() {
+    if (!activeChatId) return;
+    const button = document.getElementById('pingBtn');
+    button.disabled = true;
+    try {
+      const { data, error } = await window.bbmSupabase
+        .from('messages')
+        .insert({ sender_id: activeUserId, recipient_id: activeChatId, body: '📣 PING!' })
+        .select('*')
+        .single();
+      if (error) throw error;
+      draw(data);
+      updateRecentMessage(data);
+      const sound = document.getElementById('pingSound');
+      if (sound) {
+        sound.currentTime = 0;
+        void sound.play().catch(() => {});
+      }
+    } catch (error) {
+      showConversationError(`PING gagal dikirim: ${error?.message || 'Coba lagi.'}`);
+    } finally {
+      if (button?.isConnected) button.disabled = false;
+    }
+  }
+
+  function addOlderMessagesButton(friendId) {
+    const conversation = document.getElementById('conversation');
+    if (!conversation || conversation.querySelector('#loadOlderMessages')) return;
+    const button = document.createElement('button');
+    button.id = 'loadOlderMessages';
+    button.className = 'bbm-setup-btn';
+    button.type = 'button';
+    button.textContent = 'Muat pesan sebelumnya';
+    button.addEventListener('click', () => void loadOlderMessages(friendId, button));
+    conversation.prepend(button);
+  }
+
+  async function loadOlderMessages(friendId, button) {
+    if (button.disabled || activeChatId !== friendId) return;
+    button.disabled = true;
+    button.textContent = 'Memuat…';
+    const conversation = document.getElementById('conversation');
+    const beforeHeight = conversation.scrollHeight;
+    const beforeTop = conversation.scrollTop;
+    try {
+      const { data, error } = await window.bbmSupabase
+        .from('messages')
+        .select('*')
+        .or(`and(sender_id.eq.${activeUserId},recipient_id.eq.${friendId}),and(sender_id.eq.${friendId},recipient_id.eq.${activeUserId})`)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(privateOffset, privateOffset + privatePageSize - 1);
+      if (error) throw error;
+      if (activeChatId !== friendId) return;
+      const oldIds = new Set([...conversation.querySelectorAll('[data-message-id]')].map((node) => node.dataset.messageId));
+      const temporary = [];
+      for (const message of [...(data || [])].reverse()) {
+        if (message.id && oldIds.has(message.id)) continue;
+        draw(message);
+        const rendered = message.id && conversation.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`);
+        if (rendered) temporary.push(rendered);
+      }
+      const fragment = document.createDocumentFragment();
+      temporary.forEach((node) => fragment.append(node));
+      const firstMessage = conversation.querySelector('.bbm-message-row, .bbm-system-notice');
+      conversation.insertBefore(fragment, firstMessage || button.nextSibling);
+      conversation.scrollTop = beforeTop + (conversation.scrollHeight - beforeHeight);
+      privateOffset += (data || []).length;
+      if ((data || []).length < privatePageSize) button.remove();
+      else {
+        button.disabled = false;
+        button.textContent = 'Muat pesan sebelumnya';
+      }
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = 'Coba muat pesan lagi';
+      showConversationError(`Riwayat pesan gagal dimuat: ${error?.message || 'Coba lagi.'}`);
     }
   }
 
@@ -640,20 +814,38 @@ function draw(message) {
     const existing = message.id
       ? conversation.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`)
       : null;
-    if (existing) return;
+    if (existing) {
+      if (message.body !== '📣 PING!') {
+        const body = existing.querySelector('.bbm-message-body');
+        if (body) body.textContent = message.retracted_at ? 'Pesan ditarik' : (message.body || '');
+        const timestamp = existing.querySelector('.bbm-timestamp');
+        if (timestamp) {
+          timestamp.textContent = formatChatTime(message.created_at)
+            + (message.sender_id === activeUserId ? (message.read_at ? ' ✓✓' : ' ✓') : '');
+        }
+      }
+      return;
+    }
     if (message.body === '📣 PING!') {
       const notice = document.createElement('div');
       notice.className = 'bbm-system-notice';
       const text = document.createElement('div');
       text.className = 'bbm-system-notice-text ping';
       text.textContent = 'PING!!!';
+      if (message.id) notice.dataset.messageId = message.id;
       const time = document.createElement('div');
       time.className = 'bbm-system-notice-time';
       time.textContent = formatChatTime(message.created_at);
       notice.append(text, time);
-      if (message.id) notice.dataset.messageId = message.id;
       conversation.append(notice);
       conversation.scrollTop = conversation.scrollHeight;
+      if (message.sender_id !== activeUserId) {
+        const sound = document.getElementById('pingSound');
+        if (sound) {
+          sound.currentTime = 0;
+          void sound.play().catch(() => {});
+        }
+      }
       return;
     }
     const outgoing = message.sender_id === activeUserId;
