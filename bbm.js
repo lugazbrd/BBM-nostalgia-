@@ -422,6 +422,7 @@ function handleHeaderAction() {
 function renderTabContent() {
   const list = document.getElementById('chatList');
   if (!list) return;
+  list.classList.toggle('bbm-contacts-screen', currentTab === 'contacts');
   if (currentTab === 'chats') {
     renderChatRows(friends, recentMessages, activeUserId);
     return;
@@ -438,14 +439,6 @@ function renderTabContent() {
     void loadFeed();
     return;
   }
-  const empty = document.createElement('p');
-  empty.className = 'bbm-chat-empty';
-  empty.textContent = currentTab === 'groups'
-    ? 'Grup BBM akan tampil di sini.'
-    : currentTab === 'feeds'
-      ? 'Pembaruan teman akan tampil di sini.'
-      : 'Undangan dan permintaan kontak akan tampil di sini.';
-  list.replaceChildren(empty);
 }
 
 function renderPeople() {
@@ -458,10 +451,14 @@ function renderPeople() {
   const people = currentTab === 'contacts'
     ? friends.filter((friend) => friend.status === 'accepted')
     : friends.filter((friend) => friend.status === 'pending');
+  if (currentTab === 'contacts') {
+    renderContacts(list, people);
+    return;
+  }
   if (people.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'bbm-chat-empty';
-    empty.textContent = currentTab === 'contacts' ? 'Belum ada kontak.' : 'Tidak ada undangan baru.';
+    empty.textContent = 'Tidak ada undangan baru.';
     list.replaceChildren(empty);
   } else {
     const fragment = document.createDocumentFragment();
@@ -498,46 +495,143 @@ function renderPeople() {
         fragment.append(row);
         continue;
       }
-
-      const row = document.createElement('div');
-      row.className = 'bbm-contact-row';
-      row.setAttribute('role', 'listitem');
-      row.tabIndex = 0;
-      const avatarWrap = document.createElement('div');
-      avatarWrap.className = 'bbm-contact-avatar-wrap';
-      const avatar = document.createElement('div');
-      avatar.className = 'bbm-contact-avatar';
-      if (friend.avatar_signed_url) {
-        const image = document.createElement('img');
-        image.src = friend.avatar_signed_url;
-        image.alt = '';
-        image.loading = 'lazy';
-        avatar.append(image);
-      } else {
-        avatar.textContent = initials(friend.display_name);
-      }
-      avatarWrap.append(avatar);
-      const copy = document.createElement('div');
-      copy.className = 'bbm-contact-text';
-      const title = document.createElement('div');
-      title.className = 'bbm-contact-title';
-      title.textContent = friend.display_name || 'Pengguna BBM';
-      const subtitle = document.createElement('div');
-      subtitle.className = 'bbm-contact-subtitle';
-      subtitle.textContent = friend.status_text || (friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia');
-      copy.append(title, subtitle);
-      row.append(avatarWrap, copy);
-      row.addEventListener('click', () => void openChat(friend.id));
-      row.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          void openChat(friend.id);
-        }
-      });
-      fragment.append(row);
     }
     list.replaceChildren(fragment);
   }
+}
+
+function renderContacts(list, people) {
+  const fragment = document.createDocumentFragment();
+  const searchBar = document.createElement('div');
+  searchBar.className = 'bbm-search-bar';
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'bbm-search-input-wrap';
+  const search = document.createElement('input');
+  search.className = 'bbm-search-input';
+  search.type = 'search';
+  search.placeholder = 'Cari';
+  search.setAttribute('aria-label', 'Cari kontak');
+  searchWrap.append(search);
+  searchBar.append(searchWrap);
+
+  const divider = document.createElement('div');
+  divider.className = 'bbm-contacts-divider';
+  const header = document.createElement('div');
+  header.className = 'bbm-contacts-header';
+  const heading = document.createElement('span');
+  heading.textContent = 'Kontak';
+  header.append(heading);
+
+  const favorites = document.createElement('div');
+  favorites.className = 'bbm-contacts-favorit-grid';
+  for (const friend of people.slice(0, 3)) {
+    const cell = document.createElement('div');
+    cell.className = 'bbm-contacts-favorit-cell';
+    cell.setAttribute('role', 'button');
+    cell.tabIndex = 0;
+    cell.setAttribute('aria-label', `Buka obrolan dengan ${friend.display_name || 'Pengguna BBM'}`);
+    const avatar = document.createElement('div');
+    avatar.className = 'bbm-contacts-favorit-avatar';
+    if (friend.avatar_signed_url) {
+      const image = document.createElement('img');
+      image.src = friend.avatar_signed_url;
+      image.alt = '';
+      image.loading = 'lazy';
+      avatar.append(image);
+    } else {
+      avatar.textContent = initials(friend.display_name);
+    }
+    const name = document.createElement('div');
+    name.className = 'bbm-contacts-favorit-name';
+    name.textContent = friend.display_name || 'Pengguna BBM';
+    cell.append(avatar, name);
+    cell.addEventListener('click', () => void openChat(friend.id));
+    cell.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        void openChat(friend.id);
+      }
+    });
+    favorites.append(cell);
+  }
+  favorites.hidden = people.length === 0;
+
+  const contactList = document.createElement('div');
+  contactList.className = 'bbm-screen-body';
+  contactList.setAttribute('role', 'list');
+  for (const friend of people) {
+    const name = friend.display_name || 'Pengguna BBM';
+    const statusText = friend.status_text || (friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia');
+    const row = document.createElement('div');
+    row.className = 'bbm-contact-row';
+    row.setAttribute('role', 'listitem');
+    row.tabIndex = 0;
+    row.dataset.searchText = `${name} ${statusText}`.toLowerCase();
+    const avatarWrap = document.createElement('div');
+    avatarWrap.className = 'bbm-contact-avatar-wrap';
+    const avatar = document.createElement('div');
+    avatar.className = 'bbm-contact-avatar';
+    if (friend.avatar_signed_url) {
+      const image = document.createElement('img');
+      image.src = friend.avatar_signed_url;
+      image.alt = '';
+      image.loading = 'lazy';
+      avatar.append(image);
+    } else {
+      avatar.textContent = initials(name);
+    }
+    avatarWrap.append(avatar);
+    const copy = document.createElement('div');
+    copy.className = 'bbm-contact-text';
+    const title = document.createElement('div');
+    title.className = 'bbm-contact-title';
+    title.textContent = name;
+    const subtitle = document.createElement('div');
+    subtitle.className = 'bbm-contact-subtitle';
+    subtitle.textContent = statusText;
+    copy.append(title, subtitle);
+    row.append(avatarWrap, copy);
+    row.addEventListener('click', () => void openChat(friend.id));
+    row.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        void openChat(friend.id);
+      }
+    });
+    contactList.append(row);
+  }
+
+  const empty = document.createElement('div');
+  empty.className = 'bbm-contacts-empty';
+  const emptyText = document.createElement('p');
+  emptyText.className = 'bbm-contacts-empty-text';
+  emptyText.textContent = people.length ? 'Tidak ada kontak yang cocok.' : 'Belum ada kontak.';
+  const addButton = document.createElement('button');
+  addButton.type = 'button';
+  addButton.textContent = 'Tambah kontak';
+  addButton.addEventListener('click', addFriendDialog);
+  empty.append(emptyText, addButton);
+  contactList.append(empty);
+
+  const filterContacts = () => {
+    const query = search.value.trim().toLowerCase();
+    let visibleCount = 0;
+    for (const row of contactList.querySelectorAll('.bbm-contact-row')) {
+      row.hidden = !row.dataset.searchText.includes(query);
+      if (!row.hidden) visibleCount += 1;
+    }
+    for (const cell of favorites.children) {
+      cell.hidden = !cell.textContent.toLowerCase().includes(query);
+    }
+    favorites.hidden = favorites.children.length === 0 || ![...favorites.children].some((cell) => !cell.hidden);
+    emptyText.textContent = people.length ? 'Tidak ada kontak yang cocok.' : 'Belum ada kontak.';
+    empty.classList.toggle('is-visible', visibleCount === 0);
+  };
+  search.addEventListener('input', filterContacts);
+  filterContacts();
+
+  fragment.append(searchBar, divider, header, favorites, contactList);
+  list.replaceChildren(fragment);
 }
 
 function showChatError(message) {
@@ -1272,17 +1366,24 @@ async function loadGroups() {
   const grid = document.createElement('div');
   grid.className = 'bbm-group-grid';
   for (const group of groups) {
-    const tile = document.createElement('button');
-    tile.type = 'button';
+    const tile = document.createElement('div');
     tile.className = 'bbm-group-tile';
     const cover = [...String(group.id)].reduce((value, character) => value + character.charCodeAt(0), 0);
     tile.classList.add(`default-${(cover % 8) + 1}`);
+    tile.setAttribute('role', 'button');
+    tile.tabIndex = 0;
     tile.setAttribute('aria-label', `Buka grup ${group.name}`);
     const name = document.createElement('div');
     name.className = 'bbm-group-tile-name';
     name.textContent = group.name;
     tile.append(name);
     tile.addEventListener('click', () => void openGroup(group.id));
+    tile.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        void openGroup(group.id);
+      }
+    });
     grid.append(tile);
   }
   list.replaceChildren(grid);

@@ -30,12 +30,23 @@
 }
 
 .bbm-contact-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 27.5px;
   height: 27.5px;
   border-radius: 4px; /* placeholder shape — belum diverifikasi */
-  background: #cfcfcf;
+  background: #087fae;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: bold;
+  overflow: hidden;
+}
+
+.bbm-contact-avatar img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  display: block;
 }
 
 /* Lencana "busy" (sedang sibuk) — ic_busy_tiny.png, 20x20px xhdpi -> 10px dip-equivalent */
