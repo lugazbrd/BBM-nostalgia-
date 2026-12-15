@@ -54,7 +54,7 @@
 - [ ] 🔶 Tab Pembaruan menampilkan status 24 jam
 
 ## FASE 9 — Kesesuaian visual keseluruhan
-- [ ] ❌ Tampilan umum (warna, bentuk bubble, tombol, ikon nav) mirip BBM original 2013 Android — **MASIH BELUM**, ini masalah paling sering berulang
+- [ ] 🔶 Audit source terhadap commit `001124c`: `chat-bubble.css`, `screen-chats.html`, `action-bar.css`, dan `chat-list.css` identik; `bottom-nav.css` di branch memiliki port aset/selector APK yang lebih rinci (tidak direvert ke CSS lama). Struktur nav live-code dipulihkan ke 7 slot/order BBM (overflow, Undangan, Pembaruan, Obrolan, Kontak, Grup, overflow). Perlu screenshot dan verifikasi ukuran/warna/asset render browser sebelum menyatakan fidelity.
 - [ ] ❌ Tidak ada branding "BBM Rewind"/nama proyek lama di mana pun
 
 ## FASE 10 — Dokumentasi
