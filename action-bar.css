@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   height: 35px;
-  background: linear-gradient(to bottom, #0074BC, #0D8DC6); /* actionbar_background.png, verified sampled */
+  background: #0D8DC6;\n  background-image: url('assets/settings/actionbar_background.png');\n  background-size: 100% 100%; /* original PNG asset confirmed in repository */
   color: #ffffff;
   box-sizing: border-box;
   position: relative;
@@ -125,7 +125,7 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  background: url('assets/bbm/drawable-xhdpi-v4/ic_attach_picture.png') center / contain no-repeat;
+  background: url('assets/attach/ic_attach_picture.png') center / contain no-repeat;
 }
 .bbm-actionbar-attach:focus-visible {
   outline: 2px solid #fff;
