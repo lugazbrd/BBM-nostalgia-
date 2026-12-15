@@ -744,13 +744,18 @@ function renderChatRows(friends, messages, userId) {
 }
 
 async function loadOwnProfile(userId = activeUserId) {
-  const { data, error } = await window.bbmSupabase
-    .from('profiles')
-    .select('id,display_name,avatar_url,status,status_text,pin')
-    .eq('id', userId)
-    .maybeSingle();
-  if (error) throw error;
-  const loadedProfile = { ...(data || {}), avatar_signed_url: '' };
+  if (!userId || userId !== activeUserId) throw new Error('Sesi akun berubah. Muat ulang profil.');
+  const [profileResult, pinResult] = await Promise.all([
+    window.bbmSupabase
+      .from('profiles')
+      .select('id,display_name,avatar_url,status,status_text')
+      .eq('id', userId)
+      .maybeSingle(),
+    window.bbmSupabase.rpc('get_my_bbm_pin')
+  ]);
+  if (profileResult.error) throw profileResult.error;
+  if (pinResult.error) throw pinResult.error;
+  const loadedProfile = { ...(profileResult.data || {}), pin: pinResult.data || '', avatar_signed_url: '' };
   if (loadedProfile.avatar_url) {
     const avatar = await window.bbmSupabase.storage
       .from('profile-avatars')
