@@ -1905,7 +1905,7 @@ async function openChat(friendId) {
       if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || '';
       if (node.nodeType !== Node.ELEMENT_NODE) return '';
       if (node.matches('img[data-bbm-code]')) return '[bbm:' + node.dataset.bbmCode + ']';
-      if (node.tagName === 'BR') return '\\n';
+      if (node.tagName === 'BR') return '\n';
       return [...node.childNodes].map(walk).join('');
     };
     return [...editor.childNodes].map(walk).join('');
