@@ -12,7 +12,9 @@
   display: flex;
   align-items: center;
   height: 35px;
-  background: #0D8DC6;\n  background-image: url('assets/settings/actionbar_background.png');\n  background-size: 100% 100%; /* original PNG asset confirmed in repository */
+  background: #0D8DC6;
+  background-image: url('assets/settings/actionbar_background.png');
+  background-size: 100% 100%; /* original PNG asset confirmed in repository */
   color: #ffffff;
   box-sizing: border-box;
   position: relative;
