@@ -18,7 +18,8 @@
   padding: 4px 2.5px 4px 4px; /* conversation_message_input_box_margin=8dip (kiri/atas/bawah), conversation_keyboard_button_vertical_padding=5dip (kanan), dibagi 2 */
 }
 
-.bbm-input-bar input {
+.bbm-input-bar input,
+.bbm-input-bar .bbm-composer-editable {
   flex: 1;
   border: none;
   border-radius: 3px;
@@ -50,3 +51,25 @@
      keyboard virtual), itu keputusan desain tambahan di luar replikasi
      literal — bukan bagian dari tampilan asli BBM.
 */
+
+.bbm-input-bar .bbm-composer-editable {
+  min-width: 0;
+  min-height: 1.2em;
+  max-height: 5em;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.bbm-composer-editable:empty::before {
+  content: attr(data-placeholder);
+  color: #777;
+  pointer-events: none;
+}
+.bbm-composer-emoticon {
+  display: inline-block;
+  width: 24px;
+  height: 19px;
+  object-fit: contain;
+  vertical-align: middle;
+}
