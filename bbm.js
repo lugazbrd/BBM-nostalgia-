@@ -314,9 +314,7 @@ function createChatShell() {
       <button class="bbm-input-emoticon-btn bbm-attachment-button" id="attachBtn" type="button" aria-label="Kirim lampiran"><img src="assets/inputbar/attach.png" alt=""></button>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div>
-      <button class="ping-button" id="pingBtn" type="button">PING</button>
     </div>
-    <audio id="pingSound" src="assets/sounds/beep.ogg" preload="auto"></audio>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" type="button" disabled aria-disabled="true" tabindex="-1" aria-label="Menu tab — fungsi menyusul"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img src="assets/tabicons/ic_tab_invites.png" alt=""><span>Undangan</span></button>
@@ -340,7 +338,6 @@ function createChatShell() {
     document.getElementById('fileInput').click();
   });
   document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
-  document.getElementById('pingBtn').addEventListener('click', () => void sendPing());
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
     panel.hidden = !panel.hidden;
@@ -1525,7 +1522,6 @@ async function openGroup(groupId) {
   conversation.hidden = false;
   composer.hidden = false;
   composer.querySelector('#messageInput').placeholder = 'Pesan ke grup…';
-  composer.querySelector('#pingBtn').hidden = true;
   composer.querySelector('#attachBtn').hidden = true;
   if (nav) nav.hidden = true;
   conversation.replaceChildren();
@@ -1698,7 +1694,6 @@ async function openChat(friendId) {
     composer.hidden = false;
     if (nav) nav.hidden = true;
     composer.querySelector('#messageInput').placeholder = 'Ketik pesan…';
-    composer.querySelector('#pingBtn').hidden = false;
     composer.querySelector('#attachBtn').hidden = false;
     conversation.replaceChildren();
     const loading = document.createElement('p');
@@ -1862,31 +1857,6 @@ async function openChat(friendId) {
       showConversationError(`Lampiran gagal dikirim: ${error?.message || 'Coba lagi.'}`);
     } finally {
       input.value = '';
-      if (button?.isConnected) button.disabled = false;
-    }
-  }
-
-  async function sendPing() {
-    if (!activeChatId) return;
-    const button = document.getElementById('pingBtn');
-    button.disabled = true;
-    try {
-      const { data, error } = await window.bbmSupabase
-        .from('messages')
-        .insert({ sender_id: activeUserId, recipient_id: activeChatId, body: '📣 PING!' })
-        .select('*')
-        .single();
-      if (error) throw error;
-      draw(data);
-      updateRecentMessage(data);
-      const sound = document.getElementById('pingSound');
-      if (sound) {
-        sound.currentTime = 0;
-        void sound.play().catch(() => {});
-      }
-    } catch (error) {
-      showConversationError(`PING gagal dikirim: ${error?.message || 'Coba lagi.'}`);
-    } finally {
       if (button?.isConnected) button.disabled = false;
     }
   }
