@@ -437,3 +437,32 @@ body {
   height: 40.5px;
   object-fit: contain;
 }
+
+/* Main navigation overflow menus: web adaptation for APK's two overflow slots. */
+.bbm-tab-bar { position: relative; }
+.bbm-tab-menu {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  bottom: 100%;
+  min-width: 156px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  background: #252525;
+  border: 1px solid #484848;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 35%);
+}
+.bbm-tab-menu[hidden] { display: none !important; }
+.bbm-tab-menu-right { left: auto; right: 0; }
+.bbm-tab-menu button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 14px Arial, Helvetica, sans-serif;
+  text-align: left;
+}
+.bbm-tab-menu button:active,
+.bbm-tab-menu button:focus-visible { background: #3d3d3d; outline: 1px solid #00a8df; }
