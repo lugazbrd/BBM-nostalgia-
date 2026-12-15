@@ -156,3 +156,15 @@ ZIP referensi `bbmate-ui-v20-final(1)(1).zip` diekstrak dan dicari berdasarkan n
 - Commit `2fc5bda63da9c4a24ceb5bf68af3b81296f2abfe` memperbaiki `screen-conversation.html`: demo tidak lagi menampilkan tombol PING permanen pada composer atau simulasi JS lokal yang seolah-olah mengirim Ping. Urutan input lalu emoticon mengikuti binary XML `activity_conversation.xml`.
 - Catatan di demo menyatakan tindakan Invite More/Attach/Send dan PING berada pada FooterActionBar/secondary slide menu native. Demo ini sekarang tidak mengklaim merepresentasikan action bar tersebut; markup referensinya memang belum diekstrak/tersedia di repo.
 - Ini koreksi dokumentasi/demo statis, bukan perbaikan runtime. `bbm.js` masih memakai tombol attach/PING pada composer dan tetap mismatch; belum ditandai selesai.
+
+
+## Audit runtime composer vs sumber APK — 15 Desember 2026
+
+Pemeriksaan ulang langsung pada `bbm.js` branch preview (blob 8115173e1478c8749099842a9317e85933cb1aaf) mengonfirmasi:
+
+- Shell runtime composer saat ini memuat toggle emoticon, tombol attachment permanen (`attachBtn`), `fileInput`, editor `messageInput`, dan tombol PING permanen (`pingBtn`). Ini berbeda dari susunan `activity_conversation.xml` yang telah didekode: satu `ChatEditText` dan satu `ImageButton` sebagai composer.
+- Handler `attachBtn` membuka file chooser secara langsung; ia tidak membuka layar/list attachment native `activity_attach.xml`.
+- `sendPing()` melakukan INSERT ke tabel `messages` dengan `body: '📣 PING!'`, lalu menggambar record dan memutar `beep.ogg`. Jadi itu adalah pesan teks biasa plus bunyi lokal, bukan protocol `PingMessage` yang ditemukan pada DEX.
+- Tombol `pingBtn` dinonaktifkan selama request dan diaktifkan kembali di `finally`; tidak ada bukti dari source ini bahwa throttle native `isPingEnabled()` telah diterapkan.
+
+**Keputusan:** tidak melakukan edit runtime hanya dengan menghapus tombol atau memindahkannya ke drawer. Itu akan menghilangkan akses fungsi tanpa memiliki actionbar/menu native port yang valid. Untuk menyelesaikan bagian ini diperlukan markup+CSS FooterActionBar/secondary menu yang diekstrak/terverifikasi dan kontrak backend yang dapat merepresentasikan PingMessage; tidak boleh mengubah schema Supabase terlindungi atau mengarang protocol.
