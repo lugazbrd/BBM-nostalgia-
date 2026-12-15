@@ -73,3 +73,12 @@
 ### PIN profil read-only — 15 Desember 2026
 - [x] 🔶 `loadOwnProfile()` sekarang mengambil kolom `pin`; dialog Profil menampilkan PIN akun sebagai output read-only, uppercase dan hanya menerima format 8 digit hex. Nilai yang tidak valid ditampilkan sebagai “PIN belum tersedia” (tidak dipalsukan).
 - [ ] 🔶 Implementasi commit; belum diverifikasi terhadap kebijakan SELECT/RLS tabel `profiles` maupun render browser live. Harus diuji memakai akun sendiri.
+
+
+## FASE 9A — Main-screen forensic port (15 Des 2026)
+- [ ] 🔶 **Belum boleh dinyatakan port original.** `screen-chats.html` pada baseline `001124c` adalah contoh layar statis/dokumentasi (nama kontak dummy, inline body style), bukan bukti runtime Android. Pakai hanya class/markup component yang bisa ditautkan ke XML/drawable APK.
+- [x] 🔶 Shell runtime sudah memakai outer `.bbm-screen`, actionbar, `.bbm-screen-body.bbm-chat-list`, conversation screen dan `.bbm-tab-bar`; chat rows menggunakan `.bbm-chat-row`, `.bbm-chat-row-body`, `.bbm-chat-title`, `.bbm-chat-subtitle`, `.bbm-chat-date` sesuai contoh referensi.
+- [ ] 🔶 Ketidaksesuaian yang terlihat nyata: actionbar Chats menambahkan tombol teks Profil/Keluar yang tidak ada pada `screen-chats.html`; composer menambahkan tombol attachment dan PING, sementara catatan `input-bar.css` menyatakan layout APK hanya tombol emoticon dan input IME_SEND. Jangan dipertahankan sebagai klaim original; mapping fungsi ke action/menu asli harus ditelusuri dari APK XML/drawable sebelum perubahan visual.
+- [ ] 🔶 `chat-list.css` mengakui avatar bulat, divider, tinggi row, dan font-size sebagai asumsi/placeholder/approksimasi. `chat-bubble.css` juga mengakui warna/size sender/timestamp belum diverifikasi. Nilai-nilai itu wajib ditelusuri ke resource asli, bukan dikoreksi dengan tebakan.
+- [ ] 🔶 `bottom-nav.css` branch memuat 62.5px tinggi; catatan referensi menyebut resource 62.5dip pada xhdpi lalu baseline `001124c` membagi menjadi 31px. Konflik skala harus diselesaikan dari `resources.arsc` + screenshot/measure APK sebelum memilih angka. Tidak dilakukan perubahan spekulatif.
+- [ ] 🔶 Runtime/browser screenshot dan side-by-side APK belum tersedia. Tidak ada CSS “fix” yang boleh disahkan hanya dari inspeksi source.
