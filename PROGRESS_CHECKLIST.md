@@ -33,7 +33,7 @@
 
 ## FASE 4 — Emoticon & AutoText
 - [ ] 🔶 Implementasi saat ini memetakan 73 kode dan merender PNG dari `assets/emoticons/`; perlu verifikasi browser langsung, bukan klaim visual final.
-- [ ] ❌ AutoText kode `[bbm:0x..]` dirender sebagai PNG di bubble pesan; composer masih `<input type=text>` dan menampilkan token mentah. Konversi inline di composer belum dikerjakan.
+- [ ] 🔶 AutoText kode `[bbm:0x..]` sudah memiliki konversi inline pada composer `contenteditable` dan body pesan menggunakan PNG berdasarkan mapping kode. Pengiriman pesan pribadi kini membaca isi composer melalui serializer canonical; pengujian runtime/browser dan verifikasi seluruh alias masih diperlukan.
 - [ ] 🔶 Tombol picker dan panel memakai aset PNG serta CSS grid 4 baris horizontal; posisi/ukuran dan potensi overlap belum diuji di browser ponsel.
 
 ## FASE 5 — Kontak & undangan
@@ -82,3 +82,8 @@
 - [ ] 🔶 `chat-list.css` mengakui avatar bulat, divider, tinggi row, dan font-size sebagai asumsi/placeholder/approksimasi. `chat-bubble.css` juga mengakui warna/size sender/timestamp belum diverifikasi. Nilai-nilai itu wajib ditelusuri ke resource asli, bukan dikoreksi dengan tebakan.
 - [ ] 🔶 `bottom-nav.css` branch memuat 62.5px tinggi; catatan referensi menyebut resource 62.5dip pada xhdpi lalu baseline `001124c` membagi menjadi 31px. Konflik skala harus diselesaikan dari `resources.arsc` + screenshot/measure APK sebelum memilih angka. Tidak dilakukan perubahan spekulatif.
 - [ ] 🔶 Runtime/browser screenshot dan side-by-side APK belum tersedia. Tidak ada CSS “fix” yang boleh disahkan hanya dari inspeksi source.
+
+
+### Perbaikan jalur kirim pesan pribadi — 15 Desember 2026
+- Commit `ae6ae1f5253329ca0cf17c557243e9a38946ee22`: `sendMsg()` sebelumnya membaca `input.value`, padahal elemen `#messageInput` adalah `contenteditable`. Sekarang isi pesan diambil melalui `composerToCanonical(input).trim()`, sehingga teks dan token emoticon yang direpresentasikan sebagai gambar inline diserialisasi ke format `[bbm:0x..]` sebelum disimpan.
+- Pemeriksaan source mengonfirmasi perubahan satu baris pada branch preview. Belum ada bukti screenshot/browser runtime; status tetap 🔶 dan belum dinyatakan lulus.
