@@ -141,3 +141,12 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 - [x] 🔶 `activity_conversation.xml` menu berisi dua item (`0x7f0a029a` dan `0x7f0a029b`); label string belum dipetakan. `chat_menu_conference.xml` adalah menu terpisah dengan dua item.
 - [ ] 🔶 Simbol `constructAttachListData`, `ping onItemClick`, `pingConv`, dan `pingMenuItem` ditemukan di `classes.dex`; disassembly metode masih diperlukan untuk menghubungkan aksi ke view/menu tertentu.
 - [ ] 🔶 Jangan hapus atau pindahkan tombol PING/attachment di runtime sampai ID drawable, label menu, dan handler native dipetakan. Struktur composer web saat ini diketahui tidak cocok, tetapi pengganti yang tepat belum terbukti.
+
+
+### Pemetaan bytecode FooterActionBar & PING — 15 Desember 2026
+- [x] 🔶 Pemetaan `0x7f0202d6` membuktikan ImageButton composer adalah `selector_emoticon_button`; listener `ConversationActivity.onCreate()` terhubung ke `EmoticonPicker`.
+- [x] 🔶 Bytecode `initMessagingFooterActionBar()` membuktikan action bar bawah berisi Invite More, Attach, Send, dan overflow aktif.
+- [x] 🔶 Bytecode `onAttach()` membuktikan aksi Attach membuka `AttachActivity` melalui Intent; lampiran bukan tombol permanen composer.
+- [x] 🔶 Bytecode `createSecondarySlideMenu()` membuktikan PING berada di secondary slide menu dengan `selector_ping_action` dan label `slide_menu_ping`; enabled-state berasal dari `isPingEnabled()`.
+- [ ] 🔶 Port FooterActionBar dan secondary slide menu ke web memakai markup/class hasil ekstraksi APK. Referensi HTML/CSS FooterActionBar belum tersedia di repo porting; jangan tulis markup/class pengganti sendiri.
+- [ ] 🔶 Setelah referensi tersedia, pindahkan aksi Attach dan PING dari composer ke posisi asli, pertahankan tombol emoticon dan fungsi kirim pesan, lalu uji browser live dan lampirkan screenshot.
