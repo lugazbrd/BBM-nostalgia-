@@ -757,7 +757,7 @@ function renderChatRows(friends, messages, userId) {
 async function loadOwnProfile(userId = activeUserId) {
   const { data, error } = await window.bbmSupabase
     .from('profiles')
-    .select('id,display_name,avatar_url,status,status_text')
+    .select('id,display_name,avatar_url,status,status_text,pin')
     .eq('id', userId)
     .maybeSingle();
   if (error) throw error;
@@ -786,6 +786,9 @@ async function editProfile() {
   }
   if (activeUserId !== profileUserId) return;
   const oldAvatar = ownProfile.avatar_url || '';
+  const ownPin = /^[0-9a-f]{8}$/i.test(String(ownProfile.pin || ''))
+    ? String(ownProfile.pin).toUpperCase()
+    : 'PIN belum tersedia';
   const dialog = document.createElement('dialog');
   dialog.className = 'bbm-native-dialog';
   dialog.setAttribute('aria-labelledby', 'profileDialogTitle');
@@ -807,6 +810,7 @@ async function editProfile() {
         <option value="Available">Tersedia</option>
         <option value="Busy">Sibuk</option>
       </select>
+      <div class="bbm-ownprofile-pin-row bbm-profile-pin-readonly"><span class="bbm-ownprofile-pin-label">PIN BBM</span><output class="bbm-profile-pin-value" aria-label="PIN BBM">${ownPin}</output></div>
       <label class="login-label" for="profileStatusText">Pesan pribadi</label>
       <textarea class="bbm-ownprofile-mood" id="profileStatusText" maxlength="80" rows="2" placeholder="Apa yang Anda pikirkan?"></textarea>
       <p class="login-note" id="profileSaveNote" role="status" aria-live="polite"></p>
