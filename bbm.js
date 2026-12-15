@@ -1700,7 +1700,7 @@ async function openChat(friendId) {
             (message.sender_id === activeUserId && message.recipient_id === friendId)
             || (message.sender_id === friendId && message.recipient_id === activeUserId)
           )) return;
-          draw(message, true);
+          draw(message);
           updateRecentMessage(message);
           if (message.sender_id !== activeUserId && message.id && !message.read_at) {
             void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
@@ -2045,46 +2045,22 @@ function escapeHtml(value) {
     })[character]);
   }
 
-function draw(message, notifyIncomingPing = false) {
+function draw(message) {
     const conversation = document.getElementById('conversation');
     if (!conversation || !activeChatId) return;
     const existing = message.id
       ? conversation.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`)
       : null;
     if (existing) {
-      if (message.body !== '📣 PING!') {
-        const body = existing.querySelector('.bbm-message-body');
-        if (body) {
-          body.replaceChildren();
-          renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
-        }
-        const timestamp = existing.querySelector('.bbm-timestamp');
-        if (timestamp) {
-          timestamp.textContent = formatChatTime(message.created_at)
-            + (message.sender_id === activeUserId ? (message.read_at ? ' ✓✓' : ' ✓') : '');
-        }
+      const body = existing.querySelector('.bbm-message-body');
+      if (body) {
+        body.replaceChildren();
+        renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
       }
-      return;
-    }
-    if (message.body === '📣 PING!') {
-      const notice = document.createElement('div');
-      notice.className = 'bbm-system-notice';
-      const text = document.createElement('div');
-      text.className = 'bbm-system-notice-text ping';
-      text.textContent = 'PING!!!';
-      if (message.id) notice.dataset.messageId = message.id;
-      const time = document.createElement('div');
-      time.className = 'bbm-system-notice-time';
-      time.textContent = formatChatTime(message.created_at);
-      notice.append(text, time);
-      conversation.append(notice);
-      conversation.scrollTop = conversation.scrollHeight;
-      if (notifyIncomingPing && message.sender_id !== activeUserId) {
-        const sound = document.getElementById('pingSound');
-        if (sound) {
-          sound.currentTime = 0;
-          void sound.play().catch(() => {});
-        }
+      const timestamp = existing.querySelector('.bbm-timestamp');
+      if (timestamp) {
+        timestamp.textContent = formatChatTime(message.created_at)
+          + (message.sender_id === activeUserId ? (message.read_at ? ' ✓✓' : ' ✓') : '');
       }
       return;
     }
