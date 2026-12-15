@@ -137,3 +137,16 @@ Penelusuran dilanjutkan ke inner class listener pada `classes.dex`:
 - Batas/interval throttle belum dipastikan dari method `isPingEnabled()`; jangan menebak durasinya.
 
 **Implikasi:** lokasi UI PING kini terbukti di secondary slide menu; jalur native PING juga terbukti berbeda dari pesan teks. Implementasi web harus memperbaiki lokasi dan semantik, bukan hanya mengganti tulisan tombol.
+
+
+## Pemeriksaan referensi HTML/CSS port — 15 Desember 2026 (lanjutan)
+
+ZIP referensi `bbmate-ui-v20-final(1)(1).zip` diekstrak dan dicari berdasarkan nama/class serta markup:
+
+- `action-bar.css` adalah **top ActionBar** (judul/back/quick-chat), sumber yang disebutnya `view_actionbar_title.xml` dan `view_actionbar_contact_status.xml`. File ini bukan FooterActionBar percakapan (`view_footer_actionbar.xml`).
+- `slide-menu.css` + `demo-slidemenu.html` menggambarkan drawer navigasi utama (Chats/Contacts/Groups/Invites/Updates, Settings, Report Problem). Tidak ada item Ping dan tidak cocok dengan secondary slide menu aksi percakapan.
+- `attach-picker.css` hanya styling item daftar lampiran (`ImageView` + teks), bukan action bar pembuka attachment.
+- Pencarian file HTML/CSS/JS referensi tidak menemukan komponen FooterActionBar percakapan atau markup secondary action menu yang dapat dipakai ulang. Karena instruksi port menuntut reuse sumber, tidak boleh menganggap `action-bar.css` atau drawer utama sebagai komponen yang hilang.
+- Dengan bukti tambahan ini, penghalang implementasi masih nyata: sumber Android menentukan struktur dan tindakan, tetapi referensi web belum memiliki markup komponen bawah/secondary menu tersebut. Menulis markup/class baru akan melanggar batas “jangan mengarang”; menyalin drawer utama akan menghasilkan UI yang salah.
+
+**Tindakan runtime:** tidak ada perubahan `bbm.js` atau CSS pada commit audit ini. Ini bukan menghindar: yang tersedia belum membuktikan struktur DOM/CSS port untuk FooterActionBar dan secondary menu. PING juga masih membutuhkan representasi backend PingMessage; menampilkan ikon/menu tanpa protokol kompatibel hanya kosmetik dan bukan port fitur asli.
