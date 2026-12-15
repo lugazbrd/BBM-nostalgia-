@@ -313,7 +313,7 @@ function createChatShell() {
       </button>
       <button class="bbm-input-emoticon-btn bbm-attachment-button" id="attachBtn" type="button" aria-label="Kirim lampiran"><img src="assets/inputbar/attach.png" alt=""></button>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
-      <input id="messageInput" type="text" placeholder="Ketik pesan…" autocomplete="off">
+      <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div>
       <button class="ping-button" id="pingBtn" type="button">PING</button>
     </div>
     <audio id="pingSound" src="assets/sounds/beep.ogg" preload="auto"></audio>
@@ -344,6 +344,7 @@ function createChatShell() {
     panel.hidden = !panel.hidden;
     if (!panel.hidden) renderEmojiPicker();
   });
+  document.getElementById('messageInput').addEventListener('input', handleComposerInput);
   document.getElementById('messageInput').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
@@ -1593,7 +1594,7 @@ async function openGroup(groupId) {
 
 async function sendGroupMsg() {
   const input = document.getElementById('messageInput');
-  const body = input?.value.trim();
+  const body = composerToCanonical(input).trim();
   if (!body || !activeGroupId) return;
   const button = document.getElementById('sendBtn');
   button.disabled = true;
@@ -1606,7 +1607,7 @@ async function sendGroupMsg() {
     if (error) throw error;
     groupNames[activeUserId] = 'You';
     drawGroup(data);
-    input.value = '';
+    input.replaceChildren();
     input.focus();
   } catch (error) {
     showConversationError(`Pesan grup gagal dikirim: ${error?.message || 'Coba lagi.'}`);
@@ -1796,7 +1797,7 @@ async function openChat(friendId) {
       if (error) throw error;
       draw(data);
       updateRecentMessage(data);
-      input.value = '';
+      input.replaceChildren();
       input.focus();
     } catch (error) {
       showConversationError(`Pesan gagal dikirim: ${error?.message || 'Coba lagi.'}`);
@@ -1896,13 +1897,74 @@ async function openChat(friendId) {
     conversation.prepend(button);
   }
 
+  function composerToCanonical(editor) {
+    if (!editor) return '';
+    const walk = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || '';
+      if (node.nodeType !== Node.ELEMENT_NODE) return '';
+      if (node.matches('img[data-bbm-code]')) return '[bbm:' + node.dataset.bbmCode + ']';
+      if (node.tagName === 'BR') return '\\n';
+      return [...node.childNodes].map(walk).join('');
+    };
+    return [...editor.childNodes].map(walk).join('');
+  }
+
+  function composerImage(code, label = '') {
+    const img = document.createElement('img');
+    img.className = 'bbm-composer-emoticon';
+    img.dataset.bbmCode = code;
+    img.src = 'assets/emoticons/emoticon_' + code + '.png';
+    img.alt = label || '';
+    img.contentEditable = 'false';
+    img.draggable = false;
+    return img;
+  }
+
+  function renderComposerTokens(editor, canonical) {
+    editor.replaceChildren();
+    let offset = 0;
+    const supported = new Set(BBM_EMOTICONS.map(([code]) => code));
+    for (const match of canonical.matchAll(BBM_AUTOTEXT_PATTERN)) {
+      const code = (match[1] || BBM_AUTOTEXT_ALIASES.get(match[2].toLowerCase())).toLowerCase();
+      if (!supported.has(code)) continue;
+      if (match.index > offset) editor.append(document.createTextNode(canonical.slice(offset, match.index)));
+      editor.append(composerImage(code, BBM_EMOTICONS.find(([c]) => c === code)?.[1]));
+      offset = match.index + match[0].length;
+    }
+    if (offset < canonical.length) editor.append(document.createTextNode(canonical.slice(offset)));
+  }
+
+  function handleComposerInput(event) {
+    const editor = event.currentTarget;
+    const canonical = composerToCanonical(editor);
+    BBM_AUTOTEXT_PATTERN.lastIndex = 0;
+    if (!BBM_AUTOTEXT_PATTERN.test(canonical)) return;
+    BBM_AUTOTEXT_PATTERN.lastIndex = 0;
+    renderComposerTokens(editor, canonical);
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
   function insertComposerText(value) {
-    const input = document.getElementById('messageInput');
-    if (!input) return;
-    const start = input.selectionStart ?? input.value.length;
-    const end = input.selectionEnd ?? start;
-    input.setRangeText(value, start, end, 'end');
-    input.focus();
+    const editor = document.getElementById('messageInput');
+    if (!editor) return;
+    editor.focus();
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      const text = document.createTextNode(value);
+      range.insertNode(text);
+      range.setStartAfter(text);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    } else editor.append(document.createTextNode(value));
+    handleComposerInput({ currentTarget: editor });
   }
 
   function renderEmojiPicker() {
