@@ -150,3 +150,10 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 - [x] 🔶 Bytecode `createSecondarySlideMenu()` membuktikan PING berada di secondary slide menu dengan `selector_ping_action` dan label `slide_menu_ping`; enabled-state berasal dari `isPingEnabled()`.
 - [ ] 🔶 Port FooterActionBar dan secondary slide menu ke web memakai markup/class hasil ekstraksi APK. Referensi HTML/CSS FooterActionBar belum tersedia di repo porting; jangan tulis markup/class pengganti sendiri.
 - [ ] 🔶 Setelah referensi tersedia, pindahkan aksi Attach dan PING dari composer ke posisi asli, pertahankan tombol emoticon dan fungsi kirim pesan, lalu uji browser live dan lampirkan screenshot.
+
+
+### Click handler native PING & Attach — 15 Desember 2026
+- [x] 🔶 `ConversationActivity$6.onItemClick()` terbukti menangani item secondary slide menu; cabang Attach membuka jalur `onAttach()` ke `AttachActivity`.
+- [x] 🔶 Cabang PING mengirim `BbmdsModel$Msg.pingMessage(...)` melalui `BbmdsModel.send(...)`, bukan membuat TextMessage biasa.
+- [ ] 🔶 Perbaiki semantik PING di web: saat ini `sendPing()` menyimpan teks `📣 PING!` ke `messages`, belum setara protocol PingMessage. Perlu cek kontrak schema/backend yang sudah ada; jangan mengubah `supabase/` atau menambah biaya tanpa izin.
+- [ ] 🔶 Telusuri throttle `isPingEnabled()` dan implementasikan hanya setelah interval asli terkonfirmasi.
