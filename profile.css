@@ -140,3 +140,18 @@
      Kemungkinan tampilan besar itu dari versi BlackBerry OS (non-Android)
      yang APK-nya beda dan tidak ada di file yang di-upload. Komponen di
      atas sudah disesuaikan 1:1 dengan apa yang BENERAN ada di APK ini. */
+
+
+/* Account PIN is a display-only value in the profile editor. */
+.bbm-profile-pin-readonly {
+  width: 100%;
+  border-bottom: 1px solid #cccccc;
+}
+.bbm-profile-pin-value {
+  color: #222222;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  user-select: text;
+}
