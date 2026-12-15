@@ -315,15 +315,61 @@ function createChatShell() {
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
-      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" type="button" disabled aria-disabled="true" tabindex="-1" aria-label="Menu tab — fungsi menyusul"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img src="assets/tabicons/ic_tab_invites.png" alt=""><span>Undangan</span></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-feeds" type="button" data-tab="feeds"><img src="assets/tabicons/ic_tab_updates.png" alt=""><span>Pembaruan</span></button>
+      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="leftTabMenu" aria-label="Menu tab"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img src="assets/tabicons/ic_tab_contacts.png" alt=""><span>Kontak</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img src="assets/tabicons/ic_tab_groups.png" alt=""><span>Grup</span></button>
-      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" type="button" disabled aria-disabled="true" tabindex="-1" aria-label="Menu aksi — fungsi menyusul"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
+      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
+      <div class="bbm-tab-menu" id="leftTabMenu" hidden role="menu">
+        <button type="button" role="menuitem" data-menu-tab="invites">Undangan</button>
+        <button type="button" role="menuitem" data-menu-tab="feeds">Pembaruan</button>
+      </div>
+      <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
+        <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
+        <button type="button" role="menuitem" id="menuCreateGroup">Buat grup</button>
+        <button type="button" role="menuitem" id="menuProfile">Profil</button>
+        <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
+      </div>
     </nav>`;
 
+  const leftMenuButton = document.getElementById('leftTabMenuButton');
+  const rightMenuButton = document.getElementById('rightTabMenuButton');
+  const leftMenu = document.getElementById('leftTabMenu');
+  const rightMenu = document.getElementById('rightTabMenu');
+  const closeTabMenus = () => {
+    leftMenu.hidden = true;
+    rightMenu.hidden = true;
+    leftMenuButton.setAttribute('aria-expanded', 'false');
+    rightMenuButton.setAttribute('aria-expanded', 'false');
+  };
+  leftMenuButton.addEventListener('click', () => {
+    const opening = leftMenu.hidden;
+    closeTabMenus();
+    leftMenu.hidden = !opening;
+    leftMenuButton.setAttribute('aria-expanded', String(opening));
+  });
+  rightMenuButton.addEventListener('click', () => {
+    const opening = rightMenu.hidden;
+    closeTabMenus();
+    rightMenu.hidden = !opening;
+    rightMenuButton.setAttribute('aria-expanded', String(opening));
+  });
+  document.querySelectorAll('[data-menu-tab]').forEach((button) => {
+    button.addEventListener('click', () => { closeTabMenus(); void switchTab(button.dataset.menuTab); });
+  });
+  document.getElementById('menuAddContact').addEventListener('click', () => { closeTabMenus(); addFriendDialog(); });
+  document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); groupDialog(); });
+  document.getElementById('menuProfile').addEventListener('click', () => { closeTabMenus(); void editProfile(); });
+  document.getElementById('menuSignOut').addEventListener('click', async () => {
+    closeTabMenus();
+    const { error } = await window.bbmSupabase.auth.signOut();
+    if (error) showChatError(`Gagal keluar: ${error.message}`);
+    else showLogin();
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.bbm-tab-bar')) closeTabMenus();
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeTabMenus(); });
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
