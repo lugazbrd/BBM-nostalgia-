@@ -61,3 +61,24 @@ Enam ikon web berikut cocok byte-for-byte dengan APK xhdpi (SHA-256 sama):
 4. Simpan hasil screenshot APK dan web berdampingan sebelum menandai fidelity selesai.
 
 **Status:** audit resource/layout awal selesai; pemetaan alur interaksi dan fidelity runtime belum selesai.
+
+
+## Audit lanjutan menu percakapan & lampiran — 15 Desember 2026
+
+Pemeriksaan tambahan dilakukan langsung pada binary XML APK asli, bukan berdasarkan demo HTML:
+
+- `res/menu/activity_conversation.xml` memiliki tepat dua item menu dengan resource ID `0x7f0a029a` dan `0x7f0a029b`; keduanya tidak memiliki ikon yang dinyatakan di XML menu. Nama/label item belum dipetakan karena string/resource table belum berhasil didekode ke nama simbolik. Karena itu belum boleh mengasumsikan salah satunya PING tanpa pemetaan ID.
+- `res/menu/chat_menu_conference.xml` memiliki dua item lain (`0x7f0a029c`, `0x7f0a029e`). Ini menu berbeda dari menu percakapan pribadi.
+- `activity_attach.xml` berisi satu `ListView` sebagai layar lampiran terpisah. `list_item_attach.xml` membuktikan struktur item adalah `ImageView` + `TextView`, dengan padding/ukuran literal pada XML. Web sudah memiliki referensi `attach-picker.css` dan `demo-attach.html`, tetapi demo tersebut bukan bukti bahwa UI runtime telah menggunakannya.
+- `activity_conversation.xml` memberi ID berbeda untuk composer, input `ChatEditText`, tombol gambar tunggal, area preview lampiran, dan emoticon picker tersembunyi. ID tombol gambar adalah `0x7f0a002e`; resource drawable-nya `0x7f0202d6` belum dipetakan ke nama file, jadi identitas tombol itu (emoticon atau attachment) belum boleh ditebak dari ID saja.
+- `fragment_slide_menu.xml` adalah drawer navigasi utama: header top/bottom tetap dan satu `ListView` item menu. Ini bukan bukti bahwa PING berada di drawer utama. Bukti PING saat ini hanya resource string/drawable serta nama simbol bytecode; hubungan tepat ke menu percakapan belum dipastikan.
+- `classes.dex` mengandung simbol `constructAttachListData`, `ping onItemClick`, `pingConv`, dan `pingMenuItem`. String tersebut membuktikan adanya jalur kode bernama demikian, tetapi tanpa disassembly metode, belum membuktikan urutan aksi atau view yang memanggilnya.
+
+### Dampak terhadap implementasi web
+
+- Composer web saat ini memasang tombol attachment dan tombol teks PING sebagai elemen permanen. Ini tidak cocok dengan jumlah/struktur kontrol composer yang terlihat pada XML APK.
+- Namun kedua aksi tidak boleh dihapus atau dipindah secara spekulatif. Perubahan UI runtime ditahan sampai `0x7f0202d6`, label dua item menu percakapan, dan handler bytecode dipetakan.
+- File `screen-conversation.html` adalah contoh port UI dan menaruh PING di composer; contoh ini tidak mengalahkan XML APK.
+- Tidak ada file aplikasi yang diubah pada tahap ini. Login dan emoticon yang telah diverifikasi user tetap tidak disentuh.
+
+**Status:** struktur layar attachment dan dua slot menu percakapan sudah terkonfirmasi; identitas tombol composer, label menu, dan jalur handler native masih belum terpetakan. Tidak ada klaim final.
