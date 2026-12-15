@@ -179,3 +179,9 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 ### Default status profil Supabase — 15 Desember 2026
 - [x] 🔶 Default `public.profiles.status_text` live diubah dari branding BBM Rewind ke string kosong dan diverifikasi melalui information_schema. Ini mencegah status lama otomatis terisi untuk profil baru; data existing tidak diubah.
 - [ ] 🔶 Preview live dan signup baru belum diuji visual/manual setelah perubahan default DB.
+
+
+### RLS policy duplication cleanup (Supabase live) — 15 Desember 2026
+- [x] 🔶 Removed duplicate group_messages SELECT/INSERT policies after confirming their predicates exactly duplicated the retained authenticated-member policies.
+- [x] 🔶 Requeried pg_policies after change: precisely one SELECT and one INSERT policy remain; predicate scope unchanged.
+- [ ] 🔶 Migration history not reconciled because supabase/ is a protected path; current live DB state is documented in APK_SOURCE_AUDIT.md.
