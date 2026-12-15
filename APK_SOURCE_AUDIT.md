@@ -123,3 +123,17 @@ Tahap ini menelusuri `classes.dex` sampai level method reference dan resource ID
 - Karena aturan briefing melarang membuat markup/class UI sendiri, tombol tidak dipindahkan secara improvisasi. Perbaikan runtime ditahan sampai referensi web FooterActionBar + secondary slide menu diekstrak/dikonfirmasi dari APK. Fitur login dan emoticon yang sudah disetujui user tidak disentuh.
 
 **Status bukti:** identitas tombol composer, tiga item FooterActionBar, jalur pembukaan AttachActivity, dan lokasi PING di secondary slide menu kini terpetakan dari resource table + bytecode. Tampilan web belum diperbaiki dan belum diklaim selesai.
+
+
+## Penelusuran click handler PING/Attach — 15 Desember 2026
+
+Penelusuran dilanjutkan ke inner class listener pada `classes.dex`:
+
+- `ConversationActivity$6.onItemClick()` mengambil item dari `SlideMenuFragment` dan membaca `SlideMenuItem.getId()`. Ini adalah listener untuk secondary slide menu yang dibuat oleh `createSecondarySlideMenu()`.
+- Cabang log `attach onItemClick` menutup menu dengan `showContent()` lalu memanggil `ConversationActivity.access$800()`; synthetic accessor tersebut mengarah ke jalur `onAttach()` yang membuat Intent ke `AttachActivity`.
+- Cabang log `ping onItemClick` menutup menu, memanggil pemeriksaan status PING, membuat `BbmdsModel$Msg.pingMessage(...)`, lalu mengirimnya melalui `BbmdsModel.send(...)`. Setelah itu aplikasi memperbarui counter PING dan menjadwalkan callback melalui Handler.
+- Ini membuktikan PING asli **bukan pesan teks biasa**. Ia dikirim sebagai protocol message `PingMessage`, bukan sebagai teks `📣 PING!` di daftar pesan.
+- Web saat ini `sendPing()` melakukan insert tabel `messages` dengan body `📣 PING!`. Ini adalah perbedaan perilaku penting yang belum diperbaiki. Jangan mengubah skema/backend sendiri; perlu rancangan representasi PingMessage web yang kompatibel dengan sistem backend proyek dan tetap 0 biaya.
+- Batas/interval throttle belum dipastikan dari method `isPingEnabled()`; jangan menebak durasinya.
+
+**Implikasi:** lokasi UI PING kini terbukti di secondary slide menu; jalur native PING juga terbukti berbeda dari pesan teks. Implementasi web harus memperbaiki lokasi dan semantik, bukan hanya mengganti tulisan tombol.
