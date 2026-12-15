@@ -1664,8 +1664,8 @@ async function openChat(friendId) {
 
     actionBar.innerHTML = `
       <button class="bbm-actionbar-back" id="backToChats" type="button" aria-label="Kembali ke Obrolan"></button>
-      <div class="bbm-actionbar-contact">
-        <div class="bbm-actionbar-contact-avatar-wrap"><div class="bbm-actionbar-contact-avatar">${initials(friend.display_name)}</div></div>
+      <div class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}">
+        <div class="bbm-actionbar-contact-avatar-wrap"><div class="bbm-actionbar-contact-avatar">${friend.avatar_signed_url ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">` : escapeHtml(initials(friend.display_name))}</div><span class="bbm-actionbar-contact-busy" aria-label="Sibuk"></span></div>
         <div class="bbm-actionbar-contact-text">
           <div class="bbm-actionbar-contact-name">${escapeHtml(friend.display_name || 'Pengguna BBM')}</div>
           <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
