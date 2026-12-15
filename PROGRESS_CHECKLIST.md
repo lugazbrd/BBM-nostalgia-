@@ -32,9 +32,9 @@
 - [ ] ❌ Pagination/riwayat pesan lama
 
 ## FASE 4 — Emoticon & AutoText
-- [ ] ❌ Picker pakai 73 PNG asli (masih emoji Android bawaan — SALAH, berulang kali diklaim selesai tapi masih salah)
-- [ ] ❌ AutoText convert kode jadi gambar inline di composer (masih tampil teks mentah — SALAH)
-- [ ] ❌ Tombol buka emoticon picker ukuran & posisi jelas (sekarang kekecilan/ketumpuk)
+- [ ] 🔶 Implementasi saat ini memetakan 73 kode dan merender PNG dari `assets/emoticons/`; perlu verifikasi browser langsung, bukan klaim visual final.
+- [ ] ❌ AutoText kode `[bbm:0x..]` dirender sebagai PNG di bubble pesan; composer masih `<input type=text>` dan menampilkan token mentah. Konversi inline di composer belum dikerjakan.
+- [ ] 🔶 Tombol picker dan panel memakai aset PNG serta CSS grid 4 baris horizontal; posisi/ukuran dan potensi overlap belum diuji di browser ponsel.
 
 ## FASE 5 — Kontak & undangan
 - [ ] 🔶 Tambah kontak via PIN/email
@@ -63,4 +63,4 @@
 
 ---
 
-**Prioritas sekarang (urutan kerja):** Fase 4 (emoticon/AutoText) → Fase 7 poin branding → Fase 9 (visual fidelity) → sisanya verifikasi ulang satu-satu.
+**Prioritas sekarang (urutan kerja):** Fase 4 (emoticon/AutoText) → Fase 7 poin branding → Fase 9 (visual fidelity) → sisanya verifikasi ulang satu-satu.\n\n### Audit kode ChatGPT — 15 Desember 2026\n- `bbm.js` memuat 73 mapping emoticon, membuat picker dari PNG asli `assets/emoticons/emoticon_<kode>.png`, dan mengubah shortcode/alias menjadi `<img>` pada body pesan. Ini baru inspeksi source; belum screenshot/runtime proof.\n- AutoText pada composer belum inline: composer masih input teks biasa sehingga shortcode tampak mentah sebelum dikirim.\n- String `Hey there! I am using BBM Rewind.` dan `BBM Rewind` tidak ditemukan pada `bbm.js`, `index.html`, `screen-profile.html`, `screen-setup.html`, `profile.css`, `own-profile.css`, `chat-bubble.css`, `bottom-nav.css`, `emoticon-picker.css`, `input-bar.css`, `README.md`, atau `bbmate-ui-README.md` yang diperiksa. Perlu audit tree/data lain serta sumber profil default backend untuk memastikan tuntas; tidak disembunyikan/dihapus secara spekulatif.\n- Fase 9 belum disentuh: perlu bukti referensi APK dan browser capture berdampingan; tanpa screenshot browser nyata tidak dapat dinyatakan selesai.
