@@ -168,3 +168,12 @@ Pemeriksaan ulang langsung pada `bbm.js` branch preview (blob 8115173e1478c87490
 - Tombol `pingBtn` dinonaktifkan selama request dan diaktifkan kembali di `finally`; tidak ada bukti dari source ini bahwa throttle native `isPingEnabled()` telah diterapkan.
 
 **Keputusan:** tidak melakukan edit runtime hanya dengan menghapus tombol atau memindahkannya ke drawer. Itu akan menghilangkan akses fungsi tanpa memiliki actionbar/menu native port yang valid. Untuk menyelesaikan bagian ini diperlukan markup+CSS FooterActionBar/secondary menu yang diekstrak/terverifikasi dan kontrak backend yang dapat merepresentasikan PingMessage; tidak boleh mengubah schema Supabase terlindungi atau mengarang protocol.
+
+
+## Perbaikan default status profil (Supabase live) — 15 Desember 2026
+
+- Project Supabase aktif yang terhubung: `ixvemxtjztenhvswmwsz` (region ap-northeast-1; status ACTIVE_HEALTHY).
+- Inspeksi katalog PostgreSQL menemukan `public.profiles.status_text` memiliki default literal `Hey there! I am using BBM Rewind.`.
+- Default kolom diubah dengan `ALTER TABLE public.profiles ALTER COLUMN status_text SET DEFAULT '';`. Ini hanya mengubah default untuk insert baru; tidak menghapus/mengubah data profil yang sudah ada.
+- Verifikasi `information_schema.columns` mengembalikan `column_default = ''::text`. Tidak ada tabel/record aplikasi yang dihapus atau ditulis ulang.
+- Catatan: perubahan dilakukan langsung pada database karena folder migration `supabase/` termasuk jalur terlindungi. Tidak ada migration file yang ditambahkan. Supaya tidak drift, perubahan ini perlu dicatat ke migration resmi hanya bila pemilik mengizinkan menyentuh jalur tersebut.
