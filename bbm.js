@@ -1247,7 +1247,7 @@ async function loadFeed() {
   if (userIds.length) {
     const { data: people, error: peopleError } = await window.bbmSupabase
       .from('profiles')
-      .select('id,display_name')
+      .select('id,display_name,avatar_url')
       .in('id', userIds);
     if (sequence !== feedLoadSequence || currentTab !== 'feeds') return;
     if (peopleError) {
@@ -1258,7 +1258,20 @@ async function loadFeed() {
       content.replaceChildren(failure);
       return;
     }
-    for (const person of people || []) peopleById.set(person.id, person.display_name || 'Pengguna BBM');
+    for (const person of people || []) {
+      let avatar_signed_url = '';
+      if (person.avatar_url) {
+        const signed = await window.bbmSupabase.storage
+          .from('profile-avatars')
+          .createSignedUrl(person.avatar_url, 3600);
+        if (sequence !== feedLoadSequence || currentTab !== 'feeds') return;
+        if (!signed.error) avatar_signed_url = signed.data?.signedUrl || '';
+      }
+      peopleById.set(person.id, {
+        display_name: person.display_name || 'Pengguna BBM',
+        avatar_signed_url
+      });
+    }
   }
   if (!updates.length) {
     const empty = document.createElement('p');
@@ -1269,13 +1282,22 @@ async function loadFeed() {
   }
   const fragment = document.createDocumentFragment();
   for (const status of updates) {
-    const name = peopleById.get(status.user_id) || 'Pengguna BBM';
+    const person = peopleById.get(status.user_id) || { display_name: 'Pengguna BBM', avatar_signed_url: '' };
+    const name = person.display_name;
     const row = document.createElement('article');
     row.className = 'bbm-update-row';
     const avatar = document.createElement('div');
     avatar.className = 'bbm-update-avatar';
     avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = initials(name);
+    if (person.avatar_signed_url) {
+      const image = document.createElement('img');
+      image.src = person.avatar_signed_url;
+      image.alt = '';
+      image.loading = 'lazy';
+      avatar.append(image);
+    } else {
+      avatar.textContent = initials(name);
+    }
     const body = document.createElement('div');
     body.className = 'bbm-update-body';
     const title = document.createElement('div');
