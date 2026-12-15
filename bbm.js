@@ -1790,7 +1790,7 @@ async function openChat(friendId) {
 
   async function sendMsg() {
     const input = document.getElementById('messageInput');
-    const body = input?.value.trim();
+    const body = composerToCanonical(input).trim();
     if (!body || !activeChatId) return;
     const button = document.getElementById('sendBtn');
     if (button) button.disabled = true;
