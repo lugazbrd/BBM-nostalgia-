@@ -292,8 +292,6 @@ function createChatShell() {
     <header class="bbm-actionbar chat-actionbar" id="actionBar">
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">Obrolan</div></div>
       <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
-      <button class="sign-out" id="profileBtn" type="button">Profil</button>
-      <button class="sign-out" id="signOutBtn" type="button">Keluar</button>
     </header>
     <main class="bbm-screen-body bbm-chat-list" id="chatList" aria-live="polite" role="list">
       <p class="bbm-chat-loading">Memuat obrolan…</p>
@@ -374,7 +372,6 @@ function createChatShell() {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
   document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
-  document.getElementById('profileBtn').addEventListener('click', () => void editProfile());
   document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
@@ -389,18 +386,7 @@ function createChatShell() {
       else void sendMsg();
     }
   });
-  document.getElementById('signOutBtn').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    try {
-      const { error } = await window.bbmSupabase.auth.signOut();
-      if (error) throw error;
-      showLogin();
-    } catch (error) {
-      button.disabled = false;
-      showChatError(`Gagal keluar: ${error?.message || 'Coba lagi.'}`);
-    }
-  });
+
 }
 
 function switchTab(tab) {
@@ -429,23 +415,8 @@ function switchTab(tab) {
   if (actionBar) {
     actionBar.innerHTML = `
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${labels[tab]}</div></div>
-      <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
-      <button class="sign-out" id="profileBtn" type="button">Profil</button>
-      <button class="sign-out" id="signOutBtn" type="button">Keluar</button>`;
+      <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>`;
     document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
-    document.getElementById('profileBtn').addEventListener('click', () => void editProfile());
-    document.getElementById('signOutBtn').addEventListener('click', async (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        const { error } = await window.bbmSupabase.auth.signOut();
-        if (error) throw error;
-        showLogin();
-      } catch (error) {
-        button.disabled = false;
-        showChatError(`Gagal keluar: ${error?.message || 'Coba lagi.'}`);
-      }
-    });
   }
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.classList.toggle('active', button.dataset.tab === tab);
