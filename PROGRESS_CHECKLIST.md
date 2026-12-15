@@ -87,3 +87,12 @@
 ### Perbaikan jalur kirim pesan pribadi — 15 Desember 2026
 - Commit `ae6ae1f5253329ca0cf17c557243e9a38946ee22`: `sendMsg()` sebelumnya membaca `input.value`, padahal elemen `#messageInput` adalah `contenteditable`. Sekarang isi pesan diambil melalui `composerToCanonical(input).trim()`, sehingga teks dan token emoticon yang direpresentasikan sebagai gambar inline diserialisasi ke format `[bbm:0x..]` sebelum disimpan.
 - Pemeriksaan source mengonfirmasi perubahan satu baris pada branch preview. Belum ada bukti screenshot/browser runtime; status tetap 🔶 dan belum dinyatakan lulus.
+
+
+### Audit arsip APK asli vs ZIP port UI — 15 Desember 2026
+- Arsip `BBM_apkasli.zip` berhasil dibuka sebagai paket APK: 1.949 entri, `testzip()` bersih. Di dalamnya terdapat `AndroidManifest.xml`, `classes.dex`, `resources.arsc`, 181 XML layout, 8 menu, serta resource drawable Android. Ini menjadi sumber pembanding; belum berarti seluruh fitur APK dapat dipindahkan ke browser.
+- ZIP port UI `bbmate-ui-v20-final(1)(1).zip`: 172 file, seluruh ZIP sehat. Dari 116 file gambar, 114 identik byte-per-byte dengan resource APK (SHA-256 sama). Dua gambar yang bukan salinan persis dari APK ialah `assets/chat_bubble_incoming_clean.png` dan `assets/chat_bubble_outgoing_clean.png`; keduanya harus diperlakukan sebagai aset hasil adaptasi, bukan aset original.
+- ZIP `BBMate-preview.zip`: 180 file, seluruh ZIP sehat. Dari 118 gambar, 114 identik byte-per-byte dengan APK. Empat gambar non-identik: `login-preview.png`, `chats-preview.png`, serta dua gambar chat bubble clean di atas. Preview screenshot bukan bukti aset APK.
+- Hasil ini membuktikan sebagian besar aset gambar pada kedua ZIP memang disalin langsung dari APK, khususnya seluruh 73 emoticon yang ada di paket UI, serta ikon navigasi, lampiran, profil, grup dan suara yang cocok berdasarkan hash. Ini belum membuktikan kesesuaian ukuran, density, layout, warna CSS, atau bahwa setiap fitur Android sudah terport dengan benar.
+- Catatan audit lama di FASE 4 yang menyebut composer masih input teks biasa adalah temuan lama dan sudah disupersede: source branch sekarang memakai `contenteditable` dan serializer canonical; pengiriman chat pribadi juga sudah diperbaiki. Tetap perlu uji runtime/browser untuk menutup status.
+- Belum dilakukan ekstraksi XML Android penuh, pemetaan resource layout/menu ke komponen web, dan uji browser live. Tidak ada perubahan login/emoticon yang sudah diverifikasi user.
