@@ -16,8 +16,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  padding: 0 5px 0.5px 0; /* contact_list_item_padding_right=10dip halved to 5px dip-equiv, padding_bottom=1px (as-is, already px not dip) */
-  height: 31px; /* contact_list_item_title_height 25dip (halved=12.5) + judul & subjudul; nilai final disesuaikan di demo, lihat README */
+  padding: 4px 5px 4px 0;
+  min-height: 55px;
+  height: auto;
   border-bottom: 1px solid #e0e0e0; /* divider warna belum diverifikasi — placeholder */
   cursor: pointer;
 }
@@ -28,8 +29,8 @@
 }
 
 .bbm-chat-avatar {
-  width: 24px;
-  height: 24px;
+  width: 27.5px;
+  height: 27.5px;
   border-radius: 50%; /* bentuk MpcAvatarView diasumsikan bulat (style ListItemAvatar belum didekode detail) */
   background: #cfd3d6;
   margin-right: 8px;
