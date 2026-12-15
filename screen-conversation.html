@@ -64,25 +64,10 @@
 
   <div class="bbm-emoticon-picker picker-collapsed" id="picker"></div>
   <div class="bbm-input-bar">
-    <input placeholder="Ketik pesan...">
-    <button class="bbm-input-emoticon-btn"><img src="assets/inputbar/emoticon_button.png"></button>
-    <button onclick="kirimPing()" style="background:#0D8DC6;color:#fff;border:none;border-radius:4px;padding:0 10px;font-weight:bold;">PING</button>
+    <input placeholder="Ketik pesan..." aria-label="Ketik pesan">
+    <button class="bbm-input-emoticon-btn" type="button" aria-label="Buka emotikon"><img src="assets/inputbar/emoticon_button.png" alt=""></button>
   </div>
+  <p class="bbm-reference-gap">Composer native: input + toggle emotikon. PING/Attach/Invite More/Send berada di FooterActionBar/secondary slide menu APK, bukan tombol composer.</p>
 </div>
-<audio id="ping-sound" src="assets/sounds/beep.ogg" preload="auto"></audio>
-<script>
-/* beep.ogg = suara PING asli, diambil dari res/raw/beep.ogg APK BBM (verified) */
-function kirimPing() {
-  document.getElementById('ping-sound').currentTime = 0;
-  document.getElementById('ping-sound').play().catch(()=>{});
-  const row = document.createElement('div');
-  row.className = 'bbm-system-notice';
-  row.innerHTML = '<div class="bbm-system-notice-text ping">PING!!!</div><div class="bbm-system-notice-time">' +
-    new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) + '</div>';
-  const body = document.querySelector('.bbm-chat-screen');
-  body.appendChild(row);
-  body.scrollTop = body.scrollHeight;
-}
-</script>
 </body>
 </html>
