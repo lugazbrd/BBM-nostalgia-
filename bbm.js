@@ -311,7 +311,6 @@ function createChatShell() {
       <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
         <img src="assets/inputbar/emoticon_button.png" alt="">
       </button>
-      <button class="bbm-input-emoticon-btn bbm-attachment-button" id="attachBtn" type="button" aria-label="Kirim lampiran"><img src="assets/inputbar/attach.png" alt=""></button>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div>
     </div>
@@ -330,13 +329,6 @@ function createChatShell() {
   });
   document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
   document.getElementById('profileBtn').addEventListener('click', () => void editProfile());
-  document.getElementById('attachBtn').addEventListener('click', () => {
-    if (!activeChatId || activeGroupId) {
-      showConversationError('Pilih obrolan pribadi sebelum mengirim lampiran.');
-      return;
-    }
-    document.getElementById('fileInput').click();
-  });
   document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
@@ -1522,7 +1514,6 @@ async function openGroup(groupId) {
   conversation.hidden = false;
   composer.hidden = false;
   composer.querySelector('#messageInput').placeholder = 'Pesan ke grup…';
-  composer.querySelector('#attachBtn').hidden = true;
   if (nav) nav.hidden = true;
   conversation.replaceChildren();
   const loading = document.createElement('p');
@@ -1694,7 +1685,6 @@ async function openChat(friendId) {
     composer.hidden = false;
     if (nav) nav.hidden = true;
     composer.querySelector('#messageInput').placeholder = 'Ketik pesan…';
-    composer.querySelector('#attachBtn').hidden = false;
     conversation.replaceChildren();
     const loading = document.createElement('p');
     loading.className = 'bbm-chat-empty';
