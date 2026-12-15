@@ -47,7 +47,7 @@
 
 ## FASE 7 — Profil & lampiran
 - [ ] 🔶 Edit profil (nama, status, foto)
-- [x] 🔶 Data profil default “Hey there! I am using BBM Rewind.” adalah konten profil yang dapat diedit pengguna, bukan bug kode; tidak perlu dihapus/diubah.)
+- [x] 🔶 Data profil default “Hey there! I am using BBM Rewind.” adalah konten profil yang dapat diedit pengguna, bukan bug kode; tidak perlu dihapus/diubah.
 - [ ] 🔶 Upload & kirim lampiran
 
 ## FASE 8 — Pembaruan/feed
