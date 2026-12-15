@@ -157,3 +157,9 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 - [x] 🔶 Cabang PING mengirim `BbmdsModel$Msg.pingMessage(...)` melalui `BbmdsModel.send(...)`, bukan membuat TextMessage biasa.
 - [ ] 🔶 Perbaiki semantik PING di web: saat ini `sendPing()` menyimpan teks `📣 PING!` ke `messages`, belum setara protocol PingMessage. Perlu cek kontrak schema/backend yang sudah ada; jangan mengubah `supabase/` atau menambah biaya tanpa izin.
 - [ ] 🔶 Telusuri throttle `isPingEnabled()` dan implementasikan hanya setelah interval asli terkonfirmasi.
+
+
+### Verifikasi ulang sumber komponen action — 15 Desember 2026
+- [x] 🔶 Ekstrak dan telusuri seluruh referensi HTML/CSS v20 untuk actionbar, slide menu, attachment. `action-bar.css` terbukti top bar; `slide-menu.css`/`demo-slidemenu.html` drawer navigasi utama; `attach-picker.css` adalah list attachment.
+- [x] 🔶 Tidak ditemukan HTML/CSS FooterActionBar percakapan atau secondary slide menu yang cocok dengan `view_footer_actionbar.xml` dan `view_secondary_slide_menu.xml`. Tidak akan memakai komponen yang salah atau mengarang DOM.
+- [ ] 🔶 Runtime conversation action UI belum diport; PING belum kompatibel secara semantik dengan protocol PingMessage. Lanjut setelah tersedia referensi markup sumber yang dapat dipertanggungjawabkan dan kontrak backend PingMessage.
