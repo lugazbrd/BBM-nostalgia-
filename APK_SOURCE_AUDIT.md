@@ -82,3 +82,44 @@ Pemeriksaan tambahan dilakukan langsung pada binary XML APK asli, bukan berdasar
 - Tidak ada file aplikasi yang diubah pada tahap ini. Login dan emoticon yang telah diverifikasi user tetap tidak disentuh.
 
 **Status:** struktur layar attachment dan dua slot menu percakapan sudah terkonfirmasi; identitas tombol composer, label menu, dan jalur handler native masih belum terpetakan. Tidak ada klaim final.
+
+
+## Pemetaan bytecode ConversationActivity — bukti posisi PING & attachment (15 Des 2026)
+
+Tahap ini menelusuri `classes.dex` sampai level method reference dan resource ID. Ini memperjelas temuan sebelumnya dan mengoreksi dugaan bahwa PING berada di menu navigasi utama.
+
+### Composer asli terpetakan pasti
+
+- `activity_conversation.xml` ImageButton ID `0x7f0a002e` memakai drawable `0x7f0202d6`.
+- Pemetaan `resources.arsc` untuk `0x7f0202d6` adalah `selector_emoticon_button`. Jadi tombol tunggal composer adalah tombol emoticon, bukan tombol attachment.
+- `ConversationActivity.onCreate()` memasang listener pada ID `0x7f0a002e`, lalu mengambil `EmoticonPicker` ID `0x7f0a0036` dan memasang `EmotcionPickerListener`. Ini mengonfirmasi fungsi tombol tersebut.
+- Input pesan memakai `imeOptions=0x4` (`IME_ACTION_SEND`), dan pengiriman pesan ditangani oleh `onSendClicked()`. Tidak ada tombol PING atau attachment permanen di composer.
+
+### Pemetaan FooterActionBar asli
+
+- Layout `view_merge_footer_actionbar_dropshadow.xml` menyertakan `com.bbm.ui.FooterActionBar` ID `0x7f0a001a` di bagian bawah layar.
+- Layout `view_footer_actionbar.xml` dan `view_footer_actionbar_item.xml` mendefinisikan komponen action bar bawah dan itemnya.
+- Bytecode `ConversationActivity.initMessagingFooterActionBar()` menghapus action lama lalu menambahkan tiga `ActionBarItem`:
+  1. drawable `0x7f020284` = `invite_more`, label resource `0x7f0b025d` = `invitemore`.
+  2. drawable `0x7f020012` = `attach`, label resource `0x7f0b025e` = `attach`.
+  3. drawable `0x7f0202dc` = `selector_send_action`, label resource `0x7f0b025f` = `send`.
+- Method tersebut juga memanggil `FooterActionBar.setOverflowEnabled(true)` dan memasang `FooterActionBarListener`.
+- Method `ConversationActivity.onAttach()` membuat Intent untuk `AttachActivity`, membawa extra `extra_is_conference`, lalu menjalankan `startActivityForResult`. Ini mengonfirmasi layar attachment terpisah dibuka melalui jalur action bar, bukan tombol composer.
+
+### PING: lokasi dan status aktif
+
+- Bytecode `ConversationActivity.createSecondarySlideMenu()` membangun daftar `SlideMenuItem` yang mencakup:
+  - `selector_ping_action` (resource `0x7f0202db`) dengan label `slide_menu_ping` (resource `0x7f0b0242`, teks Inggris `Ping`).
+  - Item `send`, `attach`, `invite_more`, `copy_chat`, serta item akhir/keluar yang resource-nya juga terpetakan.
+- Item PING diikat ke `ConversationActivity.isPingEnabled()` melalui `setEnabled()`; jadi PING bisa dinonaktifkan menurut status aplikasi. Ini bukan tombol teks permanen di composer.
+- String `conversation_ping` (resource `0x7f0b0216`) berisi `PING!!!`, yaitu label notifikasi pesan Ping.
+- Dengan demikian, dugaan lama bahwa PING mungkin bagian drawer navigasi utama tidak tepat. Bukti bytecode menempatkannya di **secondary slide menu** milik layar percakapan, yang berkaitan dengan overflow FooterActionBar.
+
+### Dampak terhadap BBM Nostalgia web saat ini
+
+- `bbm.js:createChatShell()` menaruh `attachBtn` dan `pingBtn` permanen di composer; keduanya tidak sesuai dengan struktur APK.
+- Composer web saat ini juga menyusun tombol emoticon di kiri input, sedangkan XML Android menunjukkan input diikuti ImageButton emoticon. Urutan DOM web perlu disesuaikan ketika komponen referensi lengkap tersedia.
+- Runtime web belum memiliki padanan terverifikasi untuk `FooterActionBar` dan `secondary slide menu`. Repo hasil porting memiliki `attach-picker.css` untuk daftar isi layar attachment, tetapi belum ada referensi HTML/CSS FooterActionBar yang cocok dengan `view_footer_actionbar.xml` / `view_footer_actionbar_item.xml`.
+- Karena aturan briefing melarang membuat markup/class UI sendiri, tombol tidak dipindahkan secara improvisasi. Perbaikan runtime ditahan sampai referensi web FooterActionBar + secondary slide menu diekstrak/dikonfirmasi dari APK. Fitur login dan emoticon yang sudah disetujui user tidak disentuh.
+
+**Status bukti:** identitas tombol composer, tiga item FooterActionBar, jalur pembukaan AttachActivity, dan lokasi PING di secondary slide menu kini terpetakan dari resource table + bytecode. Tampilan web belum diperbaiki dan belum diklaim selesai.
