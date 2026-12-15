@@ -133,3 +133,11 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 - `activity_attach.xml` adalah layar terpisah berisi `ListView`; `list_item_attach.xml` menampilkan pola item `ImageView` + `TextView`. Ini membuktikan attachment bukan tombol kedua yang duduk permanen di composer, meskipun cara native membuka layar attach masih harus dipetakan.
 - `fragment_slide_menu.xml` memuat `ListView` dan memakai `list_item_slide_menu.xml` yang memiliki slot ikon serta teks. APK juga memiliki string resource `slide_menu_ping` dan drawable `ic_overflow_ping`/disabled. Bukti ini mengarahkan PING ke item slide/overflow menu, bukan tombol permanen composer. Konteks menu dinamis dan handler runtime masih perlu ditelusuri sebelum memindahkan handler web.
 - Tidak ada perubahan fitur/login/emoticon dilakukan pada tahap audit ini. Temuan baru ditulis agar langkah coding berikutnya berdasar bukti resource yang benar.
+
+
+### Audit menu percakapan & attachment lanjutan — 15 Desember 2026
+- [x] 🔶 `activity_attach.xml` dan `list_item_attach.xml` didekode langsung: lampiran memakai layar/list terpisah dengan item `ImageView` + `TextView`. Komponen referensi web `attach-picker.css`/`demo-attach.html` ada, tetapi belum dipakai sebagai runtime.
+- [x] 🔶 `activity_conversation.xml` memiliki composer dengan input, satu ImageButton (ID `0x7f0a002e`), area preview attachment, dan emoticon picker tersembunyi. Resource drawable tombol `0x7f0202d6` belum dipetakan, jadi fungsinya belum boleh ditebak.
+- [x] 🔶 `activity_conversation.xml` menu berisi dua item (`0x7f0a029a` dan `0x7f0a029b`); label string belum dipetakan. `chat_menu_conference.xml` adalah menu terpisah dengan dua item.
+- [ ] 🔶 Simbol `constructAttachListData`, `ping onItemClick`, `pingConv`, dan `pingMenuItem` ditemukan di `classes.dex`; disassembly metode masih diperlukan untuk menghubungkan aksi ke view/menu tertentu.
+- [ ] 🔶 Jangan hapus atau pindahkan tombol PING/attachment di runtime sampai ID drawable, label menu, dan handler native dipetakan. Struktur composer web saat ini diketahui tidak cocok, tetapi pengganti yang tepat belum terbukti.
