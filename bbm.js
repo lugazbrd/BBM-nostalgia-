@@ -2079,7 +2079,15 @@ function draw(message) {
       avatar.className = 'bbm-avatar';
       avatar.setAttribute('aria-hidden', 'true');
       const friend = friends.find((item) => item.id === activeChatId);
-      avatar.textContent = initials(friend?.display_name);
+      if (friend?.avatar_signed_url) {
+        const image = document.createElement('img');
+        image.src = friend.avatar_signed_url;
+        image.alt = '';
+        image.loading = 'lazy';
+        avatar.append(image);
+      } else {
+        avatar.textContent = initials(friend?.display_name);
+      }
       row.append(avatar);
     }
     const bubble = document.createElement('div');
