@@ -150,3 +150,9 @@ ZIP referensi `bbmate-ui-v20-final(1)(1).zip` diekstrak dan dicari berdasarkan n
 - Dengan bukti tambahan ini, penghalang implementasi masih nyata: sumber Android menentukan struktur dan tindakan, tetapi referensi web belum memiliki markup komponen bawah/secondary menu tersebut. Menulis markup/class baru akan melanggar batas “jangan mengarang”; menyalin drawer utama akan menghasilkan UI yang salah.
 
 **Tindakan runtime:** tidak ada perubahan `bbm.js` atau CSS pada commit audit ini. Ini bukan menghindar: yang tersedia belum membuktikan struktur DOM/CSS port untuk FooterActionBar dan secondary menu. PING juga masih membutuhkan representasi backend PingMessage; menampilkan ikon/menu tanpa protokol kompatibel hanya kosmetik dan bukan port fitur asli.
+
+
+## Koreksi demo percakapan referensi — 15 Desember 2026
+- Commit `2fc5bda63da9c4a24ceb5bf68af3b81296f2abfe` memperbaiki `screen-conversation.html`: demo tidak lagi menampilkan tombol PING permanen pada composer atau simulasi JS lokal yang seolah-olah mengirim Ping. Urutan input lalu emoticon mengikuti binary XML `activity_conversation.xml`.
+- Catatan di demo menyatakan tindakan Invite More/Attach/Send dan PING berada pada FooterActionBar/secondary slide menu native. Demo ini sekarang tidak mengklaim merepresentasikan action bar tersebut; markup referensinya memang belum diekstrak/tersedia di repo.
+- Ini koreksi dokumentasi/demo statis, bukan perbaikan runtime. `bbm.js` masih memakai tombol attach/PING pada composer dan tetap mismatch; belum ditandai selesai.
