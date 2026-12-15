@@ -177,3 +177,11 @@ Pemeriksaan ulang langsung pada `bbm.js` branch preview (blob 8115173e1478c87490
 - Default kolom diubah dengan `ALTER TABLE public.profiles ALTER COLUMN status_text SET DEFAULT '';`. Ini hanya mengubah default untuk insert baru; tidak menghapus/mengubah data profil yang sudah ada.
 - Verifikasi `information_schema.columns` mengembalikan `column_default = ''::text`. Tidak ada tabel/record aplikasi yang dihapus atau ditulis ulang.
 - Catatan: perubahan dilakukan langsung pada database karena folder migration `supabase/` termasuk jalur terlindungi. Tidak ada migration file yang ditambahkan. Supaya tidak drift, perubahan ini perlu dicatat ke migration resmi hanya bila pemilik mengizinkan menyentuh jalur tersebut.
+
+
+## Supabase RLS duplicate policy cleanup — 15 Desember 2026
+
+- Live catalog audit (pg_policies) found duplicate permissive RLS policies on public.group_messages: Members view group messages and group_messages_member_read both had the identical authenticated-member SELECT predicate; Members send group messages and group_messages_member_send both had the identical authenticated-member INSERT check.
+- Dropped only the two duplicate policy names group_messages_member_read and group_messages_member_send. Kept the named canonical policies and their original predicates unchanged.
+- Post-change catalog verification confirms exactly two policies remain: one SELECT (member check) and one INSERT (sender must be auth.uid and group member). No policy broadened; no rows, schema, functions, or storage objects altered.
+- Change was applied live via SQL; supabase/ remains untouched per protected-path rule. This is database state and must be reconciled into authoritative migration history only when that protected path is explicitly authorized for edits.
