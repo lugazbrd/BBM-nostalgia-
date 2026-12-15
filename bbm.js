@@ -1813,7 +1813,7 @@ async function openChat(friendId) {
     }
     const recipientId = activeChatId;
     const button = document.getElementById('attachBtn');
-    button.disabled = true;
+    if (button) button.disabled = true;
     try {
       const path = `${activeUserId}/${recipientId}/${crypto.randomUUID()}`;
       const { error: uploadError } = await window.bbmSupabase.storage
