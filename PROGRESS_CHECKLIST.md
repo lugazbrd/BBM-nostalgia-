@@ -168,3 +168,9 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 ### Koreksi contoh layar percakapan — 15 Desember 2026
 - [x] 🔶 Demo statis `screen-conversation.html` dibetulkan agar tidak mempresentasikan tombol PING sebagai bagian composer native dan tidak menjalankan simulasi Ping lokal dari tombol composer.
 - [ ] 🔶 Runtime `bbm.js` belum diselaraskan; masih ada tombol attachment dan PING permanen. Action FooterActionBar/secondary slide menu belum tersedia sebagai referensi DOM/CSS terverifikasi.
+
+
+### Audit runtime composer/PING lanjutan — 15 Desember 2026
+- [x] 🔶 `bbm.js` ditelusuri langsung: composer aktif berisi emoticon + attach permanen + editor + PING; attach membuka file chooser langsung.
+- [x] 🔶 `sendPing()` menyimpan body `📣 PING!` ke tabel messages dan memutar beep lokal. Ini bukan native PingMessage; status fitur PING harus dianggap simulasi text-message, bukan port protocol asli.
+- [ ] 🔶 Tidak dilakukan perubahan runtime yang menghilangkan akses attach/PING sebelum komponen action UI APK yang valid dan protocol backend PingMessage tersedia. Tidak mengarang markup/menu atau schema.
