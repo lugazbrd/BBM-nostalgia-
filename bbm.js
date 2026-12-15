@@ -1671,7 +1671,7 @@ async function openChat(friendId) {
           <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
         </div>
       </div>
-      <button class="sign-out" id="conversationAttach" type="button" aria-label="Lampirkan file">Attach</button>`;
+      <button class="bbm-actionbar-attach" id="conversationAttach" type="button" aria-label="Lampirkan file"><span aria-hidden="true"></span><span>Lampirkan</span></button>`;
     document.getElementById('conversationAttach').addEventListener('click', () => {
       if (activeChatId !== friendId || activeGroupId) return;
       const picker = document.getElementById('fileInput');
