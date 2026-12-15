@@ -174,3 +174,8 @@ Koreksi ini menggantikan klaim lama pada bagian audit ZIP yang menyebut dua bubb
 - [x] 🔶 `bbm.js` ditelusuri langsung: composer aktif berisi emoticon + attach permanen + editor + PING; attach membuka file chooser langsung.
 - [x] 🔶 `sendPing()` menyimpan body `📣 PING!` ke tabel messages dan memutar beep lokal. Ini bukan native PingMessage; status fitur PING harus dianggap simulasi text-message, bukan port protocol asli.
 - [ ] 🔶 Tidak dilakukan perubahan runtime yang menghilangkan akses attach/PING sebelum komponen action UI APK yang valid dan protocol backend PingMessage tersedia. Tidak mengarang markup/menu atau schema.
+
+
+### Default status profil Supabase — 15 Desember 2026
+- [x] 🔶 Default `public.profiles.status_text` live diubah dari branding BBM Rewind ke string kosong dan diverifikasi melalui information_schema. Ini mencegah status lama otomatis terisi untuk profil baru; data existing tidak diubah.
+- [ ] 🔶 Preview live dan signup baru belum diuji visual/manual setelah perubahan default DB.
