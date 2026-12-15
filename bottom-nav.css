@@ -146,3 +146,13 @@
     font-size: 9px;
   }
 }
+
+.bbm-tab-overflow-left.active {
+  background-color: #323232;
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_high_line.9.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: repeat-x, no-repeat;
+  background-position: left top, left top;
+  background-size: 0.5px 4.5px, 100% 100%;
+}
