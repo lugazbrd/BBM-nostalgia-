@@ -319,6 +319,8 @@ function createChatShell() {
     <audio id="pingSound" src="assets/sounds/beep.ogg" preload="auto"></audio>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" type="button" disabled aria-disabled="true" tabindex="-1" aria-label="Menu tab — fungsi menyusul"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img src="assets/tabicons/ic_tab_invites.png" alt=""><span>Undangan</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-feeds" type="button" data-tab="feeds"><img src="assets/tabicons/ic_tab_updates.png" alt=""><span>Pembaruan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img src="assets/tabicons/ic_tab_contacts.png" alt=""><span>Kontak</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img src="assets/tabicons/ic_tab_groups.png" alt=""><span>Grup</span></button>
