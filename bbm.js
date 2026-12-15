@@ -1670,7 +1670,13 @@ async function openChat(friendId) {
           <div class="bbm-actionbar-contact-name">${escapeHtml(friend.display_name || 'Pengguna BBM')}</div>
           <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
         </div>
-      </div>`;
+      </div>
+      <button class="sign-out" id="conversationAttach" type="button" aria-label="Lampirkan file">Attach</button>`;
+    document.getElementById('conversationAttach').addEventListener('click', () => {
+      if (activeChatId !== friendId || activeGroupId) return;
+      const picker = document.getElementById('fileInput');
+      if (picker) picker.click();
+    });
     document.getElementById('backToChats').addEventListener('click', () => {
       activeChatId = null;
       chatLoadSequence += 1;
