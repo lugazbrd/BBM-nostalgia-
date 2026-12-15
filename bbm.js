@@ -423,6 +423,13 @@ function switchTab(tab) {
     if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
+  const leftOverflow = document.getElementById('leftTabMenuButton');
+  if (leftOverflow) {
+    const overflowSelected = tab === 'invites' || tab === 'feeds';
+    leftOverflow.classList.toggle('active', overflowSelected);
+    if (overflowSelected) leftOverflow.setAttribute('aria-current', 'page');
+    else leftOverflow.removeAttribute('aria-current');
+  }
   renderTabContent();
 }
 
