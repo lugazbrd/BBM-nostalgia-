@@ -69,3 +69,7 @@
 ### Audit CSS cascade & overlap — 15 Desember 2026
 - [x] 🔶 `index.html` memuat stylesheet komponen, `bbm-shell.css`, lalu `bottom-nav.css` terakhir; tidak ada `<style>` inline atau stylesheet lain sesudahnya. Urutan terakhir tampak disengaja untuk selector tab-bar; belum ada bukti CSS “ketimpa” sebagai akar masalah.
 - [ ] 🔶 Pemeriksaan statis menemukan composer bar memuat tombol emoticon 42px + margin 8px, lampiran 42px + margin 8px, editor fleksibel, dan PING. Ini kandidat konflik/penyempitan pada viewport sempit, bukan bukti computed-style/z-index. Browser DevTools/screenshot live belum tersambung, jadi overlap aktual dan computed style tidak dapat diukur/dituduhkan.
+
+### PIN profil read-only — 15 Desember 2026
+- [x] 🔶 `loadOwnProfile()` sekarang mengambil kolom `pin`; dialog Profil menampilkan PIN akun sebagai output read-only, uppercase dan hanya menerima format 8 digit hex. Nilai yang tidak valid ditampilkan sebagai “PIN belum tersedia” (tidak dipalsukan).
+- [ ] 🔶 Implementasi commit; belum diverifikasi terhadap kebijakan SELECT/RLS tabel `profiles` maupun render browser live. Harus diuji memakai akun sendiri.
