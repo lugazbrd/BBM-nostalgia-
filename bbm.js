@@ -1307,7 +1307,12 @@ async function loadFeed() {
     title.append(author, document.createTextNode(` membagikan status: ${status.body || ''}`));
     const date = document.createElement('div');
     date.className = 'bbm-update-date';
-    date.textContent = new Date(status.created_at).toLocaleString('id-ID');
+    const createdAt = new Date(status.created_at);
+    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - createdAt.getTime()) / 1000));
+    const relativeUnit = elapsedSeconds < 60 ? ['second', elapsedSeconds] : elapsedSeconds < 3600 ? ['minute', Math.floor(elapsedSeconds / 60)] : elapsedSeconds < 86400 ? ['hour', Math.floor(elapsedSeconds / 3600)] : ['day', Math.floor(elapsedSeconds / 86400)];
+    date.textContent = elapsedSeconds < 10 ? 'Baru saja' : new Intl.RelativeTimeFormat('id', { numeric: 'auto' }).format(-relativeUnit[1], relativeUnit[0]);
+    date.title = createdAt.toLocaleString('id-ID');
+    date.setAttribute('aria-label', `Dibagikan ${createdAt.toLocaleString('id-ID')}`);
     body.append(title, date);
     row.append(avatar, body);
     fragment.append(row);
