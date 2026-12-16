@@ -111,33 +111,3 @@
 }
 
 
-/* Conversation footer-action affordance: source APK uses icon + label item. */
-.bbm-actionbar-attach {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex: 0 0 auto;
-  min-height: 30px;
-  margin: 0 2px;
-  padding: 0 7px;
-  border: 1px solid rgb(255 255 255 / 42%);
-  border-radius: 2px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-size: 11px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.bbm-actionbar-attach span[aria-hidden="true"] {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  background: url('assets/attach/ic_attach_picture.png') center / contain no-repeat;
-}
-.bbm-actionbar-attach:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 1px;
-}
-.bbm-actionbar-attach:disabled { opacity: .6; cursor: wait; }
