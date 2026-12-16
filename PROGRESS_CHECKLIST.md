@@ -48,13 +48,16 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/Send/overflow); layar/list Attach dengan enam opsi; overflow popup saat ini hanya Ping.
 - [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK yang berisi beberapa aksi; popup satu-item belum setara terbukti.
 - [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
-- [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`.
+- [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`; seluruh enam ikon yang dipakai web kini terbukti exact-byte dari APK, tetapi daftar native belum terbukti tanpa `constructAttachListData`.
 - [x] Decode struktur binary XML `activity_attach.xml`, `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`.
 - [x] Verifikasi nilai literal baris attachment: padding 7dp; padding ikon 1dp kiri/atas dan 7dp kanan; teks 17sp; margin atas 7dp; satu baris.
 - [ ] Resolve resource ID dimens/style/string/drawable untuk tinggi FooterActionBar dan padding item footer. **Terblokir:** `resources.arsc` dan `res/values*/` tidak ada di Git tree branch.
-- [ ] Bandingkan ukuran drawable native terhadap ikon 40×40px CSS web; ukuran ImageView native adalah wrap_content.
+- [x] Petakan enam ikon runtime Attachment ke APK: lima ikon exact-byte xhdpi 75×75; kamera exact-byte mdpi 40×40.
+- [x] Catat gap ukuran: native ImageView wrap_content, web CSS memaksa 40×40px; native ListView memakai divider_attach_list, CSS web belum menetapkan divider.
+- [ ] Uji/putuskan ukuran ikon dan divider setelah screenshot APK/browser pada density/viewport yang sama.
 - [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
-- [ ] Uji permission lokasi/mikrofon terhadap `_headers`; handler web belum membuktikan fitur dapat berjalan di deployment.
+- [x] Audit statis permission `_headers`: geolocation dan microphone dilarang (`geolocation=()`, `microphone=()`), sehingga Location dan Voice Note web terblokir oleh response policy saat ini; Contact Picker bergantung dukungan browser.
+- [ ] Uji Camera capture hint, Contact Picker, lokasi, dan mikrofon pada browser target setelah kebijakan/konfigurasi disetujui; jangan ubah `_headers` tanpa otorisasi.
 - [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
 - [ ] Selesaikan peta setiap layar aktif ke layout/menu/drawable/string/dimens APK.
 - [ ] Pisahkan nilai yang benar-benar terverifikasi dari placeholder/perkiraan CSS.
@@ -86,3 +89,4 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 
 - Decode binary XML selesai sebagian; nilai resource literal baris attachment terverifikasi, sedangkan referensi dimens/style footer masih belum di-resolve. Rincian: `APK_SOURCE_AUDIT.md`.
 - Pengecekan tree memastikan file sumber lanjutan (`classes.dex`, `resources.arsc`, `res/values*/dimens.xml`) memang tidak tersedia di branch; jangan menebak hasil dekompilasi. Rincian: `APK_SOURCE_AUDIT.md`.
+- [x] Audit gabungan perilaku enam opsi web, alur upload 10 MB, serta permission policy; rincian dan batas adaptasi tercatat di `APK_SOURCE_AUDIT.md`.
