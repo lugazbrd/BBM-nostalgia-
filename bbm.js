@@ -728,8 +728,8 @@ function renderContacts(list, people) {
   const search = document.createElement('input');
   search.className = 'bbm-search-input';
   search.type = 'search';
-  search.placeholder = 'Cari';
-  search.setAttribute('aria-label', 'Cari kontak');
+  search.placeholder = 'Search contacts';
+  search.setAttribute('aria-label', 'Search contacts');
   searchWrap.append(search);
   searchBar.append(searchWrap);
 
@@ -738,24 +738,27 @@ function renderContacts(list, people) {
   const header = document.createElement('div');
   header.className = 'bbm-contacts-header';
   const heading = document.createElement('span');
-  heading.textContent = 'Kontak';
+  heading.textContent = 'Contacts';
   header.append(heading);
+  const count = document.createElement('span');
+  count.className = 'bbm-contacts-count';
+  count.textContent = String(people.length);
+  header.append(count);
 
-  const contactList = document.createElement('div');
-  contactList.className = 'bbm-screen-body';
-  contactList.setAttribute('role', 'list');
+  const contactGrid = document.createElement('div');
+  contactGrid.className = 'bbm-contacts-grid';
+  contactGrid.setAttribute('role', 'list');
   for (const friend of people) {
-    const name = friend.display_name || 'Pengguna BBM';
-    const statusText = contactStatusText(friend);
-    const row = document.createElement('div');
-    row.className = `bbm-contact-row${friend.presence === 'Busy' ? ' is-busy' : ''}`;
-    row.setAttribute('role', 'listitem');
-    row.tabIndex = 0;
-    row.dataset.searchText = `${name} ${statusText}`.toLowerCase();
-    const avatarWrap = document.createElement('div');
-    avatarWrap.className = 'bbm-contact-avatar-wrap';
-    const avatar = document.createElement('div');
-    avatar.className = 'bbm-contact-avatar';
+    const name = friend.display_name || 'BBM Contact';
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'bbm-contact-grid-cell';
+    tile.setAttribute('role', 'listitem');
+    tile.setAttribute('aria-label', `${name}, ${contactStatusText(friend)}`);
+    tile.dataset.searchText = `${name} ${contactStatusText(friend)}`.toLowerCase();
+
+    const avatar = document.createElement('span');
+    avatar.className = 'bbm-contact-grid-avatar';
     if (friend.avatar_signed_url) {
       const image = document.createElement('img');
       image.src = friend.avatar_signed_url;
@@ -763,58 +766,55 @@ function renderContacts(list, people) {
       image.loading = 'lazy';
       avatar.append(image);
     } else {
-      avatar.textContent = initials(name);
+      const image = document.createElement('img');
+      image.src = 'assets/original-apk/res/drawable-xhdpi/default_avatar.png';
+      image.alt = '';
+      image.loading = 'lazy';
+      avatar.append(image);
     }
-    const busyBadge = document.createElement('span');
-    busyBadge.className = 'bbm-contact-busy-badge';
-    busyBadge.setAttribute('aria-label', 'Sibuk');
-    avatarWrap.append(avatar, busyBadge);
-    const copy = document.createElement('div');
-    copy.className = 'bbm-contact-text';
-    const title = document.createElement('div');
-    title.className = 'bbm-contact-title';
-    title.textContent = name;
-    const subtitle = document.createElement('div');
-    subtitle.className = 'bbm-contact-subtitle';
-    subtitle.textContent = statusText;
-    copy.append(title, subtitle);
-    row.append(avatarWrap, copy);
-    row.addEventListener('click', () => void openChat(friend.id));
-    row.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        void openChat(friend.id);
-      }
+
+    const label = document.createElement('span');
+    label.className = 'bbm-contact-grid-label';
+    label.textContent = name;
+    const busy = document.createElement('span');
+    busy.className = 'bbm-contact-grid-busy';
+    busy.hidden = friend.presence !== 'Busy';
+    busy.setAttribute('aria-label', 'Busy');
+    tile.append(avatar, label, busy);
+    tile.addEventListener('click', () => void openChat(friend.id));
+    tile.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      void openContactProfile(friend.id);
     });
-    contactList.append(row);
+    contactGrid.append(tile);
   }
 
   const empty = document.createElement('div');
   empty.className = 'bbm-contacts-empty';
   const emptyText = document.createElement('p');
   emptyText.className = 'bbm-contacts-empty-text';
-  emptyText.textContent = people.length ? 'Tidak ada kontak yang cocok.' : 'Belum ada kontak.';
+  emptyText.textContent = people.length ? 'No matching contacts.' : 'No contacts yet.';
   const addButton = document.createElement('button');
   addButton.type = 'button';
-  addButton.textContent = 'Tambah kontak';
+  addButton.textContent = 'Add Contact';
   addButton.addEventListener('click', addFriendDialog);
   empty.append(emptyText, addButton);
-  contactList.append(empty);
+  contactGrid.append(empty);
 
   const filterContacts = () => {
     const query = search.value.trim().toLowerCase();
     let visibleCount = 0;
-    for (const row of contactList.querySelectorAll('.bbm-contact-row')) {
-      row.hidden = !row.dataset.searchText.includes(query);
-      if (!row.hidden) visibleCount += 1;
+    for (const tile of contactGrid.querySelectorAll('.bbm-contact-grid-cell')) {
+      tile.hidden = !tile.dataset.searchText.includes(query);
+      if (!tile.hidden) visibleCount += 1;
     }
-    emptyText.textContent = people.length ? 'Tidak ada kontak yang cocok.' : 'Belum ada kontak.';
+    emptyText.textContent = people.length ? 'No matching contacts.' : 'No contacts yet.';
     empty.classList.toggle('is-visible', visibleCount === 0);
   };
   search.addEventListener('input', filterContacts);
   filterContacts();
 
-  fragment.append(searchBar, divider, header, contactList);
+  fragment.append(searchBar, divider, header, contactGrid);
   list.replaceChildren(fragment);
 }
 
