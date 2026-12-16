@@ -2625,6 +2625,11 @@ function playIncomingPingSound() {
     sound.volume = 1;
     void sound.play().catch(() => {});
   } catch (_) {}
+  try {
+    if (document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate([90, 45, 90]);
+    }
+  } catch (_) {}
 }
 
 function playIncomingMessageSound() {
