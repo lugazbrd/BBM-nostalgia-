@@ -2088,33 +2088,6 @@ async function openChat(friendId) {
           if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId && message.message_type !== 'ping') {
             playIncomingMessageSound();
           }
-          if (message.sender_id !== activeUserId && message.id) {
-            if (!message.delivered_at) {
-              void window.bbmSupabase.rpc('mark_message_delivered', { p_ids: [message.id] })
-                .then(({ error }) => {
-                  if (error) {
-                    console.error('Unable to mark incoming message as delivered:', error.message);
-                    return;
-                  }
-                  message.delivered_at = new Date().toISOString();
-                  draw(message);
-                  updateRecentMessage(message);
-                });
-            }
-            if (!message.read_at) {
-              void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
-                .then(({ error }) => {
-                  if (error) {
-                    console.error('Unable to mark incoming message as read:', error.message);
-                    return;
-                  }
-                  message.read_at = new Date().toISOString();
-                  message.delivered_at ||= message.read_at;
-                  draw(message);
-                  updateRecentMessage(message);
-                });
-            }
-          }
         })
         .subscribe((status) => {
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -2132,35 +2105,6 @@ async function openChat(friendId) {
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       conversation.replaceChildren();
       const messages = data || [];
-      const incomingMessages = messages.filter((message) => message.sender_id !== activeUserId && message.id);
-      if (incomingMessages.length) {
-        const pendingDelivery = incomingMessages.filter((message) => !message.delivered_at);
-        if (pendingDelivery.length) {
-          const { error: deliveryError } = await window.bbmSupabase.rpc('mark_message_delivered', {
-            p_ids: pendingDelivery.map((message) => message.id)
-          });
-          if (deliveryError) {
-            console.error('Unable to mark conversation messages as delivered:', deliveryError.message);
-          } else {
-            const deliveredAt = new Date().toISOString();
-            pendingDelivery.forEach((message) => { message.delivered_at ||= deliveredAt; });
-          }
-        }
-        const pendingRead = incomingMessages.filter((message) => !message.read_at);
-        const readResults = await Promise.all(pendingRead.map(async (message) => {
-          const { error: readError } = await window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id });
-          if (readError) {
-            console.error('Unable to mark conversation message as read:', readError.message);
-            return null;
-          }
-          return message;
-        }));
-        const readAt = new Date().toISOString();
-        readResults.filter(Boolean).forEach((message) => {
-          message.read_at = readAt;
-          message.delivered_at ||= readAt;
-        });
-      }
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       for (const message of [...messages].reverse()) draw(message);
       privateOffset = messages.length;
@@ -2733,28 +2677,12 @@ function playIncomingMessageSound() {
   } catch (_) {}
 }
 
-function renderMessageTimestamp(container, message, outgoing) {
+function renderMessageTimestamp(container, message) {
     container.replaceChildren();
     const time = document.createElement('span');
     time.className = 'bbm-message-time';
     time.textContent = formatChatTime(message.created_at);
     container.append(time);
-    if (!outgoing) return;
-
-    const state = message.read_at
-      ? { asset: 'ic_item_message_r.png', label: 'Dibaca' }
-      : message.delivered_at
-        ? { asset: 'ic_item_message_delivered.png', label: 'Terkirim ke perangkat' }
-        : { asset: 'ic_item_message_sent.png', label: 'Terkirim ke server' };
-    const icon = document.createElement('img');
-    icon.className = 'bbm-message-status';
-    icon.src = `assets/original-apk/res/drawable-xhdpi/${state.asset}`;
-    icon.alt = state.label;
-    icon.title = state.label;
-    icon.width = 14;
-    icon.height = 14;
-    icon.draggable = false;
-    container.append(icon);
   }
 
 function draw(message) {
@@ -2770,7 +2698,7 @@ function draw(message) {
         renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
       }
       const timestamp = existing.querySelector('.bbm-timestamp');
-      if (timestamp) renderMessageTimestamp(timestamp, message, message.sender_id === activeUserId);
+      if (timestamp) renderMessageTimestamp(timestamp, message);
       return;
     }
     const outgoing = message.sender_id === activeUserId;
@@ -2856,7 +2784,7 @@ function draw(message) {
     }
     const timestamp = document.createElement('div');
     timestamp.className = 'bbm-timestamp';
-    renderMessageTimestamp(timestamp, message, outgoing);
+    renderMessageTimestamp(timestamp, message);
     bubble.append(timestamp);
     row.append(bubble);
     conversation.append(row);
