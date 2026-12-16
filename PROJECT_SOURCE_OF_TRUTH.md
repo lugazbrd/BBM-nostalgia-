@@ -55,10 +55,9 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
 
 ### CI
-- Run `BBMate static checks` pada commit dokumentasi `5dea3ee114a56cdb27e932a4fa5f21ec19f2b7b4` (run `49819435950`) berstatus **failure**.
-- Log job terbaru tidak berhasil diambil; penyebab run terbaru **BELUM DIVERIFIKASI**.
-- Catatan pemeriksaan lebih lama mengidentifikasi mismatch ekspektasi cache `bbmate-v33` vs `sw.js` `bbmate-v34`, tetapi belum terbukti sebagai penyebab run terbaru.
-- Jangan mengklaim CI hijau sampai workflow dijalankan ulang dan hasil sukses benar-benar terlihat.
+- Run `BBMate static checks` pada commit dokumentasi `bbd4ac38b6af67e5a12c89ca875fb4c2feec5af2` (run `49821112313`, job `syntax`) berstatus **failure**.
+- Log dan rincian langkah job tidak tersedia dari GitHub pada pemeriksaan ini; penyebab kegagalan **BELUM DIVERIFIKASI**. Catatan mismatch cache `bbmate-v33` vs `sw.js` `bbmate-v34` berasal dari pemeriksaan lebih lama dan belum terbukti sebagai penyebab run ini.
+- Jangan mengklaim CI hijau sampai ada run sukses yang terverifikasi pada commit terbaru.
 
 ### Branch
 - Branch preview pernah tercatat divergen dari `main`. Jangan merge/rebase atau mengubah `main` sebagai bagian dari pekerjaan dokumentasi.
