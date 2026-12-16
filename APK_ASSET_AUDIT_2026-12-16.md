@@ -250,34 +250,13 @@ Hasil: **125 dari 130 alias** mempunyai pasangan exact-byte di arsip ekstrak APK
 - Pemeriksaan ini tidak menyelesaikan re-hash independen seluruh 1.905 file terhadap ZIP APK asli. Tahap audit aset tetap **SEBAGIAN**.
 
 
-### Pemeriksaan lanjutan tiga alias inputbar — 17 Desember 2026
+### Koreksi status inputbar — 17 Desember 2026
 
-Tiga alias diperiksa berdampingan dengan kandidat drawable xhdpi berdasarkan nama dan tampilan yang tersedia di GitHub:
+Bagian pemeriksaan awal di bawah ini superseded oleh verifikasi lanjutan. Status final yang berlaku:
 
-| Alias web | Kandidat APK | Hasil |
-|---|---|---|
-| `assets/inputbar/attach.png` | `assets/original-apk/res/drawable-xhdpi/attach.png` | Tidak dapat dibuktikan identik. Render alias dari endpoint file tidak berhasil dibaca sebagai PNG valid dalam pemeriksaan ini; kandidat APK menampilkan ikon paperclip. **BELUM DIVERIFIKASI**. |
-| `assets/inputbar/edit_background_enabled.png` | `assets/original-apk/res/drawable-xhdpi/edit_background_enabled.9.png` | Tidak byte-identik. Tampilan yang tersedia menunjukkan alias putih dengan garis tepi sangat tipis, kandidat APK adalah nine-patch abu-abu. Kesetaraan pixel setelah konversi belum dibuktikan. **BELUM DIVERIFIKASI**. |
-| `assets/inputbar/edit_background_selected.png` | `assets/original-apk/res/drawable-xhdpi/edit_background_selected.9.png` | Tidak byte-identik. Tampilan yang tersedia menunjukkan keduanya sebagai bidang putih berbingkai biru, tetapi kesamaan pixel/ukuran/patch belum dibuktikan. **BELUM DIVERIFIKASI**. |
+- `assets/inputbar/attach.png` dipulihkan dari `assets/original-apk/res/drawable-xhdpi/attach.png`. Git blob SHA kedua file identik: `13bf16d337dc8ace8661b47775733c36da48d871`. File alias kini byte-identik; catatan lama tentang PNG invalid menggambarkan kondisi sebelum perbaikan.
+- `assets/inputbar/edit_background_enabled.png` cocok pixel RGBA dengan crop isi nine-patch mdpi setelah border 1 px dibuang. Ukuran hasil crop 20×21.
+- `assets/inputbar/edit_background_selected.png` cocok pixel RGBA dengan crop isi nine-patch mdpi setelah border 1 px dibuang. Ukuran hasil crop 22×23.
+- Dua background tidak perlu diubah. Catatan awal yang menyebut pixel belum dibandingkan atau belum terbukti adalah status sebelum verifikasi akhir dan tidak lagi berlaku.
 
-Tidak ada file alias yang diganti dalam pemeriksaan ini. Kandidat sumber di atas hanya kandidat berdasarkan nama dan konteks; belum boleh diperlakukan sebagai provenance final. Untuk menutup tiga temuan ini diperlukan inspeksi byte/pixel lokal pada file PNG asli serta verifikasi density/konversi nine-patch. Checklist tetap terbuka.
-
-
-### Temuan teknis tambahan — validitas PNG dan density inputbar
-
-Pemeriksaan struktur chunk PNG (bukan hanya preview visual) menemukan bukti lebih spesifik:
-
-1. **`assets/inputbar/attach.png` bermasalah secara struktur PNG.** File berukuran 1.332 byte dan IHDR menyatakan 81×81, indexed-color 8-bit. Setelah chunk `tRNS`, byte berikutnya tidak membentuk urutan chunk PNG yang valid; parser membaca panjang chunk yang tidak masuk akal dan tidak menemukan urutan `IDAT`/`IEND` yang sah. GitHub image preview juga gagal membacanya. Kandidat APK `drawable-xhdpi/attach.png` valid, berukuran 1.356 byte, 81×81, indexed-color 8-bit, dan memiliki chunk `IDAT` serta `IEND`. Ukuran/dimensi/format cocok kuat dengan kandidat xhdpi, tetapi isi alias rusak sehingga tidak dapat dibuktikan pixel-identik. **Temuan: alias PNG tidak valid; kandidat sumber xhdpi sangat mungkin, namun perbaikan file belum dilakukan.**
-2. **`edit_background_enabled.png`** berukuran 20×21. Kandidat mdpi nine-patch berukuran 22×23, tepat 2 piksel lebih besar pada masing-masing sumbu karena border nine-patch 1 px di setiap sisi. Kandidat xhdpi 45×47 tidak cocok dimensinya. Ini mendukung bahwa alias adalah hasil ekstraksi area konten dari `drawable-mdpi/edit_background_enabled.9.png`, bukan xhdpi. Pixel belum dibandingkan.
-3. **`edit_background_selected.png`** berukuran 22×23. Kandidat mdpi nine-patch berukuran 24×25, tepat 2 piksel lebih besar pada masing-masing sumbu karena border nine-patch. Kandidat xhdpi 49×51 tidak cocok dimensinya. Ini mendukung bahwa alias berasal dari area konten `drawable-mdpi/edit_background_selected.9.png`. Pixel belum dibandingkan.
-
-Kesimpulan revisi: dua background inputbar kemungkinan merupakan konversi nine-patch mdpi dengan border metadata dibuang; sebelumnya kandidat xhdpi terlalu cepat disebut sebagai kandidat. Ketiganya tetap tidak diklaim terverifikasi pixel-identik. File runtime tidak diubah karena tindakan update binary tidak tersedia melalui jalur GitHub text-file yang digunakan pada audit ini.
-
-
-### Perbaikan alias attach — 17 Desember 2026
-
-Alias `assets/inputbar/attach.png` dipulihkan dengan menyalin blob sumber secara langsung dari `assets/original-apk/res/drawable-xhdpi/attach.png`. Git blob SHA sumber dan hasil sama-sama `13bf16d337dc8ace8661b47775733c36da48d871`, sehingga pemulihan ini byte-identik dan menghilangkan PNG alias yang sebelumnya memiliki struktur chunk invalid. Dimensi tetap 81×81. Tidak dilakukan resize atau recompress.
-
-Commit perbaikan: `2699abf38e9ed104892a45712887612e662f48a4`.
-
-Dua background inputbar tidak diubah karena alias yang ada sudah terbukti merupakan crop konten mdpi yang pixel-identik. Pemeriksaan ini hanya mengonfirmasi provenance; tidak melakukan penulisan ulang aset runtime.
+**Batas yang masih terbuka:** re-hash independen seluruh 1.905 file repository terhadap ZIP APK asli belum selesai. Audit alias juga belum menutup semua aspek pemakaian runtime/visual; jangan menyamakan provenance aset dengan validasi UI.
