@@ -2118,6 +2118,102 @@ async function openChat(friendId) {
     note.textContent = message;
   }
  
+  async function sendAttachmentNote(body) {
+    if (!activeUserId || !activeChatId || activeGroupId || !body) return;
+    try {
+      const { data, error } = await window.bbmSupabase
+        .from('messages')
+        .insert({ sender_id: activeUserId, recipient_id: activeChatId, body })
+        .select('*')
+        .single();
+      if (error) throw error;
+      draw(data);
+      updateRecentMessage(data);
+    } catch (error) {
+      showConversationError(`Lampiran gagal dikirim: ${error?.message || 'Coba lagi.'}`);
+    }
+  }
+
+  async function shareCurrentLocation() {
+    if (!navigator.geolocation) {
+      showConversationError('Browser ini tidak mendukung berbagi lokasi.');
+      return;
+    }
+    showConversationError('Meminta izin lokasi…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const url = `https://maps.google.com/?q=${coords.latitude},${coords.longitude}`;
+        void sendAttachmentNote(`Lokasi saya: ${url}`);
+      },
+      (error) => showConversationError(error.code === 1
+        ? 'Izin lokasi ditolak. Aktifkan izin lokasi browser untuk berbagi lokasi.'
+        : 'Lokasi tidak dapat diperoleh. Periksa GPS dan coba lagi.'),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  }
+
+  async function shareContact() {
+    if (!('contacts' in navigator) || typeof navigator.contacts.select !== 'function') {
+      showConversationError('Pemilih kontak belum didukung browser ini. Fitur ini memerlukan browser yang mendukung Contact Picker.');
+      return;
+    }
+    try {
+      const contacts = await navigator.contacts.select(['name', 'tel', 'email'], { multiple: false });
+      const contact = contacts?.[0];
+      if (!contact) return;
+      const lines = ['Kontak dibagikan:', ...(contact.name || []), ...(contact.tel || []).map((value) => `Telepon: ${value}`), ...(contact.email || []).map((value) => `Email: ${value}`)];
+      await sendAttachmentNote(lines.join('\\n'));
+    } catch (error) {
+      if (error?.name !== 'AbortError') showConversationError('Kontak tidak dapat dibagikan. Periksa izin browser lalu coba lagi.');
+    }
+  }
+
+  async function recordVoiceNote() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showConversationError('Perekam suara belum didukung browser ini.');
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      const panel = document.createElement('div');
+      panel.className = 'bbm-voice-recording';
+      const status = document.createElement('span');
+      status.textContent = 'Merekam catatan suara…';
+      const stop = document.createElement('button');
+      stop.type = 'button';
+      stop.textContent = 'Selesai & kirim';
+      panel.append(status, stop);
+      const conversation = document.getElementById('conversation');
+      conversation?.prepend(panel);
+      recorder.addEventListener('dataavailable', (event) => {
+        if (event.data.size) chunks.push(event.data);
+      });
+      recorder.addEventListener('stop', async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        panel.remove();
+        if (!chunks.length) return;
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        const extension = blob.type.includes('ogg') ? 'ogg' : 'webm';
+        const file = new File([blob], `catatan-suara-${Date.now()}.${extension}`, { type: blob.type });
+        await uploadAttachment(file);
+      }, { once: true });
+      stop.addEventListener('click', () => {
+        stop.disabled = true;
+        status.textContent = 'Menyimpan rekaman…';
+        if (recorder.state !== 'inactive') recorder.stop();
+      }, { once: true });
+      recorder.start();
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop());
+      showConversationError(error?.name === 'NotAllowedError'
+        ? 'Izin mikrofon ditolak. Aktifkan izin mikrofon untuk merekam suara.'
+        : 'Perekaman suara gagal dimulai. Pastikan situs dibuka melalui HTTPS.');
+    }
+  }
+
   function openAttachmentActivity(friendId) {
     if (!activeChatId || activeChatId !== friendId || activeGroupId) return;
     const actionBar = document.getElementById('actionBar');
@@ -2133,9 +2229,9 @@ async function openChat(friendId) {
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_camera.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
-      { label: 'Lokasi', icon: 'ic_attach_location.png', unavailable: true },
-      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', unavailable: true },
-      { label: 'Kontak', icon: 'ic_attach_contacts.png', unavailable: true },
+      { label: 'Lokasi', icon: 'ic_attach_location.png', action: shareCurrentLocation },
+      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: recordVoiceNote },
+      { label: 'Kontak', icon: 'ic_attach_contacts.png', action: shareContact },
       { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
     ];
     const list = document.createElement('div');
@@ -2155,10 +2251,10 @@ async function openChat(friendId) {
       const label = document.createElement('span');
       label.textContent = item.label;
       button.append(image, label);
-      if (item.unavailable) {
-        button.disabled = true;
-        button.setAttribute('aria-label', `${item.label}, belum tersedia`);
-        button.title = 'Belum tersedia di implementasi web';
+      if (item.action) {
+        button.addEventListener('click', () => {
+          void item.action();
+        });
       } else {
         button.addEventListener('click', () => {
           const picker = document.getElementById('fileInput');
@@ -2244,9 +2340,9 @@ async function openChat(friendId) {
     }
   }
 
-  async function uploadAttachment() {
+  async function uploadAttachment(fileOverride = null) {
     const input = document.getElementById('fileInput');
-    const file = input?.files?.[0];
+    const file = fileOverride || input?.files?.[0];
     if (!file) return;
     if (!activeChatId || activeGroupId) {
       showConversationError('Lampiran hanya dapat dikirim dalam obrolan pribadi.');
