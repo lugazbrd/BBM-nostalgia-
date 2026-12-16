@@ -486,7 +486,7 @@ function createChatShell() {
       return;
     }
     if (!activeChatId) return;
-    activeUserId && (activeChatId = null);
+    activeChatId = null;
     chatLoadSequence += 1;
     document.getElementById('chatList').hidden = false;
     document.getElementById('conversation').hidden = true;
@@ -1970,7 +1970,6 @@ async function openChat(friendId) {
           <div class="bbm-actionbar-contact-name">${escapeHtml(friend.display_name || 'Pengguna BBM')}</div>
           <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
         </div>
-      </div>
       </div>`;
     document.getElementById('backToChats').addEventListener('click', () => {
       activeChatId = null;
@@ -2077,11 +2076,7 @@ async function openChat(friendId) {
     if (emojiPanel) emojiPanel.hidden = true;
 
     actionBar.innerHTML = `
-      <button class="bbm-actionbar-back" id="backFromAttachments" type="button" aria-label="Kembali ke percakapan"></button>
-      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampiran</div></div>`;
-    document.getElementById('backFromAttachments').addEventListener('click', () => {
-      if (activeChatId === friendId) void openChat(friendId);
-    });
+      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampirkan</div></div>`;
 
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_camera.png', accept: 'image/*', capture: 'environment' },
