@@ -928,7 +928,11 @@ function renderChatRows(friends, messages, userId) {
     const preview = document.createElement('div');
     preview.className = 'bbm-chat-subtitle';
     preview.textContent = latest
-      ? (latest.message_type === 'ping' ? 'PING' : (latest.body || 'Lampiran'))
+      ? (latest.message_type === 'ping'
+        ? 'PING'
+        : (latest.attachment_name
+          ? (String(latest.attachment_type || '').startsWith('audio/') ? 'Catatan suara' : `Lampiran: ${latest.attachment_name}`)
+          : (latest.body || 'Lampiran')))
       : 'Mulai obrolan';
     body.append(title, preview);
 
