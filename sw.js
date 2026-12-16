@@ -1,5 +1,5 @@
 // BBM Nostalgia static app shell. Bump the version whenever shell assets change.
-const CACHE_NAME = 'bbmate-v18';
+const CACHE_NAME = 'bbmate-v19';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,9 @@ const SHELL_ASSETS = [
   './bbm-shell.css',
   './bottom-nav.css',
   './slide-menu.css',
-  './settings-screen.css'
+  './settings-screen.css',
+  './assets/sounds/beep.ogg',
+  './assets/sounds/notification_bbm.wav'
 ];
 const NETWORK_FIRST = new Set(SHELL_ASSETS);
 
