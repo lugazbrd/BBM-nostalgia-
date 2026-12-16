@@ -656,6 +656,9 @@ function switchTab(tab) {
 function renderTabContent() {
   const list = document.getElementById('chatList');
   if (!list) return;
+  list.className = 'bbm-screen-body bbm-chat-list';
+  list.setAttribute('role', 'list');
+  list.setAttribute('aria-live', 'polite');
   list.classList.toggle('bbm-contacts-screen', currentTab === 'contacts');
   if (currentTab === 'chats') {
     renderChatRows(friends, recentMessages, activeUserId);
