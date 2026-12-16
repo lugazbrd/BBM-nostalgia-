@@ -346,17 +346,7 @@ function createChatShell() {
   const leftMenuButton = document.getElementById('leftTabMenuButton');
   const rightMenuButton = document.getElementById('rightTabMenuButton');
   const drawer = document.getElementById('mainSlideMenu');
-  const drawerName = document.getElementById('drawerName');
-  const drawerStatus = document.getElementById('drawerStatus');
-  drawerName.textContent = profile.display_name || '';
-  drawerStatus.textContent = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
-  const drawerAvatar = document.getElementById('drawerAvatar');
-  if (profile.avatar_signed_url) {
-    const avatarImage = document.createElement('img');
-    avatarImage.src = profile.avatar_signed_url;
-    avatarImage.alt = '';
-    drawerAvatar.append(avatarImage);
-  }
+  updateDrawerProfile();
   const rightMenu = document.getElementById('rightTabMenu');
   const closeTabMenus = () => {
     drawer.hidden = true;
@@ -420,6 +410,22 @@ function createChatShell() {
     }
   });
 
+}
+
+function updateDrawerProfile() {
+  const name = document.getElementById('drawerName');
+  const status = document.getElementById('drawerStatus');
+  const avatar = document.getElementById('drawerAvatar');
+  if (!name || !status || !avatar) return;
+  name.textContent = profile.display_name || '';
+  status.textContent = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
+  avatar.replaceChildren();
+  if (profile.avatar_signed_url) {
+    const image = document.createElement('img');
+    image.src = profile.avatar_signed_url;
+    image.alt = '';
+    avatar.append(image);
+  }
 }
 
 function switchTab(tab) {
@@ -827,6 +833,7 @@ async function editProfile() {
     return;
   }
   if (activeUserId !== profileUserId) return;
+  updateDrawerProfile();
 
   const list = document.getElementById('chatList');
   const actionBar = document.getElementById('actionBar');
@@ -1015,6 +1022,7 @@ async function editProfile() {
       profile = { ...profile, status: nextStatus, status_text: nextStatusText };
       ownProfile.status = nextStatus;
       ownProfile.status_text = nextStatusText;
+      updateDrawerProfile();
     }).catch((error) => {
       if (!profileViewOpen || activeUserId !== profileUserId) return;
       let failure = list.querySelector('#profileSaveError');
@@ -1139,6 +1147,7 @@ async function showChats(user) {
   try {
     await loadOwnProfile(user.id);
     if (sequence !== loadSequence || activeUserId !== user.id) return;
+    updateDrawerProfile();
     const { data: relationships, error: relationshipsError } = await window.bbmSupabase
       .from('friendships')
       .select('id,user_id,friend_id,status')
