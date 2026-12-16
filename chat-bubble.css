@@ -13,9 +13,9 @@
  */
 
 .bbm-chat-screen {
-  background: #d9dde0; /* BBM classic chat background grey */
+  background: #dbdbdb; /* res/values color/conversation_pane_background = #ffdbdbdb */
   font-family: "Helvetica Neue", Arial, sans-serif;
-  padding: 8px 0;
+  padding: 0; /* activity_conversation.xml fills the ConversationLayout; no 8px outer inset */
 }
 
 .bbm-message-row {
