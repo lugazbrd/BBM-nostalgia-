@@ -29,12 +29,28 @@
 }
 
 .bbm-chat-avatar {
+  position: relative;
   width: 27.5px;
   height: 27.5px;
-  border-radius: 4px; /* BBM 2013 uses square profile thumbnails; circular crop was an unsupported assumption. */
+  border-radius: 4px; /* style/ListItemAvatar is square, not circular. */
   background: #cfd3d6;
   margin-right: 8px;
   flex-shrink: 0;
+  overflow: hidden;
+}
+.bbm-chat-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-chat-busy {
+  position: absolute;
+  top: 5px;
+  left: 27.5px;
+  width: 10px;
+  height: 10px;
+  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
 }
 
 .bbm-chat-row-body {
@@ -43,6 +59,16 @@
   display: flex;
   flex-direction: column;
 }
+.bbm-chat-row-top {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+.bbm-chat-row-top .bbm-chat-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 
 .bbm-chat-title {
   font-size: 13px;
