@@ -726,8 +726,6 @@ function renderChatRows(friends, messages, userId) {
       image.alt = '';
       image.loading = 'lazy';
       avatar.append(image);
-    } else {
-      avatar.textContent = initials(name);
     }
 
     const body = document.createElement('div');
