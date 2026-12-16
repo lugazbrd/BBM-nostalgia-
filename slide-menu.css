@@ -132,3 +132,22 @@
   margin-left: 3.5px; /* literal 7dip/2 */
   font-size: 13px; /* override agar kebaca, lihat catatan skala di komponen lain */
 }
+
+
+/* Runtime container: the APK-derived drawer component is anchored inside the app viewport. */
+.app-screen.bbm-screen { position: relative; }
+.bbm-slidemenu {
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bbm-slidemenu[hidden] { display: none !important; }
+.bbm-slidemenu-header { cursor: pointer; }
+.bbm-slidemenu-header-avatar { overflow: hidden; }
+.bbm-slidemenu-header-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bbm-settings-switch-toggle[aria-disabled="true"] { cursor: default; }
+.bbm-settings-switch[aria-disabled="true"] .bbm-settings-switch-toggle { opacity: .55; }
