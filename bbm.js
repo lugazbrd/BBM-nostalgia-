@@ -2088,11 +2088,32 @@ async function openChat(friendId) {
           if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId && message.message_type !== 'ping') {
             playIncomingMessageSound();
           }
-          if (message.sender_id !== activeUserId && message.id && !message.read_at) {
-            void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
-              .then(({ error }) => {
-                if (error) console.error('Unable to mark incoming message as read:', error.message);
-              });
+          if (message.sender_id !== activeUserId && message.id) {
+            if (!message.delivered_at) {
+              void window.bbmSupabase.rpc('mark_message_delivered', { p_ids: [message.id] })
+                .then(({ error }) => {
+                  if (error) {
+                    console.error('Unable to mark incoming message as delivered:', error.message);
+                    return;
+                  }
+                  message.delivered_at = new Date().toISOString();
+                  draw(message);
+                  updateRecentMessage(message);
+                });
+            }
+            if (!message.read_at) {
+              void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
+                .then(({ error }) => {
+                  if (error) {
+                    console.error('Unable to mark incoming message as read:', error.message);
+                    return;
+                  }
+                  message.read_at = new Date().toISOString();
+                  message.delivered_at ||= message.read_at;
+                  draw(message);
+                  updateRecentMessage(message);
+                });
+            }
           }
         })
         .subscribe((status) => {
@@ -2111,6 +2132,36 @@ async function openChat(friendId) {
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       conversation.replaceChildren();
       const messages = data || [];
+      const incomingMessages = messages.filter((message) => message.sender_id !== activeUserId && message.id);
+      if (incomingMessages.length) {
+        const pendingDelivery = incomingMessages.filter((message) => !message.delivered_at);
+        if (pendingDelivery.length) {
+          const { error: deliveryError } = await window.bbmSupabase.rpc('mark_message_delivered', {
+            p_ids: pendingDelivery.map((message) => message.id)
+          });
+          if (deliveryError) {
+            console.error('Unable to mark conversation messages as delivered:', deliveryError.message);
+          } else {
+            const deliveredAt = new Date().toISOString();
+            pendingDelivery.forEach((message) => { message.delivered_at ||= deliveredAt; });
+          }
+        }
+        const pendingRead = incomingMessages.filter((message) => !message.read_at);
+        const readResults = await Promise.all(pendingRead.map(async (message) => {
+          const { error: readError } = await window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id });
+          if (readError) {
+            console.error('Unable to mark conversation message as read:', readError.message);
+            return null;
+          }
+          return message;
+        }));
+        const readAt = new Date().toISOString();
+        readResults.filter(Boolean).forEach((message) => {
+          message.read_at = readAt;
+          message.delivered_at ||= readAt;
+        });
+      }
+      if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       for (const message of [...messages].reverse()) draw(message);
       privateOffset = messages.length;
       if (messages.length === privatePageSize) addOlderMessagesButton('private', friendId);
@@ -2697,7 +2748,7 @@ function draw(message) {
       const timestamp = existing.querySelector('.bbm-timestamp');
       if (timestamp) {
         timestamp.textContent = formatChatTime(message.created_at)
-          + (message.sender_id === activeUserId ? (message.read_at ? ' ✓✓' : ' ✓') : '');
+          + (message.sender_id === activeUserId ? (message.read_at ? ' R' : message.delivered_at ? ' D' : '') : '');
       }
       return;
     }
@@ -2784,7 +2835,8 @@ function draw(message) {
     }
     const timestamp = document.createElement('div');
     timestamp.className = 'bbm-timestamp';
-    timestamp.textContent = formatChatTime(message.created_at) + (outgoing ? (message.read_at ? ' ✓✓' : ' ✓') : '');
+    timestamp.textContent = formatChatTime(message.created_at)
+      + (outgoing ? (message.read_at ? ' R' : message.delivered_at ? ' D' : '') : '');
     bubble.append(timestamp);
     row.append(bubble);
     conversation.append(row);
