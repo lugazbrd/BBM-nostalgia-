@@ -66,11 +66,9 @@
   display: block;
 }
 
-/* --- TAMBAHAN BARU: struktur layar Contacts yang sebenarnya ---
-   Sumber: res/layout/fragment_contacts.xml. Ternyata layar Contacts asli
-   BUKAN cuma search+list biasa — ada garis pemisah asli di bawah search bar,
-   lalu header "Kontak" + grid KONTAK FAVORIT 3 kolom, baru di bawahnya list
-   kontak biasa. Ketemu saat verifikasi ulang, belum ada di versi sebelumnya. */
+/* Contacts structure: fragment_contacts.xml contains both GridView and
+   ListView. Android BBM exposes the selected mode through Settings > Contacts
+   > Contact Layout; these are alternate layouts, not a favorites-only grid. */
 .bbm-contacts-divider {
   height: 1px;
   background: #c8c8c8; /* grey_divider_line.png, warna di-sample langsung dari pixel PNG asli (verified) */
