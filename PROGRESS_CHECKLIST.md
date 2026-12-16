@@ -49,7 +49,10 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK yang berisi beberapa aksi; popup satu-item belum setara terbukti.
 - [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
 - [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`.
-- [ ] Decode dimensi/atribut binary XML `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`; bandingkan dengan CSS web (nilai CSS saat ini belum terbukti ukuran native).
+- [x] Decode struktur binary XML `activity_attach.xml`, `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`.
+- [x] Verifikasi nilai literal baris attachment: padding 7dp; padding ikon 1dp kiri/atas dan 7dp kanan; teks 17sp; margin atas 7dp; satu baris.
+- [ ] Resolve resource ID dimens/style/string/drawable untuk tinggi FooterActionBar dan padding item footer; referensi resource belum diurai ke nilai final.
+- [ ] Bandingkan ukuran drawable native terhadap ikon 40×40px CSS web; ukuran ImageView native adalah wrap_content.
 - [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
 - [ ] Uji permission lokasi/mikrofon terhadap `_headers`; handler web belum membuktikan fitur dapat berjalan di deployment.
 - [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
@@ -80,3 +83,5 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - Ping web saat ini belum terbukti setara dengan protocol PingMessage native.
 - Run `BBMate static checks` pada commit `5b7a43d40ed57a03a6ae2232a8d14ad1c88e9381` (run `49885280209`, job `syntax` / `153731428818`) berstatus **failure**. Pengambilan log menghasilkan `BlobNotFound` 404; penyebab kegagalan **BELUM DIVERIFIKASI**. Jangan simpulkan mismatch versi cache sebagai penyebab tanpa log. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
 - Koreksi audit ini hanya mengubah dokumentasi; tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment.
+
+- Decode binary XML selesai sebagian; nilai resource literal baris attachment terverifikasi, sedangkan referensi dimens/style footer masih belum di-resolve. Rincian: `APK_SOURCE_AUDIT.md`.
