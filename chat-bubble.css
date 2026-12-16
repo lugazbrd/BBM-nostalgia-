@@ -21,7 +21,7 @@
 .bbm-message-row {
   display: flex;
   align-items: flex-end;
-  padding: 4px 8px; /* conversation_chat_bubble_padding = 8dip, halved for row gap */
+  padding: 8px; /* conversation_chat_bubble_padding = 8dip */
   gap: 6px;
 }
 
@@ -30,8 +30,8 @@
 }
 
 .bbm-avatar {
-  width: 20px;  /* conversation_chat_bubble_avatar_size = 40dip (xhdpi) -> 20px dip-equivalent */
-  height: 20px;
+  width: 40px;  /* conversation_chat_bubble_avatar_size = 40dip */
+  height: 40px;
   border-radius: 2px;
   background: #cfd3d6;
   flex-shrink: 0;
@@ -150,4 +150,23 @@
 /* Message state labels reflect the database-backed BBM D/R states. */
 .bbm-timestamp {
   white-space: nowrap;
+}
+
+/* Exact Android BBM 2013 message-state drawables (28px xhdpi = 14 CSS px). */
+.bbm-timestamp {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.bbm-message-time {
+  display: inline-block;
+}
+.bbm-message-status {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  object-fit: contain;
+  vertical-align: middle;
 }
