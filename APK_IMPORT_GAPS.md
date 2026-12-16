@@ -8,39 +8,34 @@ Purpose: track source APK resources that must be imported byte-for-byte before t
 
 The uploaded archive contains 1,949 ZIP entries, including 1,905 files under `res/` and `assets/`. Its resource tree includes 181 files in `res/layout/`, 8 files in `res/menu/`, 1,669 drawable files across density folders, and 6 files in `res/raw/`.
 
-## Checked against the current preview branch
+## Current preview branch path audit
 
-### Present by exact path
+Audited the recursive Git tree at commit `71fcb7d681e873b023a3974bdd9f7fbe9b545cc2`. The repository contains 4,579 blobs under `assets/original-apk/res/`, including 457 layout paths, 76 menu paths, and 14 raw paths. These counts are repository contents, not proof that every file came from the uploaded source APK.
 
-- `assets/original-apk/res/layout/activity_attach.xml`
-- `assets/original-apk/res/layout/activity_conversation.xml`
-- `assets/original-apk/res/layout/view_footer_actionbar.xml`
-- `assets/original-apk/res/layout/view_footer_actionbar_item.xml`
-- `assets/original-apk/res/drawable/selector_ping_action.xml`
-- `assets/original-apk/res/raw/emoticons.json`
-- `assets/original-apk/res/raw/beep.ogg`
-- `assets/original-apk/res/raw/notification_bbm.wav`
+### Priority source paths present
 
-Presence by path does not prove byte-for-byte identity with the uploaded archive. Hash comparison is still required.
+- Layouts: `activity_main.xml`, `fragment_contacts.xml`, `fragment_groups.xml`, `fragment_chats.xml`, `fragment_updates.xml`, `activity_conversation.xml`, `activity_group_conversation.xml`, `chat_bubble_text.xml`, `chat_bubble_generic_incoming.xml`, `chat_bubble_generic_outgoing.xml`, `activity_attach.xml`, `activity_own_profile.xml`, `activity_profile.xml`, `fragment_slide_menu.xml`, `list_item_slide_menu.xml`, `view_secondary_slide_menu.xml`, `emoticon_picker.xml`, `view_emoticon_picker.xml`, `view_footer_actionbar.xml`, `view_footer_actionbar_item.xml`.
+- Raw resources: `beep.ogg`, `notification_bbm.wav`, `emojis.json`, `emoticons.json`, `extras.json`, `flags.json`.
+- Menus: `activity_conversation.xml`, `contacts_select_more.xml`, `encode.xml`, `history.xml`.
 
-### Missing by exact path in the current preview branch
+The seven layouts added in commit `71fcb7d681e873b023a3974bdd9f7fbe9b545cc2` are now present at their exact requested paths.
 
-- `assets/original-apk/res/layout/activity_own_profile.xml`
-- `assets/original-apk/res/layout/activity_profile.xml`
-- `assets/original-apk/res/layout/fragment_slide_menu.xml`
-- `assets/original-apk/res/layout/list_item_slide_menu.xml`
-- `assets/original-apk/res/layout/view_secondary_slide_menu.xml`
-- `assets/original-apk/res/layout/emoticon_picker.xml`
-- `assets/original-apk/res/layout/view_emoticon_picker.xml`
+### Known source paths still missing by exact path
 
-These source files exist in `BBM_apkasli.zip`; similarly named files from another resource tree are not substitutes.
+- `assets/original-apk/res/layout/fragment_invites.xml`
+- `assets/original-apk/res/menu/blocked_invites_menu.xml`
+- `assets/original-apk/res/menu/chat_menu_conference.xml`
+- `assets/original-apk/res/menu/chats_menu.xml`
+- `assets/original-apk/res/menu/contacts_menu.xml`
 
-## Current status
+These names are listed in the source archive inventory from the earlier APK inspection. Do not substitute similarly named files from another resource tree.
 
-- Resource inventory: inspected.
-- Exact-path presence checks: partial, listed above.
-- Byte-for-byte verification for all 1,905 source files: not yet completed.
-- Missing source resources: not yet imported into the repository.
-- Web runtime visual verification: not part of this import check.
+## Verification limits and next actions
 
-Do not mark the APK asset import complete until the missing source files are added and the complete source-to-repository hash comparison passes.
+- Exact-path presence has been checked against the current GitHub tree.
+- The seven newly committed XML files were fetched from GitHub successfully. Their XML is Android binary XML, so a UTF-8 text fetch is not valid.
+- Source-to-repository byte-for-byte verification and SHA-256 comparison for all 1,905 source resources have NOT been completed.
+- The current session's data-analysis/Python capability is temporarily unavailable; do not claim hash verification or attempt to bypass that limit with another executor.
+- Next import batch must obtain the five missing source files directly from `BBM_apkasli.zip`, preserve bytes, then compare hashes. Continue with remaining source APK layouts, menus, drawables, raw/audio assets and other resources only after source-to-repository comparisons.
+- Do not change login, redesign UI, implement Janji Temu, or mark APK asset import complete until full source-to-repository verification passes.
+- Web runtime visual verification remains separate from resource import verification.
