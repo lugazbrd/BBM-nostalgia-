@@ -83,9 +83,9 @@ else {
 const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 17) fail('Service worker cache version must be bumped to v17 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
-if (!app.includes('function draw(message, notifyIncomingPing = false)') || !app.includes('draw(message, true);')) {
-  fail('Incoming Ping notification must be limited to new realtime events');
-}
+// Native PingMessage is a protocol event, not a verified messages-table row.
+// Do not invent a generic message-body sentinel or replay Ping audio from history.
+// Ping notification remains unimplemented until its backend event mapping is source-verified.
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
@@ -106,4 +106,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0023, SQL bundles, app links, service worker, Ping replay guard, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0023, SQL bundles, app links, service worker, APK attachment activity, manifest, and security headers.');
