@@ -1,39 +1,37 @@
 # BBM Nostalgia
 
-BBM Nostalgia adalah proyek messenger berbasis browser yang dikembangkan oleh Lugas Firdaus untuk mengenang BBM klasik. Proyek ini menggunakan aset asli dari APK BBM 1.0.0.72, milik BlackBerry, dipakai untuk tujuan nostalgia non-komersil. Proyek independen ini tidak berafiliasi dengan, didukung oleh, atau merupakan produk resmi BlackBerry.
+BBM Nostalgia adalah proyek port web messenger yang berusaha mereproduksi BBM Android klasik berdasarkan APK sumber yang diberikan. Proyek independen dan tidak berafiliasi dengan BlackBerry.
 
-## Status
+## Status proyek
 
-Halaman masuk menggunakan Supabase Auth. Setelah masuk, halaman Obrolan menampilkan kontak yang sudah terhubung beserta pesan terbaru dari Supabase. Proyek ini masih dalam pengembangan dan belum siap untuk penggunaan produksi. Preview branch kerja: [BBM Nostalgia Preview](https://preview-bbm-original-ui-fixe.bbm-nostalgia-preview.pages.dev) — bukan situs produksi.
+**Belum final dan belum siap rilis.** Pengerjaan aktif berada di branch `preview/bbm-original-ui-fixes`. Branch `main` tidak boleh disentuh.
 
-## Menjalankan
+Login dan emotikon sudah disetujui pemilik dan dibekukan. Fitur grup tetap placeholder. Audit aset dan pemetaan UI APK masih berlangsung. Jangan menganggap file aset yang sudah ada otomatis sudah digunakan atau tampil akurat di browser.
 
-Situs ini merupakan aplikasi statis. Sajikan root repository melalui server web lokal atau deploy ke Cloudflare Pages. Gunakan konfigurasi Supabase pada `config.js`; jangan pernah menaruh `service_role` key di kode frontend. Pastikan URL redirect autentikasi Supabase sesuai dengan alamat situs.
+## Mulai membaca dokumentasi
 
-Untuk konfigurasi database dan deployment, ikuti [DEPLOY.md](DEPLOY.md). Status pengembangan dan rencana kerja tersedia di [ROADMAP.md](ROADMAP.md).
+- **[PROJECT_SOURCE_OF_TRUTH.md](PROJECT_SOURCE_OF_TRUTH.md)** — aturan kerja, keputusan pemilik, status teknis, dan urutan kerja. Ini dokumen utama.
+- [AGENT_BRIEFING.md](AGENT_BRIEFING.md) — instruksi singkat untuk AI/coding agent.
+- [PROGRESS_CHECKLIST.md](PROGRESS_CHECKLIST.md) — status setiap gerbang.
+- [ROADMAP.md](ROADMAP.md) — urutan tahap pengerjaan.
+- [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) — inventaris aset dan hasil pemeriksaan.
+- [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md) — daftar kekurangan import.
+- [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md) — bukti teknis dari layout/menu/bytecode APK.
+- [DEPLOY.md](DEPLOY.md) — catatan deployment; deployment tetap memerlukan izin pemilik.
 
-## Informasi proyek
+Dokumen UI lama diberi label **LEGACY** dan tidak boleh digunakan sebagai instruksi status runtime saat ini.
 
-- Pengembang: Lugas Firdaus
-- Donasi opsional: [Saweria](https://saweria.co/Lugas)
-- Aset visual BBM merupakan milik BlackBerry dan digunakan di sini untuk tujuan nostalgia non-komersil.
+## Prinsip porting
 
+1. Aset, layout, warna, ukuran, ikon, suara, dan perilaku harus ditelusuri ke APK.
+2. Jangan membuat substitusi atau mengklaim kesesuaian tanpa bukti.
+3. Adaptasi web untuk auth/backend/security harus dicatat sebagai adaptasi platform.
+4. Bedakan aset yang ada di APK, tersalin ke repository, digunakan runtime, dan lolos verifikasi visual/fungsi.
+5. Login dan emotikon tetap dibekukan; grup tetap placeholder.
 
-## Status porting UI
+## Pengembang dan biaya
 
-Repository ini **belum dinyatakan final**. Targetnya adalah port web BBM Android 1.0.0.72 dengan aset visual asli APK dan fitur utama yang dipilih, bukan remake bergaya BBM. Auth, database, storage, dan realtime boleh memakai layanan web milik proyek; adaptasi platform harus dicatat terpisah dari elemen UI/aset original.
-
-Progress memakai gerbang evidence di [ROADMAP.md](ROADMAP.md): checklist baru boleh dicentang setelah cocok dengan resource APK, dipakai oleh UI aktual, dan diuji. Aset yang sekadar tersimpan di folder tidak dihitung selesai. Placeholder/emoji/gambar buatan tidak boleh menggantikan aset original yang tersedia.
-
-**Kebijakan stabilitas:** tahap yang sudah lulus dibekukan pada commit SHA. Perubahan tahap selanjutnya tidak boleh mengutak-atik komponen yang sudah disetujui tanpa alasan bug/regresi yang jelas dan tes ulang. Audit dan roadmap adalah catatan status, bukan klaim semua fitur telah selesai.
-
-
-### Owner-verified checkpoints (14 Dec 2026)
-- [x] Login page — owner confirms it is correct; frozen against unnecessary edits.
-- [x] Original emoticon assets and feature — owner confirms correct; frozen against unnecessary edits.
-- See [ROADMAP.md](ROADMAP.md) for remaining stages and freeze/change-control rules. Do not reopen these checkpoints absent a confirmed bug/regression or owner request.
-
-
-## Kebijakan biaya
-
-Target operasional proyek adalah **Rp0**: tidak membeli domain, hosting, add-on, langganan, atau layanan berbayar. Deployment direncanakan hanya memakai Cloudflare Pages Free dan Supabase Free yang sudah dikonfigurasi. Jangan mengaktifkan billing, upgrade paket, atau layanan berbayar. Paket gratis memiliki kuota dan kebijakan yang dapat berubah; bila kuota habis, aplikasi boleh dibatasi atau berhenti sementara, bukan dialihkan ke layanan berbayar. Domain `pages.dev` gratis digunakan selama proyek tetap pada layanan tersebut.
+- Pengembang: Lugas Firdaus.
+- Donasi opsional: [Saweria](https://saweria.co/Lugas).
+- Target biaya operasional: Rp0. Jangan mengaktifkan billing atau layanan berbayar.
+- Aset dan merek BBM merupakan milik pemegang haknya; proyek ini independen dan tidak mengklaim kepemilikan atasnya.
