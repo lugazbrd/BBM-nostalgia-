@@ -354,3 +354,30 @@ The previously unresolved `res/layout-v17/list_item_attach.xml` has now been dec
 - Compared with the base layout, v17 uses resource references for dimensions/background instead of literal complex dimension values, and adds start/end RTL attributes. Because `resources.arsc` / `res/values*/` are absent from this repository, the referenced dimensions and background cannot yet be resolved. Do not reuse the base-layout 7dp/17sp measurements as proven v17 values.
 
 This confirms the API 17+ row has explicit RTL-aware positioning, while its exact spacing/size remains **BELUM DIVERIFIKASI**. Browser RTL parity and screenshot comparison remain open. No runtime or CSS change was made.
+
+
+## Penelusuran resource Attachment tambahan — 17 Desember 2026
+
+Pemeriksaan ulang recursive Git tree pada HEAD audit `1d580c71a848025d8283ea8869ec319c54f5adb6` menemukan dua layout tambahan yang sebelumnya belum masuk cakupan Attachment:
+
+- `res/layout/view_quick_action_attachments.xml` (blob SHA `f4592fb887c2d6060c6b8e3991cd86b586d9a95a`). Binary XML memuat struktur `FrameLayout` dan `GridView`; atribut yang terdekode mencakup `numColumns`, `verticalSpacing`, `paddingTop`, `clipToPadding`, dan `listSelector`. Ini adalah komponen grid quick-action yang berbeda dari `activity_attach.xml` (Activity terpisah dengan `ListView`). Jangan mencampur keduanya sebagai satu layar.
+- `res/layout/view_quick_action_attachments_item.xml` (blob SHA `249aad2a4d1fb68edea336fe1a481df3bc484af4`) dan varian API 17+ `res/layout-v17/view_quick_action_attachments_item.xml` (blob SHA `4346c733fdc464b8083766a9fa2c00b7a4d1fb1e`) juga tersedia. Keberadaan dua varian item grid ini menunjukkan ada jalur UI quick-action attachment tersendiri. Label, ikon, urutan, kondisi tampil, ukuran final, serta pemanggil/handler belum dapat dipastikan hanya dari nama file dan struktur layout.
+- Layout `view_quick_action_attachments_item.xml` menggunakan `LinearLayout`, `ObservingImageView`, dan `TextView`; varian v17 juga memuat kelas view tersebut. Atribut dimens/text yang direferensikan resource belum dapat di-resolve.
+- Dua drawable `footer_actionbar_action_background.xml` dan `footer_actionbar_back_action_background.xml` (masing-masing blob SHA `363ebe20a637e1c1f8bd8287d12845a2aec0e161` dan `c84868b10e822f58f2909c88cc69c9bfd2fc6062`) adalah selector/layer-list/gradient resource untuk state actionbar. Ini menambah bukti adanya background state native, tetapi warna/gradient/state detail tetap tidak boleh ditebak tanpa resource table dan screenshot.
+
+### Pemeriksaan kelengkapan resource table
+
+Recursive tree HEAD berisi 6.625 entry dan tidak terpotong. Tidak ditemukan folder `assets/original-apk/res/values*/`, `resources.arsc`, `public.xml`, `dimens.xml`, `styles.xml`, `colors.xml`, atau `strings.xml`. Dengan demikian referensi resource numerik pada layout v17 dan FooterActionBar memang tidak dapat dipetakan ke nama/nilai melalui file yang tersedia di branch ini. Ini hasil pemeriksaan tree saat ini, bukan asumsi berdasarkan 404 satu file.
+
+### Status screenshot
+
+Screenshot APK asli dan screenshot browser pada viewport/density identik belum tersedia dalam bahan repository yang diperiksa. Karena itu warna divider, tinggi footer, ukuran ikon sesungguhnya, alignment, clipping, dan perbedaan LTR/RTL belum dapat dibandingkan secara visual. Item-item ini tetap **BELUM DIVERIFIKASI**; tidak ada CSS/runtime yang diubah.
+
+### Tindak lanjut yang dibatasi bukti
+
+1. Telusuri pemakaian `view_quick_action_attachments` dan `view_quick_action_attachments_item` di Activity/Fragment/adapter native setelah bytecode tersedia.
+2. Resolve seluruh ID resource v17/footer setelah `resources.arsc` + `res/values*/` tersedia.
+3. Bandingkan screenshot native/web dengan viewport, density, font scale, dan arah layout yang sama.
+4. Jangan mengimplementasikan quick-action grid atau mengubah FooterActionBar hanya karena layout resource ditemukan; pemanggil dan kondisi tampil belum terbukti.
+
+Tidak ada perubahan runtime, CSS, header, database, Supabase, schema, RLS, login, emotikon, grup, workflow, branch `main`, atau deployment.
