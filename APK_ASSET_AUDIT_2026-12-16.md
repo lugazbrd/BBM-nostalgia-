@@ -261,3 +261,14 @@ Tiga alias diperiksa berdampingan dengan kandidat drawable xhdpi berdasarkan nam
 | `assets/inputbar/edit_background_selected.png` | `assets/original-apk/res/drawable-xhdpi/edit_background_selected.9.png` | Tidak byte-identik. Tampilan yang tersedia menunjukkan keduanya sebagai bidang putih berbingkai biru, tetapi kesamaan pixel/ukuran/patch belum dibuktikan. **BELUM DIVERIFIKASI**. |
 
 Tidak ada file alias yang diganti dalam pemeriksaan ini. Kandidat sumber di atas hanya kandidat berdasarkan nama dan konteks; belum boleh diperlakukan sebagai provenance final. Untuk menutup tiga temuan ini diperlukan inspeksi byte/pixel lokal pada file PNG asli serta verifikasi density/konversi nine-patch. Checklist tetap terbuka.
+
+
+### Temuan teknis tambahan — validitas PNG dan density inputbar
+
+Pemeriksaan struktur chunk PNG (bukan hanya preview visual) menemukan bukti lebih spesifik:
+
+1. **`assets/inputbar/attach.png` bermasalah secara struktur PNG.** File berukuran 1.332 byte dan IHDR menyatakan 81×81, indexed-color 8-bit. Setelah chunk `tRNS`, byte berikutnya tidak membentuk urutan chunk PNG yang valid; parser membaca panjang chunk yang tidak masuk akal dan tidak menemukan urutan `IDAT`/`IEND` yang sah. GitHub image preview juga gagal membacanya. Kandidat APK `drawable-xhdpi/attach.png` valid, berukuran 1.356 byte, 81×81, indexed-color 8-bit, dan memiliki chunk `IDAT` serta `IEND`. Ukuran/dimensi/format cocok kuat dengan kandidat xhdpi, tetapi isi alias rusak sehingga tidak dapat dibuktikan pixel-identik. **Temuan: alias PNG tidak valid; kandidat sumber xhdpi sangat mungkin, namun perbaikan file belum dilakukan.**
+2. **`edit_background_enabled.png`** berukuran 20×21. Kandidat mdpi nine-patch berukuran 22×23, tepat 2 piksel lebih besar pada masing-masing sumbu karena border nine-patch 1 px di setiap sisi. Kandidat xhdpi 45×47 tidak cocok dimensinya. Ini mendukung bahwa alias adalah hasil ekstraksi area konten dari `drawable-mdpi/edit_background_enabled.9.png`, bukan xhdpi. Pixel belum dibandingkan.
+3. **`edit_background_selected.png`** berukuran 22×23. Kandidat mdpi nine-patch berukuran 24×25, tepat 2 piksel lebih besar pada masing-masing sumbu karena border nine-patch. Kandidat xhdpi 49×51 tidak cocok dimensinya. Ini mendukung bahwa alias berasal dari area konten `drawable-mdpi/edit_background_selected.9.png`. Pixel belum dibandingkan.
+
+Kesimpulan revisi: dua background inputbar kemungkinan merupakan konversi nine-patch mdpi dengan border metadata dibuang; sebelumnya kandidat xhdpi terlalu cepat disebut sebagai kandidat. Ketiganya tetap tidak diklaim terverifikasi pixel-identik. File runtime tidak diubah karena tindakan update binary tidak tersedia melalui jalur GitHub text-file yang digunakan pada audit ini.
