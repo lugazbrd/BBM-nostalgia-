@@ -103,7 +103,7 @@ if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id=
 for (const icon of ['ic_camera.png', 'ic_attach_contacts.png', 'ic_attach_file.png', 'ic_attach_location.png', 'ic_attach_picture.png', 'ic_attach_voicenote.png']) {
   if (!composerJs.includes(icon)) fail(`Attachment activity is missing the extracted APK drawable: ${icon}`);
 }
-const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\\s\\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
+const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
 if (!composerJs.includes('id="sendBtn"') || !composerJs.includes('id="inviteMoreAction"') || !composerJs.includes('id="openAttachmentActivity"')) fail('Original conversation footer actions are incomplete');
 if (/service_role|sb_secret_/i.test(read('config.js'))) fail('A secret/service_role key must never be stored in frontend config');
