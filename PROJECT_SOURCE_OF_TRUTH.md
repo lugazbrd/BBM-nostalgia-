@@ -130,3 +130,8 @@ Setiap task dilaporkan dengan:
 ### Attachment divider evidence — 17 December 2026
 
 The native Attachment Activity explicitly uses APK resource `divider_attach_list` (ldpi/mdpi/hdpi/xhdpi variants). The web `.bbm-attach-item` rows currently have no explicit divider, so this is a confirmed structural fidelity gap. The `layout-v17/list_item_attach.xml` variant also exists but is not yet decoded; do not assume base and v17 row geometry are identical. No runtime or CSS change is authorized by this audit note.
+
+
+### API 17+ Attachment row variant — 17 December 2026
+
+The APK contains a decoded `layout-v17/list_item_attach.xml` variant with explicit RTL-aware `start/end` positioning and padding. Its dimensions/background are resource references that cannot be resolved without the missing resource table. The base layout's literal measurements must not be presented as verified v17 values. No runtime change is authorized by this evidence note.
