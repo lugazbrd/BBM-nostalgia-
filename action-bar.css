@@ -111,3 +111,81 @@
 }
 
 
+
+
+/* Main BBM 1.0 profile strip: profile picture/name/status + new-chat action. */
+.bbm-actionbar.bbm-actionbar-home {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 7px 0 5px;
+}
+.bbm-home-profile {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.bbm-home-avatar {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin-right: 7px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.bbm-home-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-home-profile-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 1px;
+}
+.bbm-home-profile-name {
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-home-profile-status {
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-actionbar.bbm-actionbar-home .bbm-actionbar-quickchat {
+  display: block;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin: 0 1px 0 7px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-size: contain;
+  cursor: pointer;
+}
+.bbm-home-profile:focus-visible,
+.bbm-actionbar.bbm-actionbar-home .bbm-actionbar-quickchat:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
