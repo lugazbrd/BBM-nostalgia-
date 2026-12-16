@@ -25,12 +25,14 @@ Status dan aturan proyek yang mengikat berada di [PROJECT_SOURCE_OF_TRUTH.md](PR
 Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md).
 
 ### Tahap 2 — Pemetaan UI APK
-**Belum dimulai sebagai tahap implementasi.**
+**STATUS: SEBAGIAN — struktur native dan snapshot runtime sudah dipetakan; fidelity visual dan beberapa state/event masih terbuka.**
 
-- Petakan layout, menu, selector, drawable, string, dimensi, dan event dari APK.
-- Catat bukti dan ketidakpastian.
-- Jangan menggunakan demo HTML lama sebagai bukti struktur native.
-- Jangan mengarang markup atau CSS untuk mengisi bagian yang belum diketahui.
+- [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
+- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web dengan empat aksi + overflow, layar lampiran enam opsi, overflow popup satu-item Ping.
+- [ ] Bandingkan seluruh dimensi, ikon, label, urutan, state, dan interaksi dengan APK.
+- [ ] Verifikasi screenshot APK dan browser pada viewport identik.
+- [ ] Tentukan gap PingMessage web tanpa mengubah schema/backend yang dilindungi.
+- Jangan menggunakan demo HTML lama sebagai bukti struktur native atau mengarang markup/CSS yang belum terbukti.
 
 Rujukan teknis: [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md).
 
