@@ -44,7 +44,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Paket ekstraksi: 1.905 file di bawah `res/` dan `assets/`; pemeriksaan langsung terhadap ZIP sumber menemukan paket ekstraksi identik byte demi byte.
 - Di branch preview, seluruh 1.905 destination path yang tercantum pada `assets/original-apk/IMPORT_SHA256SUMS.csv` ditemukan di Git tree.
 - Hash source/destination dalam manifest sama pada seluruh baris. Ini **belum sama** dengan re-hash independen seluruh 1.905 file di repository.
-- Pemeriksaan alias web baru sebagian. Satu mismatch `assets/ping/ic_item_message_ping.png` sudah diperbaiki agar identik dengan drawable APK. Alias lain belum semuanya dipetakan.
+- Audit 130 alias web: 125 mempunyai Git blob SHA identik dengan sumber di `assets/original-apk/`; 2 bubble chat adalah konversi nine-patch browser; 3 alias inputbar masih `BELUM DIVERIFIKASI` terhadap kandidat sumber. Re-hash independen seluruh 1.905 file repository terhadap ZIP APK tetap belum selesai. Rincian pemetaan ada di `APK_ASSET_AUDIT_2026-12-16.md`.
 - Lihat `APK_ASSET_AUDIT_2026-12-16.md` dan `APK_IMPORT_GAPS.md`.
 
 ### UI dan fungsi
