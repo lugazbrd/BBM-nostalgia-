@@ -368,6 +368,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.bbm-contacts-items > .bbm-contacts-empty {
+  grid-column: 1 / -1;
+}
 .bbm-contact-grid-item:focus-visible,
 .bbm-contact-list-item:focus-visible {
   outline: 2px solid #00a8df;
