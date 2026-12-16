@@ -1,0 +1,124 @@
+# BBM Nostalgia — Pegangan Proyek (Sumber Kebenaran)
+
+Terakhir dirapikan: 16 Desember 2026  
+Repository: `lugazbrd/BBM-nostalgia-`  
+Branch kerja: `preview/bbm-original-ui-fixes`
+
+Dokumen ini adalah titik masuk utama untuk pemilik proyek dan AI agent. Jika catatan historis atau dokumen lama bertentangan dengan dokumen ini, ikuti dokumen ini. Bukti rinci tetap disimpan pada audit terkait.
+
+## 1. Tujuan proyek
+
+Membuat port web BBM Android klasik berdasarkan APK sumber yang diberikan. Bukan remake bebas dan bukan simulasi. Aset, struktur, warna, ukuran, ikon, suara, dan perilaku UI harus ditelusuri ke APK. Jangan mengarang pengganti jika sumber belum ditemukan.
+
+Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setiap perbedaan dari aplikasi Android harus dicatat sebagai adaptasi platform, bukan diklaim identik dengan BBM asli.
+
+## 2. Aturan kerja wajib
+
+1. **Hanya branch `preview/bbm-original-ui-fixes`. Jangan pernah mengubah `main`.**
+2. Jangan merge, rebase, force-push, atau menyamakan branch dengan `main` tanpa izin eksplisit.
+3. Jangan deploy preview/production tanpa izin eksplisit.
+4. Jangan mengubah Supabase, migrasi, data, RLS, fungsi database, `config.js`, `_headers`, workflow CI, atau secret saat tugas audit/dokumentasi.
+5. Jangan mengubah login yang sudah disetujui pemilik. Login dibekukan.
+6. Jangan mengubah emotikon/picker yang sudah disetujui pemilik. Emotikon dibekukan.
+7. **Grup hanya placeholder.** Jangan membuat CRUD grup, chat grup, undangan, detail/info grup, atau mengaktifkan fitur grup.
+8. Jangan mengubah fitur atau UI di luar ruang lingkup yang secara eksplisit diminta.
+9. Jangan menyebut sesuatu "asli", "cocok", "selesai", atau "terverifikasi" tanpa bukti yang sesuai.
+10. Bedakan empat status: (a) ada di APK, (b) tersalin ke repository, (c) dipakai oleh runtime web, (d) lolos uji visual/fungsi. Keempatnya bukan hal yang sama.
+11. Jika informasi belum dibuktikan, tulis **BELUM DIVERIFIKASI**. Jangan mengisi kekosongan dengan perkiraan.
+12. Setiap perubahan harus kecil, terisolasi, dan memiliki commit sendiri. Laporkan file, alasan, bukti, dan SHA commit.
+13. Tidak ada pengeluaran: jangan mengaktifkan billing, upgrade, layanan berbayar, atau domain berbayar. Jika sesuatu membutuhkan biaya, berhenti dan tanya pemilik.
+
+## 3. Keputusan pemilik yang tidak boleh dibuka ulang
+
+- Login: sudah disetujui pemilik; freeze.
+- Emotikon: sudah disetujui pemilik; freeze.
+- Grup: placeholder saja; jangan diaktifkan.
+- Branch kerja: `preview/bbm-original-ui-fixes`.
+- `main`: tidak disentuh.
+- Belum ada izin untuk deploy, merge, atau mengubah database.
+
+## 4. Status teknis yang diketahui
+
+### Aset APK
+- Arsip APK sumber: `BBM_apkasli.zip`, ukuran 13,291,210 byte.
+- Paket ekstraksi: 1.905 file di bawah `res/` dan `assets/`; pemeriksaan langsung terhadap ZIP sumber menemukan paket ekstraksi identik byte demi byte.
+- Di branch preview, seluruh 1.905 destination path yang tercantum pada `assets/original-apk/IMPORT_SHA256SUMS.csv` ditemukan di Git tree.
+- Hash source/destination dalam manifest sama pada seluruh baris. Ini **belum sama** dengan re-hash independen seluruh 1.905 file di repository.
+- Pemeriksaan alias web baru sebagian. Satu mismatch `assets/ping/ic_item_message_ping.png` sudah diperbaiki agar identik dengan drawable APK. Alias lain belum semuanya dipetakan.
+- Lihat `APK_ASSET_AUDIT_2026-12-16.md` dan `APK_IMPORT_GAPS.md`.
+
+### UI dan fungsi
+- Port UI belum dinyatakan final.
+- Bukti APK menunjukkan composer Android memiliki input dan tombol emotikon; attachment berada pada layar terpisah melalui FooterActionBar; PING berada pada secondary slide menu dan memakai protocol PingMessage native.
+- Runtime web yang ada belum terbukti setara dengan jalur native PingMessage. Jangan mengklaim PING web identik dengan protokol BBM.
+- Sebagian nilai CSS terdahulu adalah perkiraan/placeholder. Gunakan audit APK untuk membedakan fakta dan asumsi.
+- Belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
+
+### CI
+- Pemeriksaan statis terakhir yang diketahui pada commit `8961a6d2c4f17b9c1dc17c7ee7f1ae0856e8319c` gagal.
+- Catatan audit sebelumnya mengidentifikasi pemeriksaan versi cache service worker yang masih mengharapkan `bbmate-v33`, sementara `sw.js` menggunakan `bbmate-v34`.
+- Jangan mengklaim CI hijau sampai workflow dijalankan ulang dan hasil sukses benar-benar terlihat.
+
+### Branch
+- Branch preview pernah tercatat divergen dari `main`. Jangan merge/rebase atau mengubah `main` sebagai bagian dari pekerjaan dokumentasi.
+
+## 5. Urutan kerja
+
+**Tahap 0 — Dokumentasi dan tata kelola (sedang dirapikan).**
+Satukan aturan, keputusan pemilik, status terkini, dan indeks dokumen. Dokumen lama diberi label historis agar tidak menjadi instruksi aktif.
+
+**Tahap 1 — Audit provenance aset.**
+- Re-hash independen seluruh 1.905 file APK yang ada di repository terhadap sumber.
+- Petakan setiap alias web ke path sumber APK atau dokumentasikan konversi browser yang memang diperlukan.
+- Pastikan density/variant yang dipakai benar.
+- Jangan mengubah kode UI pada tahap audit ini.
+
+**Tahap 2 — Pemetaan UI dari APK.**
+- Petakan layout, menu, selector, drawable, string, dimensi, dan perilaku yang relevan.
+- Tandai setiap nilai yang belum terbukti.
+- Jangan menyalin demo HTML lama sebagai bukti layout native.
+
+**Tahap 3 — Implementasi UI terisolasi.**
+Hanya setelah sumber dan target layar terbukti serta pemilik meminta pengerjaan. Login/emotikon tetap dibekukan; grup tetap placeholder.
+
+**Tahap 4 — Verifikasi.**
+Bandingkan screenshot APK dan browser pada ukuran layar yang sama; uji perilaku aktual. CI statis saja tidak cukup.
+
+**Tahap 5 — Rilis.**
+ZIP final/deploy hanya setelah seluruh gerbang disetujui pemilik dan ada izin eksplisit.
+
+## 6. Indeks dokumen
+
+| Dokumen | Kegunaan | Status |
+|---|---|---|
+| `PROJECT_SOURCE_OF_TRUTH.md` | Aturan, keputusan pemilik, status, urutan kerja | **Utama** |
+| `README.md` | Ringkasan proyek dan cara menemukan dokumen | Aktif |
+| `AGENT_BRIEFING.md` | Instruksi singkat untuk AI/coding agent | Aktif; harus selaras dengan dokumen utama |
+| `PROGRESS_CHECKLIST.md` | Daftar status kerja aktual | Aktif |
+| `ROADMAP.md` | Urutan tahap berikutnya | Aktif |
+| `APK_ASSET_AUDIT_2026-12-16.md` | Bukti inventaris dan pemeriksaan aset | Aktif; sebagian belum selesai |
+| `APK_IMPORT_GAPS.md` | Daftar gap import aset | Aktif |
+| `APK_SOURCE_AUDIT.md` | Bukti decode layout/menu/bytecode APK | Audit teknis; baca sebagai bukti, bukan instruksi umum |
+| `HARDCORE_UI_FIDELITY_2013.md` | Kriteria fidelity dan batasan port | Referensi teknis; keputusan pemilik terbaru tetap menang |
+| `BBM_REFERENCE_AUDIT.md` | Referensi sejarah dan perbandingan fitur | Historis/referensi, bukan spesifikasi implementasi |
+| `bbmate-ui-README.md` | Catatan paket UI lama | **Legacy**; jangan jadikan status runtime terkini |
+| `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` | Instruksi integrasi dari paket UI lama | **Legacy/superseded**; jangan ikuti task list lama |
+| `DEPLOY.md` | Informasi deployment | Referensi saja; deploy tetap butuh izin pemilik |
+
+## 7. Aturan membaca catatan lama
+
+Dokumen audit lama dipertahankan untuk jejak bukti. Catatan lama tidak otomatis benar untuk kondisi branch saat ini. Jika ada pertentangan:
+1. Keputusan pemilik di dokumen ini menang.
+2. Bukti terbaru yang dapat diverifikasi menang atas asumsi/catatan lama.
+3. Catatan lama jangan dihapus diam-diam; beri label koreksi atau superseded.
+4. Jangan mengubah fitur hanya karena menemukan rekomendasi di dokumen historis.
+
+## 8. Format laporan pekerjaan
+
+Setiap task dilaporkan dengan:
+- Ruang lingkup dan file yang disentuh.
+- Fakta yang sudah diverifikasi.
+- Hal yang belum diverifikasi.
+- Commit SHA.
+- Dampak pada branch/CI.
+- Konfirmasi eksplisit bahwa `main`, database, login, emotikon, grup placeholder, dan deployment tidak disentuh jika memang demikian.
