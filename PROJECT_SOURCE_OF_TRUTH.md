@@ -125,3 +125,8 @@ Setiap task dilaporkan dengan:
 - Konfirmasi eksplisit bahwa `main`, database, login, emotikon, grup placeholder, dan deployment tidak disentuh jika memang demikian.
 
 - Audit perilaku Attachment web: Camera/Gallery/File memakai file input; Location memakai Geolocation API; Voice Note memakai getUserMedia/MediaRecorder; Contact memakai Contact Picker API. `_headers` saat ini melarang geolocation dan microphone, jadi dua handler tersebut terblokir oleh Permissions-Policy. Ini dicatat sebagai gap, bukan diubah karena konfigurasi/runtime terlindungi.
+
+
+### Attachment divider evidence — 17 December 2026
+
+The native Attachment Activity explicitly uses APK resource `divider_attach_list` (ldpi/mdpi/hdpi/xhdpi variants). The web `.bbm-attach-item` rows currently have no explicit divider, so this is a confirmed structural fidelity gap. The `layout-v17/list_item_attach.xml` variant also exists but is not yet decoded; do not assume base and v17 row geometry are identical. No runtime or CSS change is authorized by this audit note.
