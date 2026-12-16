@@ -1,3 +1,6 @@
+> **LEGACY — CATATAN PAKET UI LAMA. JANGAN DIJADIKAN STATUS RUNTIME TERKINI.**  
+> File ini memuat catatan versi lama, beberapa placeholder, dan koreksi historis yang dapat bertentangan dengan kondisi branch saat ini. Gunakan hanya untuk menelusuri asal-usul komponen; verifikasi ulang setiap klaim ke APK dan branch aktif. Jangan mengikuti rekomendasi fitur grup atau klaim bahwa semua aset/layar sudah final. Aturan aktif: `PROJECT_SOURCE_OF_TRUTH.md`.
+
 # BBM Nostalgia (dulu "BBMate") — UI components extracted from BBM APK (v19)
 
 **KOREKSI v18:** background action bar ternyata ADA asetnya
