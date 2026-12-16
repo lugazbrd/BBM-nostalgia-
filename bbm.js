@@ -2041,7 +2041,7 @@ async function showGroupInfo(group) {
     name.textContent = member.user_id === activeUserId ? `${names.get(member.user_id) || 'Anda'} (Anda)` : (names.get(member.user_id) || 'Anggota');
     const role = document.createElement('span');
     role.className = 'bbm-group-info-role';
-    role.textContent = member.role === 'owner' || member.user_id === group.owner_id ? 'Admin' : 'Anggota';
+    role.textContent = ['owner', 'admin'].includes(member.role) || member.user_id === group.owner_id ? 'Admin' : 'Anggota';
     row.append(avatar, name, role);
     fragment.append(row);
   }
@@ -2054,7 +2054,7 @@ async function showGroupInfo(group) {
   memberList.replaceChildren(fragment);
 
   const isAdmin = group.owner_id === activeUserId
-    || (memberships || []).some((member) => member.user_id === activeUserId && member.role === 'owner');
+    || (memberships || []).some((member) => member.user_id === activeUserId && ['owner', 'admin'].includes(member.role));
   if (isAdmin) {
     const inviteHeading = document.createElement('h3');
     inviteHeading.className = 'bbm-group-info-members-heading bbm-group-invite-heading';
