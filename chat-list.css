@@ -1,5 +1,5 @@
 /*
- * BBMate — Chat list row component
+ * BBM Android 1.0 — Chat list row component
  * Geometri & warna diekstrak langsung dari BBM 1.0.0.72 APK:
  *   - res/layout/list_item_chat.xml
  *   - res/layout/fragment_chats.xml
@@ -31,7 +31,7 @@
 .bbm-chat-avatar {
   width: 27.5px;
   height: 27.5px;
-  border-radius: 50%; /* bentuk MpcAvatarView diasumsikan bulat (style ListItemAvatar belum didekode detail) */
+  border-radius: 4px; /* BBM 2013 uses square profile thumbnails; circular crop was an unsupported assumption. */
   background: #cfd3d6;
   margin-right: 8px;
   flex-shrink: 0;
