@@ -2198,15 +2198,6 @@ async function openChat(friendId) {
     }
   }
 
-  function playIncomingPingSound() {
-    try {
-      const sound = new Audio('assets/sounds/beep.ogg');
-      sound.preload = 'auto';
-      sound.volume = 1;
-      void sound.play().catch(() => {});
-    } catch (_) {}
-  }
-
   async function uploadAttachment() {
     const input = document.getElementById('fileInput');
     const file = input?.files?.[0];
@@ -2452,6 +2443,15 @@ function escapeHtml(value) {
     })[character]);
   }
 
+function playIncomingPingSound() {
+  try {
+    const sound = new Audio('assets/sounds/beep.ogg');
+    sound.preload = 'auto';
+    sound.volume = 1;
+    void sound.play().catch(() => {});
+  } catch (_) {}
+}
+
 function draw(message, notifyIncomingPing = false) {
     const conversation = document.getElementById('conversation');
     if (!conversation || !activeChatId) return;
@@ -2460,7 +2460,7 @@ function draw(message, notifyIncomingPing = false) {
       : null;
     if (existing) {
       const body = existing.querySelector('.bbm-message-body');
-      if (body) {
+      if (body && message.message_type !== 'ping') {
         body.replaceChildren();
         renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
       }
