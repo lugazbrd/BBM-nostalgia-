@@ -272,3 +272,8 @@ Native `list_item_attach.xml` uses an intrinsic-size ImageView (`wrap_content`) 
 ### Attachment ListView divider provenance — 17 December 2026
 
 `activity_attach.xml` references `divider_attach_list`. APK density variants are present with exact tree/blob identities: ldpi `a93b322263861deab40a589ae8708c1abfc34068` (1×1 px), mdpi `7348d7f6eec58915a2883031734c82edbac78e65` (1×2 px), hdpi `89b6ce16103f9f8fcdc14c38022121ed8a218e81` (1×3 px), xhdpi `dd78e2059d3c0d8f0fd59fbce5be32b4865e862c` (1×4 px). This establishes the native divider resource and confirms the web row CSS currently lacks an explicit equivalent. Visual pixel/color matching still requires a screenshot comparison at a controlled density/viewport.
+
+
+### API 17+ Attachment row variant — 17 December 2026
+
+Decoded `res/layout-v17/list_item_attach.xml` (blob `0eb0102bf3efc614ec2d9b0cfd185cf8f268024b`). Unlike the base layout, the v17 variant includes RTL start/end attributes for ImageView alignment/padding and TextView placement, and references resources for row padding, icon padding, text size, and top margin. The resource table needed to resolve those IDs is absent, so v17 exact dimensions/background remain **BELUM DIVERIFIKASI**. See `APK_SOURCE_AUDIT.md` for the decoded attribute details.
