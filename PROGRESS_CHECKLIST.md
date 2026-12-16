@@ -47,7 +47,11 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Struktur composer, FooterActionBar, AttachActivity, secondary slide menu, dan jalur native PingMessage telah ditelusuri dalam audit APK.
 - [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/Send/overflow); layar/list Attach dengan enam opsi; overflow popup saat ini hanya Ping.
 - [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK yang berisi beberapa aksi; popup satu-item belum setara terbukti.
-- [ ] Verifikasi dimensi, ikon, urutan, state FooterActionBar dan seluruh enam opsi Attach Activity terhadap APK.
+- [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
+- [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`.
+- [ ] Decode dimensi/atribut binary XML `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`; bandingkan dengan CSS web (nilai CSS saat ini belum terbukti ukuran native).
+- [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
+- [ ] Uji permission lokasi/mikrofon terhadap `_headers`; handler web belum membuktikan fitur dapat berjalan di deployment.
 - [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
 - [ ] Selesaikan peta setiap layar aktif ke layout/menu/drawable/string/dimens APK.
 - [ ] Pisahkan nilai yang benar-benar terverifikasi dari placeholder/perkiraan CSS.
