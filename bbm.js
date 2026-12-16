@@ -760,7 +760,7 @@ function renderContacts(list, people) {
     const name = friend.display_name || 'Pengguna BBM';
     const statusText = contactStatusText(friend);
     const row = document.createElement('div');
-    row.className = 'bbm-contact-row';
+    row.className = `bbm-contact-row${friend.presence === 'Busy' ? ' is-busy' : ''}`;
     row.setAttribute('role', 'listitem');
     row.tabIndex = 0;
     row.dataset.searchText = `${name} ${statusText}`.toLowerCase();
@@ -777,7 +777,10 @@ function renderContacts(list, people) {
     } else {
       avatar.textContent = initials(name);
     }
-    avatarWrap.append(avatar);
+    const busyBadge = document.createElement('span');
+    busyBadge.className = 'bbm-contact-busy-badge';
+    busyBadge.setAttribute('aria-label', 'Sibuk');
+    avatarWrap.append(avatar, busyBadge);
     const copy = document.createElement('div');
     copy.className = 'bbm-contact-text';
     const title = document.createElement('div');
@@ -913,6 +916,8 @@ function renderChatRows(friends, messages, userId) {
       image.alt = '';
       image.loading = 'lazy';
       avatar.append(image);
+    } else {
+      avatar.textContent = initials(friend.display_name);
     }
 
     const body = document.createElement('div');
