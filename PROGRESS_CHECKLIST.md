@@ -23,17 +23,17 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [x] Dokumen sumber kebenaran tunggal dibuat: `PROJECT_SOURCE_OF_TRUTH.md`.
 - [x] Instruksi agent disederhanakan agar menunjuk dokumen utama.
 - [x] README, roadmap, dan checklist diselaraskan.
-- [ ] Label historis/legacy dipasang pada semua catatan lama yang masih dapat disalahartikan sebagai instruksi aktif.
-- [ ] Pemeriksaan akhir seluruh dokumen untuk istilah/status yang saling bertentangan.
+- [x] Label historis/legacy dipasang pada catatan lama yang terindeks di indeks dokumen: audit kronologis, referensi historis, dan paket UI lama.
+- [x] Pemeriksaan konsistensi dokumen inti dan dokumen historis yang tercantum di indeks selesai; status tahap dan fokus agent diselaraskan pada commit dokumentasi ini.
 
 ## Tahap 1 — Provenance aset APK
-**Status: SEBAGIAN — belum boleh ditutup.**
+**Status: SEBAGIAN — pekerjaan berikutnya; belum boleh ditutup.**
 - [x] ZIP APK sumber dikenali; ukuran 13,291,210 byte.
 - [x] Paket ekstraksi 1.905 file `res/` dan `assets/` dibandingkan langsung dengan APK; tidak ada file hilang, ekstra, atau berbeda byte.
 - [x] Seluruh 1.905 destination path di manifest ditemukan di Git tree branch preview.
 - [x] SHA-256 source/destination pada manifest sama pada seluruh 1.905 baris.
 - [x] Alias Ping yang diketahui mismatch diganti dengan byte drawable APK dan dibaca ulang untuk memastikan sama.
-- [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber.
+- [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber (arsip APK sumber harus tersedia di sesi kerja).
 - [ ] Petakan semua alias web di luar `assets/original-apk/` ke path sumber yang benar.
 - [ ] Verifikasi pemilihan density/variant untuk setiap alias.
 - [ ] Dokumentasikan konversi browser yang disengaja dan pastikan tidak diklaim byte-identik.
