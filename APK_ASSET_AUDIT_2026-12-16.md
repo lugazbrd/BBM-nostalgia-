@@ -239,14 +239,14 @@ Hasil: **125 dari 130 alias** mempunyai pasangan exact-byte di arsip ekstrak APK
 
 - `assets/chat_bubble_incoming_clean.png` — konversi browser dari nine-patch APK; byte berbeda karena metadata Android `npTc` dihilangkan. Pixel hasil render sebelumnya dilaporkan identik; tetap dikategorikan konversi, bukan salinan byte-identik.
 - `assets/chat_bubble_outgoing_clean.png` — konversi browser dari nine-patch APK; byte berbeda karena metadata Android `npTc` dihilangkan. Pixel hasil render sebelumnya dilaporkan identik; tetap dikategorikan konversi, bukan salinan byte-identik.
-- `assets/inputbar/attach.png` — BELUM DIVERIFIKASI. Kandidat sumber berdasarkan nama/fungsi: `assets/original-apk/res/drawable-xhdpi/attach.png`; belum dibuktikan transformasi atau kesetaraan pixel.
-- `assets/inputbar/edit_background_enabled.png` — BELUM DIVERIFIKASI. Kandidat sumber berdasarkan nama/fungsi: `assets/original-apk/res/drawable-xhdpi/edit_background_enabled.9.png`; belum dibuktikan transformasi atau kesetaraan pixel.
-- `assets/inputbar/edit_background_selected.png` — BELUM DIVERIFIKASI. Kandidat sumber berdasarkan nama/fungsi: `assets/original-apk/res/drawable-xhdpi/edit_background_selected.9.png`; belum dibuktikan transformasi atau kesetaraan pixel.
+- `assets/inputbar/attach.png` — kemudian dipulihkan byte-identik dari `assets/original-apk/res/drawable-xhdpi/attach.png`; lihat bagian “Perbaikan alias attach”. 
+- `assets/inputbar/edit_background_enabled.png` — konversi nine-patch mdpi; crop konten setelah border 1 px dibuang terbukti pixel-identik (RGBA).
+- `assets/inputbar/edit_background_selected.png` — konversi nine-patch mdpi; crop konten setelah border 1 px dibuang terbukti pixel-identik (RGBA).
 
 ### Batas verifikasi
 
 - 125 hasil exact-byte di atas diverifikasi lewat identitas Git blob SHA di tree GitHub; ini memverifikasi isi file pada commit yang diperiksa.
-- Tiga kandidat inputbar hanya pemetaan semantik sementara, bukan hasil exact-byte atau pixel comparison. Jangan mengganti file atau menyebutnya asli sebelum dibandingkan secara visual/pixel dengan sumber density yang tepat.
+- Pada saat audit awal, tiga kandidat inputbar hanya pemetaan sementara. Pemeriksaan lanjutan kemudian memulihkan `attach.png` byte-identik dan membuktikan dua background sebagai crop pixel-identik dari nine-patch mdpi; lihat bagian lanjutan di bawah.
 - Pemeriksaan ini tidak menyelesaikan re-hash independen seluruh 1.905 file terhadap ZIP APK asli. Tahap audit aset tetap **SEBAGIAN**.
 
 
@@ -280,4 +280,4 @@ Alias `assets/inputbar/attach.png` dipulihkan dengan menyalin blob sumber secara
 
 Commit perbaikan: `2699abf38e9ed104892a45712887612e662f48a4`.
 
-Dua background inputbar tidak diubah. Ukurannya mendukung kandidat mdpi setelah border nine-patch dibuang, tetapi kesetaraan pixel belum diverifikasi. Tetap **BELUM DIVERIFIKASI** dan perlu pemeriksaan konversi terpisah.
+Dua background inputbar tidak diubah karena alias yang ada sudah terbukti merupakan crop konten mdpi yang pixel-identik. Pemeriksaan ini hanya mengonfirmasi provenance; tidak melakukan penulisan ulang aset runtime.
