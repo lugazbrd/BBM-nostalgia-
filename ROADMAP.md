@@ -36,7 +36,8 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; CSS web belum memiliki divider eksplisit.
 - [ ] Bandingkan tampilan divider native dan web melalui screenshot dengan density/viewport identik.
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
-- [ ] Decode varian `layout-v17/list_item_attach.xml` yang tersedia di APK; belum boleh diasumsikan identik dengan base layout.
+- [x] Decode varian `layout-v17/list_item_attach.xml`; terbukti memiliki atribut RTL start/end dan resource dimensi terpisah.
+- [ ] Resolve nilai resource dimensi/background layout v17; terblokir oleh `resources.arsc` dan `res/values*/` yang tidak tersedia.
 - [x] Verifikasi dimensi literal row attachment: padding 7dp; padding ikon 1/1/7dp; teks 17sp; margin atas 7dp.
 - [ ] Resolve resource ID dimensi/style/string FooterActionBar untuk memperoleh tinggi dan padding native; bandingkan sesudahnya dengan CSS web. Terblokir karena `resources.arsc` dan `res/values*/` tidak tersedia di repository.
 - [ ] Bandingkan seluruh ikon, label, urutan, state, dan interaksi dengan APK.
