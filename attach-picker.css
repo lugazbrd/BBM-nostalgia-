@@ -1,29 +1,91 @@
-/*
- * BBMate — Attachment picker list item
- * Sumber: res/layout/list_item_attach.xml (nilai padding/margin/textSize
- * ditulis literal di XML, bukan lewat resource dims terpisah — jadi pasti
- * akurat).
- */
+/* APK-derived attachment activity: list_item_attach.xml and activity_attach.xml. */
+.bbm-attachment-activity {
+  min-height: 100%;
+  background: #fff;
+}
 
 .bbm-attach-item {
   display: flex;
   align-items: center;
-  padding: 3.5px; /* 7dip asli, dibagi 2 */
+  width: 100%;
+  min-height: 32px;
+  padding: 3.5px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  text-align: left;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
 }
 
 .bbm-attach-item img {
   width: 20px;
   height: 20px;
-  margin: 0.5px 3.5px 0 0.5px; /* paddingLeft/Top 1dip, paddingRight 7dip asli, dibagi 2 */
+  flex: 0 0 20px;
+  margin: 0.5px 3.5px 0 0.5px;
+  object-fit: contain;
 }
 
 .bbm-attach-item span {
-  font-size: 15px; /* 17sp asli, dibulatkan turun sedikit untuk web */
-  color: #000000; /* #FF000000 — diverifikasi, nilai literal di XML */
-  margin-top: 3.5px; /* 7dip asli, dibagi 2 */
+  margin-top: 3.5px;
+  color: #000;
+  font-size: 15px;
 }
 
-/* CATATAN JUJUR: semua nilai di atas DIVERIFIKASI karena ditulis literal di
-   XML asli (bukan lewat resource dims terpisah yang perlu didekode dari
-   resources.arsc). Ikon tiap jenis attachment (kamera, galeri, lokasi, dll)
-   belum diekstrak/dipasang di komponen ini — baru kerangka satu baris. */
+.bbm-attach-item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.bbm-attach-item:focus-visible {
+  outline: 2px solid #087fae;
+  outline-offset: -2px;
+}
+
+.bbm-actionbar-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bbm-actionbar-more img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.bbm-conversation-menu {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 3px;
+  min-width: 132px;
+  padding: 4px 0;
+  background: #fff;
+  border: 1px solid #b8b8b8;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 24%);
+}
+
+.bbm-conversation-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: #fff;
+  color: #222;
+  text-align: left;
+  font: inherit;
+}
+.bbm-conversation-menu button:focus-visible {
+  outline: 2px solid #087fae;
+  outline-offset: -2px;
+}
