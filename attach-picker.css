@@ -126,3 +126,29 @@
   outline: 2px solid #087fae;
   outline-offset: -2px;
 }
+
+.bbm-voice-recording {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px;
+  padding: 10px 12px;
+  border: 1px solid #b7d8e6;
+  background: #f2f9fc;
+  color: #222;
+  font-size: 14px;
+}
+
+.bbm-voice-recording button {
+  padding: 8px 12px;
+  border: 1px solid #087fae;
+  border-radius: 3px;
+  background: #087fae;
+  color: #fff;
+  font: inherit;
+}
+
+.bbm-voice-recording button:disabled {
+  opacity: .55;
+}
