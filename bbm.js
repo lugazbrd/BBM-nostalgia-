@@ -454,7 +454,7 @@ function createChatShell() {
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
-  document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
+  document.getElementById('fileInput').addEventListener('change', () => void handleAttachmentSelection());
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
     panel.hidden = !panel.hidden;
@@ -1928,11 +1928,20 @@ async function openChat(friendId) {
           <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
         </div>
       </div>
-      <button class="bbm-actionbar-attach" id="conversationAttach" type="button" aria-label="Lampirkan file"><span aria-hidden="true"></span><span>Lampirkan</span></button>`;
-    document.getElementById('conversationAttach').addEventListener('click', () => {
-      if (activeChatId !== friendId || activeGroupId) return;
-      const picker = document.getElementById('fileInput');
-      if (picker) picker.click();
+      <button class="bbm-actionbar-more" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-expanded="false"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
+      <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="openAttachmentActivity">Lampiran</button>
+      </div>`;
+    const conversationMenu = document.getElementById('conversationMenu');
+    const conversationMore = document.getElementById('conversationMore');
+    conversationMore.addEventListener('click', () => {
+      conversationMenu.hidden = !conversationMenu.hidden;
+      conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
+    });
+    document.getElementById('openAttachmentActivity').addEventListener('click', () => {
+      conversationMenu.hidden = true;
+      conversationMore.setAttribute('aria-expanded', 'false');
+      if (activeChatId === friendId && !activeGroupId) openAttachmentActivity(friendId);
     });
     document.getElementById('backToChats').addEventListener('click', () => {
       activeChatId = null;
@@ -2024,6 +2033,74 @@ async function openChat(friendId) {
     }
     note.textContent = message;
   }
+ 
+  function openAttachmentActivity(friendId) {
+    if (!activeChatId || activeChatId !== friendId || activeGroupId) return;
+    const actionBar = document.getElementById('actionBar');
+    const conversation = document.getElementById('conversation');
+    const composer = document.getElementById('composer');
+    if (!actionBar || !conversation || !composer) return;
+
+    const friend = friends.find((item) => item.id === friendId);
+    actionBar.innerHTML = `
+      <button class="bbm-actionbar-back" id="backFromAttachments" type="button" aria-label="Kembali ke percakapan"></button>
+      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampiran</div></div>`;
+    document.getElementById('backFromAttachments').addEventListener('click', () => {
+      if (activeChatId === friendId) void openChat(friendId);
+    });
+
+    const items = [
+      { label: 'Gambar', icon: 'ic_attach_picture.png', accept: 'image/*' },
+      { label: 'Lokasi', icon: 'ic_attach_location.png', unavailable: true },
+      { label: 'Kontak', icon: 'ic_attach_contacts.png', unavailable: true },
+      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', unavailable: true },
+      { label: 'Janji Temu', icon: 'ic_attach_appointments.png', unavailable: true },
+      { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
+    ];
+    const list = document.createElement('div');
+    list.className = 'bbm-attachment-activity';
+    list.setAttribute('role', 'list');
+    for (const item of items) {
+      const button = document.createElement('button');
+      button.className = 'bbm-attach-item';
+      button.type = 'button';
+      button.setAttribute('role', 'listitem');
+      const image = document.createElement('img');
+      image.src = `assets/attach/${item.icon}`;
+      image.alt = '';
+      image.width = 20;
+      image.height = 20;
+      const label = document.createElement('span');
+      label.textContent = item.label;
+      button.append(image, label);
+      if (item.unavailable) {
+        button.disabled = true;
+        button.setAttribute('aria-label', `${item.label}, belum tersedia`);
+        button.title = 'Belum tersedia di implementasi web';
+      } else {
+        button.addEventListener('click', () => {
+          const picker = document.getElementById('fileInput');
+          if (!picker) return;
+          picker.accept = item.accept;
+          picker.value = '';
+          picker.click();
+        });
+      }
+      list.append(button);
+    }
+    conversation.replaceChildren(list);
+    composer.hidden = true;
+  }
+
+  async function handleAttachmentSelection() {
+    const input = document.getElementById('fileInput');
+    if (!input?.files?.length) return;
+    const friendId = activeChatId;
+    if (friendId && document.getElementById('attachmentActivity')) {
+      await openChat(friendId);
+    }
+    await uploadAttachment();
+  }
 
   function updateRecentMessage(message) {
     if (!message?.sender_id || !message?.recipient_id) return;
@@ -2075,8 +2152,7 @@ async function openChat(friendId) {
       return;
     }
     const recipientId = activeChatId;
-    const button = document.getElementById('attachBtn');
-    if (button) button.disabled = true;
+    const button = null;
     try {
       const path = `${activeUserId}/${recipientId}/${crypto.randomUUID()}`;
       const { error: uploadError } = await window.bbmSupabase.storage
