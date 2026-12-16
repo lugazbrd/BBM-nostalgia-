@@ -15,9 +15,9 @@
 - Perubahan kecil dan terisolasi; satu task satu commit. Laporkan SHA dan bukti.
 
 ## Fokus kerja saat ini
-Tahap 0: rapikan dan sinkronkan dokumentasi agar tidak ada instruksi lama yang menyesatkan.
+Tahap 0 (pembersihan dokumentasi) selesai untuk dokumen yang tercantum di indeks `PROJECT_SOURCE_OF_TRUTH.md`.
 
-Setelah tahap dokumentasi disetujui, tahap berikutnya adalah audit provenance aset di `APK_ASSET_AUDIT_2026-12-16.md`. Jangan lompat ke implementasi UI sebelum audit aset selesai dan pemilik meminta lanjut.
+Fokus berikutnya adalah Tahap 1: audit provenance aset di `APK_ASSET_AUDIT_2026-12-16.md`. Re-hash independen seluruh 1.905 file memerlukan arsip APK sumber yang dapat diakses pada sesi kerja. Jika arsip tidak tersedia, jangan mengklaim verifikasi; lanjutkan hanya pada pemeriksaan yang bisa dibuktikan dari repository dan catat hambatannya. Jangan lompat ke implementasi UI sebelum audit aset selesai dan pemilik meminta lanjut.
 
 ## Dokumen yang wajib dibaca
 1. `PROJECT_SOURCE_OF_TRUTH.md` — aturan, keputusan pemilik, status, urutan.
