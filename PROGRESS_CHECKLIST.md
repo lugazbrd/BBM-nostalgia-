@@ -34,9 +34,11 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [x] SHA-256 source/destination pada manifest sama pada seluruh 1.905 baris.
 - [x] Alias Ping yang diketahui mismatch diganti dengan byte drawable APK dan dibaca ulang untuk memastikan sama.
 - [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber (arsip APK sumber harus tersedia di sesi kerja).
-- [ ] Petakan semua alias web di luar `assets/original-apk/` ke path sumber yang benar.
-- [ ] Verifikasi pemilihan density/variant untuk setiap alias.
-- [ ] Dokumentasikan konversi browser yang disengaja dan pastikan tidak diklaim byte-identik.
+- [x] Cocokkan 125 dari 130 alias web dengan sumber APK melalui Git blob SHA identik.
+- [x] Catat dua konversi nine-patch browser sebagai konversi, bukan salinan byte-identik.
+- [ ] Verifikasi tiga alias inputbar (`attach.png`, `edit_background_enabled.png`, `edit_background_selected.png`) terhadap kandidat sumber dan density/variant yang benar.
+- [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber.
+- [ ] Selesaikan verifikasi visual/pixel untuk alias hasil konversi.
 
 Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 
