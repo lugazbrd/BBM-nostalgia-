@@ -56,8 +56,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Sebagian nilai CSS masih perkiraan/placeholder. Gunakan audit APK untuk membedakan fakta dan asumsi. Rincian koreksi runtime ada di `APK_SOURCE_AUDIT.md`.
 
 ### CI
-- Run `BBMate static checks` pada commit `30a92ab184bea1725b35f18567fde39708683aa3` (run `49882963968`, job `syntax`) berstatus **failure**.
-- Endpoint steps mengembalikan daftar kosong dan pengambilan log gagal dengan `BlobNotFound`; penyebab kegagalan **BELUM DIVERIFIKASI**. Catatan mismatch cache `bbmate-v33` vs `sw.js` `bbmate-v34` berasal dari pemeriksaan lebih lama dan belum terbukti sebagai penyebab run ini.
+- Run `BBMate static checks` pada commit `5b7a43d40ed57a03a6ae2232a8d14ad1c88e9381` (run `49885280209`, job `syntax` / `153731428818`) berstatus **failure**. Pengambilan log menghasilkan `BlobNotFound` 404; penyebab kegagalan **BELUM DIVERIFIKASI**. Jangan simpulkan mismatch versi cache sebagai penyebab tanpa log.
 - Jangan mengklaim CI hijau sampai ada run sukses yang terverifikasi pada commit terbaru.
 
 ### Branch
