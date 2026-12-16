@@ -33,8 +33,10 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [x] Verifikasi provenance enam ikon Attachment web: lima exact-byte xhdpi, kamera exact-byte mdpi; resource Appointments APK tersedia tetapi tidak dipakai web.
 - [ ] Verifikasi apakah Camera atau Appointments (atau keduanya/tidak keduanya) benar-benar menjadi row native melalui `constructAttachListData` (DEX tidak tersedia di repo).
 - [x] Audit perilaku web: file picker/upload, lokasi, voice note, contact picker; identifikasi `Permissions-Policy` yang memblokir geolocation/microphone.
-- [ ] Bandingkan native ListView divider dengan CSS web (divider_attach_list native tidak direpresentasikan secara eksplisit di row CSS).
+- [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; CSS web belum memiliki divider eksplisit.
+- [ ] Bandingkan tampilan divider native dan web melalui screenshot dengan density/viewport identik.
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
+- [ ] Decode varian `layout-v17/list_item_attach.xml` yang tersedia di APK; belum boleh diasumsikan identik dengan base layout.
 - [x] Verifikasi dimensi literal row attachment: padding 7dp; padding ikon 1/1/7dp; teks 17sp; margin atas 7dp.
 - [ ] Resolve resource ID dimensi/style/string FooterActionBar untuk memperoleh tinggi dan padding native; bandingkan sesudahnya dengan CSS web. Terblokir karena `resources.arsc` dan `res/values*/` tidak tersedia di repository.
 - [ ] Bandingkan seluruh ikon, label, urutan, state, dan interaksi dengan APK.
