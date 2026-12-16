@@ -248,3 +248,16 @@ Hasil: **125 dari 130 alias** mempunyai pasangan exact-byte di arsip ekstrak APK
 - 125 hasil exact-byte di atas diverifikasi lewat identitas Git blob SHA di tree GitHub; ini memverifikasi isi file pada commit yang diperiksa.
 - Tiga kandidat inputbar hanya pemetaan semantik sementara, bukan hasil exact-byte atau pixel comparison. Jangan mengganti file atau menyebutnya asli sebelum dibandingkan secara visual/pixel dengan sumber density yang tepat.
 - Pemeriksaan ini tidak menyelesaikan re-hash independen seluruh 1.905 file terhadap ZIP APK asli. Tahap audit aset tetap **SEBAGIAN**.
+
+
+### Pemeriksaan lanjutan tiga alias inputbar — 17 Desember 2026
+
+Tiga alias diperiksa berdampingan dengan kandidat drawable xhdpi berdasarkan nama dan tampilan yang tersedia di GitHub:
+
+| Alias web | Kandidat APK | Hasil |
+|---|---|---|
+| `assets/inputbar/attach.png` | `assets/original-apk/res/drawable-xhdpi/attach.png` | Tidak dapat dibuktikan identik. Render alias dari endpoint file tidak berhasil dibaca sebagai PNG valid dalam pemeriksaan ini; kandidat APK menampilkan ikon paperclip. **BELUM DIVERIFIKASI**. |
+| `assets/inputbar/edit_background_enabled.png` | `assets/original-apk/res/drawable-xhdpi/edit_background_enabled.9.png` | Tidak byte-identik. Tampilan yang tersedia menunjukkan alias putih dengan garis tepi sangat tipis, kandidat APK adalah nine-patch abu-abu. Kesetaraan pixel setelah konversi belum dibuktikan. **BELUM DIVERIFIKASI**. |
+| `assets/inputbar/edit_background_selected.png` | `assets/original-apk/res/drawable-xhdpi/edit_background_selected.9.png` | Tidak byte-identik. Tampilan yang tersedia menunjukkan keduanya sebagai bidang putih berbingkai biru, tetapi kesamaan pixel/ukuran/patch belum dibuktikan. **BELUM DIVERIFIKASI**. |
+
+Tidak ada file alias yang diganti dalam pemeriksaan ini. Kandidat sumber di atas hanya kandidat berdasarkan nama dan konteks; belum boleh diperlakukan sebagai provenance final. Untuk menutup tiga temuan ini diperlukan inspeksi byte/pixel lokal pada file PNG asli serta verifikasi density/konversi nine-patch. Checklist tetap terbuka.
