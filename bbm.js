@@ -493,7 +493,7 @@ function createChatShell() {
   });
   document.getElementById('drawerSettings').addEventListener('click', () => { closeTabMenus(); void showSettings(); });
   document.getElementById('menuAddContact').addEventListener('click', () => { closeTabMenus(); addFriendDialog(); });
-  document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); groupDialog(); });
+  document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); void switchTab('groups'); });
   document.getElementById('menuProfile').addEventListener('click', () => { closeTabMenus(); void editProfile(); });
   document.getElementById('menuSignOut').addEventListener('click', async () => {
     closeTabMenus();
@@ -1716,54 +1716,20 @@ function statusDialog() {
 async function loadGroups() {
   const list = document.getElementById('chatList');
   if (!list || currentTab !== 'groups') return;
-  const loading = document.createElement('p');
-  loading.className = 'bbm-chat-loading';
-  loading.textContent = 'Memuat grup…';
-  list.replaceChildren(loading);
-  const { data, error } = await window.bbmSupabase
-    .from('group_members')
-    .select('group_id,role,chat_groups(id,name,description,owner_id)')
-    .eq('user_id', activeUserId);
-  if (currentTab !== 'groups') return;
-  if (error) {
-    showChatError(`Daftar grup gagal dimuat: ${error.message}`);
-    return;
-  }
-  const groups = (data || []).map((membership) => {
-    const group = Array.isArray(membership.chat_groups) ? membership.chat_groups[0] : membership.chat_groups;
-    return group ? { ...group, role: membership.role } : null;
-  }).filter(Boolean);
-  if (!groups.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bbm-chat-empty';
-    empty.textContent = 'Belum ada grup. Gunakan tombol tambah untuk membuat grup.';
-    list.replaceChildren(empty);
-    return;
-  }
-  const grid = document.createElement('div');
-  grid.className = 'bbm-group-grid';
-  for (const group of groups) {
-    const tile = document.createElement('div');
-    tile.className = 'bbm-group-tile';
-    const cover = [...String(group.id)].reduce((value, character) => value + character.charCodeAt(0), 0);
-    tile.classList.add(`default-${(cover % 8) + 1}`);
-    tile.setAttribute('role', 'button');
-    tile.tabIndex = 0;
-    tile.setAttribute('aria-label', `Buka grup ${group.name}`);
-    const name = document.createElement('div');
-    name.className = 'bbm-group-tile-name';
-    name.textContent = group.name;
-    tile.append(name);
-    tile.addEventListener('click', () => void openGroup(group.id));
-    tile.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        void openGroup(group.id);
-      }
-    });
-    grid.append(tile);
-  }
-  list.replaceChildren(grid);
+  const panel = document.createElement('div');
+  panel.className = 'bbm-groups-placeholder';
+  const icon = document.createElement('div');
+  icon.className = 'bbm-groups-placeholder-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '♧';
+  const title = document.createElement('div');
+  title.className = 'bbm-groups-placeholder-title';
+  title.textContent = 'Grup BBM';
+  const note = document.createElement('p');
+  note.className = 'bbm-groups-placeholder-note';
+  note.textContent = 'Fitur grup akan hadir kembali.';
+  panel.append(icon, title, note);
+  list.replaceChildren(panel);
 }
 
 function groupDialog() {
@@ -1871,7 +1837,7 @@ async function openGroup(groupId) {
         <div class="bbm-actionbar-contact-status">Grup BBM</div>
       </div>
     </div>
-    <button class="bbm-group-info-button" id="groupInfoButton" type="button" aria-label="Info grup">i</button>`;
+`;
   document.getElementById('backToGroups').addEventListener('click', () => {
     activeGroupId = null;
     chatLoadSequence += 1;
@@ -1881,7 +1847,7 @@ async function openGroup(groupId) {
     if (nav) nav.hidden = false;
     switchTab('groups');
   });
-  document.getElementById('groupInfoButton').addEventListener('click', () => void showGroupInfo(group));
+
   list.hidden = true;
   conversation.hidden = false;
   composer.hidden = false;
@@ -1954,171 +1920,6 @@ async function openGroup(groupId) {
     empty.className = 'bbm-chat-empty';
     empty.textContent = 'Belum ada pesan di grup ini.';
     conversation.append(empty);
-  }
-}
-
-async function showGroupInfo(group) {
-  if (!group?.id || activeGroupId !== group.id) return;
-  const existing = document.getElementById('bbmGroupInfoDialog');
-  if (existing) existing.remove();
-  const dialog = document.createElement('dialog');
-  dialog.id = 'bbmGroupInfoDialog';
-  dialog.className = 'bbm-group-info-dialog';
-  const shell = document.createElement('div');
-  shell.className = 'bbm-group-info-shell';
-  const heading = document.createElement('h2');
-  heading.className = 'bbm-group-info-title';
-  heading.textContent = group.name || 'Info grup';
-  const description = document.createElement('p');
-  description.className = 'bbm-group-info-description';
-  description.textContent = group.description || 'Tidak ada deskripsi grup.';
-  const memberHeading = document.createElement('h3');
-  memberHeading.className = 'bbm-group-info-members-heading';
-  memberHeading.textContent = 'Anggota';
-  const memberList = document.createElement('div');
-  memberList.className = 'bbm-group-info-members';
-  const loading = document.createElement('p');
-  loading.className = 'bbm-chat-loading';
-  loading.textContent = 'Memuat anggota…';
-  memberList.append(loading);
-  const footer = document.createElement('div');
-  footer.className = 'bbm-group-info-footer';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'bbm-group-info-close';
-  close.textContent = 'Tutup';
-  close.addEventListener('click', () => dialog.close());
-  footer.append(close);
-  shell.append(heading, description, memberHeading, memberList, footer);
-  dialog.append(shell);
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  document.body.append(dialog);
-  dialog.showModal();
-
-  const { data: memberships, error } = await window.bbmSupabase
-    .from('group_members')
-    .select('user_id,role')
-    .eq('group_id', group.id);
-  if (!dialog.isConnected || activeGroupId !== group.id) return;
-  if (error) {
-    const failure = document.createElement('p');
-    failure.className = 'bbm-chat-error';
-    failure.setAttribute('role', 'alert');
-    failure.textContent = `Anggota gagal dimuat: ${error.message}`;
-    memberList.replaceChildren(failure);
-    return;
-  }
-  const ids = [...new Set((memberships || []).map((item) => item.user_id).filter(Boolean))];
-  let people = [];
-  if (ids.length) {
-    const result = await window.bbmSupabase
-      .from('profiles')
-      .select('id,display_name')
-      .in('id', ids);
-    if (!dialog.isConnected || activeGroupId !== group.id) return;
-    if (result.error) {
-      const failure = document.createElement('p');
-      failure.className = 'bbm-chat-error';
-      failure.textContent = `Nama anggota gagal dimuat: ${result.error.message}`;
-      memberList.replaceChildren(failure);
-      return;
-    }
-    people = result.data || [];
-  }
-  const names = new Map(people.map((person) => [person.id, person.display_name || 'Anggota']));
-  const fragment = document.createDocumentFragment();
-  for (const member of memberships || []) {
-    const row = document.createElement('div');
-    row.className = 'bbm-group-info-member';
-    const avatar = document.createElement('span');
-    avatar.className = 'bbm-group-info-avatar';
-    avatar.textContent = initials(names.get(member.user_id) || 'Anggota');
-    const name = document.createElement('span');
-    name.className = 'bbm-group-info-member-name';
-    name.textContent = member.user_id === activeUserId ? `${names.get(member.user_id) || 'Anda'} (Anda)` : (names.get(member.user_id) || 'Anggota');
-    const role = document.createElement('span');
-    role.className = 'bbm-group-info-role';
-    role.textContent = ['owner', 'admin'].includes(member.role) || member.user_id === group.owner_id ? 'Admin' : 'Anggota';
-    row.append(avatar, name, role);
-    fragment.append(row);
-  }
-  if (!memberships?.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bbm-chat-empty';
-    empty.textContent = 'Belum ada anggota.';
-    fragment.append(empty);
-  }
-  memberList.replaceChildren(fragment);
-
-  const isAdmin = group.owner_id === activeUserId
-    || (memberships || []).some((member) => member.user_id === activeUserId && ['owner', 'admin'].includes(member.role));
-  if (isAdmin) {
-    const inviteHeading = document.createElement('h3');
-    inviteHeading.className = 'bbm-group-info-members-heading bbm-group-invite-heading';
-    inviteHeading.textContent = 'Tambah kontak';
-    const inviteList = document.createElement('div');
-    inviteList.className = 'bbm-group-info-invites';
-    const memberIds = new Set(ids);
-    const candidates = (friends || []).filter((friend) => friend.status === 'accepted' && !memberIds.has(friend.id));
-    if (!candidates.length) {
-      const note = document.createElement('p');
-      note.className = 'bbm-chat-empty';
-      note.textContent = 'Semua kontak sudah menjadi anggota grup.';
-      inviteList.append(note);
-    } else {
-      for (const friend of candidates) {
-        const row = document.createElement('div');
-        row.className = 'bbm-group-info-invite';
-        const name = document.createElement('span');
-        name.className = 'bbm-group-info-member-name';
-        name.textContent = friend.display_name || 'Pengguna BBM';
-        const add = document.createElement('button');
-        add.type = 'button';
-        add.className = 'bbm-group-info-add';
-        add.textContent = 'Tambah';
-        add.addEventListener('click', async () => {
-          add.disabled = true;
-          add.textContent = 'Menambahkan…';
-          const { error: addError } = await window.bbmSupabase
-            .from('group_members')
-            .insert({ group_id: group.id, user_id: friend.id });
-          if (addError) {
-            add.disabled = false;
-            add.textContent = 'Coba lagi';
-            add.title = addError.message;
-            return;
-          }
-          memberIds.add(friend.id);
-          const memberRow = document.createElement('div');
-          memberRow.className = 'bbm-group-info-member';
-          const memberAvatar = document.createElement('span');
-          memberAvatar.className = 'bbm-group-info-avatar';
-          memberAvatar.textContent = initials(friend.display_name || 'Anggota');
-          const memberName = document.createElement('span');
-          memberName.className = 'bbm-group-info-member-name';
-          memberName.textContent = friend.display_name || 'Anggota';
-          const memberRole = document.createElement('span');
-          memberRole.className = 'bbm-group-info-role';
-          memberRole.textContent = 'Anggota';
-          memberRow.append(memberAvatar, memberName, memberRole);
-          memberList.append(memberRow);
-          row.remove();
-          if (!inviteList.querySelector('.bbm-group-info-invite')) {
-            const note = document.createElement('p');
-            note.className = 'bbm-chat-empty';
-            note.textContent = 'Semua kontak sudah menjadi anggota grup.';
-            inviteList.append(note);
-          }
-        });
-        row.append(name, add);
-        inviteList.append(row);
-      }
-    }
-    shell.insertBefore(inviteHeading, footer);
-    shell.insertBefore(inviteList, footer);
   }
 }
 
