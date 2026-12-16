@@ -2008,7 +2008,10 @@ async function openChat(friendId) {
     conversation.hidden = false;
     composer.hidden = false;
     const footer = document.getElementById('conversationFooter');
-    if (footer) footer.hidden = false;
+    if (footer) {
+      footer.hidden = false;
+      footer.classList.remove('is-attachment-activity');
+    }
     if (nav) nav.hidden = true;
     composer.querySelector('#messageInput').placeholder = 'Ketik pesan…';
     conversation.replaceChildren();
@@ -2206,6 +2209,7 @@ async function openChat(friendId) {
     const emojiPanel = document.getElementById('emojiPanel');
     if (!actionBar || !conversation || !composer) return;
     if (emojiPanel) emojiPanel.hidden = true;
+    document.getElementById('conversationFooter')?.classList.add('is-attachment-activity');
 
     actionBar.innerHTML = `
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampirkan</div></div>`;
