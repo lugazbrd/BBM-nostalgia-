@@ -260,3 +260,10 @@ Bagian pemeriksaan awal di bawah ini superseded oleh verifikasi lanjutan. Status
 - Dua background tidak perlu diubah. Catatan awal yang menyebut pixel belum dibandingkan atau belum terbukti adalah status sebelum verifikasi akhir dan tidak lagi berlaku.
 
 **Batas yang masih terbuka:** re-hash independen seluruh 1.905 file repository terhadap ZIP APK asli belum selesai. Audit alias juga belum menutup semua aspek pemakaian runtime/visual; jangan menyamakan provenance aset dengan validasi UI.
+
+
+## Attachment alias density correction — 17 December 2026
+
+All six icons currently used by the web Attachment Activity have exact Git blob identity with APK resources. Five aliases (picture, location, voice note, contacts, file) match the APK xhdpi resources at 75×75 PNG pixels. The camera alias is different in density: `assets/attach/ic_camera.png` matches `res/drawable-mdpi/ic_camera.png` at 40×40, not the xhdpi camera drawable. The APK also contains `ic_attach_appointments.png` at xhdpi 75×75; the web six-item list does not use it. This establishes asset provenance only, not which rows the native `constructAttachListData` displays.
+
+Native `list_item_attach.xml` uses an intrinsic-size ImageView (`wrap_content`) while web CSS forces every attachment icon to 40×40 CSS px. The native Activity ListView references `divider_attach_list`; current web row CSS has no explicit divider. These are documented comparison points, not approved runtime changes.
