@@ -14,18 +14,31 @@
 .bbm-input-bar {
   display: flex;
   align-items: center;
-  background: #343434; /* color/conversation_input_background — diverifikasi */
-  padding: 4px 2.5px 4px 4px; /* conversation_message_input_box_margin=8dip (kiri/atas/bawah), conversation_keyboard_button_vertical_padding=5dip (kanan), dibagi 2 */
+  background: #343434; /* res/values color/conversation_input_background = #ff343434 */
+  padding: 8px 5px 8px 8px; /* APK dimens: conversation_message_input_box_margin=8dp; keyboard button vertical padding=5dp */
 }
 
 .bbm-input-bar input,
 .bbm-input-bar .bbm-composer-editable {
   flex: 1;
-  border: none;
-  border-radius: 3px;
-  padding: 5px; /* conversation_message_input_box_padding = 10dip, dibagi 2 */
-  font-size: 16px; /* conversation_message_input_box_text_size, dipakai langsung */
-  margin-right: 2.5px;
+  min-width: 0;
+  min-height: 42px;
+  border: 9px solid transparent;
+  border-image-source: url("assets/inputbar/edit_background_enabled.png");
+  border-image-slice: 9 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 1px;
+  color: #000;
+  font-size: 16px; /* APK dimen conversation_message_input_box_text_size=16sp */
+  line-height: normal;
+  margin-right: 5px; /* APK dimen conversation_keyboard_button_vertical_padding=5dp */
+}
+
+.bbm-input-bar .bbm-composer-editable:focus {
+  border-image-source: url("assets/inputbar/edit_background_selected.png");
 }
 
 .bbm-input-emoticon-btn {
@@ -53,8 +66,6 @@
 */
 
 .bbm-input-bar .bbm-composer-editable {
-  min-width: 0;
-  min-height: 1.2em;
   max-height: 5em;
   overflow-y: auto;
   white-space: pre-wrap;
