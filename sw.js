@@ -27,7 +27,7 @@ const SHELL_ASSETS = [
   './slide-menu.css',
   './settings-screen.css',
   './assets/sounds/beep.ogg',
-  './assets/ping/ic_menu_ping.png',
+  './assets/ping/ic_item_message_ping.png',
   './assets/sounds/notification_bbm.wav',
   './assets/tabbar-original/actions_bar.png',
   './assets/actionbar/back.png',
