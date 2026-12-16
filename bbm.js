@@ -312,37 +312,62 @@ function createChatShell() {
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
-      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="leftTabMenu" aria-label="Menu tab"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
+      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img src="assets/tabicons/ic_tab_contacts.png" alt=""><span>Kontak</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img src="assets/tabicons/ic_tab_groups.png" alt=""><span>Grup</span></button>
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
-      <div class="bbm-tab-menu" id="leftTabMenu" hidden role="menu">
-        <button type="button" role="menuitem" data-menu-tab="invites">Undangan</button>
-        <button type="button" role="menuitem" data-menu-tab="feeds">Pembaruan</button>
-      </div>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
         <button type="button" role="menuitem" id="menuCreateGroup">Buat grup</button>
         <button type="button" role="menuitem" id="menuProfile">Profil</button>
         <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
       </div>
-    </nav>`;
+    </nav>
+    <aside class="bbm-slidemenu" id="mainSlideMenu" hidden aria-label="Menu BBM">
+      <div class="bbm-slidemenu-header" id="drawerProfile" role="button" tabindex="0" aria-label="Buka Profil Saya">
+        <div class="bbm-slidemenu-header-avatar-wrap"><div class="bbm-slidemenu-header-avatar" id="drawerAvatar"></div><div class="bbm-slidemenu-header-badge"></div></div>
+        <div class="bbm-slidemenu-header-text">
+          <div class="bbm-slidemenu-header-name" id="drawerName"></div>
+          <div class="bbm-slidemenu-header-status" id="drawerStatus"></div>
+        </div>
+      </div>
+      <div class="bbm-slidemenu-divider-top"></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="chats"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon chats"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Obrolan</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="contacts"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon contacts"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Kontak</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="groups"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon groups"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Grup</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="invites"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon invites"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Undangan</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="feeds"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon updates"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pembaruan</div></div></div>
+      <div class="bbm-slidemenu-divider-bottom"></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
+      <div class="bbm-slidemenu-item" aria-disabled="true"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
+    </aside>`;
 
   const leftMenuButton = document.getElementById('leftTabMenuButton');
   const rightMenuButton = document.getElementById('rightTabMenuButton');
-  const leftMenu = document.getElementById('leftTabMenu');
+  const drawer = document.getElementById('mainSlideMenu');
+  const drawerName = document.getElementById('drawerName');
+  const drawerStatus = document.getElementById('drawerStatus');
+  drawerName.textContent = profile.display_name || '';
+  drawerStatus.textContent = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
+  const drawerAvatar = document.getElementById('drawerAvatar');
+  if (profile.avatar_signed_url) {
+    const avatarImage = document.createElement('img');
+    avatarImage.src = profile.avatar_signed_url;
+    avatarImage.alt = '';
+    drawerAvatar.append(avatarImage);
+  }
   const rightMenu = document.getElementById('rightTabMenu');
   const closeTabMenus = () => {
-    leftMenu.hidden = true;
+    drawer.hidden = true;
     rightMenu.hidden = true;
     leftMenuButton.setAttribute('aria-expanded', 'false');
     rightMenuButton.setAttribute('aria-expanded', 'false');
   };
   leftMenuButton.addEventListener('click', () => {
-    const opening = leftMenu.hidden;
+    const opening = drawer.hidden;
     closeTabMenus();
-    leftMenu.hidden = !opening;
+    drawer.hidden = !opening;
     leftMenuButton.setAttribute('aria-expanded', String(opening));
   });
   rightMenuButton.addEventListener('click', () => {
@@ -351,9 +376,19 @@ function createChatShell() {
     rightMenu.hidden = !opening;
     rightMenuButton.setAttribute('aria-expanded', String(opening));
   });
-  document.querySelectorAll('[data-menu-tab]').forEach((button) => {
-    button.addEventListener('click', () => { closeTabMenus(); void switchTab(button.dataset.menuTab); });
+  drawer.querySelectorAll('[data-drawer-tab]').forEach((button) => {
+    const activate = () => { closeTabMenus(); void switchTab(button.dataset.drawerTab); };
+    button.addEventListener('click', activate);
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); }
+    });
   });
+  const openOwnProfile = () => { closeTabMenus(); void editProfile(); };
+  document.getElementById('drawerProfile').addEventListener('click', openOwnProfile);
+  document.getElementById('drawerProfile').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openOwnProfile(); }
+  });
+  document.getElementById('drawerSettings').addEventListener('click', () => { closeTabMenus(); void showSettings(); });
   document.getElementById('menuAddContact').addEventListener('click', () => { closeTabMenus(); addFriendDialog(); });
   document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); groupDialog(); });
   document.getElementById('menuProfile').addEventListener('click', () => { closeTabMenus(); void editProfile(); });
@@ -364,7 +399,7 @@ function createChatShell() {
     else showLogin();
   });
   document.addEventListener('click', (event) => {
-    if (!event.target.closest('.bbm-tab-bar')) closeTabMenus();
+    if (!event.target.closest('.bbm-tab-bar') && !event.target.closest('.bbm-slidemenu')) closeTabMenus();
   });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeTabMenus(); });
   document.querySelectorAll('[data-tab]').forEach((button) => {
@@ -421,10 +456,8 @@ function switchTab(tab) {
   });
   const leftOverflow = document.getElementById('leftTabMenuButton');
   if (leftOverflow) {
-    const overflowSelected = tab === 'invites' || tab === 'feeds';
-    leftOverflow.classList.toggle('active', overflowSelected);
-    if (overflowSelected) leftOverflow.setAttribute('aria-current', 'page');
-    else leftOverflow.removeAttribute('aria-current');
+    leftOverflow.classList.remove('active');
+    leftOverflow.removeAttribute('aria-current');
   }
   renderTabContent();
 }
@@ -1013,6 +1046,86 @@ async function editProfile() {
   detailTab.addEventListener('click', () => showProfileTab('detail'));
   updatesTab.addEventListener('click', () => showProfileTab('updates'));
 }
+async function showSettings() {
+  const settingsUserId = activeUserId;
+  if (!settingsUserId) return;
+  const list = document.getElementById('chatList');
+  const actionBar = document.getElementById('actionBar');
+  const nav = document.querySelector('.bbm-tab-bar');
+  const conversation = document.getElementById('conversation');
+  const composer = document.getElementById('composer');
+  const emojiPanel = document.getElementById('emojiPanel');
+  if (!list || !actionBar) return;
+
+  activeChatId = null;
+  activeGroupId = null;
+  chatLoadSequence += 1;
+  removeConversationChannel();
+  if (conversation) conversation.hidden = true;
+  if (composer) composer.hidden = true;
+  if (emojiPanel) emojiPanel.hidden = true;
+  if (nav) nav.hidden = true;
+
+  actionBar.innerHTML = `
+    <div class="bbm-actionbar-back" id="settingsBack" role="button" tabindex="0" aria-label="Kembali"></div>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Pengaturan</div></div>`;
+  list.className = 'bbm-screen-body bbm-settings-screen';
+  list.removeAttribute('role');
+  list.setAttribute('aria-live', 'polite');
+  list.innerHTML = `
+    <div class="bbm-settings-blackberryid">
+      <div class="bbm-settings-blackberryid-row">
+        <div>
+          <div class="bbm-settings-blackberryid-label">Nama pengguna BlackBerry ID</div>
+          <div class="bbm-settings-blackberryid-value">Tidak tersedia di akun web</div>
+        </div>
+        <button class="bbm-settings-drilldown" type="button" disabled aria-label="BlackBerry ID tidak tersedia di versi web"></button>
+      </div>
+    </div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Negara dan Waktu Saya</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Fitur lokasi/waktu perangkat belum tersedia di web"></div></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Pembaruan Status Musik</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Integrasi pemutar musik belum tersedia di web"></div></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-header">Notifikasi</div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Ikon Terhubung ke BBM</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Ikon status sistem Android tidak tersedia di web"></div></div>
+    <div class="bbm-settings-warning">Ketika Anda mematikan ikon Terhubung ke BBM, pesan-pesan BBM mungkin tidak bisa dikirimkan atau pengiriman mungkin akan tertunda jika memori perangkat Anda tinggal sedikit.</div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Semua Notifikasi</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Pengaturan notifikasi web belum dipetakan"></div></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Getar</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Pengaturan getar belum dipetakan ke peristiwa pesan web"></div></div>
+    <div class="bbm-settings-spinner" aria-disabled="true"><span>Nada Dering</span><span>Default &#9662;</span></div>
+    <div class="bbm-settings-spinner" aria-disabled="true"><span>Jangan Ganggu</span><span>Tidak Aktif &#9662;</span></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-header">Obrolan</div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Riwayat pesan saat ini disimpan di database akun; perilaku toggle APK belum dipetakan"></div></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Bar Tindakan Dengan Keyboard</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Belum ada padanan action bar keyboard di web"></div></div>
+    <button class="bbm-settings-button" type="button" disabled title="Penghapusan riwayat memerlukan pemetaan dan konfirmasi backend">Hapus Riwayat Obrolan</button>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-header">Kontak</div>
+    <div class="bbm-settings-spinner" aria-disabled="true"><span>Privasi Status Teman</span><span>Semua Kontak &#9662;</span></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Tambah Kontak Saat Ketukan</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Interaksi tambah kontak satu ketukan belum tersedia"></div></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Pertanyaan Keamanan dalam Undangan</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Fitur pertanyaan keamanan belum tersedia"></div></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-about-row"><span>Edit Kontak Terblokir</span><button class="bbm-settings-drilldown" type="button" disabled aria-label="Daftar kontak terblokir belum tersedia"></button></div>
+    <div class="bbm-settings-divider"></div>
+    <div class="bbm-settings-header">Tentang</div>
+    <div class="bbm-settings-about-row"><span>Versi</span><span>1.0.0.72</span></div>
+    <button class="bbm-settings-button" type="button" disabled>Hukum</button>
+    <button class="bbm-settings-button" type="button" disabled>Laporkan Masalah</button>`;
+
+  const back = document.getElementById('settingsBack');
+  const returnToTab = () => {
+    if (activeUserId !== settingsUserId) return;
+    switchTab(currentTab);
+  };
+  back.addEventListener('click', returnToTab);
+  back.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); returnToTab(); }
+  });
+}
+
 async function showChats(user) {
   if (!user) {
     showLogin();
