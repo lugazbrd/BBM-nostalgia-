@@ -1,3 +1,6 @@
+> **DAFTAR GAP ASET AKTIF.**  
+> Status paling mutakhir dan bukti pemeriksaan ada di `APK_ASSET_AUDIT_2026-12-16.md`. Angka import-time di bawah bukan jumlah file yang saat ini hilang. Ikuti `PROJECT_SOURCE_OF_TRUTH.md` untuk urutan kerja.
+
 # APK import gap register
 
 Branch: `preview/bbm-original-ui-fixes`
