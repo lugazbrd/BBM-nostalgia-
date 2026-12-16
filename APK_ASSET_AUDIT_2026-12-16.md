@@ -267,3 +267,8 @@ Bagian pemeriksaan awal di bawah ini superseded oleh verifikasi lanjutan. Status
 All six icons currently used by the web Attachment Activity have exact Git blob identity with APK resources. Five aliases (picture, location, voice note, contacts, file) match the APK xhdpi resources at 75×75 PNG pixels. The camera alias is different in density: `assets/attach/ic_camera.png` matches `res/drawable-mdpi/ic_camera.png` at 40×40, not the xhdpi camera drawable. The APK also contains `ic_attach_appointments.png` at xhdpi 75×75; the web six-item list does not use it. This establishes asset provenance only, not which rows the native `constructAttachListData` displays.
 
 Native `list_item_attach.xml` uses an intrinsic-size ImageView (`wrap_content`) while web CSS forces every attachment icon to 40×40 CSS px. The native Activity ListView references `divider_attach_list`; current web row CSS has no explicit divider. These are documented comparison points, not approved runtime changes.
+
+
+### Attachment ListView divider provenance — 17 December 2026
+
+`activity_attach.xml` references `divider_attach_list`. APK density variants are present with exact tree/blob identities: ldpi `a93b322263861deab40a589ae8708c1abfc34068` (1×1 px), mdpi `7348d7f6eec58915a2883031734c82edbac78e65` (1×2 px), hdpi `89b6ce16103f9f8fcdc14c38022121ed8a218e81` (1×3 px), xhdpi `dd78e2059d3c0d8f0fd59fbce5be32b4865e862c` (1×4 px). This establishes the native divider resource and confirms the web row CSS currently lacks an explicit equivalent. Visual pixel/color matching still requires a screenshot comparison at a controlled density/viewport.
