@@ -1,6 +1,6 @@
 # BBM Nostalgia — Pegangan Proyek (Sumber Kebenaran)
 
-Terakhir dirapikan: 16 Desember 2026  
+Terakhir dirapikan: 17 Desember 2026  
 Repository: `lugazbrd/BBM-nostalgia-`  
 Branch kerja: `preview/bbm-original-ui-fixes`
 
@@ -55,8 +55,8 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
 
 ### CI
-- Run `BBMate static checks` pada commit dokumentasi `bbd4ac38b6af67e5a12c89ca875fb4c2feec5af2` (run `49821112313`, job `syntax`) berstatus **failure**.
-- Log dan rincian langkah job tidak tersedia dari GitHub pada pemeriksaan ini; penyebab kegagalan **BELUM DIVERIFIKASI**. Catatan mismatch cache `bbmate-v33` vs `sw.js` `bbmate-v34` berasal dari pemeriksaan lebih lama dan belum terbukti sebagai penyebab run ini.
+- Run `BBMate static checks` pada commit `30a92ab184bea1725b35f18567fde39708683aa3` (run `49882963968`, job `syntax`) berstatus **failure**.
+- Endpoint steps mengembalikan daftar kosong dan pengambilan log gagal dengan `BlobNotFound`; penyebab kegagalan **BELUM DIVERIFIKASI**. Catatan mismatch cache `bbmate-v33` vs `sw.js` `bbmate-v34` berasal dari pemeriksaan lebih lama dan belum terbukti sebagai penyebab run ini.
 - Jangan mengklaim CI hijau sampai ada run sukses yang terverifikasi pada commit terbaru.
 
 ### Branch
