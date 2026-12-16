@@ -2169,7 +2169,7 @@ async function openChat(friendId) {
       await openChat(friendId);
       if (activeChatId !== friendId) return;
       const lines = ['Kontak dibagikan:', ...(contact.name || []), ...(contact.tel || []).map((value) => `Telepon: ${value}`), ...(contact.email || []).map((value) => `Email: ${value}`)];
-      await sendAttachmentNote(lines.join('\\n'));
+      await sendAttachmentNote(lines.join('\n'));
     } catch (error) {
       if (error?.name !== 'AbortError') showConversationError('Kontak tidak dapat dibagikan. Periksa izin browser lalu coba lagi.');
     }
