@@ -74,5 +74,5 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - Keberadaan aset dalam repository tidak membuktikan aset digunakan runtime.
 - Hash manifest yang cocok tidak menggantikan re-hash independen semua file.
 - Ping web saat ini belum terbukti setara dengan protocol PingMessage native.
-- Run `BBMate static checks` pada commit `30a92ab184bea1725b35f18567fde39708683aa3` (run `49882963968`, job `syntax`) berstatus **failure**. Endpoint steps mengembalikan daftar kosong dan pengambilan log gagal dengan `BlobNotFound`; penyebab **BELUM DIVERIFIKASI**. Mismatch `bbmate-v33` vs `bbmate-v34` adalah temuan lama, belum terbukti sebagai penyebab run ini. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
+- Run `BBMate static checks` pada commit `5b7a43d40ed57a03a6ae2232a8d14ad1c88e9381` (run `49885280209`, job `syntax` / `153731428818`) berstatus **failure**. Pengambilan log menghasilkan `BlobNotFound` 404; penyebab kegagalan **BELUM DIVERIFIKASI**. Jangan simpulkan mismatch versi cache sebagai penyebab tanpa log. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
 - Koreksi audit ini hanya mengubah dokumentasi; tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment.
