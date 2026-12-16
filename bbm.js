@@ -289,9 +289,8 @@ function renderPasswordReset() {
 
 function createChatShell() {
   app.innerHTML = `
-    <header class="bbm-actionbar chat-actionbar" id="actionBar">
-      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">Obrolan</div></div>
-      <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>
+    <header class="bbm-actionbar" id="actionBar">
+      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">BBM</div></div>
     </header>
     <main class="bbm-screen-body bbm-chat-list" id="chatList" aria-live="polite" role="list">
       <p class="bbm-chat-loading">Memuat obrolan…</p>
@@ -371,7 +370,6 @@ function createChatShell() {
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
-  document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
   document.getElementById('fileInput').addEventListener('change', () => void uploadAttachment());
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
@@ -391,7 +389,7 @@ function createChatShell() {
 
 function switchTab(tab) {
   const labels = {
-    chats: 'Obrolan',
+    chats: 'BBM',
     contacts: 'Kontak',
     groups: 'Grup',
     feeds: 'Pembaruan',
@@ -414,9 +412,7 @@ function switchTab(tab) {
   if (nav) nav.hidden = false;
   if (actionBar) {
     actionBar.innerHTML = `
-      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${labels[tab]}</div></div>
-      <button class="bbm-actionbar-quickchat" id="addFriendBtn" type="button" aria-label="Tambah kontak"></button>`;
-    document.getElementById('addFriendBtn').addEventListener('click', handleHeaderAction);
+      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${labels[tab]}</div></div>`;
   }
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.classList.toggle('active', button.dataset.tab === tab);
@@ -431,11 +427,6 @@ function switchTab(tab) {
     else leftOverflow.removeAttribute('aria-current');
   }
   renderTabContent();
-}
-
-function handleHeaderAction() {
-  if (currentTab === 'groups') groupDialog();
-  else addFriendDialog();
 }
 
 function renderTabContent() {
