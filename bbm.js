@@ -2733,6 +2733,30 @@ function playIncomingMessageSound() {
   } catch (_) {}
 }
 
+function renderMessageTimestamp(container, message, outgoing) {
+    container.replaceChildren();
+    const time = document.createElement('span');
+    time.className = 'bbm-message-time';
+    time.textContent = formatChatTime(message.created_at);
+    container.append(time);
+    if (!outgoing) return;
+
+    const state = message.read_at
+      ? { asset: 'ic_item_message_r.png', label: 'Dibaca' }
+      : message.delivered_at
+        ? { asset: 'ic_item_message_delivered.png', label: 'Terkirim ke perangkat' }
+        : { asset: 'ic_item_message_sent.png', label: 'Terkirim ke server' };
+    const icon = document.createElement('img');
+    icon.className = 'bbm-message-status';
+    icon.src = `assets/original-apk/res/drawable-xhdpi/${state.asset}`;
+    icon.alt = state.label;
+    icon.title = state.label;
+    icon.width = 14;
+    icon.height = 14;
+    icon.draggable = false;
+    container.append(icon);
+  }
+
 function draw(message) {
     const conversation = document.getElementById('conversation');
     if (!conversation || !activeChatId) return;
@@ -2746,10 +2770,7 @@ function draw(message) {
         renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
       }
       const timestamp = existing.querySelector('.bbm-timestamp');
-      if (timestamp) {
-        timestamp.textContent = formatChatTime(message.created_at)
-          + (message.sender_id === activeUserId ? (message.read_at ? ' R' : message.delivered_at ? ' D' : '') : '');
-      }
+      if (timestamp) renderMessageTimestamp(timestamp, message, message.sender_id === activeUserId);
       return;
     }
     const outgoing = message.sender_id === activeUserId;
@@ -2835,8 +2856,7 @@ function draw(message) {
     }
     const timestamp = document.createElement('div');
     timestamp.className = 'bbm-timestamp';
-    timestamp.textContent = formatChatTime(message.created_at)
-      + (outgoing ? (message.read_at ? ' R' : message.delivered_at ? ' D' : '') : '');
+    renderMessageTimestamp(timestamp, message, outgoing);
     bubble.append(timestamp);
     row.append(bubble);
     conversation.append(row);
