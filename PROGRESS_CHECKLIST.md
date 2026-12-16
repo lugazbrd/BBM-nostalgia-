@@ -33,13 +33,12 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [x] Seluruh 1.905 destination path di manifest ditemukan di Git tree branch preview.
 - [x] SHA-256 source/destination pada manifest sama pada seluruh 1.905 baris.
 - [x] Alias Ping yang diketahui mismatch diganti dengan byte drawable APK dan dibaca ulang untuk memastikan sama.
-- [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber (arsip APK sumber harus tersedia di sesi kerja).
+- [ ] Re-hash independen seluruh 1.905 file repository terhadap ZIP APK sumber.
 - [x] Cocokkan 125 dari 130 alias web dengan sumber APK melalui Git blob SHA identik.
 - [x] Catat dua konversi nine-patch browser sebagai konversi, bukan salinan byte-identik.
 - [x] Pulihkan `assets/inputbar/attach.png` byte-identik dari `drawable-xhdpi/attach.png` (blob SHA identik).
 - [x] Persempit kandidat density dua background inputbar ke nine-patch mdpi berdasarkan ukuran konten setelah border 1 px dibuang.
 - [x] Verifikasi pixel dua background inputbar terhadap crop konten nine-patch mdpi: ukuran cocok dan seluruh pixel RGBA identik (20×21 dan 22×23).
-- [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber.
 - [ ] Selesaikan verifikasi visual/pixel untuk alias hasil konversi lain yang belum diverifikasi.
 
 Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
@@ -72,5 +71,5 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - Keberadaan aset dalam repository tidak membuktikan aset digunakan runtime.
 - Hash manifest yang cocok tidak menggantikan re-hash independen semua file.
 - Ping web saat ini belum terbukti setara dengan protocol PingMessage native.
-- Run `BBMate static checks` pada commit dokumentasi `bbd4ac38b6af67e5a12c89ca875fb4c2feec5af2` (run `49821112313`, job `syntax`) berstatus **failure**. Log/steps tidak tersedia; penyebab **BELUM DIVERIFIKASI**. Mismatch `bbmate-v33` vs `bbmate-v34` adalah temuan lama, belum terbukti sebagai penyebab run ini. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
+- Run `BBMate static checks` pada commit `30a92ab184bea1725b35f18567fde39708683aa3` (run `49882963968`, job `syntax`) berstatus **failure**. Endpoint steps mengembalikan daftar kosong dan pengambilan log gagal dengan `BlobNotFound`; penyebab **BELUM DIVERIFIKASI**. Mismatch `bbmate-v33` vs `bbmate-v34` adalah temuan lama, belum terbukti sebagai penyebab run ini. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
 - Tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment dalam task dokumentasi ini.
