@@ -55,8 +55,9 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
 
 ### CI
-- Pemeriksaan statis terakhir yang diketahui pada commit `8961a6d2c4f17b9c1dc17c7ee7f1ae0856e8319c` gagal.
-- Catatan audit sebelumnya mengidentifikasi pemeriksaan versi cache service worker yang masih mengharapkan `bbmate-v33`, sementara `sw.js` menggunakan `bbmate-v34`.
+- Run `BBMate static checks` pada commit dokumentasi `5dea3ee114a56cdb27e932a4fa5f21ec19f2b7b4` (run `49819435950`) berstatus **failure**.
+- Log job terbaru tidak berhasil diambil; penyebab run terbaru **BELUM DIVERIFIKASI**.
+- Catatan pemeriksaan lebih lama mengidentifikasi mismatch ekspektasi cache `bbmate-v33` vs `sw.js` `bbmate-v34`, tetapi belum terbukti sebagai penyebab run terbaru.
 - Jangan mengklaim CI hijau sampai workflow dijalankan ulang dan hasil sukses benar-benar terlihat.
 
 ### Branch
@@ -64,8 +65,8 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 
 ## 5. Urutan kerja
 
-**Tahap 0 — Dokumentasi dan tata kelola (sedang dirapikan).**
-Satukan aturan, keputusan pemilik, status terkini, dan indeks dokumen. Dokumen lama diberi label historis agar tidak menjadi instruksi aktif.
+**Tahap 0 — Dokumentasi dan tata kelola (SELESAI untuk cakupan dokumen yang tercantum pada indeks).**
+Aturan, keputusan pemilik, status terkini, dan indeks dokumen sudah disatukan. Dokumen lama yang berpotensi disalahartikan sebagai instruksi aktif sudah diberi label historis/legacy. Konsistensi status antara sumber kebenaran, checklist, roadmap, dan briefing agent sudah diperiksa dan diselaraskan.
 
 **Tahap 1 — Audit provenance aset.**
 - Re-hash independen seluruh 1.905 file APK yang ada di repository terhadap sumber.
