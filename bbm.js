@@ -574,7 +574,7 @@ function createChatShell() {
 
 function renderMainActionBar() {
   const actionBar = document.getElementById('actionBar');
-  if (!actionBar || activeChatId || document.getElementById('profileBack')) return;
+  if (!actionBar || activeChatId) return;
   const name = profile.display_name || 'BBM';
   const status = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
   const avatar = profile.avatar_signed_url
