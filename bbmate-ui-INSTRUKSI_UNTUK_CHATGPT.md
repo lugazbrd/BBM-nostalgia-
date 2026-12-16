@@ -1,3 +1,6 @@
+> **SUPERSEDED / JANGAN IKUTI SEBAGAI INSTRUKSI AKTIF.**  
+> Instruksi ini berasal dari paket/repository lama dan memuat rute, migrasi, nama tabel, prioritas fitur, serta asumsi yang sudah tidak berlaku. Jangan menjalankan task list di bawah, jangan mengikuti referensi repo lama, dan jangan mengubah database. Baca `PROJECT_SOURCE_OF_TRUTH.md` serta `AGENT_BRIEFING.md` untuk instruksi yang berlaku.
+
 # Instruksi Integrasi BBM Nostalgia — untuk ChatGPT
 
 Proyek: **BBM Nostalgia** (author: Lugas Firdaus). Web messenger nostalgia
