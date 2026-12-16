@@ -132,3 +132,17 @@
   max-width: 100%;
   margin: 5px 0;
 }
+
+.bbm-ping-content img {
+  animation: bbm-ping-pulse 1.15s ease-in-out 2;
+}
+
+@keyframes bbm-ping-pulse {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  65% { transform: scale(.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbm-ping-content img { animation: none; }
+}
