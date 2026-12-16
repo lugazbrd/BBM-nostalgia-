@@ -2039,7 +2039,9 @@ async function openChat(friendId) {
     const actionBar = document.getElementById('actionBar');
     const conversation = document.getElementById('conversation');
     const composer = document.getElementById('composer');
+    const emojiPanel = document.getElementById('emojiPanel');
     if (!actionBar || !conversation || !composer) return;
+    if (emojiPanel) emojiPanel.hidden = true;
 
     actionBar.innerHTML = `
       <button class="bbm-actionbar-back" id="backFromAttachments" type="button" aria-label="Kembali ke percakapan"></button>
