@@ -30,6 +30,7 @@ Target: BBM for Android launch-era interface (October 2013), with the supplied A
 - `action-bar.css` sets a 35px action bar and includes a contact-status variant; compare all dimensions against APK resources before changing.
 - `bottom-nav.css` is documented as transcribed from `view_main_tab_bar.xml` and APK drawables; verify exact labels, visible tabs, widths, and selected states.
 - Corrected Contacts implementation: default grid mode, alternate list mode, and a working Settings selector persisted as a non-auth UI preference (`bbmate-contact-layout`). Both modes use the APK's square contact-image or avatar/title/subtitle row structure and share the same contact search. Static/manual screenshot QA is still pending.
+- Corrected Chats implementation: only contacts with an existing message history appear in Chats; accepted contacts with no conversation remain in Contacts. Chat rows now use the APK Busy drawable and align contact name/time on the first row with the message preview below. Static/manual screenshot QA is still pending.
 
 ## Required audit order
 1. Capture and compare home/Chats screen.
