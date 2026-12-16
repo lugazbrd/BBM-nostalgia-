@@ -1,3 +1,6 @@
+> **CATATAN OPERASIONAL, BUKAN IZIN DEPLOY.**  
+> URL dan commit deployment yang disebut di bawah adalah riwayat, bukan jaminan preview terbaru. Jangan deploy, mengubah Auth URL, billing, atau konfigurasi Cloudflare/Supabase tanpa instruksi eksplisit pemilik. Aturan aktif ada di `PROJECT_SOURCE_OF_TRUTH.md`.
+
 # Deploy BBM Nostalgia (Cloudflare Pages)
 
 BBM Nostalgia is a static site. The Cloudflare Pages project `bbm-nostalgia-preview` is connected to the private GitHub repository `lugazbrd/BBM-nostalgia-`. The preview branch is `preview/bbm-original-ui-fixes`; pushes to that branch are deployed automatically as Pages preview deployments.
