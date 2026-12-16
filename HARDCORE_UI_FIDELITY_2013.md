@@ -46,13 +46,7 @@ Target: BBM for Android launch-era interface (October 2013), with the supplied A
 A screen is not accepted until its structure, visual geometry, assets, and interactions are compared against primary-source evidence. Any unavoidable web-platform difference must be documented explicitly and kept as small as possible.
 
 ## Conversation status audit — 16 Dec 2026
-- Corrected outgoing message state rendering: show **D** only when `delivered_at` exists and **R** when `read_at` exists; removed the prior generic checkmarks that implied delivery/read without checking the underlying state.
-- Private conversation open now calls the existing `mark_message_delivered(p_ids)` and `mark_message_read(p_message_id)` RPCs for incoming messages; realtime incoming messages use the same existing RPCs. No schema or auth changes.
-- Status text uses literal D/R labels for now. Exact original Android status drawable mapping/placement still requires identifying the corresponding APK assets and matching screenshots; do not mark the iconography as verified.
-- Bubble avatar sizing, sender/time typography, and exact D/R icon treatment remain pending source-resource/screenshot comparison.
-
-## Conversation visual correction — 16 Dec 2026
-- Replaced text-only D/R suffixes with exact supplied APK state drawables: `ic_item_message_sent.png` (sent check), `ic_item_message_delivered.png` (blue D), and `ic_item_message_r.png` (green R). Source files are under `assets/original-apk/res/drawable-xhdpi/`; their source bitmap dimensions are 28×28 xhdpi pixels, rendered at 14×14 CSS px.
-- Message status is now a separate image adjacent to the timestamp, with accessible alt/title labels. No delivered/read state is fabricated: the sent drawable is used until the database timestamps exist; D and R follow the existing `delivered_at` and `read_at` fields.
-- Corrected the conversation avatar from 20px to 40px because the APK dimension is 40dp; corrected row padding from 4px to 8px to match the 8dp bubble padding. These values had previously been incorrectly halved as if they were raw xhdpi bitmap dimensions.
-- Sender/time typography, maximum bubble width, and exact row-to-bubble alignment still need a matching-device screenshot comparison; not yet accepted as pixel-identical.
+- The previous web implementation mapped database columns `delivered_at` and `read_at` to APK D/R drawables and marked incoming messages delivered/read when a conversation was open. This was a web-specific approximation, not verified BBM Android behavior.
+- Removed that approximation from the active UI and stopped calling the web-only receipt RPCs. Message timestamps remain; no D/R icon is shown until the original APK behavior and state transitions are established from primary-source evidence.
+- The original APK contains candidate state drawable files, but filenames alone do not prove the precise mapping, placement, or delivery/read trigger. Do not re-enable them based only on their names.
+- Conversation avatar sizing and row padding are still provisional pending validation against the original layout/resource values and matching-device screenshots. No pixel-identical claim is accepted.
