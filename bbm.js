@@ -782,6 +782,8 @@ async function loadOwnProfile(userId = activeUserId) {
 
 async function editProfile() {
   const profileUserId = activeUserId;
+  if (!profileUserId) return;
+
   let ownProfile;
   try {
     ownProfile = await loadOwnProfile(profileUserId);
@@ -792,196 +794,225 @@ async function editProfile() {
     return;
   }
   if (activeUserId !== profileUserId) return;
-  const oldAvatar = ownProfile.avatar_url || '';
+
+  const list = document.getElementById('chatList');
+  const actionBar = document.getElementById('actionBar');
+  const nav = document.querySelector('.bbm-tab-bar');
+  const conversation = document.getElementById('conversation');
+  const composer = document.getElementById('composer');
+  const emojiPanel = document.getElementById('emojiPanel');
+  if (!list || !actionBar) return;
+
+  activeChatId = null;
+  activeGroupId = null;
+  chatLoadSequence += 1;
+  removeConversationChannel();
+  if (conversation) conversation.hidden = true;
+  if (composer) composer.hidden = true;
+  if (emojiPanel) emojiPanel.hidden = true;
+  if (nav) nav.hidden = true;
+
   const ownPin = /^[0-9a-f]{8}$/i.test(String(ownProfile.pin || ''))
     ? String(ownProfile.pin).toUpperCase()
-    : 'PIN belum tersedia';
-  const dialog = document.createElement('dialog');
-  dialog.className = 'bbm-native-dialog';
-  dialog.setAttribute('aria-labelledby', 'profileDialogTitle');
-  dialog.innerHTML = `
-    <form class="bbm-setup-body app-login-form">
-      <h2 class="bbm-setup-title" id="profileDialogTitle">Profil BBM</h2>
-      <div class="bbm-profile-avatar-editor">
-        <div class="bbm-profile-avatar" id="avatarPreview" aria-label="Foto profil"></div>
-        <div>
-          <label class="bbm-setup-btn" for="avatarFile">Ganti foto profil</label>
-          <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
-          <small>JPG, PNG, WebP, atau GIF · maksimal 3 MB</small>
+    : '';
+  let activeProfileTab = 'detail';
+  let profileViewOpen = true;
+  let saveQueue = Promise.resolve();
+
+  actionBar.innerHTML = `
+    <div class="bbm-actionbar-back" id="profileBack" role="button" tabindex="0" aria-label="Kembali"></div>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil Saya</div></div>`;
+
+  list.className = 'bbm-screen-body';
+  list.removeAttribute('role');
+  list.setAttribute('aria-live', 'polite');
+  list.innerHTML = `
+    <div class="bbm-profile-header">
+      <div class="bbm-profile-avatar" id="ownProfileAvatar" aria-hidden="true"></div>
+      <div class="bbm-profile-name" id="ownProfileName"></div>
+    </div>
+    <div class="bbm-ownprofile-segmented" role="tablist" aria-label="Bagian profil">
+      <button class="active" type="button" id="profileDetailTab" role="tab" aria-selected="true" aria-controls="profileDetailPanel">Detail</button>
+      <button type="button" id="profileUpdatesTab" role="tab" aria-selected="false" aria-controls="profileUpdatesPanel">Pembaruan</button>
+    </div>
+    <div class="bbm-ownprofile-divider"></div>
+    <section class="tab-panel active" id="profileDetailPanel" role="tabpanel" aria-labelledby="profileDetailTab">
+      <div class="bbm-change-status-row">
+        <input class="bbm-change-status-input" id="profileCurrentStatus" type="text" readonly aria-label="Status saat ini">
+      </div>
+      <div class="bbm-ownprofile-details">
+        <textarea class="bbm-ownprofile-mood" id="profileMood" rows="1" maxlength="80" placeholder="Apa yang Anda pikirkan?" aria-label="Pesan pribadi"></textarea>
+        <select class="bbm-ownprofile-spinner" id="profilePresence" aria-label="Ketersediaan">
+          <option value="Available">Tersedia</option>
+          <option value="Busy">Sibuk</option>
+        </select>
+        <div class="bbm-ownprofile-pin-row">
+          <div class="bbm-ownprofile-pin-label" id="profilePinLabel"></div>
+          <button class="bbm-ownprofile-pin-copy" id="copyProfilePin" type="button">Copy PIN</button>
         </div>
       </div>
-      <label class="login-label" for="displayName">Nama tampilan</label>
-      <input class="login-input" id="displayName" maxlength="40" autocomplete="nickname" required>
-      <label class="login-label" for="profilePresence">Ketersediaan</label>
-      <select class="bbm-ownprofile-spinner" id="profilePresence">
-        <option value="Available">Tersedia</option>
-        <option value="Busy">Sibuk</option>
-      </select>
-      <div class="bbm-ownprofile-pin-row bbm-profile-pin-readonly"><span class="bbm-ownprofile-pin-label">PIN BBM</span><output class="bbm-profile-pin-value" aria-label="PIN BBM">${ownPin}</output></div>
-      <label class="login-label" for="profileStatusText">Pesan pribadi</label>
-      <textarea class="bbm-ownprofile-mood" id="profileStatusText" maxlength="80" rows="2" placeholder="Apa yang Anda pikirkan?"></textarea>
-      <p class="login-note" id="profileSaveNote" role="status" aria-live="polite"></p>
-      <button class="bbm-setup-btn" id="saveProfile" type="submit">Simpan perubahan</button>
-      <button class="bbm-setup-btn" id="cancelProfile" type="button">Batal</button>
-    </form>`;
-  document.body.append(dialog);
-  const form = dialog.querySelector('form');
-  const preview = dialog.querySelector('#avatarPreview');
-  const fileInput = dialog.querySelector('#avatarFile');
-  const nameInput = dialog.querySelector('#displayName');
-  const presenceInput = dialog.querySelector('#profilePresence');
-  const statusInput = dialog.querySelector('#profileStatusText');
-  const note = dialog.querySelector('#profileSaveNote');
-  const saveButton = dialog.querySelector('#saveProfile');
-  let selectedAvatar = null;
-  let previewUrl = '';
-  nameInput.value = ownProfile.display_name || '';
-  presenceInput.value = ownProfile.status === 'Busy' ? 'Busy' : 'Available';
-  statusInput.value = ownProfile.status_text || '';
+    </section>
+    <section class="tab-panel" id="profileUpdatesPanel" role="tabpanel" aria-labelledby="profileUpdatesTab" hidden></section>`;
+
+  const avatar = list.querySelector('#ownProfileAvatar');
+  const name = list.querySelector('#ownProfileName');
+  const mood = list.querySelector('#profileMood');
+  const presence = list.querySelector('#profilePresence');
+  const currentStatus = list.querySelector('#profileCurrentStatus');
+  const pinLabel = list.querySelector('#profilePinLabel');
+  const copyPin = list.querySelector('#copyProfilePin');
+  const detailTab = list.querySelector('#profileDetailTab');
+  const updatesTab = list.querySelector('#profileUpdatesTab');
+  const detailPanel = list.querySelector('#profileDetailPanel');
+  const updatesPanel = list.querySelector('#profileUpdatesPanel');
+
+  name.textContent = ownProfile.display_name || '';
+  mood.value = ownProfile.status_text || '';
+  presence.value = ownProfile.status === 'Busy' ? 'Busy' : 'Available';
+  currentStatus.value = presence.value === 'Busy' ? 'Sibuk' : 'Tersedia';
+  pinLabel.textContent = ownPin ? `PIN: ${ownPin}` : 'PIN: belum tersedia';
+  copyPin.disabled = !ownPin;
+
   if (ownProfile.avatar_signed_url) {
     const image = document.createElement('img');
     image.src = ownProfile.avatar_signed_url;
     image.alt = '';
-    preview.append(image);
-  } else {
-    preview.textContent = initials(profile.display_name || 'BBM');
+    avatar.append(image);
   }
-  const releasePreview = () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = '';
+
+  const closeProfile = () => {
+    if (!profileViewOpen) return;
+    profileViewOpen = false;
+    if (nav) nav.hidden = false;
+    list.className = 'bbm-screen-body bbm-chat-list';
+    list.setAttribute('role', 'list');
+    list.setAttribute('aria-live', 'polite');
+    actionBar.innerHTML = `<div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${({
+      chats: 'BBM',
+      contacts: 'Kontak',
+      groups: 'Grup',
+      feeds: 'Pembaruan',
+      invites: 'Undangan'
+    })[currentTab] || 'BBM'}</div></div>`;
+    renderTabContent();
   };
-  dialog.addEventListener('close', () => {
-    releasePreview();
-    dialog.remove();
+
+  const back = actionBar.querySelector('#profileBack');
+  back.addEventListener('click', closeProfile);
+  back.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      closeProfile();
+    }
   });
-  dialog.querySelector('#cancelProfile').addEventListener('click', () => {
-    releasePreview();
-    dialog.close();
-  });
-  fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
-      note.textContent = 'Format foto harus JPG, PNG, WebP, atau GIF.';
-      fileInput.value = '';
+
+  const showProfileTab = (tab) => {
+    activeProfileTab = tab;
+    const showingDetails = tab === 'detail';
+    detailPanel.hidden = !showingDetails;
+    updatesPanel.hidden = showingDetails;
+    detailPanel.classList.toggle('active', showingDetails);
+    updatesPanel.classList.toggle('active', !showingDetails);
+    detailTab.classList.toggle('active', showingDetails);
+    updatesTab.classList.toggle('active', !showingDetails);
+    detailTab.setAttribute('aria-selected', String(showingDetails));
+    updatesTab.setAttribute('aria-selected', String(!showingDetails));
+    if (!showingDetails) void loadProfileUpdates();
+  };
+
+  const loadProfileUpdates = async () => {
+    updatesPanel.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'bbm-chat-loading';
+    loading.textContent = 'Memuat pembaruan…';
+    updatesPanel.append(loading);
+    const { data, error } = await window.bbmSupabase
+      .from('status_posts')
+      .select('id,body,created_at')
+      .eq('user_id', profileUserId)
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (!profileViewOpen || activeUserId !== profileUserId || activeProfileTab !== 'updates') return;
+    if (error) {
+      const failure = document.createElement('p');
+      failure.className = 'bbm-chat-error';
+      failure.setAttribute('role', 'alert');
+      failure.textContent = `Pembaruan gagal dimuat: ${error.message}`;
+      updatesPanel.replaceChildren(failure);
       return;
     }
-    if (file.size > 3 * 1024 * 1024) {
-      note.textContent = 'Ukuran foto maksimal 3 MB.';
-      fileInput.value = '';
+    if (!data?.length) {
+      const empty = document.createElement('p');
+      empty.className = 'bbm-chat-empty';
+      empty.textContent = 'Belum ada pembaruan.';
+      updatesPanel.replaceChildren(empty);
       return;
     }
-    selectedAvatar = file;
-    releasePreview();
-    previewUrl = URL.createObjectURL(file);
-    preview.replaceChildren();
-    const image = document.createElement('img');
-    image.src = previewUrl;
-    image.alt = 'Pratinjau foto profil';
-    preview.append(image);
-    note.classList.remove('bbm-profile-error');
-    note.textContent = '';
-  });
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const displayName = nameInput.value.trim();
-    if (!displayName) {
-      note.textContent = 'Nama tampilan tidak boleh kosong.';
-      return;
+    const fragment = document.createDocumentFragment();
+    for (const item of data) {
+      const row = document.createElement('div');
+      row.className = 'bbm-profile-update-row';
+      const text = document.createElement('div');
+      text.className = 'bbm-profile-update-text';
+      text.textContent = item.body || '';
+      const date = document.createElement('div');
+      date.className = 'bbm-profile-update-date';
+      date.textContent = formatChatTime(item.created_at);
+      date.title = new Date(item.created_at).toLocaleString('id-ID');
+      row.append(text, date);
+      fragment.append(row);
     }
-    if (activeUserId !== profileUserId) {
-      note.textContent = 'Sesi akun berubah. Tutup dan buka kembali pengaturan profil.';
-      return;
-    }
-    saveButton.disabled = true;
-    saveButton.textContent = 'Menyimpan…';
-    note.classList.remove('bbm-profile-error');
-    let uploadedPath = '';
-    try {
-      let avatarUrl = oldAvatar;
-      if (selectedAvatar) {
-        const extension = {
-          'image/jpeg': 'jpg',
-          'image/png': 'png',
-          'image/webp': 'webp',
-          'image/gif': 'gif'
-        }[selectedAvatar.type];
-        uploadedPath = `${profileUserId}/${crypto.randomUUID()}.${extension}`;
-        const upload = await window.bbmSupabase.storage
-          .from('profile-avatars')
-          .upload(uploadedPath, selectedAvatar, {
-            upsert: false,
-            contentType: selectedAvatar.type,
-            cacheControl: '3600'
-          });
-        if (upload.error) throw upload.error;
-        avatarUrl = uploadedPath;
-      }
-      const { data: updatedProfile, error } = await window.bbmSupabase
+    updatesPanel.replaceChildren(fragment);
+  };
+
+  const saveDetails = () => {
+    const nextStatus = presence.value;
+    const nextStatusText = mood.value.trim();
+    saveQueue = saveQueue.then(async () => {
+      if (!profileViewOpen || activeUserId !== profileUserId) return;
+      const { data, error } = await window.bbmSupabase
         .from('profiles')
-        .update({
-          display_name: displayName,
-          status: presenceInput.value,
-          status_text: statusInput.value.trim(),
-          avatar_url: avatarUrl
-        })
+        .update({ status: nextStatus, status_text: nextStatusText })
         .eq('id', profileUserId)
         .select('id')
         .maybeSingle();
-      if (error) {
-        if (uploadedPath) {
-          const cleanup = await window.bbmSupabase.storage.from('profile-avatars').remove([uploadedPath]);
-          if (cleanup.error) throw new Error(`${error.message}. Foto baru juga gagal dibersihkan: ${cleanup.error.message}`);
-        }
-        throw error;
+      if (error) throw error;
+      if (!data) throw new Error('Profil tidak ditemukan atau tidak dapat diperbarui.');
+      profile = { ...profile, status: nextStatus, status_text: nextStatusText };
+      ownProfile.status = nextStatus;
+      ownProfile.status_text = nextStatusText;
+    }).catch((error) => {
+      if (!profileViewOpen || activeUserId !== profileUserId) return;
+      let failure = list.querySelector('#profileSaveError');
+      if (!failure) {
+        failure = document.createElement('p');
+        failure.id = 'profileSaveError';
+        failure.className = 'bbm-chat-error';
+        failure.setAttribute('role', 'alert');
+        list.querySelector('.bbm-ownprofile-details').append(failure);
       }
-      if (!updatedProfile) {
-        if (uploadedPath) {
-          const cleanup = await window.bbmSupabase.storage.from('profile-avatars').remove([uploadedPath]);
-          if (cleanup.error) throw new Error(`Profil tidak ditemukan atau tidak dapat diperbarui. Foto baru juga gagal dibersihkan: ${cleanup.error.message}`);
-        }
-        throw new Error('Profil tidak ditemukan atau tidak dapat diperbarui.');
-      }
-      profile = {
-        ...profile,
-        display_name: displayName,
-        status: presenceInput.value,
-        status_text: statusInput.value.trim(),
-        avatar_url: avatarUrl
-      };
-      let warning = '';
-      if (uploadedPath) {
-        const signed = await window.bbmSupabase.storage
-          .from('profile-avatars')
-          .createSignedUrl(uploadedPath, 3600);
-        if (signed.error) warning = `Profil tersimpan, tetapi foto baru gagal dimuat: ${signed.error.message}`;
-        else profile.avatar_signed_url = signed.data?.signedUrl || '';
-      } else {
-        profile.avatar_signed_url = profile.avatar_signed_url || '';
-      }
-      if (uploadedPath && oldAvatar) {
-        const cleanup = await window.bbmSupabase.storage.from('profile-avatars').remove([oldAvatar]);
-        if (cleanup.error) warning += `${warning ? ' ' : ''}Foto profil lama gagal dihapus: ${cleanup.error.message}`;
-      }
-      note.textContent = warning || 'Profil berhasil diperbarui.';
-      saveButton.disabled = false;
-      saveButton.textContent = 'Simpan perubahan';
-      if (!warning) {
-        releasePreview();
-        dialog.close();
-        dialog.remove();
-      }
+      failure.textContent = `Perubahan profil gagal disimpan: ${error?.message || 'Coba lagi.'}`;
+    });
+    return saveQueue;
+  };
+
+  presence.addEventListener('change', () => {
+    currentStatus.value = presence.value === 'Busy' ? 'Sibuk' : 'Tersedia';
+    void saveDetails();
+  });
+  mood.addEventListener('change', () => void saveDetails());
+  mood.addEventListener('blur', () => void saveDetails());
+  copyPin.addEventListener('click', async () => {
+    if (!ownPin || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(ownPin);
     } catch (error) {
-      note.classList.add('bbm-profile-error');
-      note.textContent = `Gagal menyimpan profil: ${error?.message || 'Coba lagi.'}`;
-      saveButton.disabled = false;
-      saveButton.textContent = 'Simpan perubahan';
+      console.error('PIN could not be copied:', error);
     }
   });
-  dialog.showModal();
-  nameInput.focus();
+  detailTab.addEventListener('click', () => showProfileTab('detail'));
+  updatesTab.addEventListener('click', () => showProfileTab('updates'));
 }
-
 async function showChats(user) {
   if (!user) {
     showLogin();
