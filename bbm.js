@@ -420,7 +420,7 @@ function createChatShell() {
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
       <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
-        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/ping/ic_item_message_ping.png" alt=""><span>Ping</span></button>
+        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
         <button type="button" role="menuitem" id="openAttachmentActivity">Lampirkan</button>
       </div>
     </div>
@@ -519,7 +519,7 @@ function createChatShell() {
   document.getElementById('sendPingAction').addEventListener('click', () => {
     conversationMenu.hidden = true;
     conversationMore.setAttribute('aria-expanded', 'false');
-    if (activeChatId && !activeGroupId) void sendPing();
+    void sendPing();
   });
   document.getElementById('openAttachmentActivity').addEventListener('click', () => {
     conversationMenu.hidden = true;
@@ -2289,9 +2289,19 @@ async function openChat(friendId) {
 
   async function sendPing() {
     const recipientId = activeChatId;
-    if (!activeUserId || !recipientId || activeGroupId) return;
+    if (!activeUserId) {
+      showChatError('Sesi login tidak tersedia. Masuk kembali lalu coba Ping.');
+      return;
+    }
+    if (!recipientId || activeGroupId) {
+      showChatError('Ping hanya bisa dikirim dari percakapan pribadi.');
+      return;
+    }
     const friend = friends.find((item) => item.id === recipientId);
-    if (!friend || friend.status !== 'accepted') return;
+    if (!friend || friend.status !== 'accepted') {
+      showConversationError('Kontak ini belum tersedia untuk menerima Ping.');
+      return;
+    }
     const action = document.getElementById('sendPingAction');
     if (action) action.disabled = true;
     try {
