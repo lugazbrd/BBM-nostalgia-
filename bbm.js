@@ -930,6 +930,7 @@ async function editProfile() {
       .from('status_posts')
       .select('id,body,created_at')
       .eq('user_id', profileUserId)
+      .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(50);
     if (!profileViewOpen || activeUserId !== profileUserId || activeProfileTab !== 'updates') return;
@@ -1000,7 +1001,6 @@ async function editProfile() {
     currentStatus.value = presence.value === 'Busy' ? 'Sibuk' : 'Tersedia';
     void saveDetails();
   });
-  mood.addEventListener('change', () => void saveDetails());
   mood.addEventListener('blur', () => void saveDetails());
   copyPin.addEventListener('click', async () => {
     if (!ownPin || !navigator.clipboard?.writeText) return;
