@@ -2135,6 +2135,10 @@ async function openChat(friendId) {
   }
 
   async function shareCurrentLocation() {
+    const friendId = activeChatId;
+    if (!friendId) return;
+    await openChat(friendId);
+    if (activeChatId !== friendId) return;
     if (!navigator.geolocation) {
       showConversationError('Browser ini tidak mendukung berbagi lokasi.');
       return;
@@ -2158,9 +2162,12 @@ async function openChat(friendId) {
       return;
     }
     try {
+      const friendId = activeChatId;
       const contacts = await navigator.contacts.select(['name', 'tel', 'email'], { multiple: false });
       const contact = contacts?.[0];
-      if (!contact) return;
+      if (!contact || !friendId) return;
+      await openChat(friendId);
+      if (activeChatId !== friendId) return;
       const lines = ['Kontak dibagikan:', ...(contact.name || []), ...(contact.tel || []).map((value) => `Telepon: ${value}`), ...(contact.email || []).map((value) => `Email: ${value}`)];
       await sendAttachmentNote(lines.join('\\n'));
     } catch (error) {
@@ -2169,6 +2176,10 @@ async function openChat(friendId) {
   }
 
   async function recordVoiceNote() {
+    const friendId = activeChatId;
+    if (!friendId) return;
+    await openChat(friendId);
+    if (activeChatId !== friendId) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       showConversationError('Perekam suara belum didukung browser ini.');
       return;
