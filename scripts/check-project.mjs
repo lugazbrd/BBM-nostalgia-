@@ -84,7 +84,7 @@ const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 17) fail('Service worker cache version must be bumped to v17 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
-if (!app.includes("assets/ping/ic_menu_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
+if (!app.includes("assets/ping/ic_item_message_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
 if (!app.includes("function subscribeInbox(userId)") || !app.includes("event: 'INSERT'") || !app.includes("message.message_type !== 'ping'")) fail('Inbox Ping alerts must be limited to new incoming Ping events');
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
