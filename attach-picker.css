@@ -29,7 +29,7 @@
 }
 
 .bbm-footer-actionbar-back {
-  flex-basis: 1.05;
+  flex-grow: 1.05;
 }
 
 .bbm-footer-actionbar-back img {
