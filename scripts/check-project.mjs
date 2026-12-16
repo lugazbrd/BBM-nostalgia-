@@ -86,13 +86,8 @@ if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache ve
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
 if (!app.includes("assets/ping/ic_item_message_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
-for (const statusIcon of ['ic_item_message_sent.png', 'ic_item_message_delivered.png', 'ic_item_message_r.png']) {
-  if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi', statusIcon))) fail(`Missing original BBM message-state drawable: ${statusIcon}`);
-}
+if (app.includes('bbm-message-status') || app.includes('mark_message_delivered') || app.includes('mark_message_read')) fail('Unverified BBM D/R behavior must not be simulated in the web UI');
 if (!read('chat-bubble.css').includes('width: 40px') || !read('chat-bubble.css').includes('height: 40px')) fail('Conversation avatar must use the APK 40dp dimension');
-if (!app.includes("ic_item_message_delivered.png") || !app.includes("ic_item_message_r.png") || !app.includes("ic_item_message_sent.png")) fail('Outgoing message states must use the original APK sent, delivered, and read drawables');
-if (!app.includes('renderMessageTimestamp(timestamp, message, outgoing)')) fail('Outgoing message timestamps must render the original BBM status icons');
-if (!app.includes("rpc('mark_message_delivered'") || !app.includes("rpc('mark_message_read'")) fail('Incoming messages must update delivered/read state when received and opened');
 if (!app.includes("function subscribeInbox(userId)") || !app.includes("event: 'INSERT'") || !app.includes("message.message_type !== 'ping'")) fail('Inbox Ping alerts must be limited to new incoming Ping events');
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
