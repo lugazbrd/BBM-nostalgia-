@@ -719,40 +719,6 @@ function renderContacts(list, people) {
   heading.textContent = 'Kontak';
   header.append(heading);
 
-  const favorites = document.createElement('div');
-  favorites.className = 'bbm-contacts-favorit-grid';
-  for (const friend of people.slice(0, 3)) {
-    const cell = document.createElement('div');
-    cell.className = 'bbm-contacts-favorit-cell';
-    cell.setAttribute('role', 'button');
-    cell.tabIndex = 0;
-    cell.setAttribute('aria-label', `Buka obrolan dengan ${friend.display_name || 'Pengguna BBM'}`);
-    const avatar = document.createElement('div');
-    avatar.className = 'bbm-contacts-favorit-avatar';
-    if (friend.avatar_signed_url) {
-      const image = document.createElement('img');
-      image.src = friend.avatar_signed_url;
-      image.alt = '';
-      image.loading = 'lazy';
-      avatar.append(image);
-    } else {
-      avatar.textContent = initials(friend.display_name);
-    }
-    const name = document.createElement('div');
-    name.className = 'bbm-contacts-favorit-name';
-    name.textContent = friend.display_name || 'Pengguna BBM';
-    cell.append(avatar, name);
-    cell.addEventListener('click', () => void openChat(friend.id));
-    cell.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        void openChat(friend.id);
-      }
-    });
-    favorites.append(cell);
-  }
-  favorites.hidden = people.length === 0;
-
   const contactList = document.createElement('div');
   contactList.className = 'bbm-screen-body';
   contactList.setAttribute('role', 'list');
@@ -820,17 +786,13 @@ function renderContacts(list, people) {
       row.hidden = !row.dataset.searchText.includes(query);
       if (!row.hidden) visibleCount += 1;
     }
-    for (const cell of favorites.children) {
-      cell.hidden = !cell.textContent.toLowerCase().includes(query);
-    }
-    favorites.hidden = favorites.children.length === 0 || ![...favorites.children].some((cell) => !cell.hidden);
     emptyText.textContent = people.length ? 'Tidak ada kontak yang cocok.' : 'Belum ada kontak.';
     empty.classList.toggle('is-visible', visibleCount === 0);
   };
   search.addEventListener('input', filterContacts);
   filterContacts();
 
-  fragment.append(searchBar, divider, header, favorites, contactList);
+  fragment.append(searchBar, divider, header, contactList);
   list.replaceChildren(fragment);
 }
 
