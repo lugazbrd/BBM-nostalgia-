@@ -95,13 +95,13 @@
   flex-shrink: 0;
 }
 
-/* CATATAN JUJUR:
-   - Warna row & selection (#00a8df) dan warna tanggal (#7c7e81): DIVERIFIKASI,
-     diambil langsung dari resources.arsc.
-   - Bentuk avatar (bulat) dan warna divider antar baris: BELUM diverifikasi —
-     style ListItemAvatar & warna divider actual belum berhasil didekode di
-     pass ini.
-   - Font-size di atas pakai dip-equivalent approksimasi (nilai asli dalam
-     satuan sp/dip pada resource xhdpi dibagi 2); untuk presisi penuh perlu
-     kalibrasi terhadap base font-size yang dipakai body/html.
+/* AUDIT STATUS:
+   - Row selection (#00a8df) and date color (#7c7e81) are confirmed from
+     resources.arsc.
+   - list_item_chat.xml references style/ListItemAvatar; its final pixel
+     geometry and drawable selector still need visual/resource-table validation.
+   - The row divider color is still provisional; fragment_chats.xml points to
+     an APK drawable that has not yet been mapped with the original resource table.
+   - Typography and density conversion remain provisional pending screenshot
+     comparison at a matching Android viewport and density.
 */
