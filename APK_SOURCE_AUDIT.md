@@ -282,3 +282,10 @@ Binary XML mengonfirmasi beberapa nilai literal dp/sp di atas, tetapi tinggi Foo
 - CSS web yang menyebut ikon attachment 40×40px masih belum dapat dibandingkan langsung dengan native karena ImageView native menggunakan wrap_content dan ukuran drawable/density harus diperiksa.
 - Ukuran FooterActionBar native belum diketahui karena tingginya referensi resource; angka CSS web 64px tetap hanya nilai web.
 - Tidak ada runtime/CSS/backend/database/RLS/login/emotikon/grup/config/workflow yang diubah. Ini murni audit sumber APK.
+
+
+### Ketersediaan file untuk ekstraksi lanjutan
+
+Pemeriksaan Git tree repository pada commit dokumentasi terbaru menunjukkan bahwa folder `assets/original-apk/` berisi hasil ekstraksi aset/resource yang dipilih, manifest, dan README, tetapi tidak berisi `classes.dex`, `resources.arsc`, maupun XML `res/values*/dimens.xml` / `public.xml`. Pencarian path langsung untuk `assets/original-apk/classes.dex`, `assets/original-apk/resources.arsc`, `assets/original-apk/res/values/dimens.xml`, dan `public.xml` juga menghasilkan 404.
+
+Konsekuensi: `constructAttachListData` belum bisa diekstrak ulang dari bytecode pada branch ini; referensi resource dimens/style/string pada FooterActionBar belum bisa di-resolve dari tabel resource. Bukti DEX/string yang telah dicatat pada bagian audit terdahulu tetap dipertahankan sebagai temuan terdahulu, tetapi tidak cukup untuk merekonstruksi isi metode atau nilai resource. Untuk menutup dua gap tersebut diperlukan file sumber APK/DEX/resource table asli. Tidak ada perubahan runtime atau permintaan unggah file dalam langkah ini.
