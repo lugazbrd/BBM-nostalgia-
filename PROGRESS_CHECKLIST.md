@@ -45,6 +45,10 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 ## Tahap 2 — Pemetaan UI dari APK
 **Status: SEBAGIAN / audit teknis tersedia; belum ada verifikasi visual menyeluruh.**
 - [x] Struktur composer, FooterActionBar, AttachActivity, secondary slide menu, dan jalur native PingMessage telah ditelusuri dalam audit APK.
+- [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/Send/overflow); layar/list Attach dengan enam opsi; overflow popup saat ini hanya Ping.
+- [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK yang berisi beberapa aksi; popup satu-item belum setara terbukti.
+- [ ] Verifikasi dimensi, ikon, urutan, state FooterActionBar dan seluruh enam opsi Attach Activity terhadap APK.
+- [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
 - [ ] Selesaikan peta setiap layar aktif ke layout/menu/drawable/string/dimens APK.
 - [ ] Pisahkan nilai yang benar-benar terverifikasi dari placeholder/perkiraan CSS.
 - [ ] Sediakan screenshot APK dan browser dengan viewport yang sama.
@@ -71,4 +75,4 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - Hash manifest yang cocok tidak menggantikan re-hash independen semua file.
 - Ping web saat ini belum terbukti setara dengan protocol PingMessage native.
 - Run `BBMate static checks` pada commit `30a92ab184bea1725b35f18567fde39708683aa3` (run `49882963968`, job `syntax`) berstatus **failure**. Endpoint steps mengembalikan daftar kosong dan pengambilan log gagal dengan `BlobNotFound`; penyebab **BELUM DIVERIFIKASI**. Mismatch `bbmate-v33` vs `bbmate-v34` adalah temuan lama, belum terbukti sebagai penyebab run ini. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
-- Tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment dalam task dokumentasi ini.
+- Koreksi audit ini hanya mengubah dokumentasi; tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment.
