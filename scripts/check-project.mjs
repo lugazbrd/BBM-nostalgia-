@@ -16,6 +16,7 @@ const app = read('bbm.js');
 const worker = read('sw.js');
 const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
+const chatListCss = read('chat-list.css');
 const composerJs = read('bbm.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
@@ -107,6 +108,8 @@ const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
 if (!composerJs.includes('id="sendBtn"') || !composerJs.includes('id="inviteMoreAction"') || !composerJs.includes('id="openAttachmentActivity"')) fail('Original conversation footer actions are incomplete');
 if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
+if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
+if (!chatListCss.includes('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') || !chatListCss.includes('.bbm-chat-row-top')) fail('Chat rows must use the original Busy drawable and top-aligned title/time layout');
 if (!contactsCss.includes('.bbm-contacts-items.is-grid') || !contactsCss.includes('.bbm-contacts-items.is-list') || !contactsCss.includes('.bbm-contact-list-item')) fail('Contacts must implement both original grid and list layouts');
 if (/service_role|sb_secret_/i.test(read('config.js'))) fail('A secret/service_role key must never be stored in frontend config');
 
