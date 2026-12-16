@@ -17,7 +17,7 @@
 ## Fokus kerja saat ini
 Tahap 0 (pembersihan dokumentasi) selesai untuk dokumen yang tercantum di indeks `PROJECT_SOURCE_OF_TRUTH.md`.
 
-Fokus berikutnya adalah Tahap 1: audit provenance aset di `APK_ASSET_AUDIT_2026-12-16.md`. Re-hash independen seluruh 1.905 file memerlukan arsip APK sumber yang dapat diakses pada sesi kerja. Jika arsip tidak tersedia, jangan mengklaim verifikasi; lanjutkan hanya pada pemeriksaan yang bisa dibuktikan dari repository dan catat hambatannya. Jangan lompat ke implementasi UI sebelum audit aset selesai dan pemilik meminta lanjut.
+Tahap 1 masih terbuka hanya untuk re-hash independen 1.905 file terhadap ZIP sumber. Pemetaan 130 alias dan pemeriksaan pixel konversi sudah tercatat selesai. Tahap 2 kini SEBAGIAN: struktur APK dan snapshot runtime HEAD telah dicocokkan; lanjutkan audit dokumentasi fidelity FooterActionBar, secondary menu, dan AttachActivity. Jangan mengubah runtime atau backend secara spekulatif. Jangan mengubah schema/Supabase. Ping web saat ini belum setara terbukti dengan native PingMessage. Re-hash aset tetap memerlukan arsip ZIP sumber yang dapat diakses; jangan klaim selesai tanpa itu.
 
 ## Dokumen yang wajib dibaca
 1. `PROJECT_SOURCE_OF_TRUTH.md` — aturan, keputusan pemilik, status, urutan.
