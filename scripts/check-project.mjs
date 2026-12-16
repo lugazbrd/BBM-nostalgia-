@@ -24,7 +24,7 @@ const migrationDir = path.join(root, 'supabase/migrations');
 const migrationFiles = fs.readdirSync(migrationDir)
   .filter((file) => /^\d{4}_.+\.sql$/.test(file))
   .sort();
-if (migrationFiles.length !== 23) fail(`Expected 23 numbered migrations, found ${migrationFiles.length}`);
+if (migrationFiles.length !== 24) fail(`Expected 24 numbered migrations, found ${migrationFiles.length}`);
 migrationFiles.forEach((file, index) => {
   const expected = String(index + 1).padStart(4, '0');
   if (!file.startsWith(expected + '_')) fail(`Migration sequence gap before ${file}`);
@@ -83,9 +83,9 @@ else {
 const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 17) fail('Service worker cache version must be bumped to v17 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
-// Native PingMessage is a protocol event, not a verified messages-table row.
-// Do not invent a generic message-body sentinel or replay Ping audio from history.
-// Ping notification remains unimplemented until its backend event mapping is source-verified.
+if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
+if (!app.includes("assets/ping/ic_item_message_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
+if (!app.includes("payload.eventType === 'INSERT'")) fail('Incoming Ping effects must run only for new realtime inserts');
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
@@ -110,4 +110,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0023, SQL bundles, app links, service worker, APK attachment activity, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, APK attachment activity and Ping, manifest, and security headers.');
