@@ -1,73 +1,66 @@
-/* APK-derived attachment activity: list_item_attach.xml and activity_attach.xml. */
-.bbm-attachment-activity {
-  min-height: 100%;
-  background: #fff;
+/* Resource-backed FooterActionBar and AttachActivity list from the original APK. */
+.bbm-footer-actionbar {
+  position: relative;
+  display: flex;
+  flex: 0 0 64px;
+  height: 64px;
+  width: 100%;
+  align-items: stretch;
+  background: #333 url('assets/tabbar-original/actions_bar.png') center / 100% 100% no-repeat;
+  color: #fff;
 }
 
-.bbm-attach-item {
+.bbm-footer-actionbar-back,
+.bbm-footer-actionbar-overflow {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  width: 100%;
-  padding: 3.5px;
+  justify-content: center;
+  flex: 0 0 20%;
+  min-width: 0;
+  padding: 5px 0;
   border: 0;
-  border-radius: 0;
-  background: #fff;
-  text-align: left;
-  color: #000;
-  font: inherit;
+  background: transparent;
+  color: #fff;
   cursor: pointer;
 }
 
-.bbm-attach-item img {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  margin: 0.5px 3.5px 0 0.5px;
+.bbm-footer-actionbar-back {
+  flex-basis: 20.8%;
+}
+
+.bbm-footer-actionbar-back img {
+  display: block;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
 }
 
-.bbm-attach-item span {
-  margin-top: 3.5px;
-  color: #000;
-  font-size: 15px;
+.bbm-footer-actionbar-back span {
+  margin-top: 0;
+  color: #fff;
+  font-size: 12px;
+  line-height: 14px;
 }
 
-.bbm-attach-item:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+.bbm-footer-actionbar-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.bbm-attach-item:focus-visible {
-  outline: 2px solid #087fae;
-  outline-offset: -2px;
-}
-
-.bbm-actionbar-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.bbm-actionbar-more img {
+.bbm-footer-actionbar-overflow img {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 4px;
+  height: 17px;
   object-fit: contain;
 }
 
 .bbm-conversation-menu {
   position: absolute;
-  z-index: 20;
-  top: 100%;
-  right: 3px;
-  min-width: 132px;
+  z-index: 30;
+  right: 0;
+  bottom: 100%;
+  min-width: 160px;
   padding: 4px 0;
   background: #fff;
   border: 1px solid #b8b8b8;
@@ -84,7 +77,52 @@
   text-align: left;
   font: inherit;
 }
+
 .bbm-conversation-menu button:focus-visible {
+  outline: 2px solid #087fae;
+  outline-offset: -2px;
+}
+
+/* AttachActivity uses ListView rows backed by list_item_attach.xml. */
+.bbm-attachment-activity {
+  min-height: 100%;
+  background: #fff;
+}
+
+.bbm-attach-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 7px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  text-align: left;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bbm-attach-item img {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  margin: 1px 7px 0 1px;
+  object-fit: contain;
+}
+
+.bbm-attach-item span {
+  margin-top: 7px;
+  color: #000;
+  font-size: 17px;
+}
+
+.bbm-attach-item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.bbm-attach-item:focus-visible {
   outline: 2px solid #087fae;
   outline-offset: -2px;
 }
