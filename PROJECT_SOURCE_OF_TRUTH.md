@@ -67,10 +67,9 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 **Tahap 0 — Dokumentasi dan tata kelola (SELESAI untuk cakupan dokumen yang tercantum pada indeks).**
 Aturan, keputusan pemilik, status terkini, dan indeks dokumen sudah disatukan. Dokumen lama yang berpotensi disalahartikan sebagai instruksi aktif sudah diberi label historis/legacy. Konsistensi status antara sumber kebenaran, checklist, roadmap, dan briefing agent sudah diperiksa dan diselaraskan.
 
-**Tahap 1 — Audit provenance aset.**
-- Re-hash independen seluruh 1.905 file APK yang ada di repository terhadap sumber.
-- Petakan setiap alias web ke path sumber APK atau dokumentasikan konversi browser yang memang diperlukan.
-- Pastikan density/variant yang dipakai benar.
+**Tahap 1 — Audit provenance aset (SEBAGIAN).**
+- Pemetaan seluruh 130 alias web ke sumber APK/konversi browser dan verifikasi pixel konversi yang tercatat sudah selesai.
+- Re-hash independen seluruh 1.905 file APK yang ada di repository terhadap ZIP sumber masih terbuka.
 - Jangan mengubah kode UI pada tahap audit ini.
 
 **Tahap 2 — Pemetaan UI dari APK.**
