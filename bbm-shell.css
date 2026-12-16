@@ -401,22 +401,22 @@ body {
 
 /* Composer controls: keep the native BBM emoticon button comfortably tappable. */
 .bbm-input-bar .bbm-input-emoticon-btn {
-  flex: 0 0 42px;
-  width: 42px;
-  min-width: 42px;
+  flex: 0 0 43px;
+  width: 43px;
+  min-width: 43px;
   height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-right: 8px;
-  padding: 5px;
+  margin-right: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
 .bbm-input-bar #emojiToggle img {
   display: block;
-  width: 30px;
-  height: 30px;
+  width: 43px;
+  height: 42px;
   object-fit: contain;
 }
 
