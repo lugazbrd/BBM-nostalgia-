@@ -315,7 +315,7 @@ Koreksi density penting: ikon kamera web bukan alias xhdpi; blob-nya identik den
 - Native row: root RelativeLayout `padding=7dp`; ImageView `wrap_content × wrap_content`, padding kiri/atas 1dp dan kanan 7dp; TextView satu baris, 17sp, margin atas 7dp, gravity vertical-center.
 - Web CSS: row padding 7px; image fixed 40×40px (atribut HTML 20×20 ditimpa CSS); margin 1px 7px 0 1px; text 17px dengan margin-top 7px.
 - Perbandingan angka menunjukkan kemiripan nilai, tetapi dp/sp Android dan CSS px tidak boleh dianggap identik lintas density/viewport. Terutama lima drawable xhdpi 75px secara nominal setara 37.5dp pada density xhdpi; kamera mdpi 40px setara 40dp. Native memakai ukuran intrinsic `wrap_content`, sedangkan web memaksa semua ikon 40px.
-- `activity_attach.xml` memberi ListView drawable `divider_attach_list` sebagai divider. Runtime CSS `.bbm-attach-item` tidak menetapkan border/divider antarbaris; perlu pemeriksaan tampilan atau ekstraksi drawable untuk menilai perbedaan visual.
+- `activity_attach.xml` memberi ListView drawable `divider_attach_list` sebagai divider. Resource PNG ditemukan untuk ldpi/mdpi/hdpi/xhdpi dengan ukuran masing-masing 1×1, 1×2, 1×3, dan 1×4 px (lebar 1 px; tinggi mengikuti density; file masing-masing 67/69/71/73 byte). Pada mdpi/hdpi/xhdpi, tinggi file adalah 2dp nominal setelah penskalaan density; ldpi adalah 1px. Runtime CSS `.bbm-attach-item` tidak menetapkan border/divider antarbaris, sehingga ada gap struktural yang terkonfirmasi. Warna/pixel akhir pada layar tetap bergantung pada drawable scaling dan perlu screenshot perangkat untuk validasi visual.
 
 ### Perilaku enam opsi runtime web yang teramati
 
@@ -333,3 +333,11 @@ Koreksi density penting: ikon kamera web bukan alias xhdpi; blob-nya identik den
 - Resource ID tinggi footer/style/drawable belum dapat di-resolve karena `resources.arsc` dan `res/values*/` tidak ada di Git tree repository.
 - Audit ini tidak mengubah runtime, CSS, `_headers`, Supabase, schema, RLS, login, emotikon, grup, workflow, branch `main`, atau deployment. Walaupun dua permission policy terlihat menghalangi fungsi web, mengubah header adalah perubahan runtime/config dan tidak dilakukan dalam audit ini.
 - Status aman: pemetaan enam ikon web ke APK selesai; perbedaan daftar Camera/Appointments dan perilaku native tetap belum terverifikasi. Jangan menyebut AttachActivity web identik dengan APK.
+
+
+### Divider dan varian layout Attachment — 17 December 2026
+
+- Resource `divider_attach_list.png` tersedia di `drawable-ldpi`, `drawable-mdpi`, `drawable-hdpi`, dan `drawable-xhdpi`. Git blob SHA: ldpi `a93b322263861deab40a589ae8708c1abfc34068`; mdpi `7348d7f6eec58915a2883031734c82edbac78e65`; hdpi `89b6ce16103f9f8fcdc14c38022121ed8a218e81`; xhdpi `dd78e2059d3c0d8f0fd59fbce5be32b4865e862c`. PNG dimensions respectively 1×1, 1×2, 1×3, 1×4 pixels. The Activity explicitly references this resource as the ListView divider.
+- `res/layout-v17/list_item_attach.xml` also exists (blob SHA `0eb0102bf3efc614ec2d9b0cfd185cf8f268024b`, 1,452 bytes), separate from base `res/layout/list_item_attach.xml` (blob SHA `a28dad8fd9aa8133fe1c3391303e9eea05eefa7d`, 1,268 bytes). The v17 binary XML has not yet been decoded, so do not assume its row geometry is identical to the base layout.
+- `res/layout/view_list_divider.xml` and `res/drawable/list_divider.xml` are separate resources; neither should be conflated with the specific `divider_attach_list` referenced by `activity_attach.xml`.
+- Result: the native-vs-web divider gap is now confirmed at resource/layout level, not merely inferred from a missing CSS border. Screenshot comparison and API-level-specific row verification remain open.
