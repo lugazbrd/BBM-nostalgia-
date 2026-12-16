@@ -29,7 +29,10 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
 - [x] Audit ulang runtime HEAD: composer input+emoticon, footer web dengan empat aksi + overflow, layar lampiran enam opsi, overflow popup satu-item Ping.
-- [ ] Bandingkan seluruh dimensi, ikon, label, urutan, state, dan interaksi dengan APK.
+- [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity.
+- [ ] Verifikasi perbedaan Camera (`ic_camera.png`) vs Appointments (`ic_attach_appointments.png`) sebelum menyamakan daftar lampiran web/native.
+- [ ] Decode dimensi/atribut binary XML baris attachment dan FooterActionBar; bandingkan dengan nilai CSS web yang sekarang belum terbukti sebagai ukuran native.
+- [ ] Bandingkan seluruh ikon, label, urutan, state, dan interaksi dengan APK.
 - [ ] Verifikasi screenshot APK dan browser pada viewport identik.
 - [ ] Tentukan gap PingMessage web tanpa mengubah schema/backend yang dilindungi.
 - Jangan menggunakan demo HTML lama sebagai bukti struktur native atau mengarang markup/CSS yang belum terbukti.
