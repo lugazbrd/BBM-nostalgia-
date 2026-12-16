@@ -239,8 +239,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
   gap: 1px;
-  padding: 1px;
-  background: #d4d4d4;
+  padding: 0;
+  background: transparent;
 }
 .bbm-contact-grid-item {
   position: relative;
