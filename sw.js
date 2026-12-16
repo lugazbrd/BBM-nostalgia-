@@ -1,5 +1,5 @@
 // BBM Nostalgia static app shell. Bump the version whenever shell assets change.
-const CACHE_NAME = 'bbmate-v33';
+const CACHE_NAME = 'bbmate-v34';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -28,9 +28,6 @@ const SHELL_ASSETS = [
   './settings-screen.css',
   './assets/sounds/beep.ogg',
   './assets/ping/ic_item_message_ping.png',
-  './assets/original-apk/res/drawable-xhdpi/ic_item_message_sent.png',
-  './assets/original-apk/res/drawable-xhdpi/ic_item_message_delivered.png',
-  './assets/original-apk/res/drawable-xhdpi/ic_item_message_r.png',
   './assets/sounds/notification_bbm.wav',
   './assets/tabbar-original/actions_bar.png',
   './assets/actionbar/back.png',
