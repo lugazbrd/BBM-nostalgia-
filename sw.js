@@ -27,7 +27,10 @@ const SHELL_ASSETS = [
   './slide-menu.css',
   './settings-screen.css',
   './assets/sounds/beep.ogg',
-  './assets/sounds/notification_bbm.wav'
+  './assets/sounds/notification_bbm.wav',
+  './assets/tabbar-original/actions_bar.png',
+  './assets/actionbar/back.png',
+  './assets/attach/ic_camera.png'
 ];
 const NETWORK_FIRST = new Set(SHELL_ASSETS);
 
