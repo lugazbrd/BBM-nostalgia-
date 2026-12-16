@@ -246,7 +246,7 @@ Hasil: **125 dari 130 alias** mempunyai pasangan exact-byte di arsip ekstrak APK
 ### Batas verifikasi
 
 - 125 hasil exact-byte di atas diverifikasi lewat identitas Git blob SHA di tree GitHub; ini memverifikasi isi file pada commit yang diperiksa.
-- Pada saat audit awal, tiga kandidat inputbar hanya pemetaan sementara. Pemeriksaan lanjutan kemudian memulihkan `attach.png` byte-identik dan membuktikan dua background sebagai crop pixel-identik dari nine-patch mdpi; lihat bagian lanjutan di bawah.
+- Pada saat audit awal, tiga kandidat inputbar hanya pemetaan sementara. Pemeriksaan lanjutan kemudian memulihkan `attach.png` byte-identik dan membuktikan dua background sebagai crop pixel-identik dari nine-patch mdpi; lihat koreksi status inputbar di bagian bawah dokumen.
 - Pemeriksaan ini tidak menyelesaikan re-hash independen seluruh 1.905 file terhadap ZIP APK asli. Tahap audit aset tetap **SEBAGIAN**.
 
 
