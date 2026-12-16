@@ -95,3 +95,33 @@
    shape, slice geometry, avatar size, row padding, text color #000000) is
    decoded directly from the APK's compiled resources.
 */
+
+
+/* Ping uses the original APK message-status drawable, not an emoji/text sentinel. */
+.bbm-ping-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 54px;
+}
+.bbm-ping-content img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  object-fit: contain;
+}
+.bbm-ping-content span {
+  font: inherit;
+}
+.bbm-conversation-menu .bbm-ping-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bbm-conversation-menu .bbm-ping-action img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
