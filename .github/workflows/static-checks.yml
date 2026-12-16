@@ -20,7 +20,7 @@ jobs:
           node --check config.js
           node --check sw.js
           python3 -m json.tool manifest.webmanifest > /dev/null
-          grep -q "const CACHE_NAME = 'bbmate-v21';" sw.js
+          grep -q "const CACHE_NAME = 'bbmate-v22';" sw.js
           grep -q "./bbm.js" sw.js
           grep -q "./bottom-nav.css" sw.js
           ! grep -Eq "\./(app\.js|style\.css|ui-modes\.css|icons/bbmate\.svg)" sw.js
@@ -40,6 +40,7 @@ jobs:
           test -f manifest.webmanifest
           test -f assets/settings/bbm_logo.png
           test -f assets/sounds/beep.ogg
+          test -f assets/ping/ic_item_message_ping.png
           test -f assets/sounds/notification_bbm.wav
           test -f assets/attach/ic_camera.png
           test -f assets/inputbar/edit_background_enabled.png
