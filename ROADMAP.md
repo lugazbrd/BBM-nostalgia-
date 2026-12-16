@@ -14,13 +14,13 @@ Status dan aturan proyek yang mengikat berada di [PROJECT_SOURCE_OF_TRUTH.md](PR
 - Pemeriksaan konsistensi akhir selesai; status checklist, roadmap, dan fokus briefing agent diselaraskan.
 
 ### Tahap 1 — Audit provenance aset APK
-**STATUS: BERIKUTNYA / SEBAGIAN — belum selesai.**
+**STATUS: SEBAGIAN — pemetaan 130 alias dan pemeriksaan konversi selesai; re-hash independen 1.905 file masih terbuka.**
 
-- Re-hash independen seluruh 1.905 file `assets/original-apk/` terhadap APK sumber.
-- Cocokkan setiap alias web di luar folder arsip ke path sumber APK.
-- Pastikan density/variant yang digunakan tepat.
-- Dokumentasikan konversi browser yang memang perlu, misalnya nine-patch ke PNG web.
-- Jangan mengubah kode UI selama audit provenance.
+- [ ] Re-hash independen seluruh 1.905 file `assets/original-apk/` terhadap ZIP APK sumber.
+- [x] Petakan seluruh 130 alias web di luar folder arsip ke sumber APK atau konversi browser yang terdokumentasi.
+- [x] Verifikasi density/variant untuk alias inputbar yang sebelumnya belum pasti.
+- [x] Dokumentasikan konversi browser nine-patch ke PNG web beserta bukti pixel RGBA.
+- [x] Pertahankan audit provenance terpisah dari pemeriksaan pemakaian aset di UI runtime.
 
 Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md).
 
