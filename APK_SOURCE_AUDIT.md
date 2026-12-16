@@ -341,3 +341,16 @@ Koreksi density penting: ikon kamera web bukan alias xhdpi; blob-nya identik den
 - `res/layout-v17/list_item_attach.xml` also exists (blob SHA `0eb0102bf3efc614ec2d9b0cfd185cf8f268024b`, 1,452 bytes), separate from base `res/layout/list_item_attach.xml` (blob SHA `a28dad8fd9aa8133fe1c3391303e9eea05eefa7d`, 1,268 bytes). The v17 binary XML has not yet been decoded, so do not assume its row geometry is identical to the base layout.
 - `res/layout/view_list_divider.xml` and `res/drawable/list_divider.xml` are separate resources; neither should be conflated with the specific `divider_attach_list` referenced by `activity_attach.xml`.
 - Result: the native-vs-web divider gap is now confirmed at resource/layout level, not merely inferred from a missing CSS border. Screenshot comparison and API-level-specific row verification remain open.
+
+
+
+### API 17+ Attachment row layout — 17 December 2026
+
+The previously unresolved `res/layout-v17/list_item_attach.xml` has now been decoded (blob SHA `0eb0102bf3efc614ec2d9b0cfd185cf8f268024b`, 1,452 bytes). It contains the same three view classes as the base layout (RelativeLayout, ImageView, TextView), but it is not byte/attribute-equivalent:
+
+- Root RelativeLayout: match-parent width, wrap-content height; `background` and `padding` are resource references (`0x7f0201bd` and `0x7f08002f`).
+- ImageView: wrap-content dimensions; padding left/start references `0x7f08002e`, top `0x7f080030`, right/end `0x7f08002f`; both LTR (`layout_alignParentLeft`) and RTL (`layout_alignParentStart`) alignment attributes are present. It also references content description string `0x7f090112`.
+- TextView: text size references `0x7f080032`; margin top references `0x7f080031`; gravity center-vertical, one line, not selectable; both `layout_toRightOf` and `layout_toEndOf` are present for LTR/RTL placement. Text color is literal black (`0xff000000`).
+- Compared with the base layout, v17 uses resource references for dimensions/background instead of literal complex dimension values, and adds start/end RTL attributes. Because `resources.arsc` / `res/values*/` are absent from this repository, the referenced dimensions and background cannot yet be resolved. Do not reuse the base-layout 7dp/17sp measurements as proven v17 values.
+
+This confirms the API 17+ row has explicit RTL-aware positioning, while its exact spacing/size remains **BELUM DIVERIFIKASI**. Browser RTL parity and screenshot comparison remain open. No runtime or CSS change was made.
