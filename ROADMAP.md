@@ -29,11 +29,11 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
 - [x] Audit ulang runtime HEAD: composer input+emoticon, footer web dengan empat aksi + overflow, layar lampiran enam opsi, overflow popup satu-item Ping.
-- [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity.
+- [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity. Terblokir karena `classes.dex` tidak tersedia di repository.
 - [ ] Verifikasi perbedaan Camera (`ic_camera.png`) vs Appointments (`ic_attach_appointments.png`) sebelum menyamakan daftar lampiran web/native.
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
 - [x] Verifikasi dimensi literal row attachment: padding 7dp; padding ikon 1/1/7dp; teks 17sp; margin atas 7dp.
-- [ ] Resolve resource ID dimensi/style/string FooterActionBar untuk memperoleh tinggi dan padding native; bandingkan sesudahnya dengan CSS web.
+- [ ] Resolve resource ID dimensi/style/string FooterActionBar untuk memperoleh tinggi dan padding native; bandingkan sesudahnya dengan CSS web. Terblokir karena `resources.arsc` dan `res/values*/` tidak tersedia di repository.
 - [ ] Bandingkan seluruh ikon, label, urutan, state, dan interaksi dengan APK.
 - [ ] Verifikasi screenshot APK dan browser pada viewport identik.
 - [ ] Tentukan gap PingMessage web tanpa mengubah schema/backend yang dilindungi.
