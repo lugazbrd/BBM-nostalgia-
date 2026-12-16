@@ -30,7 +30,10 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
 - [x] Audit ulang runtime HEAD: composer input+emoticon, footer web dengan empat aksi + overflow, layar lampiran enam opsi, overflow popup satu-item Ping.
 - [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity. Terblokir karena `classes.dex` tidak tersedia di repository.
-- [ ] Verifikasi perbedaan Camera (`ic_camera.png`) vs Appointments (`ic_attach_appointments.png`) sebelum menyamakan daftar lampiran web/native.
+- [x] Verifikasi provenance enam ikon Attachment web: lima exact-byte xhdpi, kamera exact-byte mdpi; resource Appointments APK tersedia tetapi tidak dipakai web.
+- [ ] Verifikasi apakah Camera atau Appointments (atau keduanya/tidak keduanya) benar-benar menjadi row native melalui `constructAttachListData` (DEX tidak tersedia di repo).
+- [x] Audit perilaku web: file picker/upload, lokasi, voice note, contact picker; identifikasi `Permissions-Policy` yang memblokir geolocation/microphone.
+- [ ] Bandingkan native ListView divider dengan CSS web (divider_attach_list native tidak direpresentasikan secara eksplisit di row CSS).
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
 - [x] Verifikasi dimensi literal row attachment: padding 7dp; padding ikon 1/1/7dp; teks 17sp; margin atas 7dp.
 - [ ] Resolve resource ID dimensi/style/string FooterActionBar untuk memperoleh tinggi dan padding native; bandingkan sesudahnya dengan CSS web. Terblokir karena `resources.arsc` dan `res/values*/` tidak tersedia di repository.
