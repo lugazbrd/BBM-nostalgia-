@@ -289,3 +289,47 @@ Binary XML mengonfirmasi beberapa nilai literal dp/sp di atas, tetapi tinggi Foo
 Pemeriksaan Git tree repository pada commit dokumentasi terbaru menunjukkan bahwa folder `assets/original-apk/` berisi hasil ekstraksi aset/resource yang dipilih, manifest, dan README, tetapi tidak berisi `classes.dex`, `resources.arsc`, maupun XML `res/values*/dimens.xml` / `public.xml`. Pencarian path langsung untuk `assets/original-apk/classes.dex`, `assets/original-apk/resources.arsc`, `assets/original-apk/res/values/dimens.xml`, dan `public.xml` juga menghasilkan 404.
 
 Konsekuensi: `constructAttachListData` belum bisa diekstrak ulang dari bytecode pada branch ini; referensi resource dimens/style/string pada FooterActionBar belum bisa di-resolve dari tabel resource. Bukti DEX/string yang telah dicatat pada bagian audit terdahulu tetap dipertahankan sebagai temuan terdahulu, tetapi tidak cukup untuk merekonstruksi isi metode atau nilai resource. Untuk menutup dua gap tersebut diperlukan file sumber APK/DEX/resource table asli. Tidak ada perubahan runtime atau permintaan unggah file dalam langkah ini.
+
+
+## Audit gabungan pemetaan aset dan perilaku Attachment — 17 Desember 2026
+
+### Pemetaan ikon web ke aset APK
+
+Daftar Attachment runtime di `bbm.js` saat ini berisi enam baris. Semua enam ikon yang dipakai web dapat dipetakan ke file sumber APK dengan Git blob SHA identik:
+
+| Baris runtime | Ikon web | Sumber APK yang terbukti | Dimensi PNG sumber | Status |
+|---|---|---|---:|---|
+| Mengambil Gambar | `assets/attach/ic_camera.png` | `res/drawable-mdpi/ic_camera.png` | 40×40 | **Exact-byte**; bukan xhdpi. |
+| Pilih dari Galeri | `assets/attach/ic_attach_picture.png` | `res/drawable-xhdpi/ic_attach_picture.png` | 75×75 | **Exact-byte**. |
+| Lokasi | `assets/attach/ic_attach_location.png` | `res/drawable-xhdpi/ic_attach_location.png` | 75×75 | **Exact-byte**. |
+| Catatan Suara | `assets/attach/ic_attach_voicenote.png` | `res/drawable-xhdpi/ic_attach_voicenote.png` | 75×75 | **Exact-byte**. |
+| Kontak | `assets/attach/ic_attach_contacts.png` | `res/drawable-xhdpi/ic_attach_contacts.png` | 75×75 | **Exact-byte**. |
+| File | `assets/attach/ic_attach_file.png` | `res/drawable-xhdpi/ic_attach_file.png` | 75×75 | **Exact-byte**. |
+
+APK juga memiliki `ic_attach_appointments.png` (xhdpi 75×75) yang tidak digunakan oleh enam baris runtime web. Keberadaan resource Appointment **tidak membuktikan** bahwa item itu ditampilkan di AttachActivity; isi `constructAttachListData` tetap diperlukan untuk memastikannya. Demikian pula keberadaan `ic_camera.png` membuktikan drawable kamera tersedia, bukan bahwa ia pasti item native AttachActivity. Jadi perbedaan Camera vs Appointments masih **BELUM DIVERIFIKASI pada tingkat daftar Activity**, meski kini terbukti semua ikon runtime berasal dari aset APK.
+
+Koreksi density penting: ikon kamera web bukan alias xhdpi; blob-nya identik dengan APK mdpi 40×40. Lima ikon lain identik dengan APK xhdpi 75×75. Jangan mencatat seluruh enam ikon sebagai xhdpi.
+
+### Geometri dan divider
+
+- Native row: root RelativeLayout `padding=7dp`; ImageView `wrap_content × wrap_content`, padding kiri/atas 1dp dan kanan 7dp; TextView satu baris, 17sp, margin atas 7dp, gravity vertical-center.
+- Web CSS: row padding 7px; image fixed 40×40px (atribut HTML 20×20 ditimpa CSS); margin 1px 7px 0 1px; text 17px dengan margin-top 7px.
+- Perbandingan angka menunjukkan kemiripan nilai, tetapi dp/sp Android dan CSS px tidak boleh dianggap identik lintas density/viewport. Terutama lima drawable xhdpi 75px secara nominal setara 37.5dp pada density xhdpi; kamera mdpi 40px setara 40dp. Native memakai ukuran intrinsic `wrap_content`, sedangkan web memaksa semua ikon 40px.
+- `activity_attach.xml` memberi ListView drawable `divider_attach_list` sebagai divider. Runtime CSS `.bbm-attach-item` tidak menetapkan border/divider antarbaris; perlu pemeriksaan tampilan atau ekstraksi drawable untuk menilai perbedaan visual.
+
+### Perilaku enam opsi runtime web yang teramati
+
+- Camera dan Gallery memakai satu hidden file input; keduanya menerima `image/*`. Camera menambahkan `capture="environment"`, sedangkan Gallery menghapus atribut capture. Ini adalah petunjuk ke browser, bukan jaminan bahwa kamera native akan terbuka.
+- File memakai file input yang sama dengan `accept="*/*"`.
+- Setelah file dipilih, runtime kembali ke percakapan lalu mengunggah ke Supabase Storage bucket `chat-attachments`; metadata path/nama/MIME dimasukkan ke row `messages`. Batas web yang terlihat adalah 10 MB. Ini adalah adaptasi web; tidak ada bukti dari layout XML bahwa batas atau alur native sama.
+- Location meminta `navigator.geolocation.getCurrentPosition` dan mengirim URL Google Maps sebagai attachment note. `_headers` menetapkan `Permissions-Policy: ... geolocation=()`, sehingga kebijakan respons saat ini melarang geolocation pada halaman. Handler tersedia, tetapi opsi lokasi tidak dapat bekerja selama header itu tetap berlaku.
+- Voice Note memakai `getUserMedia({audio:true})` + `MediaRecorder`, membentuk file WebM/OGG, lalu mengunggahnya sebagai attachment. `_headers` menetapkan `microphone=()`, sehingga akses mikrofon dilarang oleh kebijakan respons saat ini. Handler tersedia, tetapi perekaman tidak dapat bekerja selama header itu tetap berlaku.
+- Contact memakai `navigator.contacts.select(['name','tel','email'])`. Jika Contact Picker API tidak tersedia, runtime menampilkan pesan bahwa fitur belum didukung. Ini adalah API browser opsional; kompatibilitasnya perlu diuji di browser target.
+- `_headers` juga menetapkan `camera=()`. Camera runtime memakai file input + capture hint, bukan `getUserMedia`; belum ada uji runtime yang memastikan apakah capture hint tetap tersedia di seluruh browser/perangkat.
+
+### Batas bukti dan keputusan
+
+- Isi `constructAttachListData`, label/urutan native, kondisi tampil item, dan mapping handler native belum dapat diekstrak ulang karena `classes.dex` tidak ada di Git tree repository.
+- Resource ID tinggi footer/style/drawable belum dapat di-resolve karena `resources.arsc` dan `res/values*/` tidak ada di Git tree repository.
+- Audit ini tidak mengubah runtime, CSS, `_headers`, Supabase, schema, RLS, login, emotikon, grup, workflow, branch `main`, atau deployment. Walaupun dua permission policy terlihat menghalangi fungsi web, mengubah header adalah perubahan runtime/config dan tidak dilakukan dalam audit ini.
+- Status aman: pemetaan enam ikon web ke APK selesai; perbedaan daftar Camera/Appointments dan perilaku native tetap belum terverifikasi. Jangan menyebut AttachActivity web identik dengan APK.
