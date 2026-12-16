@@ -68,5 +68,5 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - Keberadaan aset dalam repository tidak membuktikan aset digunakan runtime.
 - Hash manifest yang cocok tidak menggantikan re-hash independen semua file.
 - Ping web saat ini belum terbukti setara dengan protocol PingMessage native.
-- CI terakhir yang diketahui pada commit `8961a6d2c4f17b9c1dc17c7ee7f1ae0856e8319c` gagal karena pemeriksaan versi cache service worker masih mengharapkan `bbmate-v33` sementara `sw.js` menggunakan `bbmate-v34`. Jangan klaim CI hijau sebelum ada run sukses baru.
+- Run `BBMate static checks` pada commit dokumentasi `bbd4ac38b6af67e5a12c89ca875fb4c2feec5af2` (run `49821112313`, job `syntax`) berstatus **failure**. Log/steps tidak tersedia; penyebab **BELUM DIVERIFIKASI**. Mismatch `bbmate-v33` vs `bbmate-v34` adalah temuan lama, belum terbukti sebagai penyebab run ini. Jangan klaim CI hijau sebelum ada run sukses pada commit terbaru.
 - Tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment dalam task dokumentasi ini.
