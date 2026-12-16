@@ -188,3 +188,31 @@ Pemeriksaan ulang langsung pada `bbm.js` branch preview (blob 8115173e1478c87490
 - Dropped only the two duplicate policy names group_messages_member_read and group_messages_member_send. Kept the named canonical policies and their original predicates unchanged.
 - Post-change catalog verification confirms exactly two policies remain: one SELECT (member check) and one INSERT (sender must be auth.uid and group member). No policy broadened; no rows, schema, functions, or storage objects altered.
 - Change was applied live via SQL; supabase/ remains untouched per protected-path rule. This is database state and must be reconciled into authoritative migration history only when that protected path is explicitly authorized for edits.
+
+
+## Koreksi audit runtime terkini — 17 Desember 2026
+
+Pemeriksaan ulang dilakukan pada branch preview setelah commit `b3207faecc98583988a891938d5885bf531bba71`. Blob `bbm.js` yang diperiksa: `efe2f56f357b4c5a03681c98694bb237e153d303`. Karena runtime sudah berubah sejak pemeriksaan 15 Desember, bagian historis yang menyatakan runtime masih memiliki `attachBtn`/`pingBtn` permanen di composer tidak lagi menggambarkan HEAD terkini.
+
+### Yang benar-benar ada di runtime sekarang
+
+- Composer `#composer` berisi `#messageInput` lalu `#emojiToggle`; tidak ada tombol Attach atau Ping di dalam composer shell saat ini.
+- `#conversationFooter` berisi Back, Invite More, Attach, Send, dan overflow `#conversationMore`.
+- Tombol Attach memanggil `openAttachmentActivity(activeChatId)`; fungsi tersebut mengubah action bar atas menjadi judul "Lampirkan", membangun daftar enam pilihan, dan menyembunyikan composer. Ini sudah merupakan layar/list lampiran web, bukan file chooser langsung dari composer.
+- Pilihan lampiran runtime: Mengambil Gambar, Pilih dari Galeri, Lokasi, Catatan Suara, Kontak, dan File. Pemilihan media/file menggunakan file picker; lokasi/suara/kontak memakai handler web tersendiri.
+- Overflow `#conversationMore` membuka `.bbm-conversation-menu`, yang saat ini hanya berisi item Ping. Klik memanggil `sendPing()`.
+- Invite More masih placeholder: klik hanya menampilkan pesan bahwa undangan peserta tambahan belum tersedia.
+
+### Yang belum boleh diklaim setara dengan APK
+
+- Keberadaan FooterActionBar dan layar lampiran di runtime membuktikan jalur UI web tersedia, tetapi belum membuktikan dimensi, ikon, urutan, state, dan perilakunya identik dengan `view_footer_actionbar.xml` / `AttachActivity`. CSS saat ini memakai aturan web sendiri; screenshot berdampingan belum tersedia.
+- Overflow runtime saat ini adalah popup menu sederhana dengan satu item Ping. APK membuktikan secondary slide menu dibangun dari beberapa `SlideMenuItem` (Ping, Send, Attach, Invite More, Copy Chat, dan item lain). Karena itu popup satu-item web belum terbukti setara dengan keseluruhan secondary slide menu native.
+- `sendPing()` saat ini memasukkan `message_type: 'ping'` dan `body: ''` ke tabel `messages`. Ini berbeda dari bytecode Android yang membuat `BbmdsModel$Msg.pingMessage(...)` dan mengirim `PingMessage` melalui BBM DS. Jangan klaim semantik/protokol Ping web identik.
+- Belum ada bukti implementasi web menerapkan throttle/status `isPingEnabled()` seperti native.
+- Attachment Activity web punya enam opsi, tetapi pemetaan tiap ikon, urutan, label, permission, dan hasil aksi terhadap Activity asli masih harus diuji satu per satu.
+
+### Kesimpulan status
+
+**Koreksi penting:** runtime HEAD terkini sudah memiliki composer input+emoticon, FooterActionBar web, layar/list attachment, dan overflow Ping. Temuan lama tentang tombol Attach/Ping permanen di composer adalah snapshot historis, bukan status terkini.
+
+**Tetap belum selesai:** fidelity visual FooterActionBar/secondary menu/AttachActivity, kesetaraan semantik PingMessage, throttle native, dan uji fungsi/permission attachment. Tidak ada perubahan runtime, Supabase, schema, RLS, login, emotikon, grup, atau deployment dalam audit koreksi ini.
