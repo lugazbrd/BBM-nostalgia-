@@ -44,3 +44,9 @@ Target: BBM for Android launch-era interface (October 2013), with the supplied A
 
 ## Acceptance criteria
 A screen is not accepted until its structure, visual geometry, assets, and interactions are compared against primary-source evidence. Any unavoidable web-platform difference must be documented explicitly and kept as small as possible.
+
+## Conversation status audit — 16 Dec 2026
+- Corrected outgoing message state rendering: show **D** only when `delivered_at` exists and **R** when `read_at` exists; removed the prior generic checkmarks that implied delivery/read without checking the underlying state.
+- Private conversation open now calls the existing `mark_message_delivered(p_ids)` and `mark_message_read(p_message_id)` RPCs for incoming messages; realtime incoming messages use the same existing RPCs. No schema or auth changes.
+- Status text uses literal D/R labels for now. Exact original Android status drawable mapping/placement still requires identifying the corresponding APK assets and matching screenshots; do not mark the iconography as verified.
+- Bubble avatar sizing, sender/time typography, and exact D/R icon treatment remain pending source-resource/screenshot comparison.
