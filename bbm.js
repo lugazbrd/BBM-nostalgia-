@@ -30,6 +30,7 @@ let activeChatId = null;
 let activeGroupId = null;
 let chatLoadSequence = 0;
 let conversationChannel = null;
+let inboxChannel = null;
 let privateOffset = 0;
 let groupOffset = 0;
 let groupNames = {};
@@ -140,12 +141,51 @@ const BBM_AUTOTEXT_PATTERN = new RegExp(
   'giu'
 );
 
+function removeInboxChannel() {
+  if (!inboxChannel || !window.bbmSupabase) {
+    inboxChannel = null;
+    return;
+  }
+  void window.bbmSupabase.removeChannel(inboxChannel);
+  inboxChannel = null;
+}
+
+function subscribeInbox(userId) {
+  removeInboxChannel();
+  if (!userId || !window.bbmSupabase) return;
+  inboxChannel = window.bbmSupabase
+    .channel(`inbox-pings-${userId}`)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'messages',
+      filter: `recipient_id=eq.${userId}`
+    }, ({ new: message }) => {
+      if (!message || message.sender_id === userId || message.message_type !== 'ping') return;
+      const friend = friends.find((item) => item.id === message.sender_id && item.status === 'accepted');
+      if (!friend) return;
+      recentMessages = recentMessages.filter((item) => item.id !== message.id);
+      recentMessages.unshift(message);
+      const list = document.getElementById('chatList');
+      if (currentTab === 'chats' && list && !list.hidden) {
+        renderChatRows(friends, recentMessages, userId);
+      }
+      playIncomingPingSound();
+    })
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.error('Incoming Ping channel unavailable:', status);
+      }
+    });
+}
+
 function showLogin(message = '') {
   activeUserId = null;
   profile = {};
   activeChatId = null;
   activeGroupId = null;
   removeConversationChannel();
+  removeInboxChannel();
   loadSequence += 1;
   app.innerHTML = `
     <main class="bbm-setup-screen">
@@ -1248,6 +1288,7 @@ async function showChats(user) {
     return;
   }
   const changedUser = activeUserId !== user.id;
+  if (changedUser) removeInboxChannel();
   activeUserId = user.id;
   const sequence = ++loadSequence;
   if (changedUser || !document.getElementById('chatList')) createChatShell();
@@ -1270,6 +1311,7 @@ async function showChats(user) {
     if (friendIds.length === 0) {
       friends = [];
       recentMessages = [];
+      subscribeInbox(user.id);
       renderTabContent();
       return;
     }
@@ -1313,6 +1355,7 @@ async function showChats(user) {
       const peerId = message.sender_id === user.id ? message.recipient_id : message.sender_id;
       return allowedFriends.has(peerId);
     });
+    subscribeInbox(user.id);
     renderTabContent();
   } catch (error) {
     if (sequence === loadSequence && activeUserId === user.id) {
@@ -2010,7 +2053,7 @@ async function openChat(friendId) {
             (message.sender_id === activeUserId && message.recipient_id === friendId)
             || (message.sender_id === friendId && message.recipient_id === activeUserId)
           )) return;
-          draw(message, payload.eventType === 'INSERT');
+          draw(message);
           updateRecentMessage(message);
           if (message.sender_id !== activeUserId && message.id && !message.read_at) {
             void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
@@ -2452,7 +2495,7 @@ function playIncomingPingSound() {
   } catch (_) {}
 }
 
-function draw(message, notifyIncomingPing = false) {
+function draw(message) {
     const conversation = document.getElementById('conversation');
     if (!conversation || !activeChatId) return;
     const existing = message.id
@@ -2505,7 +2548,6 @@ function draw(message, notifyIncomingPing = false) {
       const label = document.createElement('span');
       label.textContent = 'PING';
       body.append(icon, label);
-      if (notifyIncomingPing && !outgoing) playIncomingPingSound();
     } else {
       renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
     }
