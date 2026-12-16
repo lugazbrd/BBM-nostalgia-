@@ -1047,6 +1047,7 @@ async function editProfile() {
           <div class="bbm-ownprofile-pin-label" id="profilePinLabel"></div>
           <button class="bbm-ownprofile-pin-copy" id="copyProfilePin" type="button">Copy PIN</button>
         </div>
+        <p class="bbm-profile-pin-feedback" id="profilePinFeedback" role="status" aria-live="polite"></p>
       </div>
     </section>
     <section class="tab-panel" id="profileUpdatesPanel" role="tabpanel" aria-labelledby="profileUpdatesTab" hidden></section>`;
@@ -1074,7 +1075,11 @@ async function editProfile() {
     const image = document.createElement('img');
     image.src = ownProfile.avatar_signed_url;
     image.alt = '';
+    image.loading = 'lazy';
     avatar.append(image);
+  } else {
+    avatar.textContent = initials(ownProfile.display_name);
+    avatar.setAttribute('aria-label', `Foto profil ${ownProfile.display_name || 'Pengguna BBM'}`);
   }
 
   const closeProfile = () => {
@@ -1200,11 +1205,18 @@ async function editProfile() {
     void saveDetails();
   });
   mood.addEventListener('blur', () => void saveDetails());
+  const pinFeedback = list.querySelector('#profilePinFeedback');
   copyPin.addEventListener('click', async () => {
-    if (!ownPin || !navigator.clipboard?.writeText) return;
+    if (!ownPin) return;
+    if (!navigator.clipboard?.writeText) {
+      if (pinFeedback) pinFeedback.textContent = 'Fitur salin tidak tersedia di browser ini.';
+      return;
+    }
     try {
       await navigator.clipboard.writeText(ownPin);
+      if (pinFeedback) pinFeedback.textContent = 'PIN berhasil disalin.';
     } catch (error) {
+      if (pinFeedback) pinFeedback.textContent = 'PIN belum dapat disalin. Periksa izin browser.';
       console.error('PIN could not be copied:', error);
     }
   });
