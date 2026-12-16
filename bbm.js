@@ -664,10 +664,18 @@ function renderPeople() {
         const row = document.createElement('div');
         row.className = 'bbm-invite-row';
         row.setAttribute('role', 'listitem');
-        const avatar = document.createElement('img');
+        const avatar = document.createElement('div');
         avatar.className = 'bbm-invite-avatar';
-        avatar.alt = '';
-        if (friend.avatar_signed_url) avatar.src = friend.avatar_signed_url;
+        avatar.setAttribute('aria-hidden', 'true');
+        if (friend.avatar_signed_url) {
+          const image = document.createElement('img');
+          image.src = friend.avatar_signed_url;
+          image.alt = '';
+          image.loading = 'lazy';
+          avatar.append(image);
+        } else {
+          avatar.textContent = initials(friend.display_name || 'Pengguna BBM');
+        }
         const name = document.createElement('div');
         name.className = 'bbm-invite-username';
         name.textContent = friend.display_name || 'Pengguna BBM';
