@@ -413,15 +413,25 @@ function createChatShell() {
     <div class="bbm-footer-actionbar" id="conversationFooter" hidden>
       <button class="bbm-footer-actionbar-back" id="footerBack" type="button">
         <img src="assets/actionbar/back.png" alt="">
-        <span>Kembali</span>
+        <span>Back</span>
       </button>
-      <div class="bbm-footer-actionbar-spacer" aria-hidden="true"></div>
+      <button class="bbm-footer-actionbar-item" id="inviteMoreAction" type="button" aria-label="Invite More">
+        <img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt="">
+        <span>Invite More</span>
+      </button>
+      <button class="bbm-footer-actionbar-item" id="openAttachmentActivity" type="button" aria-label="Attach">
+        <img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt="">
+        <span>Attach</span>
+      </button>
+      <button class="bbm-footer-actionbar-item" id="sendBtn" type="button" aria-label="Send">
+        <img src="assets/original-apk/res/drawable-xhdpi/send_message.png" alt="">
+        <span>Send</span>
+      </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-expanded="false">
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
       <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
         <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
-        <button type="button" role="menuitem" id="openAttachmentActivity">Lampirkan</button>
       </div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
@@ -522,9 +532,13 @@ function createChatShell() {
     void sendPing();
   });
   document.getElementById('openAttachmentActivity').addEventListener('click', () => {
-    conversationMenu.hidden = true;
-    conversationMore.setAttribute('aria-expanded', 'false');
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
+  });
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    void sendMsg();
+  });
+  document.getElementById('inviteMoreAction').addEventListener('click', () => {
+    showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
   });
   document.getElementById('footerBack').addEventListener('click', () => {
     if (document.getElementById('attachmentActivity')) {
