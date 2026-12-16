@@ -51,7 +51,9 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Port UI belum dinyatakan final; belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
 - APK: composer berisi input + tombol emotikon; FooterActionBar memiliki Invite More, Attach, Send, dan overflow; secondary slide menu memuat Ping serta aksi percakapan lain; Attach membuka Activity/list terpisah.
 - Runtime HEAD yang diperiksa: composer berisi input lalu emotikon; FooterActionBar web memuat Back, Invite More, Attach, Send, overflow; Attach membuka layar/list lampiran dengan enam opsi; overflow popup saat ini hanya memuat Ping.
-- Jadi runtime bukan lagi versi lama dengan tombol Attach/Ping permanen di composer. Namun overflow popup satu-item belum terbukti setara dengan secondary slide menu APK; geometri/urutan/state FooterActionBar dan Attachment Activity belum diuji visual.
+- Jadi runtime bukan lagi versi lama dengan tombol Attach/Ping permanen di composer. Namun overflow popup satu-item belum terbukti setara dengan secondary slide menu APK.
+- Pemeriksaan rinci Attachment menemukan runtime menampilkan Camera, Gallery, Location, Voice Note, Contact, File. Daftar aset APK yang telah dipetakan mencakup Picture, Location, Contacts, Voice Note, Appointments, File; APK juga memiliki `ic_camera.png`, tetapi relasi kamera/appointments ke `constructAttachListData` belum dibuktikan. Jangan klaim enam item web identik dengan native.
+- CSS web menetapkan tinggi footer 64px, ikon item 27×27px, label 10px/12px; item attachment memakai ikon 40×40px dan teks 17px. Angka ini nilai implementasi web yang teramati, bukan ukuran native terverifikasi. Geometri/urutan/state masih perlu dibandingkan.
 - Ping web menyimpan `message_type: 'ping'` pada tabel `messages`; ini belum setara dengan native `BbmdsModel$Msg.pingMessage(...)` / protocol `PingMessage`. Jangan mengklaim protokol atau throttle native sudah diterapkan.
 - Sebagian nilai CSS masih perkiraan/placeholder. Gunakan audit APK untuk membedakan fakta dan asumsi. Rincian koreksi runtime ada di `APK_SOURCE_AUDIT.md`.
 
