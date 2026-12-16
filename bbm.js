@@ -2084,7 +2084,6 @@ async function openChat(friendId) {
       { label: 'Lokasi', icon: 'ic_attach_location.png', unavailable: true },
       { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', unavailable: true },
       { label: 'Kontak', icon: 'ic_attach_contacts.png', unavailable: true },
-      { label: 'Janji Temu', icon: 'ic_attach_appointments.png', unavailable: true },
       { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
     ];
     const list = document.createElement('div');
