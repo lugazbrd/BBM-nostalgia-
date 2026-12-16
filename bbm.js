@@ -380,6 +380,7 @@ function createChatShell() {
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
       <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/ping/ic_item_message_ping.png" alt=""><span>Ping</span></button>
         <button type="button" role="menuitem" id="openAttachmentActivity">Lampirkan</button>
       </div>
     </div>
@@ -474,6 +475,11 @@ function createChatShell() {
   conversationMore.addEventListener('click', () => {
     conversationMenu.hidden = !conversationMenu.hidden;
     conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
+  });
+  document.getElementById('sendPingAction').addEventListener('click', () => {
+    conversationMenu.hidden = true;
+    conversationMore.setAttribute('aria-expanded', 'false');
+    if (activeChatId && !activeGroupId) void sendPing();
   });
   document.getElementById('openAttachmentActivity').addEventListener('click', () => {
     conversationMenu.hidden = true;
@@ -877,7 +883,7 @@ function renderChatRows(friends, messages, userId) {
     const preview = document.createElement('div');
     preview.className = 'bbm-chat-subtitle';
     preview.textContent = latest
-      ? (latest.body || 'Lampiran')
+      ? (latest.message_type === 'ping' ? 'PING' : (latest.body || 'Lampiran'))
       : 'Mulai obrolan';
     body.append(title, preview);
 
@@ -1271,7 +1277,7 @@ async function showChats(user) {
     const [profilesResult, messagesResult] = await Promise.all([
       window.bbmSupabase.from('profiles').select('id,display_name,avatar_url,status,status_text').in('id', friendIds),
       window.bbmSupabase.from('messages')
-        .select('sender_id,recipient_id,body,created_at')
+        .select('sender_id,recipient_id,body,created_at,message_type')
         .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
         .order('created_at', { ascending: false })
         .limit(1000)
@@ -2004,7 +2010,7 @@ async function openChat(friendId) {
             (message.sender_id === activeUserId && message.recipient_id === friendId)
             || (message.sender_id === friendId && message.recipient_id === activeUserId)
           )) return;
-          draw(message);
+          draw(message, payload.eventType === 'INSERT');
           updateRecentMessage(message);
           if (message.sender_id !== activeUserId && message.id && !message.read_at) {
             void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
@@ -2167,6 +2173,38 @@ async function openChat(friendId) {
     } finally {
       if (button?.isConnected) button.disabled = false;
     }
+  }
+
+  async function sendPing() {
+    const recipientId = activeChatId;
+    if (!activeUserId || !recipientId || activeGroupId) return;
+    const friend = friends.find((item) => item.id === recipientId);
+    if (!friend || friend.status !== 'accepted') return;
+    const action = document.getElementById('sendPingAction');
+    if (action) action.disabled = true;
+    try {
+      const { data, error } = await window.bbmSupabase
+        .from('messages')
+        .insert({ sender_id: activeUserId, recipient_id: recipientId, message_type: 'ping', body: null })
+        .select('*')
+        .single();
+      if (error) throw error;
+      if (activeChatId === recipientId) draw(data);
+      updateRecentMessage(data);
+    } catch (error) {
+      showConversationError(`Ping gagal dikirim: ${error?.message || 'Coba lagi.'}`);
+    } finally {
+      if (action?.isConnected) action.disabled = false;
+    }
+  }
+
+  function playIncomingPingSound() {
+    try {
+      const sound = new Audio('assets/sounds/beep.ogg');
+      sound.preload = 'auto';
+      sound.volume = 1;
+      void sound.play().catch(() => {});
+    } catch (_) {}
   }
 
   async function uploadAttachment() {
@@ -2414,7 +2452,7 @@ function escapeHtml(value) {
     })[character]);
   }
 
-function draw(message) {
+function draw(message, notifyIncomingPing = false) {
     const conversation = document.getElementById('conversation');
     if (!conversation || !activeChatId) return;
     const existing = message.id
@@ -2457,7 +2495,20 @@ function draw(message) {
     bubble.className = `bbm-bubble ${outgoing ? 'outgoing' : 'incoming'}`;
     const body = document.createElement('div');
     body.className = 'bbm-message-body';
-    renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
+    if (message.message_type === 'ping') {
+      body.classList.add('bbm-ping-content');
+      const icon = document.createElement('img');
+      icon.src = 'assets/ping/ic_item_message_ping.png';
+      icon.alt = '';
+      icon.width = 14;
+      icon.height = 14;
+      const label = document.createElement('span');
+      label.textContent = 'PING';
+      body.append(icon, label);
+      if (notifyIncomingPing && !outgoing) playIncomingPingSound();
+    } else {
+      renderMessageBody(body, message.retracted_at ? 'Pesan ditarik' : (message.body || ''));
+    }
     bubble.append(body);
     if (message.attachment_path && !message.retracted_at) {
       const attachment = document.createElement('a');
