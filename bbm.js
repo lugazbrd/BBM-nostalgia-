@@ -2297,7 +2297,7 @@ async function openChat(friendId) {
     try {
       const { data, error } = await window.bbmSupabase
         .from('messages')
-        .insert({ sender_id: activeUserId, recipient_id: recipientId, message_type: 'ping', body: null })
+        .insert({ sender_id: activeUserId, recipient_id: recipientId, message_type: 'ping', body: '' })
         .select('*')
         .single();
       if (error) throw error;
