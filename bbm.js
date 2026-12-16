@@ -2041,7 +2041,6 @@ async function openChat(friendId) {
     const composer = document.getElementById('composer');
     if (!actionBar || !conversation || !composer) return;
 
-    const friend = friends.find((item) => item.id === friendId);
     actionBar.innerHTML = `
       <button class="bbm-actionbar-back" id="backFromAttachments" type="button" aria-label="Kembali ke percakapan"></button>
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampiran</div></div>`;
@@ -2058,6 +2057,7 @@ async function openChat(friendId) {
       { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
     ];
     const list = document.createElement('div');
+    list.id = 'attachmentActivity';
     list.className = 'bbm-attachment-activity';
     list.setAttribute('role', 'list');
     for (const item of items) {
@@ -2152,7 +2152,6 @@ async function openChat(friendId) {
       return;
     }
     const recipientId = activeChatId;
-    const button = null;
     try {
       const path = `${activeUserId}/${recipientId}/${crypto.randomUUID()}`;
       const { error: uploadError } = await window.bbmSupabase.storage
@@ -2186,7 +2185,6 @@ async function openChat(friendId) {
       showConversationError(`Lampiran gagal dikirim: ${error?.message || 'Coba lagi.'}`);
     } finally {
       input.value = '';
-      if (button?.isConnected) button.disabled = false;
     }
   }
 
