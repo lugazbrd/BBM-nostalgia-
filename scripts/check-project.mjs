@@ -95,7 +95,8 @@ if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('N
 if (!/\.bbm-contacts-favorit-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Empty favorite-grid tracks must not render as a grey block');
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
-for (const icon of ['ic_attach_appointments.png', 'ic_attach_contacts.png', 'ic_attach_file.png', 'ic_attach_location.png', 'ic_attach_picture.png', 'ic_attach_voicenote.png']) {
+if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"')) fail('Conversation must use the original footer action bar overflow for attachment navigation');
+for (const icon of ['ic_camera.png', 'ic_attach_appointments.png', 'ic_attach_contacts.png', 'ic_attach_file.png', 'ic_attach_location.png', 'ic_attach_picture.png', 'ic_attach_voicenote.png']) {
   if (!composerJs.includes(icon)) fail(`Attachment activity is missing the extracted APK drawable: ${icon}`);
 }
 if (composerJs.includes('id="sendBtn"') || composerJs.includes('>➤</button>')) fail('Native conversation composer has no separate send-arrow button; send with keyboard action');
