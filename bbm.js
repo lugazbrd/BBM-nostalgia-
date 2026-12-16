@@ -2672,36 +2672,47 @@ function draw(message) {
     }
     bubble.append(body);
     if (message.attachment_path && !message.retracted_at) {
-      const attachment = document.createElement('a');
-      attachment.className = 'bbm-message-attachment';
-      attachment.href = '#';
-      attachment.textContent = `Lampiran: ${message.attachment_name || 'Buka file'}`;
-      attachment.addEventListener('click', async (event) => {
-        event.preventDefault();
-        const target = window.open('about:blank', '_blank');
-        if (!target) {
-          showConversationError('Izinkan pop-up untuk membuka lampiran.');
-          return;
-        }
-        target.opener = null;
-        try {
-          const result = await window.bbmSupabase.storage
-            .from('chat-attachments')
-            .createSignedUrl(message.attachment_path, 3600);
-          if (result.error) throw result.error;
-          target.location.replace(result.data.signedUrl);
-        } catch (error) {
-          target.close();
-          showConversationError(`Lampiran tidak dapat dibuka: ${error?.message || 'Coba lagi.'}`);
-        }
-      });
-      bubble.append(attachment);
-    }
-    if (message.attachment_name) {
-      const attachment = document.createElement('div');
-      attachment.className = 'bbm-message-attachment';
-      attachment.textContent = `Lampiran: ${message.attachment_name}`;
-      bubble.append(attachment);
+      if (String(message.attachment_type || '').startsWith('audio/')) {
+        const audio = document.createElement('audio');
+        audio.className = 'bbm-message-audio';
+        audio.controls = true;
+        audio.preload = 'metadata';
+        audio.setAttribute('aria-label', message.attachment_name || 'Catatan suara');
+        bubble.append(audio);
+        void window.bbmSupabase.storage
+          .from('chat-attachments')
+          .createSignedUrl(message.attachment_path, 3600)
+          .then(({ data, error }) => {
+            if (error) throw error;
+            if (audio.isConnected) audio.src = data.signedUrl;
+          })
+          .catch((error) => showConversationError(`Catatan suara tidak dapat dimuat: ${error?.message || 'Coba lagi.'}`));
+      } else {
+        const attachment = document.createElement('a');
+        attachment.className = 'bbm-message-attachment';
+        attachment.href = '#';
+        attachment.textContent = `Lampiran: ${message.attachment_name || 'Buka file'}`;
+        attachment.addEventListener('click', async (event) => {
+          event.preventDefault();
+          const target = window.open('about:blank', '_blank');
+          if (!target) {
+            showConversationError('Izinkan pop-up untuk membuka lampiran.');
+            return;
+          }
+          target.opener = null;
+          try {
+            const result = await window.bbmSupabase.storage
+              .from('chat-attachments')
+              .createSignedUrl(message.attachment_path, 3600);
+            if (result.error) throw result.error;
+            target.location.replace(result.data.signedUrl);
+          } catch (error) {
+            target.close();
+            showConversationError(`Lampiran tidak dapat dibuka: ${error?.message || 'Coba lagi.'}`);
+          }
+        });
+        bubble.append(attachment);
+      }
     }
     const timestamp = document.createElement('div');
     timestamp.className = 'bbm-timestamp';
