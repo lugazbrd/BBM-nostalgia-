@@ -5,7 +5,7 @@ Status dan aturan proyek yang mengikat berada di [PROJECT_SOURCE_OF_TRUTH.md](PR
 ## Urutan kerja yang berlaku
 
 ### Tahap 0 — Dokumentasi dan tata kelola
-<badge>SEDANG DIKERJAKAN</badge>
+**STATUS: SEDANG DIKERJAKAN**
 
 - Satu dokumen sumber kebenaran.
 - Instruksi agent disederhanakan.
