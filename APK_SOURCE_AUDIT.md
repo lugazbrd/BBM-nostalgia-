@@ -255,3 +255,30 @@ Setiap baris web menggunakan ikon 20×20 CSS/atribut HTML, dan markup dibuat seb
 ### Tindakan aman
 
 Tidak ada perubahan runtime, CSS, backend, database, RLS, login, emotikon, grup, atau deployment. Langkah audit berikutnya adalah mengekstrak isi `constructAttachListData` dan dimensi/atribut dari binary XML `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`. Sampai bukti itu tersedia, pertahankan status perbedaan sebagai **BELUM DIVERIFIKASI**.
+
+
+## Hasil decode binary XML AttachActivity dan FooterActionBar — 17 Desember 2026
+
+Empat layout APK berhasil diambil sebagai byte base64 dari branch preview dan didecode pada level Android binary XML. Blob SHA yang diperiksa:
+- `res/layout/list_item_attach.xml`: `a28dad8fd9aa8133fe1c3391303e9eea05eefa7d`.
+- `res/layout/view_footer_actionbar.xml`: `5a08d915e74c5831746d9b9e509630e3651b7c58`.
+- `res/layout/view_footer_actionbar_item.xml`: `bdf0d3e15148f204b09e23ac8bf7e5ef37a692af`.
+- `res/layout/activity_attach.xml`: `38913d39c5c83dc6cc5ffc35fb11059822b67008`.
+
+### Nilai dan struktur yang terverifikasi dari XML
+
+- `list_item_attach.xml`: root `RelativeLayout` memakai `padding=7dp`, ukuran lebar `match_parent`, tinggi `wrap_content`. `ImageView` diposisikan di kiri-atas dengan ukuran `wrap_content`, padding kiri 1dp, atas 1dp, kanan 7dp. `TextView` berada di kanan ImageView, satu baris, `textSize=17sp`, `layout_marginTop=7dp`, gravity vertical-center, selectable=false.
+- `activity_attach.xml`: root `RelativeLayout`; konten utama berupa `ListView` lebar/tinggi match_parent, memakai drawable sebagai divider dan list selector, serta ditempatkan di atas area footer yang di-include. Ini mengonfirmasi bahwa layar native memang list Activity terpisah.
+- `view_footer_actionbar.xml`: root `LinearLayout` horizontal dengan lebar match_parent dan tinggi dari referensi resource `@dimen`; item `com.bbm.ui.ActionBarItem` memakai lebar 1dp + `layout_weight` resource, sehingga distribusi lebar dilakukan dengan weight. Layout juga memuat ImageView tambahan untuk aksi/overflow.
+- `view_footer_actionbar_item.xml`: item berupa `LinearLayout` vertikal, gravity bottom; padding atas/bawah mengacu ke resource dimens. Konten utama berupa `FrameLayout` berbobot 1 dengan ImageView ukuran wrap_content di tengah; ada ImageView indikator berukuran 20dp × 20dp yang visibility awalnya GONE; TextView memakai resource `textAppearance` dan string resource.
+
+### Batas resolusi resource
+
+Binary XML mengonfirmasi beberapa nilai literal dp/sp di atas, tetapi tinggi FooterActionBar, padding item footer, textAppearance, string, serta drawable masih berupa referensi resource ID. Nilai referensi tersebut belum di-resolve ke tabel resource APK pada putaran ini. Karena itu jangan menyamakan tinggi footer native dengan CSS web 64px, dan jangan menyimpulkan ukuran ikon utama footer dari ukuran view saja. Pemetaan resource dimens/style/string berikutnya masih diperlukan.
+
+### Implikasi audit
+
+- Klaim lama bahwa dimensi native baris attachment belum diketahui kini diperbarui: padding 7dp, padding ikon 1/1/7dp, teks 17sp, dan margin atas 7dp sudah terverifikasi langsung dari XML.
+- CSS web yang menyebut ikon attachment 40×40px masih belum dapat dibandingkan langsung dengan native karena ImageView native menggunakan wrap_content dan ukuran drawable/density harus diperiksa.
+- Ukuran FooterActionBar native belum diketahui karena tingginya referensi resource; angka CSS web 64px tetap hanya nilai web.
+- Tidak ada runtime/CSS/backend/database/RLS/login/emotikon/grup/config/workflow yang diubah. Ini murni audit sumber APK.
