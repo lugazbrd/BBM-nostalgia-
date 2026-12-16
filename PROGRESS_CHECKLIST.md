@@ -36,10 +36,9 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber (arsip APK sumber harus tersedia di sesi kerja).
 - [x] Cocokkan 125 dari 130 alias web dengan sumber APK melalui Git blob SHA identik.
 - [x] Catat dua konversi nine-patch browser sebagai konversi, bukan salinan byte-identik.
-- [x] Identifikasi struktur PNG invalid pada alias `assets/inputbar/attach.png`; kandidat sumber xhdpi cocok dimensi/format, tetapi file belum diperbaiki.
+- [x] Pulihkan `assets/inputbar/attach.png` byte-identik dari `drawable-xhdpi/attach.png` (blob SHA identik).
 - [x] Persempit kandidat density dua background inputbar ke nine-patch mdpi berdasarkan ukuran konten setelah border 1 px dibuang.
 - [ ] Verifikasi pixel hasil konversi dua background inputbar terhadap isi nine-patch mdpi.
-- [ ] Pulihkan `assets/inputbar/attach.png` dari sumber xhdpi setelah jalur update binary yang aman tersedia.
 - [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber.
 - [ ] Selesaikan verifikasi visual/pixel untuk alias hasil konversi.
 
