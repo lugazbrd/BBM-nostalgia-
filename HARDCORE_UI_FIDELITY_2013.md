@@ -19,6 +19,7 @@ Target: BBM for Android launch-era interface (October 2013), with the supplied A
 - The official guide's message-state legend includes sent, delivered (D), read (R), failed, busy, Ping, and file-attachment indicators.
 - Contemporaneous Indonesian UI coverage dated 2013-10-24 documents the Android interface, left/right panels, Chats, Contacts, Groups, Updates, Invites, and chat screen. Liputan6's 2013-10-22 hands-on report explicitly lists the home navigation as Menu, Chats, Contacts, Groups, Option, and the conversation footer as Back, Invite More, Attach, Send, Option.
 - The supplied resource audit identifies original APK layouts and assets including `activity_conversation.xml`, `activity_attach.xml`, `view_footer_actionbar.xml`, `emoticon_picker.xml`, Ping icons/selectors, and attachment icons.
+- BBM Android 2013 Contacts defaulted to a three-column grid, with a Settings > Contacts > Contact Layout preference to switch to List. Contemporaneous Indonesian coverage (24 Oct 2013) explicitly describes this Grid/List setting; the APK `fragment_contacts.xml` contains both GridView and ListView, and `list_item_contact_grid.xml` / `list_item_contact_list.xml` define their respective item structures.
 
 ## First-pass repo audit (preview branch)
 - `bbm.js:createChatShell()` currently builds a blue top action bar, chat list, conversation, composer, conversation footer, bottom tab bar, left drawer, and right overflow menu.
@@ -28,6 +29,7 @@ Target: BBM for Android launch-era interface (October 2013), with the supplied A
 - `phone-frame.css` describes a documentation wrapper, while `bbm-shell.css` overrides the live app shell to full-height and max-width 430px. Verify this responsive shell against real device screenshots; do not assume a phone mockup border belongs in the original app.
 - `action-bar.css` sets a 35px action bar and includes a contact-status variant; compare all dimensions against APK resources before changing.
 - `bottom-nav.css` is documented as transcribed from `view_main_tab_bar.xml` and APK drawables; verify exact labels, visible tabs, widths, and selected states.
+- Corrected Contacts implementation: default grid mode, alternate list mode, and a working Settings selector persisted as a non-auth UI preference (`bbmate-contact-layout`). Both modes use the APK's square contact-image or avatar/title/subtitle row structure and share the same contact search. Static/manual screenshot QA is still pending.
 
 ## Required audit order
 1. Capture and compare home/Chats screen.
