@@ -74,6 +74,11 @@
   object-fit: contain;
 }
 
+/* AttachActivity shares the original footer shell, but not conversation-only actions. */
+.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-item {
+  display: none;
+}
+
 .bbm-conversation-menu {
   position: absolute;
   z-index: 30;
