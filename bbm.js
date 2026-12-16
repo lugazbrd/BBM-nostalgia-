@@ -2504,6 +2504,28 @@ async function openChat(friendId) {
       button.addEventListener('click', () => insertComposerText(`[bbm:${code}]`));
       panel.append(button);
     }
+
+    const footer = document.querySelector('#emojiPanel .bbm-emoticon-footer');
+    if (!footer) return;
+    footer.replaceChildren();
+    const updatePage = () => {
+      const pageCount = Math.max(1, Math.ceil(panel.scrollWidth / Math.max(1, panel.clientWidth)));
+      const currentPage = Math.min(pageCount - 1, Math.round(
+        panel.scrollLeft / Math.max(1, panel.scrollWidth - panel.clientWidth) * (pageCount - 1)
+      ));
+      footer.replaceChildren();
+      for (let index = 0; index < pageCount; index += 1) {
+        const dot = document.createElement('img');
+        dot.src = index === currentPage
+          ? 'assets/inputbar/emoticon_page_selected.png'
+          : 'assets/inputbar/emoticon_page_unselected.png';
+        dot.alt = '';
+        footer.append(dot);
+      }
+    };
+    panel.onscroll = updatePage;
+    panel.scrollLeft = 0;
+    updatePage();
   }
 
   function renderMessageBody(element, value) {
