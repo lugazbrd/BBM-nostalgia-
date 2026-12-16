@@ -1096,7 +1096,6 @@ using (
 
 -- ==================== 0024_message_type_ping.sql ====================
 -- BBM Nostalgia migration 0024: persist native Ping events as a distinct message type.
-begin;
 
 alter table public.messages
   add column if not exists message_type text not null default 'text';
