@@ -146,3 +146,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bbm-ping-content img { animation: none; }
 }
+
+/* Message state labels reflect the database-backed BBM D/R states. */
+.bbm-timestamp {
+  white-space: nowrap;
+}
