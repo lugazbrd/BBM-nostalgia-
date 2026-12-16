@@ -5,15 +5,16 @@ Status dan aturan proyek yang mengikat berada di [PROJECT_SOURCE_OF_TRUTH.md](PR
 ## Urutan kerja yang berlaku
 
 ### Tahap 0 — Dokumentasi dan tata kelola
-**STATUS: SEDANG DIKERJAKAN**
+**STATUS: SELESAI untuk cakupan dokumen yang tercantum di indeks sumber kebenaran.**
 
 - Satu dokumen sumber kebenaran.
 - Instruksi agent disederhanakan.
 - README, roadmap, dan checklist diselaraskan.
 - Dokumen lama diberi label historis/legacy agar tidak membingungkan.
+- Pemeriksaan konsistensi akhir selesai; status checklist, roadmap, dan fokus briefing agent diselaraskan.
 
 ### Tahap 1 — Audit provenance aset APK
-**Belum selesai.**
+**STATUS: BERIKUTNYA / SEBAGIAN — belum selesai.**
 
 - Re-hash independen seluruh 1.905 file `assets/original-apk/` terhadap APK sumber.
 - Cocokkan setiap alias web di luar folder arsip ke path sumber APK.
