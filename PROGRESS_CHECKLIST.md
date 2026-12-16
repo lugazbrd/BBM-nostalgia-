@@ -34,12 +34,11 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [x] SHA-256 source/destination pada manifest sama pada seluruh 1.905 baris.
 - [x] Alias Ping yang diketahui mismatch diganti dengan byte drawable APK dan dibaca ulang untuk memastikan sama.
 - [ ] Re-hash independen seluruh 1.905 file repository terhadap ZIP APK sumber.
-- [x] Cocokkan 125 dari 130 alias web dengan sumber APK melalui Git blob SHA identik.
-- [x] Catat dua konversi nine-patch browser sebagai konversi, bukan salinan byte-identik.
+- [x] Petakan seluruh 130 alias web: 125 exact-byte, 2 konversi bubble nine-patch, dan 3 alias inputbar (1 dipulihkan exact-byte, 2 crop nine-patch mdpi).
+- [x] Verifikasi pixel RGBA seluruh konversi nine-patch yang tercatat: dua bubble chat dan dua background inputbar; metadata Android `npTc` memang tidak byte-identik pada konversi browser.
 - [x] Pulihkan `assets/inputbar/attach.png` byte-identik dari `drawable-xhdpi/attach.png` (blob SHA identik).
 - [x] Persempit kandidat density dua background inputbar ke nine-patch mdpi berdasarkan ukuran konten setelah border 1 px dibuang.
 - [x] Verifikasi pixel dua background inputbar terhadap crop konten nine-patch mdpi: ukuran cocok dan seluruh pixel RGBA identik (20×21 dan 22×23).
-- [ ] Selesaikan verifikasi visual/pixel untuk alias hasil konversi lain yang belum diverifikasi.
 
 Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 
