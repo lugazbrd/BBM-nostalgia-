@@ -48,11 +48,12 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Lihat `APK_ASSET_AUDIT_2026-12-16.md` dan `APK_IMPORT_GAPS.md`.
 
 ### UI dan fungsi
-- Port UI belum dinyatakan final.
-- Bukti APK menunjukkan composer Android memiliki input dan tombol emotikon; attachment berada pada layar terpisah melalui FooterActionBar; PING berada pada secondary slide menu dan memakai protocol PingMessage native.
-- Runtime web yang ada belum terbukti setara dengan jalur native PingMessage. Jangan mengklaim PING web identik dengan protokol BBM.
-- Sebagian nilai CSS terdahulu adalah perkiraan/placeholder. Gunakan audit APK untuk membedakan fakta dan asumsi.
-- Belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
+- Port UI belum dinyatakan final; belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
+- APK: composer berisi input + tombol emotikon; FooterActionBar memiliki Invite More, Attach, Send, dan overflow; secondary slide menu memuat Ping serta aksi percakapan lain; Attach membuka Activity/list terpisah.
+- Runtime HEAD yang diperiksa: composer berisi input lalu emotikon; FooterActionBar web memuat Back, Invite More, Attach, Send, overflow; Attach membuka layar/list lampiran dengan enam opsi; overflow popup saat ini hanya memuat Ping.
+- Jadi runtime bukan lagi versi lama dengan tombol Attach/Ping permanen di composer. Namun overflow popup satu-item belum terbukti setara dengan secondary slide menu APK; geometri/urutan/state FooterActionBar dan Attachment Activity belum diuji visual.
+- Ping web menyimpan `message_type: 'ping'` pada tabel `messages`; ini belum setara dengan native `BbmdsModel$Msg.pingMessage(...)` / protocol `PingMessage`. Jangan mengklaim protokol atau throttle native sudah diterapkan.
+- Sebagian nilai CSS masih perkiraan/placeholder. Gunakan audit APK untuk membedakan fakta dan asumsi. Rincian koreksi runtime ada di `APK_SOURCE_AUDIT.md`.
 
 ### CI
 - Run `BBMate static checks` pada commit `30a92ab184bea1725b35f18567fde39708683aa3` (run `49882963968`, job `syntax`) berstatus **failure**.
