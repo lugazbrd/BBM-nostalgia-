@@ -60,12 +60,13 @@ At branch commit `309e0f7c93c7546d1d3b938f1f9719535625a453`:
 
 Important verification boundary: the current branch tree and manifest were checked, and representative binary files were fetched and byte-compared. The 1,905 current destination files have not yet all been independently downloaded and re-hashed in this audit. The manifest equality is recorded as repository evidence, not presented as a fresh independent re-hash of every destination.
 
-Representative direct GitHub byte comparisons that passed:
-- `res/layout/activity_conversation.xml`
-- `res/menu/activity_conversation.xml`
-- `res/drawable-xhdpi/ic_overflow_ping.png`
-- `res/raw/notification_bbm.wav`
-- Web aliases `assets/sounds/beep.ogg`, `assets/settings/actionbar_background.png`, `assets/contacts/ic_busy_tiny.png`, and `assets/attach/ic_attach_picture.png` against their corresponding APK source files.
+Representative direct GitHub byte comparisons of web-facing aliases against their corresponding `assets/original-apk/` copies that passed:
+- `assets/sounds/beep.ogg`
+- `assets/settings/actionbar_background.png`
+- `assets/contacts/ic_busy_tiny.png`
+- `assets/attach/ic_attach_picture.png`
+
+The original layout, menu, Ping drawable, and notification sound paths were confirmed present in GitHub; their independent byte comparison against the uploaded source archive is still covered by the full re-hash task below, not claimed as completed here.
 
 ## Web-facing aliases outside the raw APK archive
 
