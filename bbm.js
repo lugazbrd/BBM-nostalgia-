@@ -782,10 +782,6 @@ function renderContacts(list, people) {
     busy.setAttribute('aria-label', 'Busy');
     tile.append(avatar, label, busy);
     tile.addEventListener('click', () => void openChat(friend.id));
-    tile.addEventListener('contextmenu', (event) => {
-      event.preventDefault();
-      void openContactProfile(friend.id);
-    });
     contactGrid.append(tile);
   }
 
