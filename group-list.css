@@ -280,3 +280,24 @@
   font-size: 12px;
   font-weight: 600;
 }
+
+.bbm-group-invite-heading { margin-top: 16px; }
+.bbm-group-info-invites { max-height: 24vh; overflow-y: auto; }
+.bbm-group-info-invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  border-bottom: 1px solid #eeeeee;
+}
+.bbm-group-info-add {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #087fae;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #087fae;
+  font-size: 11px;
+  font-weight: 600;
+}
+.bbm-group-info-add:disabled { opacity: .65; }
