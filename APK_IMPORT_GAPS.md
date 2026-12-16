@@ -39,3 +39,18 @@ The five files are present and fetchable from GitHub. Copilot reports that their
 - Do not generate substitute icons, audio, layouts, or other resources. Do not rewrite existing app code during resource import.
 - Do not change login, redesign UI, implement Janji Temu, or mark APK asset import complete until full source-to-repository verification passes.
 - Web runtime visual verification remains separate from resource import verification.
+
+
+## Verification update — 16 December 2026
+
+See [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) for the current evidence and remaining checks.
+
+- The original `BBM_apkasli.zip` SHA-256 was independently recomputed as `c30480eb9371e05a54823fa33acb2461aa8ae6cd0e999dcc3931dbd6cd27093b`.
+- The supplied `BBM_original_APK_assets_pack.zip` was compared directly against the APK: all 1,905 `res/` and `assets/` files match byte-for-byte; no missing, extra, or differing files.
+- Current branch tree contains every one of the 1,905 destination paths listed in `assets/original-apk/IMPORT_SHA256SUMS.csv`. All manifest source/destination SHA-256 fields are equal. The manifest's `missing/replaced/matched` labels are historical import-time classifications, not current missing-path counts.
+- Representative current GitHub files were directly fetched and compared. Four source resource files and four web aliases passed exact-byte checks.
+- A real alias mismatch was found: `assets/ping/ic_item_message_ping.png` was not the same bytes as the APK drawable. It has now been replaced from `assets/original-apk/res/drawable-xhdpi/ic_item_message_ping.png` in commit `309e0f7c93c7546d1d3b938f1f9719535625a453`; read-back confirms exact identity.
+- Full independent re-hashing of all 1,905 current repository destination files is still pending. The manifest is evidence but is not described as a fresh independent re-hash.
+- The 130 non-Markdown web-facing alias files outside `assets/original-apk/` still need complete source mapping or conversion documentation. Do not treat all aliases as authentic solely because raw APK files exist in the repository.
+
+**Current state:** raw source archive extraction is verified; repository import inventory is present and manifest-consistent; alias audit remains partial. Do not mark Asset Audit fully complete yet.
