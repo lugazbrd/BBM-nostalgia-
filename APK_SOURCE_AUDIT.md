@@ -216,3 +216,42 @@ Pemeriksaan ulang dilakukan pada branch preview setelah commit `b3207faecc985839
 **Koreksi penting:** runtime HEAD terkini sudah memiliki composer input+emoticon, FooterActionBar web, layar/list attachment, dan overflow Ping. Temuan lama tentang tombol Attach/Ping permanen di composer adalah snapshot historis, bukan status terkini.
 
 **Tetap belum selesai:** fidelity visual FooterActionBar/secondary menu/AttachActivity, kesetaraan semantik PingMessage, throttle native, dan uji fungsi/permission attachment. Tidak ada perubahan runtime, Supabase, schema, RLS, login, emotikon, grup, atau deployment dalam audit koreksi ini.
+
+
+## Audit rinci AttachActivity web vs bukti APK — 17 Desember 2026
+
+### Runtime web yang diperiksa
+
+Blob `bbm.js`: `efe2f56f357b4c5a03681c98694bb237e153d303`.
+Blob `attach-picker.css`: `c80f4a650d02bef924f3df6546921d285b66a826`.
+
+Fungsi `openAttachmentActivity()` membangun enam baris:
+1. Mengambil Gambar — `ic_camera.png`, file picker `image/*`, atribut `capture="environment"`.
+2. Pilih dari Galeri — `ic_attach_picture.png`, file picker `image/*`.
+3. Lokasi — `shareCurrentLocation()`.
+4. Catatan Suara — `recordVoiceNote()`.
+5. Kontak — `shareContact()`.
+6. File — file picker `*/*`.
+
+Setiap baris web menggunakan ikon 20×20 CSS/atribut HTML, dan markup dibuat sebagai tombol dengan class `.bbm-attach-item`. Klik opsi yang berbasis file memicu satu input file tersembunyi; opsi lokasi/suara/kontak menjalankan handler web. Setelah dipilih, `handleAttachmentSelection()` kembali membuka percakapan lalu memanggil `uploadAttachment()`.
+
+### Bukti APK yang tersedia
+
+- `res/layout/activity_attach.xml` menunjukkan layar terpisah dengan `ListView`.
+- `res/layout/list_item_attach.xml` menunjukkan struktur baris `ImageView` + `TextView`.
+- Aset attachment yang telah terpetakan byte-identik terhadap APK xhdpi meliputi `ic_attach_picture`, `ic_attach_location`, `ic_attach_contacts`, `ic_attach_voicenote`, `ic_attach_appointments`, dan `ic_attach_file`.
+- APK juga memiliki `drawable-xhdpi/ic_camera.png`, tetapi keberadaan drawable saja belum membuktikan bahwa ia adalah salah satu baris `AttachActivity`.
+- DEX memuat simbol `constructAttachListData`, tetapi isi/urutan data yang dikembalikan metode itu belum tercatat dalam audit ini.
+
+### Gap yang sekarang teridentifikasi
+
+- Runtime web memakai `ic_camera.png` untuk "Mengambil Gambar", sementara daftar enam ikon attachment yang sudah dipetakan mencakup `ic_attach_appointments.png` dan tidak mencakup kamera. Ini adalah perbedaan aset/menu yang perlu ditelusuri; **BELUM DIVERIFIKASI** apakah Camera merupakan item native tambahan, apakah Appointment ditampilkan sebagai item, atau apakah ada kondisi/variasi menu.
+- Nama/label enam item native, urutannya, dan hubungan masing-masing ikon ke handler `AttachActivity` belum dibuktikan dari isi `constructAttachListData`. Jangan mengklaim daftar web sudah identik.
+- CSS web saat ini menetapkan baris `padding: 7px`, ikon `40×40px`, margin `1px 7px 0 1px`, teks `17px`, margin-top teks `7px`. Footer web menetapkan tinggi `64px`, ikon item `27×27px`, ikon Back `40×40px`, label `10px/12px`, dan overflow `4×17px`. Angka-angka ini adalah nilai CSS web yang teramati, **bukan** ukuran native terverifikasi.
+- Footer web menggunakan `assets/tabbar-original/actions_bar.png` sebagai background; keberadaan background tidak membuktikan ukuran, slicing, atau alignment-nya sama dengan FooterActionBar Android.
+- Popup web `.bbm-conversation-menu` hanya memiliki Ping; secondary slide menu APK memiliki beberapa `SlideMenuItem`. Gap ini tetap terbuka.
+- Opsi lokasi dan perekaman suara bergantung pada browser permission/HTTPS. Header saat ini memblokir microphone dan geolocation permissions pada konfigurasi yang telah diaudit sebelumnya; karena itu keberadaan handler belum berarti fitur dapat berjalan di deployment sekarang.
+
+### Tindakan aman
+
+Tidak ada perubahan runtime, CSS, backend, database, RLS, login, emotikon, grup, atau deployment. Langkah audit berikutnya adalah mengekstrak isi `constructAttachListData` dan dimensi/atribut dari binary XML `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`. Sampai bukti itu tersedia, pertahankan status perbedaan sebagai **BELUM DIVERIFIKASI**.
