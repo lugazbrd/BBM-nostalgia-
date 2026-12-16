@@ -24,6 +24,10 @@ let loadSequence = 0;
 let feedLoadSequence = 0;
 let passwordRecoveryMode = false;
 let currentTab = 'chats';
+let contactLayout = (() => {
+  try { return window.localStorage.getItem('bbmate-contact-layout') === 'list' ? 'list' : 'grid'; }
+  catch { return 'grid'; }
+})();
 let friends = [];
 let recentMessages = [];
 let activeChatId = null;
@@ -764,44 +768,54 @@ function renderContacts(list, people) {
   count.textContent = String(people.length);
   header.append(count);
 
-  const contactGrid = document.createElement('div');
-  contactGrid.className = 'bbm-contacts-grid';
-  contactGrid.setAttribute('role', 'list');
+  const contactItems = document.createElement('div');
+  contactItems.className = `bbm-contacts-items is-${contactLayout}`;
+  contactItems.setAttribute('role', 'list');
   for (const friend of people) {
     const name = friend.display_name || 'BBM Contact';
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'bbm-contact-grid-cell';
-    tile.setAttribute('role', 'listitem');
-    tile.setAttribute('aria-label', `${name}, ${contactStatusText(friend)}`);
-    tile.dataset.searchText = `${name} ${contactStatusText(friend)}`.toLowerCase();
+    const status = contactStatusText(friend);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = `bbm-contact-${contactLayout}-item`;
+    item.setAttribute('role', 'listitem');
+    item.setAttribute('aria-label', `${name}, ${status}`);
+    item.dataset.searchText = `${name} ${status}`.toLowerCase();
 
     const avatar = document.createElement('span');
-    avatar.className = 'bbm-contact-grid-avatar';
-    if (friend.avatar_signed_url) {
-      const image = document.createElement('img');
-      image.src = friend.avatar_signed_url;
-      image.alt = '';
-      image.loading = 'lazy';
-      avatar.append(image);
-    } else {
-      const image = document.createElement('img');
-      image.src = 'assets/original-apk/res/drawable-xhdpi/default_avatar.png';
-      image.alt = '';
-      image.loading = 'lazy';
-      avatar.append(image);
-    }
+    avatar.className = contactLayout === 'grid' ? 'bbm-contact-grid-avatar' : 'bbm-contact-list-avatar';
+    const image = document.createElement('img');
+    image.src = friend.avatar_signed_url || 'assets/original-apk/res/drawable-xhdpi/default_avatar.png';
+    image.alt = '';
+    image.loading = 'lazy';
+    avatar.append(image);
 
-    const label = document.createElement('span');
-    label.className = 'bbm-contact-grid-label';
-    label.textContent = name;
-    const busy = document.createElement('span');
-    busy.className = 'bbm-contact-grid-busy';
-    busy.hidden = friend.presence !== 'Busy';
-    busy.setAttribute('aria-label', 'Busy');
-    tile.append(avatar, label, busy);
-    tile.addEventListener('click', () => void openChat(friend.id));
-    contactGrid.append(tile);
+    if (contactLayout === 'grid') {
+      const label = document.createElement('span');
+      label.className = 'bbm-contact-grid-label';
+      label.textContent = name;
+      const busy = document.createElement('span');
+      busy.className = 'bbm-contact-grid-busy';
+      busy.hidden = friend.presence !== 'Busy';
+      busy.setAttribute('aria-label', 'Busy');
+      item.append(avatar, label, busy);
+    } else {
+      const text = document.createElement('span');
+      text.className = 'bbm-contact-list-text';
+      const title = document.createElement('span');
+      title.className = 'bbm-contact-list-title';
+      title.textContent = name;
+      const subtitle = document.createElement('span');
+      subtitle.className = 'bbm-contact-list-subtitle';
+      subtitle.textContent = status;
+      text.append(title, subtitle);
+      const busy = document.createElement('span');
+      busy.className = 'bbm-contact-list-busy';
+      busy.hidden = friend.presence !== 'Busy';
+      busy.setAttribute('aria-label', 'Busy');
+      item.append(avatar, busy, text);
+    }
+    item.addEventListener('click', () => void openChat(friend.id));
+    contactItems.append(item);
   }
 
   const empty = document.createElement('div');
@@ -814,14 +828,14 @@ function renderContacts(list, people) {
   addButton.textContent = 'Add Contact';
   addButton.addEventListener('click', addFriendDialog);
   empty.append(emptyText, addButton);
-  contactGrid.append(empty);
+  contactItems.append(empty);
 
   const filterContacts = () => {
     const query = search.value.trim().toLowerCase();
     let visibleCount = 0;
-    for (const tile of contactGrid.querySelectorAll('.bbm-contact-grid-cell')) {
-      tile.hidden = !tile.dataset.searchText.includes(query);
-      if (!tile.hidden) visibleCount += 1;
+    for (const item of contactItems.querySelectorAll('[data-search-text]')) {
+      item.hidden = !item.dataset.searchText.includes(query);
+      if (!item.hidden) visibleCount += 1;
     }
     emptyText.textContent = people.length ? 'No matching contacts.' : 'No contacts yet.';
     empty.classList.toggle('is-visible', visibleCount === 0);
@@ -829,7 +843,7 @@ function renderContacts(list, people) {
   search.addEventListener('input', filterContacts);
   filterContacts();
 
-  fragment.append(searchBar, divider, header, contactGrid);
+  fragment.append(searchBar, divider, header, contactItems);
   list.replaceChildren(fragment);
 }
 
@@ -1279,6 +1293,8 @@ async function showSettings() {
     <button class="bbm-settings-button" type="button" disabled title="Penghapusan riwayat memerlukan pemetaan dan konfirmasi backend">Hapus Riwayat Obrolan</button>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Kontak</div>
+    <label class="bbm-settings-spinner bbm-settings-contact-layout"><span>Tata Letak Kontak</span><select id="contactLayoutSetting" aria-label="Tata Letak Kontak"><option value="grid">Kotak</option><option value="list">Daftar</option></select></label>
+    <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-spinner" aria-disabled="true"><span>Privasi Status Teman</span><span>Semua Kontak &#9662;</span></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Tambah Kontak Saat Ketukan</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Interaksi tambah kontak satu ketukan belum tersedia"></div></div>
@@ -1297,6 +1313,14 @@ async function showSettings() {
     if (activeUserId !== settingsUserId) return;
     switchTab(currentTab);
   };
+  const contactLayoutSelect = document.getElementById('contactLayoutSetting');
+  if (contactLayoutSelect) {
+    contactLayoutSelect.value = contactLayout;
+    contactLayoutSelect.addEventListener('change', () => {
+      contactLayout = contactLayoutSelect.value === 'list' ? 'list' : 'grid';
+      try { window.localStorage.setItem('bbmate-contact-layout', contactLayout); } catch {}
+    });
+  }
   back.addEventListener('click', returnToTab);
   back.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); returnToTab(); }
