@@ -892,28 +892,31 @@ function renderChatRows(friends, messages, userId) {
   const list = document.getElementById('chatList');
   if (!list) return;
   const acceptedFriends = friends.filter((friend) => friend.status === 'accepted');
-  if (acceptedFriends.length === 0) {
-    const empty = document.createElement('p');
-    empty.className = 'bbm-chat-empty';
-    empty.textContent = 'Belum ada kontak yang terhubung untuk memulai obrolan.';
-    list.replaceChildren(empty);
-    return;
-  }
 
   const latestByFriend = new Map();
   for (const message of messages) {
     const friendId = message.sender_id === userId ? message.recipient_id : message.sender_id;
     if (!latestByFriend.has(friendId)) latestByFriend.set(friendId, message);
   }
-  const rows = acceptedFriends.map((friend) => ({
+  // BBM's Chats screen is a history of existing conversations, not a second
+  // Contacts directory. Contacts without a message stay on the Contacts tab.
+  const rows = acceptedFriends.filter((friend) => latestByFriend.has(friend.id)).map((friend) => ({
     friend,
-    latest: latestByFriend.get(friend.id) || null
+    latest: latestByFriend.get(friend.id)
   })).sort((a, b) => {
     const aTime = a.latest ? Date.parse(a.latest.created_at) : 0;
     const bTime = b.latest ? Date.parse(b.latest.created_at) : 0;
     if (aTime !== bTime) return bTime - aTime;
     return (a.friend.display_name || '').localeCompare(b.friend.display_name || '', 'id');
   });
+
+  if (rows.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'bbm-chat-empty';
+    empty.textContent = 'Tidak ada obrolan.';
+    list.replaceChildren(empty);
+    return;
+  }
 
   const fragment = document.createDocumentFragment();
   for (const { friend, latest } of rows) {
@@ -932,15 +935,25 @@ function renderChatRows(friends, messages, userId) {
       image.alt = '';
       image.loading = 'lazy';
       avatar.append(image);
-    } else {
-      avatar.textContent = initials(friend.display_name);
     }
+
+    const busy = document.createElement('span');
+    busy.className = 'bbm-chat-busy';
+    busy.hidden = friend.presence !== 'Busy';
+    busy.setAttribute('aria-label', 'Sibuk');
 
     const body = document.createElement('div');
     body.className = 'bbm-chat-row-body';
+    const topLine = document.createElement('div');
+    topLine.className = 'bbm-chat-row-top';
     const title = document.createElement('div');
     title.className = 'bbm-chat-title';
     title.textContent = name;
+    const time = document.createElement('div');
+    time.className = 'bbm-chat-date';
+    time.textContent = latest ? formatChatTime(latest.created_at) : '';
+    topLine.append(title, time);
+
     const preview = document.createElement('div');
     preview.className = 'bbm-chat-subtitle';
     preview.textContent = latest
@@ -949,13 +962,9 @@ function renderChatRows(friends, messages, userId) {
         : (latest.attachment_name
           ? (String(latest.attachment_type || '').startsWith('audio/') ? 'Catatan suara' : `Lampiran: ${latest.attachment_name}`)
           : (latest.body || 'Lampiran')))
-      : 'Mulai obrolan';
-    body.append(title, preview);
-
-    const time = document.createElement('div');
-    time.className = 'bbm-chat-date';
-    time.textContent = latest ? formatChatTime(latest.created_at) : '';
-    row.append(avatar, body, time);
+      : '';
+    body.append(topLine, preview);
+    row.append(avatar, busy, body);
     row.addEventListener('click', () => void openChat(friend.id));
     row.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
