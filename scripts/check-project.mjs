@@ -92,7 +92,7 @@ if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif
 if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat history must be paged');
 if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
 if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('Native hidden state must override component display rules');
-if (!/\.bbm-contacts-favorit-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Empty favorite-grid tracks must not render as a grey block');
+if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
 const inputCss = read('input-bar.css');
