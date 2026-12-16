@@ -38,9 +38,9 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [x] Catat dua konversi nine-patch browser sebagai konversi, bukan salinan byte-identik.
 - [x] Pulihkan `assets/inputbar/attach.png` byte-identik dari `drawable-xhdpi/attach.png` (blob SHA identik).
 - [x] Persempit kandidat density dua background inputbar ke nine-patch mdpi berdasarkan ukuran konten setelah border 1 px dibuang.
-- [ ] Verifikasi pixel hasil konversi dua background inputbar terhadap isi nine-patch mdpi.
+- [x] Verifikasi pixel dua background inputbar terhadap crop konten nine-patch mdpi: ukuran cocok dan seluruh pixel RGBA identik (20×21 dan 22×23).
 - [ ] Re-hash independen seluruh 1.905 file repository terhadap APK sumber.
-- [ ] Selesaikan verifikasi visual/pixel untuk alias hasil konversi.
+- [ ] Selesaikan verifikasi visual/pixel untuk alias hasil konversi lain yang belum diverifikasi.
 
 Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 
