@@ -193,3 +193,37 @@
   color: #444444;  /* literal #FF444444 */
   margin-top: 2px;
 }
+
+/* Simple nostalgia placeholder until group features are in scope. */
+.bbm-groups-placeholder {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: #777777;
+  text-align: center;
+}
+.bbm-groups-placeholder-icon {
+  display: flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  border: 1px solid #d7d7d7;
+  border-radius: 14px;
+  background: #f4f4f4;
+  color: #1688b6;
+  font-size: 34px;
+}
+.bbm-groups-placeholder-title {
+  color: #444444;
+  font-size: 15px;
+  font-weight: 600;
+}
+.bbm-groups-placeholder-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
