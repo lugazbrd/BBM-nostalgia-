@@ -1,3 +1,6 @@
+> **CATATAN AUDIT KRONOLOGIS — BUKAN CHECKLIST KERJA AKTIF.**  
+> File ini menyimpan temuan teknis bertanggal. Bagian yang lebih baru mengoreksi bagian yang lebih lama; jangan membaca satu paragraf lama secara terpisah sebagai kondisi terkini. Untuk aturan dan urutan kerja, ikuti `PROJECT_SOURCE_OF_TRUTH.md`. Untuk status aset terkini, ikuti `APK_ASSET_AUDIT_2026-12-16.md`. Temuan audit ini tidak memberi izin untuk mengubah runtime, database, atau deploy.
+
 # APK Source Audit — BBM 1.0.0.72
 
 Tanggal pemeriksaan: 15 Desember 2026  
