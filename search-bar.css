@@ -225,3 +225,161 @@
 .bbm-contacts-grid > .bbm-contacts-empty {
   grid-column: 1 / -1;
 }
+
+
+/* ContactLayout is the APK's Grid/List preference (BBM Android Settings > Contacts). */
+.bbm-contacts-screen > .bbm-contacts-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bbm-contacts-items.is-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 1px;
+  padding: 1px;
+  background: #d4d4d4;
+}
+.bbm-contact-grid-item {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #bfc4c8;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bbm-contact-grid-avatar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.bbm-contact-grid-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-contact-grid-label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  padding: 4px 5px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 55%);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contact-grid-busy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  background: url('assets/contacts/ic_busy_tiny.png') center / contain no-repeat;
+}
+.bbm-contacts-items.is-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: #ffffff;
+}
+.bbm-contact-list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 5px 1px;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bbm-contact-list-item:active {
+  background: #e8e8e8;
+}
+.bbm-contact-list-avatar {
+  position: relative;
+  display: block;
+  flex: 0 0 27.5px;
+  width: 27.5px;
+  height: 27.5px;
+  margin-left: 5px;
+  overflow: hidden;
+}
+.bbm-contact-list-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-contact-list-busy {
+  position: absolute;
+  top: 5px;
+  left: 37.5px;
+  width: 10px;
+  height: 10px;
+  background: url('assets/contacts/ic_busy_tiny.png') center / contain no-repeat;
+}
+.bbm-contact-list-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin-left: 10px;
+}
+.bbm-contact-list-title {
+  margin-top: 2.5px;
+  overflow: hidden;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contact-list-subtitle {
+  overflow: hidden;
+  color: #7d7d7d;
+  font-size: 12.5px;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contact-grid-item:focus-visible,
+.bbm-contact-list-item:focus-visible {
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
+.bbm-settings-contact-layout select {
+  min-width: 112px;
+  padding: 5px 24px 5px 8px;
+  border: 1px solid #b9b9b9;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #262626;
+  font: inherit;
+  text-align: right;
+}
