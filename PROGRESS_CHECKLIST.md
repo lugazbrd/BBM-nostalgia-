@@ -95,3 +95,8 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - [x] Audit gabungan perilaku enam opsi web, alur upload 10 MB, serta permission policy; rincian dan batas adaptasi tercatat di `APK_SOURCE_AUDIT.md`.
 
 - [x] Verifikasi keberadaan dan ukuran PNG `divider_attach_list` untuk empat density APK; rincian SHA/dimensi ada di `APK_SOURCE_AUDIT.md`.
+
+- [x] Periksa layout tambahan `view_quick_action_attachments.xml`, item layout, dan varian v17; ini grid quick-action terpisah dari AttachActivity ListView.
+- [ ] Petakan pemanggil/adapter/handler quick-action grid setelah bytecode native tersedia.
+- [x] Periksa recursive Git tree lengkap: `resources.arsc`, `public.xml`, `dimens.xml`, `styles.xml`, `colors.xml`, `strings.xml`, dan folder `res/values*/` tidak tersedia.
+- [ ] Lakukan screenshot comparison native/web; screenshot dengan viewport dan density sama belum tersedia.
