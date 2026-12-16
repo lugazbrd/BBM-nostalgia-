@@ -420,7 +420,7 @@ function createChatShell() {
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
       <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
-        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/ping/ic_item_message_ping.png" alt=""><span>Ping</span></button>
+        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/ping/ic_menu_ping.png" alt=""><span>Ping</span></button>
         <button type="button" role="menuitem" id="openAttachmentActivity">Lampirkan</button>
       </div>
     </div>
@@ -2541,7 +2541,7 @@ function draw(message) {
     if (message.message_type === 'ping') {
       body.classList.add('bbm-ping-content');
       const icon = document.createElement('img');
-      icon.src = 'assets/ping/ic_item_message_ping.png';
+      icon.src = 'assets/ping/ic_menu_ping.png';
       icon.alt = '';
       icon.width = 14;
       icon.height = 14;
