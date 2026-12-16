@@ -370,6 +370,19 @@ function createChatShell() {
         <img src="assets/inputbar/emoticon_button.png" alt="">
       </button>
     </div>
+    <div class="bbm-footer-actionbar" id="conversationFooter" hidden>
+      <button class="bbm-footer-actionbar-back" id="footerBack" type="button">
+        <img src="assets/actionbar/back.png" alt="">
+        <span>Kembali</span>
+      </button>
+      <div class="bbm-footer-actionbar-spacer" aria-hidden="true"></div>
+      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-expanded="false">
+        <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
+      </button>
+      <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="openAttachmentActivity">Lampirkan</button>
+      </div>
+    </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
@@ -455,6 +468,34 @@ function createChatShell() {
     button.addEventListener('click', () => void switchTab(button.dataset.tab));
   });
   document.getElementById('fileInput').addEventListener('change', () => void handleAttachmentSelection());
+  const conversationFooter = document.getElementById('conversationFooter');
+  const conversationMenu = document.getElementById('conversationMenu');
+  const conversationMore = document.getElementById('conversationMore');
+  conversationMore.addEventListener('click', () => {
+    conversationMenu.hidden = !conversationMenu.hidden;
+    conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
+  });
+  document.getElementById('openAttachmentActivity').addEventListener('click', () => {
+    conversationMenu.hidden = true;
+    conversationMore.setAttribute('aria-expanded', 'false');
+    if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
+  });
+  document.getElementById('footerBack').addEventListener('click', () => {
+    if (document.getElementById('attachmentActivity')) {
+      if (activeChatId) void openChat(activeChatId);
+      return;
+    }
+    if (!activeChatId) return;
+    activeUserId && (activeChatId = null);
+    chatLoadSequence += 1;
+    document.getElementById('chatList').hidden = false;
+    document.getElementById('conversation').hidden = true;
+    document.getElementById('composer').hidden = true;
+    conversationFooter.hidden = true;
+    const nav = document.querySelector('.bbm-tab-bar');
+    if (nav) nav.hidden = false;
+    switchTab(currentTab);
+  });
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
     panel.hidden = !panel.hidden;
@@ -503,11 +544,13 @@ function switchTab(tab) {
   removeConversationChannel();
   const conversation = document.getElementById('conversation');
   const composer = document.getElementById('composer');
+  const conversationFooter = document.getElementById('conversationFooter');
   const emojiPanel = document.getElementById('emojiPanel');
   const nav = document.querySelector('.bbm-tab-bar');
   const actionBar = document.getElementById('actionBar');
   if (conversation) conversation.hidden = true;
   if (composer) composer.hidden = true;
+  if (conversationFooter) conversationFooter.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
   if (nav) nav.hidden = false;
   if (actionBar) {
@@ -1928,33 +1971,23 @@ async function openChat(friendId) {
           <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
         </div>
       </div>
-      <button class="bbm-actionbar-more" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-expanded="false"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
-      <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
-        <button type="button" role="menuitem" id="openAttachmentActivity">Lampiran</button>
       </div>`;
-    const conversationMenu = document.getElementById('conversationMenu');
-    const conversationMore = document.getElementById('conversationMore');
-    conversationMore.addEventListener('click', () => {
-      conversationMenu.hidden = !conversationMenu.hidden;
-      conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
-    });
-    document.getElementById('openAttachmentActivity').addEventListener('click', () => {
-      conversationMenu.hidden = true;
-      conversationMore.setAttribute('aria-expanded', 'false');
-      if (activeChatId === friendId && !activeGroupId) openAttachmentActivity(friendId);
-    });
     document.getElementById('backToChats').addEventListener('click', () => {
       activeChatId = null;
       chatLoadSequence += 1;
       list.hidden = false;
       conversation.hidden = true;
       composer.hidden = true;
+      const footer = document.getElementById('conversationFooter');
+      if (footer) footer.hidden = true;
       if (nav) nav.hidden = false;
       switchTab(currentTab);
     });
     list.hidden = true;
     conversation.hidden = false;
     composer.hidden = false;
+    const footer = document.getElementById('conversationFooter');
+    if (footer) footer.hidden = false;
     if (nav) nav.hidden = true;
     composer.querySelector('#messageInput').placeholder = 'Ketik pesan…';
     conversation.replaceChildren();
@@ -2051,10 +2084,11 @@ async function openChat(friendId) {
     });
 
     const items = [
-      { label: 'Gambar', icon: 'ic_attach_picture.png', accept: 'image/*' },
+      { label: 'Mengambil Gambar', icon: 'ic_camera.png', accept: 'image/*', capture: 'environment' },
+      { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
       { label: 'Lokasi', icon: 'ic_attach_location.png', unavailable: true },
-      { label: 'Kontak', icon: 'ic_attach_contacts.png', unavailable: true },
       { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', unavailable: true },
+      { label: 'Kontak', icon: 'ic_attach_contacts.png', unavailable: true },
       { label: 'Janji Temu', icon: 'ic_attach_appointments.png', unavailable: true },
       { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
     ];
@@ -2084,6 +2118,8 @@ async function openChat(friendId) {
           const picker = document.getElementById('fileInput');
           if (!picker) return;
           picker.accept = item.accept;
+          if (item.capture) picker.setAttribute('capture', item.capture);
+          else picker.removeAttribute('capture');
           picker.value = '';
           picker.click();
         });
