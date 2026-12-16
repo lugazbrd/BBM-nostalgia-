@@ -100,3 +100,151 @@ Previously recorded nine-patch handling: `chat_bubble_incoming_clean.png` and `c
 **Web alias audit: partial. One confirmed mismatch was corrected; remaining aliases still require mapping.**
 
 Do not proceed to UI matching as a completed stage until the remaining checks above are resolved.
+
+## Alias provenance verification — 17 December 2026
+
+Pemeriksaan ulang dilakukan pada Git tree commit `96cf65953f6d14d9e9d308ed9774e12d3897960e` (branch `preview/bbm-original-ui-fixes`). Metode: membandingkan Git blob SHA setiap alias dengan seluruh blob di bawah `assets/original-apk/`. Git blob SHA identik membuktikan isi blob Git identik, bukan sekadar nama atau ukuran yang sama.
+
+Hasil: **125 dari 130 alias** mempunyai pasangan exact-byte di arsip ekstrak APK. Lima alias tidak mempunyai blob identik. Dua di antaranya adalah konversi nine-patch yang sebelumnya sudah dicatat; tiga sisanya belum punya bukti asal/konversi yang cukup.
+
+### 125 alias dengan pasangan byte-identik
+
+- `assets/actionbar/back.png` → `assets/original-apk/res/drawable-xhdpi/back.png` (Git blob SHA identik).
+- `assets/actionbar/ic_badge.png` → `assets/original-apk/res/drawable-xhdpi/ic_badge.png` (Git blob SHA identik).
+- `assets/actionbar/ic_top_new_chat.png` → `assets/original-apk/res/drawable-xhdpi/ic_top_new_chat.png` (Git blob SHA identik).
+- `assets/attach/ic_attach_appointments.png` → `assets/original-apk/res/drawable-xhdpi/ic_attach_appointments.png` (Git blob SHA identik).
+- `assets/attach/ic_attach_contacts.png` → `assets/original-apk/res/drawable-xhdpi/ic_attach_contacts.png` (Git blob SHA identik).
+- `assets/attach/ic_attach_file.png` → `assets/original-apk/res/drawable-xhdpi/ic_attach_file.png` (Git blob SHA identik).
+- `assets/attach/ic_attach_location.png` → `assets/original-apk/res/drawable-xhdpi/ic_attach_location.png` (Git blob SHA identik).
+- `assets/attach/ic_attach_picture.png` → `assets/original-apk/res/drawable-xhdpi/ic_attach_picture.png` (Git blob SHA identik).
+- `assets/attach/ic_attach_voicenote.png` → `assets/original-apk/res/drawable-xhdpi/ic_attach_voicenote.png` (Git blob SHA identik).
+- `assets/attach/ic_camera.png` → `assets/original-apk/res/drawable-mdpi/ic_camera.png` (Git blob SHA identik).
+- `assets/broadcast/selection_border.9.png` → `assets/original-apk/res/drawable-xhdpi/selection_border.9.png` (Git blob SHA identik).
+- `assets/contacts/contact_search_cancel_mark.png` → `assets/original-apk/res/drawable-xhdpi/contact_search_cancel_mark.png` (Git blob SHA identik).
+- `assets/contacts/ic_busy_tiny.png` → `assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png` (Git blob SHA identik).
+- `assets/contacts/selection_border.9.png` → `assets/original-apk/res/drawable-xhdpi/selection_border.9.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x01.png` → `assets/original-apk/res/drawable/emoticon_0x01.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x02.png` → `assets/original-apk/res/drawable/emoticon_0x02.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x03.png` → `assets/original-apk/res/drawable/emoticon_0x03.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x04.png` → `assets/original-apk/res/drawable/emoticon_0x04.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x05.png` → `assets/original-apk/res/drawable/emoticon_0x05.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x06.png` → `assets/original-apk/res/drawable/emoticon_0x06.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x07.png` → `assets/original-apk/res/drawable/emoticon_0x07.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x08.png` → `assets/original-apk/res/drawable/emoticon_0x08.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x09.png` → `assets/original-apk/res/drawable/emoticon_0x09.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x0a.png` → `assets/original-apk/res/drawable/emoticon_0x0a.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x0b.png` → `assets/original-apk/res/drawable/emoticon_0x0b.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x0c.png` → `assets/original-apk/res/drawable/emoticon_0x0c.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x0d.png` → `assets/original-apk/res/drawable/emoticon_0x0d.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x0e.png` → `assets/original-apk/res/drawable/emoticon_0x0e.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x0f.png` → `assets/original-apk/res/drawable/emoticon_0x0f.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x10.png` → `assets/original-apk/res/drawable/emoticon_0x10.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x12.png` → `assets/original-apk/res/drawable/emoticon_0x12.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x13.png` → `assets/original-apk/res/drawable/emoticon_0x13.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x14.png` → `assets/original-apk/res/drawable/emoticon_0x14.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x15.png` → `assets/original-apk/res/drawable/emoticon_0x15.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x16.png` → `assets/original-apk/res/drawable/emoticon_0x16.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x17.png` → `assets/original-apk/res/drawable/emoticon_0x17.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x18.png` → `assets/original-apk/res/drawable/emoticon_0x18.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x19.png` → `assets/original-apk/res/drawable/emoticon_0x19.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x1a.png` → `assets/original-apk/res/drawable/emoticon_0x1a.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x1b.png` → `assets/original-apk/res/drawable/emoticon_0x1b.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x1c.png` → `assets/original-apk/res/drawable/emoticon_0x1c.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x1d.png` → `assets/original-apk/res/drawable/emoticon_0x1d.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x1e.png` → `assets/original-apk/res/drawable/emoticon_0x1e.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x1f.png` → `assets/original-apk/res/drawable/emoticon_0x1f.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x20.png` → `assets/original-apk/res/drawable/emoticon_0x20.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x21.png` → `assets/original-apk/res/drawable/emoticon_0x21.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x22.png` → `assets/original-apk/res/drawable/emoticon_0x22.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x23.png` → `assets/original-apk/res/drawable/emoticon_0x23.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x24.png` → `assets/original-apk/res/drawable/emoticon_0x24.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x25.png` → `assets/original-apk/res/drawable/emoticon_0x25.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x26.png` → `assets/original-apk/res/drawable/emoticon_0x26.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x27.png` → `assets/original-apk/res/drawable/emoticon_0x27.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x28.png` → `assets/original-apk/res/drawable/emoticon_0x28.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x29.png` → `assets/original-apk/res/drawable/emoticon_0x29.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x2a.png` → `assets/original-apk/res/drawable/emoticon_0x2a.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x2b.png` → `assets/original-apk/res/drawable/emoticon_0x2b.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x2c.png` → `assets/original-apk/res/drawable/emoticon_0x2c.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x2d.png` → `assets/original-apk/res/drawable/emoticon_0x2d.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x2e.png` → `assets/original-apk/res/drawable/emoticon_0x2e.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x2f.png` → `assets/original-apk/res/drawable/emoticon_0x2f.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x30.png` → `assets/original-apk/res/drawable/emoticon_0x30.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x31.png` → `assets/original-apk/res/drawable/emoticon_0x31.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x32.png` → `assets/original-apk/res/drawable/emoticon_0x32.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x33.png` → `assets/original-apk/res/drawable/emoticon_0x33.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x34.png` → `assets/original-apk/res/drawable/emoticon_0x34.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x35.png` → `assets/original-apk/res/drawable/emoticon_0x35.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x36.png` → `assets/original-apk/res/drawable/emoticon_0x36.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x37.png` → `assets/original-apk/res/drawable/emoticon_0x37.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x38.png` → `assets/original-apk/res/drawable/emoticon_0x38.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x39.png` → `assets/original-apk/res/drawable/emoticon_0x39.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x3c.png` → `assets/original-apk/res/drawable/emoticon_0x3c.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x3d.png` → `assets/original-apk/res/drawable/emoticon_0x3d.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x41.png` → `assets/original-apk/res/drawable/emoticon_0x41.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x42.png` → `assets/original-apk/res/drawable/emoticon_0x42.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x43.png` → `assets/original-apk/res/drawable/emoticon_0x43.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x44.png` → `assets/original-apk/res/drawable/emoticon_0x44.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x45.png` → `assets/original-apk/res/drawable/emoticon_0x45.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x46.png` → `assets/original-apk/res/drawable/emoticon_0x46.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x48.png` → `assets/original-apk/res/drawable/emoticon_0x48.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x4c.png` → `assets/original-apk/res/drawable/emoticon_0x4c.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x4d.png` → `assets/original-apk/res/drawable/emoticon_0x4d.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x4e.png` → `assets/original-apk/res/drawable/emoticon_0x4e.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x4f.png` → `assets/original-apk/res/drawable/emoticon_0x4f.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x53.png` → `assets/original-apk/res/drawable/emoticon_0x53.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x55.png` → `assets/original-apk/res/drawable/emoticon_0x55.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x58.png` → `assets/original-apk/res/drawable/emoticon_0x58.png` (Git blob SHA identik).
+- `assets/emoticons/emoticon_0x5b.png` → `assets/original-apk/res/drawable/emoticon_0x5b.png` (Git blob SHA identik).
+- `assets/groups/admin_key.png` → `assets/original-apk/res/drawable-xhdpi/admin_key.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_1.png` → `assets/original-apk/res/drawable/default_group_1.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_2.png` → `assets/original-apk/res/drawable/default_group_2.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_3.png` → `assets/original-apk/res/drawable/default_group_3.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_4.png` → `assets/original-apk/res/drawable/default_group_4.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_5.png` → `assets/original-apk/res/drawable/default_group_5.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_6.png` → `assets/original-apk/res/drawable/default_group_6.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_7.png` → `assets/original-apk/res/drawable/default_group_7.png` (Git blob SHA identik).
+- `assets/groups/defaults/default_group_8.png` → `assets/original-apk/res/drawable/default_group_8.png` (Git blob SHA identik).
+- `assets/groups/ic_badge.png` → `assets/original-apk/res/drawable-xhdpi/ic_badge.png` (Git blob SHA identik).
+- `assets/groups/ic_badge_40_40.png` → `assets/original-apk/res/drawable-xhdpi/ic_badge_40_40.png` (Git blob SHA identik).
+- `assets/groups/ic_group_add_contact.png` → `assets/original-apk/res/drawable-xhdpi/ic_group_add_contact.png` (Git blob SHA identik).
+- `assets/groups/ic_item_message_clock.png` → `assets/original-apk/res/drawable-xhdpi/ic_item_message_clock.png` (Git blob SHA identik).
+- `assets/inputbar/emoticon_button.png` → `assets/original-apk/res/drawable-xhdpi/emoticon_button.png` (Git blob SHA identik).
+- `assets/inputbar/emoticon_button_selected.png` → `assets/original-apk/res/drawable-xhdpi/emoticon_button_selected.png` (Git blob SHA identik).
+- `assets/inputbar/emoticon_page_selected.png` → `assets/original-apk/res/drawable-xhdpi/emoticon_page_selected.png` (Git blob SHA identik).
+- `assets/inputbar/emoticon_page_unselected.png` → `assets/original-apk/res/drawable-xhdpi/emoticon_page_unselected.png` (Git blob SHA identik).
+- `assets/ping/ic_item_message_ping.png` → `assets/original-apk/res/drawable-xhdpi/ic_item_message_ping.png` (Git blob SHA identik).
+- `assets/settings/actionbar_background.png` → `assets/original-apk/res/drawable-xhdpi/actionbar_background.png` (Git blob SHA identik).
+- `assets/settings/bbm_logo.png` → `assets/original-apk/res/drawable-xxhdpi/ic_launcher.png` (Git blob SHA identik).
+- `assets/settings/drill_down_button.png` → `assets/original-apk/res/drawable-xhdpi/drill_down_button.png` (Git blob SHA identik).
+- `assets/sounds/beep.ogg` → `assets/original-apk/res/raw/beep.ogg` (Git blob SHA identik).
+- `assets/sounds/notification_bbm.wav` → `assets/original-apk/res/raw/notification_bbm.wav` (Git blob SHA identik).
+- `assets/system/chat_message_divider.9.png` → `assets/original-apk/res/drawable-xhdpi/chat_message_divider.9.png` (Git blob SHA identik).
+- `assets/tabbar-original/actions_bar.png` → `assets/original-apk/res/drawable-mdpi/actions_bar.png` (Git blob SHA identik).
+- `assets/tabbar-original/ic_tab_actionoverflow_centered.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_actionoverflow_centered.png` (Git blob SHA identik).
+- `assets/tabbar-original/ic_tab_taboverflow_dark.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_taboverflow_dark.png` (Git blob SHA identik).
+- `assets/tabbar-original/main_tab_bar_tab_base_line.9.png` → `assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_base_line.9.png` (Git blob SHA identik).
+- `assets/tabbar-original/main_tab_bar_tab_high_line.9.png` → `assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_high_line.9.png` (Git blob SHA identik).
+- `assets/tabbar-original/main_tab_bar_tab_overflow_shadow.png` → `assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png` (Git blob SHA identik).
+- `assets/tabbar-original/main_tab_bar_tab_pressed.png` → `assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_actionoverflow_centered.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_actionoverflow_centered.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_chats.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_chats.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_contacts.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_contacts.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_groups.png` → `assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png`, `assets/original-apk/res/drawable-xhdpi/ic_tab_groups.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_invites.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_invites.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_taboverflow.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_taboverflow.png` (Git blob SHA identik).
+- `assets/tabicons/ic_tab_updates.png` → `assets/original-apk/res/drawable-xhdpi/ic_tab_updates.png` (Git blob SHA identik).
+
+### Lima alias tanpa pasangan blob identik
+
+- `assets/chat_bubble_incoming_clean.png` — konversi browser dari nine-patch APK; byte berbeda karena metadata Android `npTc` dihilangkan. Pixel hasil render sebelumnya dilaporkan identik; tetap dikategorikan konversi, bukan salinan byte-identik.
+- `assets/chat_bubble_outgoing_clean.png` — konversi browser dari nine-patch APK; byte berbeda karena metadata Android `npTc` dihilangkan. Pixel hasil render sebelumnya dilaporkan identik; tetap dikategorikan konversi, bukan salinan byte-identik.
+- `assets/inputbar/attach.png` — BELUM DIVERIFIKASI. Kandidat sumber berdasarkan nama/fungsi: `assets/original-apk/res/drawable-xhdpi/attach.png`; belum dibuktikan transformasi atau kesetaraan pixel.
+- `assets/inputbar/edit_background_enabled.png` — BELUM DIVERIFIKASI. Kandidat sumber berdasarkan nama/fungsi: `assets/original-apk/res/drawable-xhdpi/edit_background_enabled.9.png`; belum dibuktikan transformasi atau kesetaraan pixel.
+- `assets/inputbar/edit_background_selected.png` — BELUM DIVERIFIKASI. Kandidat sumber berdasarkan nama/fungsi: `assets/original-apk/res/drawable-xhdpi/edit_background_selected.9.png`; belum dibuktikan transformasi atau kesetaraan pixel.
+
+### Batas verifikasi
+
+- 125 hasil exact-byte di atas diverifikasi lewat identitas Git blob SHA di tree GitHub; ini memverifikasi isi file pada commit yang diperiksa.
+- Tiga kandidat inputbar hanya pemetaan semantik sementara, bukan hasil exact-byte atau pixel comparison. Jangan mengganti file atau menyebutnya asli sebelum dibandingkan secara visual/pixel dengan sumber density yang tepat.
+- Pemeriksaan ini tidak menyelesaikan re-hash independen seluruh 1.905 file terhadap ZIP APK asli. Tahap audit aset tetap **SEBAGIAN**.
