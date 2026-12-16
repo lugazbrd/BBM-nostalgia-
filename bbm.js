@@ -572,31 +572,53 @@ function createChatShell() {
 
 }
 
+function renderMainActionBar() {
+  const actionBar = document.getElementById('actionBar');
+  if (!actionBar || activeChatId || document.getElementById('profileBack')) return;
+  const name = profile.display_name || 'BBM';
+  const status = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
+  const avatar = profile.avatar_signed_url
+    ? `<img src="${escapeHtml(profile.avatar_signed_url)}" alt="">`
+    : '<img src="assets/original-apk/res/drawable-xhdpi/default_avatar.png" alt="">';
+  actionBar.classList.add('bbm-actionbar-home');
+  actionBar.innerHTML = `
+    <button class="bbm-home-profile" id="homeProfileButton" type="button" aria-label="Buka profil saya">
+      <span class="bbm-home-avatar">${avatar}</span>
+      <span class="bbm-home-profile-text">
+        <span class="bbm-home-profile-name">${escapeHtml(name)}</span>
+        <span class="bbm-home-profile-status">${escapeHtml(status)}</span>
+      </span>
+    </button>
+    <button class="bbm-actionbar-quickchat" id="quickChatButton" type="button" aria-label="Mulai obrolan baru"></button>`;
+  document.getElementById('homeProfileButton')?.addEventListener('click', () => void editProfile());
+  document.getElementById('quickChatButton')?.addEventListener('click', () => {
+    switchTab('contacts');
+    document.querySelector('.bbm-search-input')?.focus();
+  });
+}
+
 function updateDrawerProfile() {
   const name = document.getElementById('drawerName');
   const status = document.getElementById('drawerStatus');
   const avatar = document.getElementById('drawerAvatar');
-  if (!name || !status || !avatar) return;
-  name.textContent = profile.display_name || '';
-  status.textContent = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
-  avatar.replaceChildren();
-  if (profile.avatar_signed_url) {
-    const image = document.createElement('img');
-    image.src = profile.avatar_signed_url;
-    image.alt = '';
-    avatar.append(image);
+  if (name && status && avatar) {
+    name.textContent = profile.display_name || '';
+    status.textContent = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
+    avatar.replaceChildren();
+    if (profile.avatar_signed_url) {
+      const image = document.createElement('img');
+      image.src = profile.avatar_signed_url;
+      image.alt = '';
+      avatar.append(image);
+    }
+  }
+  if (document.getElementById('actionBar')?.classList.contains('bbm-actionbar-home')) {
+    renderMainActionBar();
   }
 }
 
 function switchTab(tab) {
-  const labels = {
-    chats: 'BBM',
-    contacts: 'Kontak',
-    groups: 'Grup',
-    feeds: 'Pembaruan',
-    invites: 'Undangan'
-  };
-  if (!Object.hasOwn(labels, tab)) return;
+  if (!['chats', 'contacts', 'groups', 'feeds', 'invites'].includes(tab)) return;
   currentTab = tab;
   activeChatId = null;
   activeGroupId = null;
@@ -613,10 +635,7 @@ function switchTab(tab) {
   if (conversationFooter) conversationFooter.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
   if (nav) nav.hidden = false;
-  if (actionBar) {
-    actionBar.innerHTML = `
-      <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${labels[tab]}</div></div>`;
-  }
+  if (actionBar) renderMainActionBar();
   document.querySelectorAll('[data-tab]').forEach((button) => {
     button.classList.toggle('active', button.dataset.tab === tab);
     if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
@@ -996,6 +1015,7 @@ async function editProfile() {
   let profileViewOpen = true;
   let saveQueue = Promise.resolve();
 
+  actionBar.classList.remove('bbm-actionbar-home');
   actionBar.innerHTML = `
     <div class="bbm-actionbar-back" id="profileBack" role="button" tabindex="0" aria-label="Kembali"></div>
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil Saya</div></div>`;
@@ -1298,6 +1318,7 @@ async function showChats(user) {
     await loadOwnProfile(user.id);
     if (sequence !== loadSequence || activeUserId !== user.id) return;
     updateDrawerProfile();
+    renderMainActionBar();
     const { data: relationships, error: relationshipsError } = await window.bbmSupabase
       .from('friendships')
       .select('id,user_id,friend_id,status')
@@ -1980,6 +2001,7 @@ async function openChat(friendId) {
     const nav = document.querySelector('.bbm-tab-bar');
     if (!actionBar || !list || !conversation || !composer) return;
 
+    actionBar.classList.remove('bbm-actionbar-home');
     actionBar.innerHTML = `
       <button class="bbm-actionbar-back" id="backToChats" type="button" aria-label="Kembali ke Obrolan"></button>
       <div class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}">
