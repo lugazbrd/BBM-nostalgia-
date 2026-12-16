@@ -1,3 +1,6 @@
+> **REFERENSI KRITERIA TEKNIS — TUNDUK PADA KEPUTUSAN PEMILIK TERBARU.**  
+> Gunakan untuk memahami prinsip pembuktian fidelity, bukan sebagai izin untuk mengimplementasikan semua fitur yang disebut. Login/emotikon tetap dibekukan dan grup tetap placeholder. Aturan serta prioritas terkini ada di `PROJECT_SOURCE_OF_TRUTH.md`.
+
 # HARDCORE UI FIDELITY — BBM Android 2013
 
 Status: mandatory project acceptance requirement.
