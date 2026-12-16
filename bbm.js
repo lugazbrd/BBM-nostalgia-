@@ -2055,6 +2055,9 @@ async function openChat(friendId) {
           )) return;
           draw(message);
           updateRecentMessage(message);
+          if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId && message.message_type !== 'ping') {
+            playIncomingMessageSound();
+          }
           if (message.sender_id !== activeUserId && message.id && !message.read_at) {
             void window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
               .then(({ error }) => {
@@ -2489,6 +2492,15 @@ function escapeHtml(value) {
 function playIncomingPingSound() {
   try {
     const sound = new Audio('assets/sounds/beep.ogg');
+    sound.preload = 'auto';
+    sound.volume = 1;
+    void sound.play().catch(() => {});
+  } catch (_) {}
+}
+
+function playIncomingMessageSound() {
+  try {
+    const sound = new Audio('assets/sounds/notification_bbm.wav');
     sound.preload = 'auto';
     sound.volume = 1;
     void sound.play().catch(() => {});
