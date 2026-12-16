@@ -41,6 +41,12 @@ jobs:
           test -f assets/settings/bbm_logo.png
           test -f assets/sounds/beep.ogg
           test -f assets/sounds/notification_bbm.wav
+          test -f assets/attach/ic_attach_appointments.png
+          test -f assets/attach/ic_attach_contacts.png
+          test -f assets/attach/ic_attach_file.png
+          test -f assets/attach/ic_attach_location.png
+          test -f assets/attach/ic_attach_picture.png
+          test -f assets/attach/ic_attach_voicenote.png
           test -f assets/tabicons/ic_tab_chats.png
           test -f assets/tabicons/ic_tab_contacts.png
           test -f assets/tabicons/ic_tab_groups.png
