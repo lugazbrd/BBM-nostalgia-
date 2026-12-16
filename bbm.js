@@ -1689,7 +1689,7 @@ async function loadGroups() {
   title.textContent = 'Grup BBM';
   const note = document.createElement('p');
   note.className = 'bbm-groups-placeholder-note';
-  note.textContent = 'Fitur grup akan hadir kembali.';
+  note.textContent = 'Belum ada grup. Fitur grup akan hadir kembali.';
   panel.append(icon, title, note);
   list.replaceChildren(panel);
 }
