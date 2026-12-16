@@ -11,22 +11,25 @@
 }
 
 .bbm-footer-actionbar-back,
+.bbm-footer-actionbar-item,
 .bbm-footer-actionbar-overflow {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: 0 0 20%;
+  flex: 1 1 0;
   min-width: 0;
   padding: 5px 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   color: #fff;
+  font: inherit;
   cursor: pointer;
 }
 
 .bbm-footer-actionbar-back {
-  flex-basis: 20.8%;
+  flex-basis: 1.05;
 }
 
 .bbm-footer-actionbar-back img {
@@ -36,16 +39,32 @@
   object-fit: contain;
 }
 
-.bbm-footer-actionbar-back span {
+.bbm-footer-actionbar-back span,
+.bbm-footer-actionbar-item span {
   margin-top: 0;
   color: #fff;
-  font-size: 12px;
-  line-height: 14px;
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
 }
 
-.bbm-footer-actionbar-spacer {
-  flex: 1 1 auto;
-  min-width: 0;
+.bbm-footer-actionbar-item img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.bbm-footer-actionbar-item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.bbm-footer-actionbar-back:focus-visible,
+.bbm-footer-actionbar-item:focus-visible,
+.bbm-footer-actionbar-overflow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
 }
 
 .bbm-footer-actionbar-overflow img {
