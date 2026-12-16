@@ -35,10 +35,6 @@
   cursor: pointer;
 }
 
-.bbm-emoticon-cell:active {
-  background: #cdeaf5; /* belum diverifikasi, placeholder warna tekan */
-}
-
 .bbm-emoticon-cell img {
   display: block;
   width: 48px;
