@@ -50,7 +50,8 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
 - [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`; seluruh enam ikon yang dipakai web kini terbukti exact-byte dari APK, tetapi daftar native belum terbukti tanpa `constructAttachListData`.
 - [x] Decode struktur binary XML `activity_attach.xml`, `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`.
-- [ ] Decode dan bandingkan varian `layout-v17/list_item_attach.xml`; file ada tetapi struktur belum diverifikasi.
+- [x] Decode varian `layout-v17/list_item_attach.xml`: tiga view sama, tetapi memakai resource dimensi dan atribut RTL start/end.
+- [ ] Resolve resource ID dimensi/background varian v17; terblokir karena `resources.arsc` / `res/values*/` tidak ada.
 - [x] Verifikasi nilai literal baris attachment: padding 7dp; padding ikon 1dp kiri/atas dan 7dp kanan; teks 17sp; margin atas 7dp; satu baris.
 - [ ] Resolve resource ID dimens/style/string/drawable untuk tinggi FooterActionBar dan padding item footer. **Terblokir:** `resources.arsc` dan `res/values*/` tidak ada di Git tree branch.
 - [x] Petakan enam ikon runtime Attachment ke APK: lima ikon exact-byte xhdpi 75×75; kamera exact-byte mdpi 40×40.
