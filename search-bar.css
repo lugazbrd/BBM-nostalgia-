@@ -275,20 +275,20 @@
   display: block;
   padding: 4px 5px;
   overflow: hidden;
-  background: rgb(0 0 0 / 55%);
+  background: rgb(0 0 0 / 62.5%); /* contacts_contact_name_overlay = #A0000000 */
   color: #ffffff;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 13px; /* contacts_name_text_size = 13sp */
+  line-height: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .bbm-contact-grid-busy {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 10px;
-  height: 10px;
-  background: url('assets/contacts/ic_busy_tiny.png') center / contain no-repeat;
+  top: calc(50% - 7px);
+  left: 0;
+  width: 14px;
+  height: 14px;
+  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
 }
 .bbm-contacts-items.is-list {
   display: flex;
