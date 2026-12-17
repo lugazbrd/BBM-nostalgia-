@@ -30,4 +30,4 @@ Dokumen `bbmate-ui-README.md` dan `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` adalah 
 
 
 ### Update audit Attachment — 17 Desember 2026
-Arsip APK sumber di Library memuat `classes.dex` meskipun DEX tidak ada di Git tree. Audit awal menemukan `AttachActivity.constructAttachListData()` dengan empat lokasi konstruksi `AttachItem`; Camera ditambahkan hanya jika perangkat melaporkan fitur kamera. Handler eksplisit mencatat Camera, Gallery/Picture, dan Voice Note. Jangan menyatakan enam row web sama dengan daftar native. Selesaikan pemetaan resource ID label/ikon, row keempat, dan cabang handler sebelum mengubah urutan/label UI.
+DEX APK membuktikan AttachActivity percakapan pribadi memiliki Camera (kondisional pada fitur perangkat), Gallery, dan Voice Note. Mode conference hanya Voice Note. Camera dan Gallery memakai `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. Runtime preview telah diselaraskan. Location, Contacts, dan File bukan row AttachActivity native; asetnya tetap di arsip APK.
