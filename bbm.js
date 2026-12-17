@@ -433,6 +433,9 @@ function createChatShell() {
       </button>
       <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
         <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
+        <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
+        <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
+        <button type="button" role="menuitem" id="copyChatAction"><span>Copy Chat</span></button>
       </div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
@@ -443,6 +446,7 @@ function createChatShell() {
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
+        <button type="button" role="menuitem" id="menuBroadcast">Broadcast</button>
         <button type="button" role="menuitem" id="menuCreateGroup">Buat grup</button>
         <button type="button" role="menuitem" id="menuProfile">Profil</button>
         <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
@@ -504,6 +508,7 @@ function createChatShell() {
   });
   document.getElementById('drawerSettings').addEventListener('click', () => { closeTabMenus(); void showSettings(); });
   document.getElementById('menuAddContact').addEventListener('click', () => { closeTabMenus(); addFriendDialog(); });
+  document.getElementById('menuBroadcast').addEventListener('click', () => { closeTabMenus(); broadcastDialog(); });
   document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); void switchTab('groups'); });
   document.getElementById('menuProfile').addEventListener('click', () => { closeTabMenus(); void editProfile(); });
   document.getElementById('menuSignOut').addEventListener('click', async () => {
@@ -527,10 +532,45 @@ function createChatShell() {
     conversationMenu.hidden = !conversationMenu.hidden;
     conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
   });
-  document.getElementById('sendPingAction').addEventListener('click', () => {
+  const closeConversationMenu = () => {
     conversationMenu.hidden = true;
     conversationMore.setAttribute('aria-expanded', 'false');
+  };
+  document.getElementById('sendPingAction').addEventListener('click', () => {
+    closeConversationMenu();
     void sendPing();
+  });
+  document.getElementById('menuAttachAction').addEventListener('click', () => {
+    closeConversationMenu();
+    if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
+  });
+  document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
+    closeConversationMenu();
+    showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
+  });
+  document.getElementById('copyChatAction').addEventListener('click', async () => {
+    closeConversationMenu();
+    const rows = [...document.querySelectorAll('#conversation .bbm-message-row')];
+    const friend = friends.find((item) => item.id === activeChatId);
+    const transcript = rows.map((row) => {
+      const outgoing = row.classList.contains('outgoing');
+      const body = row.querySelector('.bbm-message-body')?.innerText?.trim() || '';
+      const attachment = row.querySelector('.bbm-message-attachment')?.textContent || '';
+      const audio = row.querySelector('audio') ? '[Catatan suara]' : '';
+      const content = [body, attachment, audio].filter(Boolean).join(' ');
+      return content ? `${outgoing ? 'Saya' : (friend?.display_name || 'Kontak')}: ${content}` : '';
+    }).filter(Boolean).join('\\n');
+    if (!transcript) {
+      showConversationError('Belum ada pesan untuk disalin.');
+      return;
+    }
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard tidak tersedia di browser ini.');
+      await navigator.clipboard.writeText(transcript);
+      showConversationError('Riwayat obrolan berhasil disalin.');
+    } catch (error) {
+      showConversationError(`Obrolan belum dapat disalin: ${error?.message || 'Periksa izin browser.'}`);
+    }
   });
   document.getElementById('openAttachmentActivity').addEventListener('click', () => {
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
@@ -1458,6 +1498,120 @@ async function loadFriends() {
     };
   }));
   renderPeople();
+}
+
+function broadcastDialog() {
+  const userId = activeUserId;
+  if (!userId) return;
+  const recipients = friends
+    .filter((friend) => friend.status === 'accepted' && friend.id !== userId)
+    .sort((a, b) => (a.display_name || '').localeCompare(b.display_name || '', 'id'));
+  if (!recipients.length) {
+    showChatError('Belum ada kontak BBM yang sudah diterima untuk Broadcast.');
+    return;
+  }
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'bbm-native-dialog';
+  dialog.setAttribute('aria-labelledby', 'broadcastDialogTitle');
+  dialog.innerHTML = `
+    <form class="bbm-setup-body app-login-form" id="broadcastForm">
+      <h2 class="bbm-setup-title" id="broadcastDialogTitle">Broadcast Message</h2>
+      <p class="login-note">Pesan dikirim sebagai obrolan pribadi terpisah ke setiap kontak yang dipilih.</p>
+      <label class="login-label" for="broadcastBody">Pesan</label>
+      <textarea class="bbm-ownprofile-mood" id="broadcastBody" maxlength="4000" rows="4" required></textarea>
+      <label class="remember-option"><input id="broadcastSelectAll" type="checkbox"> Pilih semua kontak</label>
+      <div class="bbm-broadcast-recipients" id="broadcastRecipients"></div>
+      <p class="login-note" id="broadcastStatus" role="status" aria-live="polite">Pilih minimal satu kontak.</p>
+      <button class="bbm-setup-btn" id="broadcastSend" type="submit">Kirim Broadcast</button>
+      <button class="bbm-setup-btn" id="broadcastCancel" type="button">Batal</button>
+    </form>`;
+  document.body.append(dialog);
+  const form = dialog.querySelector('#broadcastForm');
+  const recipientList = dialog.querySelector('#broadcastRecipients');
+  const selectAll = dialog.querySelector('#broadcastSelectAll');
+  const status = dialog.querySelector('#broadcastStatus');
+  const send = dialog.querySelector('#broadcastSend');
+  const selected = new Set();
+  const boxes = [];
+  for (const friend of recipients) {
+    const label = document.createElement('label');
+    label.className = 'remember-option bbm-broadcast-recipient';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = friend.id;
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selected.add(friend.id);
+      else selected.delete(friend.id);
+      selectAll.checked = selected.size === recipients.length;
+      selectAll.indeterminate = selected.size > 0 && selected.size < recipients.length;
+      status.textContent = `${selected.size} kontak dipilih.`;
+    });
+    const name = document.createElement('span');
+    name.textContent = friend.display_name || 'Pengguna BBM';
+    label.append(checkbox, name);
+    recipientList.append(label);
+    boxes.push(checkbox);
+  }
+  selectAll.addEventListener('change', () => {
+    selected.clear();
+    boxes.forEach((checkbox) => {
+      checkbox.checked = selectAll.checked;
+      if (checkbox.checked) selected.add(checkbox.value);
+    });
+    selectAll.indeterminate = false;
+    status.textContent = `${selected.size} kontak dipilih.`;
+  });
+  dialog.querySelector('#broadcastCancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const body = dialog.querySelector('#broadcastBody').value.trim();
+    const recipientIds = [...selected];
+    if (activeUserId !== userId) {
+      status.textContent = 'Sesi akun berubah. Buka kembali Broadcast.';
+      return;
+    }
+    if (!body) {
+      status.textContent = 'Tulis pesan Broadcast terlebih dahulu.';
+      return;
+    }
+    if (!recipientIds.length) {
+      status.textContent = 'Pilih minimal satu kontak.';
+      return;
+    }
+    send.disabled = true;
+    selectAll.disabled = true;
+    boxes.forEach((checkbox) => { checkbox.disabled = true; });
+    dialog.querySelector('#broadcastBody').disabled = true;
+    let sent = 0;
+    for (const recipientId of recipientIds) {
+      if (activeUserId !== userId) break;
+      status.textContent = `Mengirim ke ${sent + 1} dari ${recipientIds.length} kontak…`;
+      const { error } = await window.bbmSupabase
+        .from('messages')
+        .insert({ sender_id: userId, recipient_id: recipientId, body });
+      if (error) {
+        status.textContent = `Broadcast terhenti. Terkirim ke ${sent} dari ${recipientIds.length} kontak. Gagal pada satu kontak: ${error.message}. Jangan kirim ulang sebelum memeriksa riwayat obrolan.`;
+        send.disabled = false;
+        selectAll.disabled = false;
+        boxes.forEach((checkbox) => { checkbox.disabled = false; });
+        dialog.querySelector('#broadcastBody').disabled = false;
+        return;
+      }
+      sent += 1;
+    }
+    if (activeUserId !== userId) {
+      status.textContent = `Sesi akun berubah setelah ${sent} pesan terkirim. Periksa riwayat obrolan sebelum mencoba lagi.`;
+      return;
+    }
+    status.textContent = `Broadcast berhasil dikirim ke ${sent} kontak.`;
+    send.disabled = true;
+    dialog.querySelector('#broadcastCancel').textContent = 'Tutup';
+    dialog.querySelector('#broadcastCancel').focus();
+  });
+  dialog.showModal();
+  dialog.querySelector('#broadcastBody').focus();
 }
 
 function lookupFriendIdentifier(identifier) {
