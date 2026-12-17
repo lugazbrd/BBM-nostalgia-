@@ -19,7 +19,10 @@
   padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
   min-height: 56px; /* 55dp avatar + 1dp bottom padding */
   height: auto;
-  border-bottom: 1px solid #e0e0e0; /* provisional: native divider drawable still unresolved */
+  border-bottom: 0;
+  background-image: url('assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png');
+  background-repeat: repeat-x;
+  background-position: left bottom; /* native list_item_default_divider drawable */
   cursor: pointer;
 }
 
@@ -101,8 +104,9 @@
    - Busy indicator is 14dp, offset 10dp from the row top.
    - Title/subtitle sizes are 19sp/16sp; date is 12sp.
    - Row right/bottom padding is 10dp/1dp.
-   - The native row divider/background selector still needs drawable-state
-     inspection and screenshot comparison. The web border is provisional.
+   - Native list_item_default_divider.9.png is used as the row divider.
+   - The normal/pressed/activated background selector still needs pixel-level
+     drawable-state inspection and screenshot comparison.
    - Android TextView font metrics and exact row clipping still need a
      matching device screenshot; CSS values mirror resource dimensions.
 */
