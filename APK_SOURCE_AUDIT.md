@@ -532,3 +532,11 @@ Pemeriksaan ulang layout binary XML fragment_profile_details.xml dan fragment_ow
 ### Koreksi tipografi label PIN — 17 Desember 2026
 
 Style `InvitePinLabel` pada resource APK menetapkan ukuran 16sp. `profile.css` sebelumnya menampilkan label form PIN dengan 11px walaupun komentar sudah menyebut 16sp. Nilai runtime dikoreksi menjadi 16px pada skala font default dan ditambahkan guard static checker. Ini hanya label input PIN untuk mencari/menambahkan kontak; bukan tampilan PIN milik sendiri. Screenshot parity masih belum dilakukan.
+
+
+### Contact profile detail — structural APK correction (17 Des 2026)
+- `fragment_profile_details.xml` confirms a first `InlineImageTextView` mood/message row, followed by a separate two-column status row and location/timezone container.
+- Runtime now renders the personal message only in the mood row and availability (`Sibuk`/`Tersedia`) in the `Status:` value; this removes the previous duplicate status text.
+- Profile content explicitly unhides `#chatList` when opened from a conversation, fixing a blank/hidden profile screen.
+- The contact action-bar header is a button; native button defaults are reset and keyboard focus is visible.
+- Location/timezone data is not available in current friend records, so no location is fabricated and no permission is requested. Full visual parity remains unverified.
