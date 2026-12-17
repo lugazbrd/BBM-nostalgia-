@@ -138,10 +138,12 @@ if (!mainDrawerMarkup.includes('data-drawer-tab="invites"') || !mainDrawerMarkup
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
-if (!composerJs.includes('id="copyChatAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuInviteMoreAction"')) fail('Conversation overflow must expose the verified secondary-menu actions');
+if (!composerJs.includes('id="copyChatAction"') || !composerJs.includes('id="menuSendAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuInviteMoreAction"')) fail('Conversation overflow must retain Send, Attach, Invite More, and Copy Chat menu rows alongside Ping');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and density-specific camera icon sizing');
-if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('ic_overflow_broadcast.png')) fail('Conversation and Broadcast menus must use the original APK overflow icon assets');
+if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('ic_overflow_send.png') || !composerJs.includes('ic_overflow_broadcast.png')) fail('Conversation and Broadcast menus must use the original APK overflow icon assets');
+if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png'))) fail('Original APK Send menu icon is missing');
+if (!composerJs.includes('Aksi Send di menu belum diaktifkan.')) fail('Original Send menu row must remain a visual placeholder until its behavior is approved');
 if (!composerJs.includes("rpc('get_my_bbm_pin')") || !composerJs.includes('id="copyProfilePin"') || !composerJs.includes('navigator.clipboard.writeText(ownPin)')) fail('Profile PIN must load from the approved RPC and expose its copy action');
 if (!composerJs.includes(".from('status_posts')") || !composerJs.includes("expires_at')") || !composerJs.includes("body });")) fail('Status updates must use the existing expiring status_posts flow');
 if (!composerJs.includes('Pesan obrolan yang sedang dimuat berhasil disalin.')) fail('Copy Chat must accurately describe that it copies the currently loaded messages only');
