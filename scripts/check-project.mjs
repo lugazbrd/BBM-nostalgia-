@@ -82,7 +82,7 @@ else {
   }
 }
 const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
-if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be bumped to v17 or later');
+if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be v33 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
 if (!app.includes("assets/ping/ic_item_message_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
