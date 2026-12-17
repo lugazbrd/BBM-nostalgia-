@@ -244,3 +244,15 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Web menu row order matches native; Leave Chat is hidden in group conversations and remains a placeholder in direct chats.
 - [ ] Map native Send/Ping enabled-state predicates to safe web state before claiming full parity.
 - [ ] Resolve secondary panel width/offset and transition timing from SlidingMenu resource/configuration code before replacing popup geometry.
+
+
+### Secondary slide-menu geometry and motion — 18 December 2026
+- [x] Trace `ChildActivity.onCreate`: SlidingMenu mode RIGHT (1), secondary layout `view_secondary_slide_menu`, and margin touch mode (1).
+- [x] Resolve `main_tab_bar_view_tab_count = 5`; Activity computes `DisplayMetrics.widthPixels / 5` and supplies it as the behind offset.
+- [x] Trace `CustomViewBehind.layoutContent`: primary and secondary content widths are measured as available width minus the behind offset; resulting secondary panel width is 80% of available SlidingMenu content width.
+- [x] Resolve native shadow width to 10dp and shadow drawable to `slidingmenu_shadow`.
+- [x] Confirm behind scroll scale 0, fade degree 0.35, and library smooth-scroll duration cap 200ms.
+- [x] Confirm `showSecondaryMenu()` moves to above-content page index 2 (right-side secondary page).
+- [ ] Implement the evidenced right-side sliding panel in web without disturbing the separately implemented main left drawer.
+- [ ] Verify browser geometry/gesture and screenshot against the native APK; exact margin-edge threshold remains library-default and needs visual/runtime confirmation.
+- **Runtime status:** the web conversation menu remains an anchored popup until the implementation and validation step is completed. No unverified geometry was applied.
