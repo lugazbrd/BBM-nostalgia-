@@ -72,7 +72,7 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 **Status: SEBAGIAN — implementasi terisolasi dimulai atas permintaan owner 17 Desember 2026; verifikasi browser belum dilakukan.**
 - [x] Pulihkan navigasi bawah lima slot BBM; Undangan dan Pembaruan tetap di drawer.
 - [x] Tambahkan aksi percakapan Ping, Attach, Invite More, dan Copy Chat pada overflow; gunakan ikon APK yang tersedia. Bentuk menu belum diklaim identik dengan native secondary slide menu.
-- [x] Tambahkan Broadcast web dengan pemilihan kontak dan pengiriman pesan pribadi terpisah per penerima; tanpa perubahan schema/database. Retry melewati penerima yang sudah berhasil.
+- [x] Tambahkan Broadcast web dengan pemilihan kontak dan pengiriman pesan pribadi terpisah per penerima; tanpa perubahan schema/database. Retry melewati penerima yang terkonfirmasi berhasil; jika koneksi putus saat request, hasil penerima tersebut harus diperiksa manual sebelum retry.
 - [x] Tambahkan ikon Broadcast/Copy Chat dari APK, divider AttachActivity, dan ukuran ikon lampiran mengikuti density sumber (kamera mdpi 40px; ikon xhdpi 37.5px).
 - [x] Tambahkan static guards untuk navigasi lima slot, Broadcast, overflow, dan provenance ikon/divider.
 - [ ] Uji Broadcast dengan dua akun dan banyak penerima, termasuk kegagalan parsial/retry.
