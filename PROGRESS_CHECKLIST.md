@@ -216,3 +216,13 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Only after evidence is complete, implement native-equivalent secondary panel; do not infer dimensions or order from string names.
 
 **Audit limitation:** current DEX result is string-table reconnaissance only, not method-body disassembly. No menu geometry/order claim and no runtime menu change is made from this evidence. See `APK_SOURCE_AUDIT.md`.
+
+
+### Secondary slide-menu method-body audit — 18 December 2026
+- [x] Parse DEX class-data and method/prototype tables, then locate method code items for conversation secondary/context menus.
+- [x] Confirm native conversation secondary-menu construction uses item IDs 0–4 plus a conditional item ID 6.
+- [x] Confirm voice-note and picture-transfer context menus use separate ID ranges (11–12 and 7–10).
+- [ ] Resolve numeric drawable/string resource IDs to symbolic names and determine the exact condition for item ID 6.
+- [ ] Trace SlidingMenu panel width/offset, mode, touch behavior, and animation configuration from setup code/resources.
+- [ ] Only after those checks, reconcile the web five-row popup with the native secondary slide menu and implement the evidenced structure.
+- **Runtime unchanged:** no guessed panel geometry or row ordering was applied. Main branch, DB/auth, login, emoticons, and deployment remain untouched.
