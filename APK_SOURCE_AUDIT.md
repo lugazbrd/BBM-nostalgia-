@@ -381,3 +381,15 @@ Screenshot APK asli dan screenshot browser pada viewport/density identik belum t
 4. Jangan mengimplementasikan quick-action grid atau mengubah FooterActionBar hanya karena layout resource ditemukan; pemanggil dan kondisi tampil belum terbukti.
 
 Tidak ada perubahan runtime, CSS, header, database, Supabase, schema, RLS, login, emotikon, grup, workflow, branch `main`, atau deployment.
+
+
+### Decode struktur quick-action dan drawable FooterActionBar — 17 Desember 2026
+
+Pemeriksaan binary XML terhadap tiga layout quick-action menghasilkan rincian berikut:
+
+- `view_quick_action_attachments.xml` (SHA `f4592fb887c2d6060c6b8e3991cd86b586d9a95a`) mempunyai root `FrameLayout` dan child `GridView`. String atribut yang benar-benar ada di XML mencakup `numColumns`, `verticalSpacing`, `paddingTop`, `clipToPadding`, dan `listSelector`; nilai dimens/selector yang berupa resource reference belum dapat di-resolve.
+- `view_quick_action_attachments_item.xml` (SHA `249aad2a4d1fb68edea336fe1a481df3bc484af4`) memakai `LinearLayout` dengan `ObservingImageView` dan `TextView`. Atribut yang tersedia mencakup orientasi, gravity, padding top/bottom, textSize, singleLine, dan ellipsize.
+- Varian `layout-v17/view_quick_action_attachments_item.xml` (SHA `4346c733fdc464b8083766a9fa2c00b7a4d1fb1e`) menambahkan `textAlignment` pada TextView selain atribut item yang juga ada di layout dasar. Ini membuktikan varian API 17+ memiliki instruksi alignment teks tambahan; nilai dan hasil visual akhirnya masih memerlukan resource resolution/screenshot.
+- Drawable `footer_actionbar_action_background.xml` (SHA `363ebe20a637e1c1f8bd8287d12845a2aec0e161`) dan `footer_actionbar_back_action_background.xml` (SHA `c84868b10e822f58f2909c88cc69c9bfd2fc6062`) memiliki string struktur selector, item, layer-list, bitmap, shape, gradient, state_pressed, startColor, endColor, dan angle. Kedua file bukan PNG statis; keduanya adalah drawable XML berbasis state/layer/gradient. Karena nilai resource dan warna belum ter-resolve, jangan menyimpulkan warna, arah gradient, atau state visual dari nama file.
+
+Pencarian kode repository untuk nama layout quick-action dan simbol `constructAttachListData` tidak menemukan source/hasil yang dapat dipakai. Recursive tree pada commit audit tetap tidak memiliki `classes.dex`, `.smali`, `.jar`, `.apk`, atau `.zip`; karena itu pemanggil, adapter, data row, dan handler tidak dapat ditelusuri dari bahan branch. Tidak ada perubahan runtime/CSS/backend.
