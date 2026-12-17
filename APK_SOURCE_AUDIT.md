@@ -540,3 +540,6 @@ Style `InvitePinLabel` pada resource APK menetapkan ukuran 16sp. `profile.css` s
 - Profile content explicitly unhides `#chatList` when opened from a conversation, fixing a blank/hidden profile screen.
 - The contact action-bar header is a button; native button defaults are reset and keyboard focus is visible.
 - Location/timezone data is not available in current friend records, so no location is fabricated and no permission is requested. Full visual parity remains unverified.
+
+
+**Koreksi selector background daftar Chats — 17 Desember 2026:** `res/drawable/list_item_default_background.xml` didekode. State default memakai warna transparan; pressed memakai layer-list dengan fill transparan dan stroke 2dp `selection_and_info` (#00A8DF); activated memakai fill #00A8DF dengan inset bawah 1dp. `chat-list.css` kini memisahkan pressed outline dari activated fill, bukan memberi keduanya latar biru penuh. Static checker mengunci kedua state. Screenshot comparison native/browser masih diperlukan untuk memvalidasi hasil render.
