@@ -456,13 +456,23 @@ body {
 .bbm-tab-menu[hidden] { display: none !important; }
 .bbm-tab-menu-right { left: auto; right: 0; }
 .bbm-tab-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-height: 42px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
   background: transparent;
   color: #fff;
   font: 14px Arial, Helvetica, sans-serif;
   text-align: left;
+}
+.bbm-tab-menu button img {
+  display: block;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 .bbm-tab-menu button:active,
 .bbm-tab-menu button:focus-visible { background: #3d3d3d; outline: 1px solid #00a8df; }
