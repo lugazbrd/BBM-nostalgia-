@@ -408,3 +408,8 @@ Keputusan owner: semua baris dan ikon Attachment yang relevan dipertahankan untu
 - Tidak ada perubahan pada `_headers`, konfigurasi, backend, atau database untuk keputusan placeholder ini.
 
 Untuk status kode aktif, ikuti `PROJECT_SOURCE_OF_TRUTH.md`, `PROGRESS_CHECKLIST.md`, dan `ROADMAP.md`. Bukti historis di atas tidak boleh digunakan untuk menyatakan bahwa fungsi lokasi atau perekaman suara masih aktif.
+
+
+### Koreksi secondary slide menu: baris Send dipertahankan — 17 Desember 2026
+
+Bytecode audit sebelumnya membuktikan secondary slide menu native memuat aksi Ping, Send, Attach, Invite More, dan Copy Chat. Runtime preview kini mempertahankan kelima baris tersebut; Send menggunakan drawable APK xhdpi `ic_overflow_send.png` dan ditampilkan sebagai placeholder pemberitahuan. Ini tidak mengembalikan tombol Send ke FooterActionBar/composer: keputusan owner bahwa pengiriman pesan dilakukan dengan Enter tetap berlaku. Popup web tetap adaptasi platform dan belum diklaim identik dengan animasi/struktur native.
