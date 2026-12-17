@@ -183,3 +183,12 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Riwayat profil: padding 10dp horizontal/8dp bawah, teks 14sp, tanggal 12sp, margin atas 4dp.
 - [x] Tambah static checker untuk dimensi feed dan riwayat.
 - [ ] Perbandingan screenshot dengan APK asli.
+
+
+### Profil dan detail kontak — 17 Desember 2026
+- [x] Koreksi padding detail kontak menjadi 7dp vertikal / 10dp horizontal.
+- [x] Koreksi divider detail kontak menjadi 1dp.
+- [x] Koreksi padding status profil sendiri menjadi 10dp dan jarak input status menjadi 15dp.
+- [x] Koreksi margin vertikal nama profil menjadi 7dp.
+- [x] Tambahkan static guards agar nilai dp tidak kembali dibagi dua.
+- [ ] Screenshot perbandingan profil APK/browser dan validasi posisi akhir.
