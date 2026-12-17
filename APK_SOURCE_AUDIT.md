@@ -468,3 +468,6 @@ Audit langsung `res/layout/list_item_chat.xml`, `fragment_chats.xml`, style dan 
 - Selector pressed/selected memakai `selection_and_info` = **#00A8DF**.
 
 `chat-list.css` diselaraskan dengan ukuran dan warna ter-resolve tersebut. Catatan penting: warna/background normal dan drawable divider native masih perlu inspeksi selector/drawable lebih lanjut; border CSS saat ini tetap provisional. Screenshot APK/browser dengan viewport, density, font scale, dan data row yang sama tetap diperlukan untuk membuktikan parity visual.
+
+
+**Koreksi lanjutan divider daftar Chats — 17 Desember 2026:** resource `0x7f020298` ter-resolve sebagai `list_item_default_divider`. Runtime `chat-list.css` kini memakai `assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png` pada sisi bawah row, bukan border CSS generik. Static checker mengunci pemakaian aset tersebut. Background selector normal/pressed/activated (`list_item_default_background`) masih memerlukan decode state/pixel dan screenshot comparison.
