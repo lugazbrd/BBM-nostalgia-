@@ -276,3 +276,10 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Source-level validation: JavaScript parses; open/close directions, thresholds, vertical guard, passive listeners, cancellation, and synthetic-click guard are present.
 - [ ] Verify physical touch behavior and screenshot parity in a real Android browser.
 - **Note:** 24px/28px web gesture zones are browser implementation thresholds, not claimed to be exact native library defaults.
+
+
+### Secondary panel content alignment follow-up — 18 December 2026
+- [x] Include the emoticon picker in the same 200ms content shift as the conversation, composer, and footer.
+- [x] Include the picker in the reduced-motion override.
+- [x] Recheck JavaScript syntax, panel geometry, hidden-state rule, and touch-handler presence after the CSS change.
+- [ ] Verify in an actual browser/device; no browser session is connected in this run.
