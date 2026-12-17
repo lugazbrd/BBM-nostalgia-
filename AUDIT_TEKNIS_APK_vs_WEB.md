@@ -80,3 +80,38 @@ Keputusan final owner:
 - Tidak ada deployment tanpa izin eksplisit.
 - Tidak ada perubahan Supabase schema/RLS, login, emoticon/picker, atau fungsi Groups.
 - Jangan menyatakan task selesai tanpa pengujian dan screenshot bukti dari browser.
+
+
+## Catatan implementasi setelah keputusan owner — 17 Desember 2026
+
+Implementasi dikerjakan setelah dokumentasi keputusan owner dibuat. Seluruh perubahan berada di `preview/bbm-original-ui-fixes`.
+
+### Task A — Tombol Send layar dihapus
+
+- Commit: `f9a70652f513c154b790a35f9c30b4dc2cf9cf6b`
+- Perubahan: elemen `#sendBtn` dan click handler dihapus; semua referensi `sendBtn` dari `bbm.js` dihilangkan.
+- Listener Enter yang sudah ada tetap digunakan untuk chat pribadi dan grup. Enter mengirim; Shift+Enter tetap menghasilkan newline.
+- Tidak ada perubahan pada login, emoticon/picker, database, atau Groups placeholder.
+
+### Task B — Preview attachment sebelum upload
+
+- Commit runtime: `5d00767c5b49bec4ca4cb4453a92ff3da23b2949`
+- Commit CSS: `29d7063a8e37e4d7a69f1756dfa107fd68eaf477`
+- Perubahan: file terpilih ditampilkan sebagai row preview sebelum request upload dimulai; row memuat ikon file generik asli APK, nama file, ukuran, progress upload yang diperbarui dari event upload XHR, dan tombol Batal.
+- Tombol Batal membatalkan XHR upload aktif. Metadata pesan dibuat hanya setelah upload Storage sukses. Jika insert metadata gagal, kode mencoba menghapus objek Storage seperti alur sebelumnya.
+- Batas web 10 MB dipertahankan. Database/schema/RLS/bucket configuration tidak diubah.
+
+### Verifikasi yang sudah dilakukan
+
+- Pemeriksaan parse JavaScript melalui kompilasi sintaks statis `new Function(bbm.js)`: **LOLOS**.
+- Pemeriksaan statis: tidak ada lagi referensi `sendBtn`; listener Enter tetap ada; handler progress XHR dan abort ditemukan; insert metadata berada setelah upload selesai.
+- Perbandingan GitHub antara commit dokumentasi `bd231ff52fc6dfda5c0bc796137b69c883ccffcc` dan commit implementasi `29d7063a8e37e4d7a69f1756dfa107fd68eaf477`: hanya `bbm.js` dan `attach-picker.css` berubah pada rentang implementasi tersebut.
+
+### Verifikasi yang BELUM selesai
+
+- GitHub Actions `BBMate static checks` pada commit implementasi terakhir berstatus **failure** (run `49968888983`). Pengambilan log job mengembalikan `BlobNotFound` 404, sehingga penyebab failure **BELUM DIVERIFIKASI**. Jangan klaim CI hijau.
+- Belum dilakukan uji browser nyata untuk Enter/Shift+Enter, pengiriman chat pribadi/grup, preview file, progress, batal, batas 10 MB, cleanup, dan upload sukses.
+- Belum ada screenshot browser setelah perubahan ini.
+- Tidak ada deployment baru; preview URL yang sudah ada belum memuat perubahan commit ini sampai ada deployment. Deployment tetap menunggu izin eksplisit owner.
+
+**Status keseluruhan kedua task: IMPLEMENTASI TERCOMMIT; VERIFIKASI VISUAL/FUNGSI BELUM SELESAI.**
