@@ -109,8 +109,8 @@ if (!inputCss.includes('assets/inputbar/edit_background_enabled.png') || !inputC
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"')) fail('Conversation must use the original footer action bar overflow for attachment navigation');
 if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
-const attachmentRows = composerJs.match(/const items = \[([\\s\\S]*?)\\n    \];/)?.[1] || '';
-if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
+const attachmentRows = composerJs.match(/const items = \[([\s\S]*?)\n    \];/)?.[1] || '';
+if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
 const attachmentAssets = [
   'assets/attach/ic_camera.png',
   'assets/attach/ic_attach_contacts.png',
