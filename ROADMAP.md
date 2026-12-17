@@ -28,12 +28,12 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 **STATUS: SEBAGIAN — struktur native dan snapshot runtime sudah dipetakan; fidelity visual dan beberapa state/event masih terbuka.**
 
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
-- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web dengan empat aksi + overflow, layar lampiran enam opsi, overflow popup satu-item Ping.
+- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), layar lampiran enam opsi, overflow percakapan web berisi Ping/Attach/Invite More/Copy Chat.
 - [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity. Terblokir karena `classes.dex` tidak tersedia di repository.
 - [x] Verifikasi provenance enam ikon Attachment web: lima exact-byte xhdpi, kamera exact-byte mdpi; resource Appointments APK tersedia tetapi tidak dipakai web.
 - [ ] Verifikasi apakah Camera atau Appointments (atau keduanya/tidak keduanya) benar-benar menjadi row native melalui `constructAttachListData` (DEX tidak tersedia di repo).
 - [x] Audit perilaku web: file picker/upload, lokasi, voice note, contact picker; identifikasi `Permissions-Policy` yang memblokir geolocation/microphone.
-- [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; CSS web belum memiliki divider eksplisit.
+- [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; web kini memakai varian mdpi 1×2px sebagai divider.
 - [ ] Bandingkan tampilan divider native dan web melalui screenshot dengan density/viewport identik.
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
 - [x] Decode varian `layout-v17/list_item_attach.xml`; terbukti memiliki atribut RTL start/end dan resource dimensi terpisah.
