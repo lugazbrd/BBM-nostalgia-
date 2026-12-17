@@ -100,3 +100,18 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - [ ] Petakan pemanggil/adapter/handler quick-action grid setelah bytecode native tersedia.
 - [x] Periksa recursive Git tree lengkap: `resources.arsc`, `public.xml`, `dimens.xml`, `styles.xml`, `colors.xml`, `strings.xml`, dan folder `res/values*/` tidak tersedia.
 - [ ] Lakukan screenshot comparison native/web; screenshot dengan viewport dan density sama belum tersedia.
+
+
+## Keputusan owner — Replikasi composer dan preview attachment (2026-12-17)
+
+- [x] Owner memutuskan tombol Send pada layar dihapus; pengiriman pesan melalui Enter / tombol Kirim keyboard, tanpa tombol Send di footer.
+- [x] Owner menyetujui preview attachment sebelum upload: progress bar, ikon file, nama, ukuran, dan tombol batal.
+- [ ] Task A: hapus `#sendBtn` dan click handler; pertahankan Enter untuk kirim serta Shift+Enter untuk newline; hapus ketergantungan fungsi send pada elemen tombol.
+- [ ] Task B: implementasikan preview attachment sebelum upload dengan progress dan pembatalan upload yang benar-benar membatalkan transfer.
+- [ ] Uji pengiriman pesan pribadi dan grup via keyboard; pastikan tidak ada tombol Send di layar.
+- [ ] Uji preview file, ukuran 10 MB, progress, batal sebelum/saat upload, cleanup jika metadata gagal, dan pengiriman sukses.
+- [ ] Ambil screenshot browser untuk bukti kedua task; jangan klaim selesai sebelum screenshot tersedia.
+- [ ] Commit implementasi Task A dan Task B secara terpisah pada `preview/bbm-original-ui-fixes`.
+- [ ] Jangan deploy tanpa izin eksplisit.
+
+Rincian bukti, perbandingan, dan batas UNVERIFIED: `AUDIT_TEKNIS_APK_vs_WEB.md`.
