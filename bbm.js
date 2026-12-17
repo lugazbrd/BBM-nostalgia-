@@ -573,7 +573,7 @@ function createChatShell() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard tidak tersedia di browser ini.');
       await navigator.clipboard.writeText(transcript);
-      showConversationError('Pesan obrolan yang sedang dimuat berhasil disalin.');
+      showConversationNotice('Pesan obrolan yang sedang dimuat berhasil disalin.');
     } catch (error) {
       showConversationError(`Obrolan belum dapat disalin: ${error?.message || 'Periksa izin browser.'}`);
     }
@@ -2310,6 +2310,21 @@ async function openChat(friendId) {
       note.className = 'bbm-chat-error bbm-realtime-note';
       conversation.prepend(note);
     }
+    note.textContent = message;
+  }
+
+  function showConversationNotice(message) {
+    const conversation = document.getElementById('conversation');
+    if (!conversation) return;
+    let note = conversation.querySelector('.bbm-realtime-note');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'bbm-chat-loading bbm-realtime-note';
+      note.setAttribute('role', 'status');
+      note.setAttribute('aria-live', 'polite');
+      conversation.prepend(note);
+    }
+    note.className = 'bbm-chat-loading bbm-realtime-note';
     note.textContent = message;
   }
  
