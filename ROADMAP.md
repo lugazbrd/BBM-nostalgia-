@@ -30,9 +30,9 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
 - [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), AttachActivity pribadi berisi Camera kondisional, Gallery, dan Voice Note placeholder sesuai DEX; overflow percakapan web berisi Ping/Send placeholder/Attach/Invite More/Copy Chat.
 - [x] Ekstrak `constructAttachListData`: percakapan pribadi memuat Camera kondisional, Gallery, Voice Note; mode conference hanya Voice Note. Label dan pasangan drawable dipetakan dari resource table.
-- [x] Verifikasi provenance enam ikon Attachment web: lima exact-byte xhdpi, kamera exact-byte mdpi; resource Appointments APK tersedia tetapi tidak dipakai web.
-- [ ] Verifikasi apakah Camera atau Appointments (atau keduanya/tidak keduanya) benar-benar menjadi row native melalui `constructAttachListData` (DEX tidak tersedia di repo).
-- [x] Audit statis perilaku Attachment: Camera/Gallery/File memakai file picker/upload; Contact bergantung Contact Picker browser; Location dan Voice Note dipertahankan sebagai placeholder visual berikon APK tanpa handler/izin perangkat. Catatan handler geolocation/microphone pada audit lama berstatus historis dan superseded oleh keputusan owner.
+- [x] Verifikasi provenance ikon Attachment yang dipakai runtime: `ic_attach_picture` dan `ic_attach_voicenote` exact-byte APK xhdpi; aset lain tetap tersimpan di arsip APK.
+- [x] DEX/resource table membuktikan Camera/Gallery memakai `ic_attach_picture`, Voice Note memakai `ic_attach_voicenote`; `ic_camera`/Appointments bukan row Attachment yang teridentifikasi.
+- [x] Audit DEX Attachment: Camera (kondisional) dan Gallery memakai picker; Voice Note placeholder visual tanpa izin mikrofon. Location/Contacts/File bukan row AttachActivity native.
 - [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; web kini memakai varian mdpi 1×2px sebagai divider.
 - [ ] Bandingkan tampilan divider native dan web melalui screenshot dengan density/viewport identik.
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
@@ -81,5 +81,5 @@ ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi 
 - [ ] Bandingkan screenshot native/browser dengan viewport, density, font scale, dan arah layout identik; screenshot sumber belum tersedia.
 
 - [x] Temukan kembali `classes.dex` di arsip APK sumber Library dan identifikasi `AttachActivity.constructAttachListData()`.
-- [x] Buktikan empat lokasi konstruksi `AttachItem`; item Camera ditambahkan kondisional berdasarkan fitur perangkat.
-- [ ] Selesaikan pemetaan resource ID label/ikon dan identifikasi item keempat serta semua cabang handler Attachment. Jangan menganggap enam baris web saat ini identik dengan native.
+- [x] Buktikan empat lokasi konstruksi `AttachItem` adalah cabang alternatif: conference hanya Voice Note; chat pribadi Camera kondisional, Gallery, Voice Note.
+- [x] Resolve resource ID label/ikon dan handler: Camera, Gallery, Voice Note; daftar runtime web diselaraskan ke tiga row native chat pribadi.
