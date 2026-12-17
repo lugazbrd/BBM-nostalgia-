@@ -70,7 +70,13 @@
   box-sizing: border-box;
   cursor: pointer;
 }
-.bbm-slidemenu-item:active { background: #1a1a1a; }
+/* Native list_item_slidemenu_background: transparent fill with a
+   2dp selection_and_info stroke, inset 1dp from the bottom. */
+.bbm-slidemenu-item:active {
+  background-color: transparent;
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
 .bbm-slidemenu-item-icon-wrap {
   position: relative;
   width: 55px; height: 55px; /* slide_menu_item_height = 55dp */
