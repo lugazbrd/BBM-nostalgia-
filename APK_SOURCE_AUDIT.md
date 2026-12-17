@@ -505,3 +505,15 @@ Resource `view_main_tab_bar.xml` dan `resources.arsc` membuktikan:
 - Selector `main_tab_bar_tab_background_left` dan `main_tab_bar_tab_background` membedakan tombol overflow kiri dari tab reguler; `main_tab_bar_tab_right_background` adalah selector tombol overflow kanan. PNG pressed `main_tab_bar_tab_pressed_left.png` dan `main_tab_bar_tab_pressed.png` adalah aset terpisah.
 
 `bottom-nav.css` mempertahankan geometri/warna di atas dan kini menggunakan overlay pressed PNG asli untuk tab utama, tombol menu kiri, dan overflow kanan. Static checker memeriksa tinggi, offset, gradien, ukuran ikon, serta aset pressed. Screenshot APK/browser berdampingan masih dibutuhkan untuk membuktikan rendering pixel-identik.
+
+
+### Audit baris Undangan — 17 Desember 2026
+
+`res/layout/list_item_invite.xml` dan `resources.arsc` membuktikan:
+- Avatar memakai `avatar_size` **55dp × 55dp**, `scaleType=centerCrop`, dengan jarak kanan `invites_list_item_avatar_margin` **10dp**.
+- Root row memakai padding kanan **10dp** dan bawah **1dp**, serta divider `list_item_default_divider.9.png`.
+- Nama memakai `fontSizeListItemTitle` **19sp**, tinggi area title **25dp**, margin atas **5dp**, warna `#000000`.
+- Status tanggal memakai `contact_list_date_text_size` **12sp**, margin kiri **5dp**, margin atas **4dp**, warna `#7C7E81`.
+- Greeting/subtitle memakai `fontSizeListItemSubTitle` **16sp**, warna `#7D7D7D**, satu baris ellipsize.
+
+`invite-list.css` sebelumnya memakai avatar 27.5px, nama 15px, tanggal 10.5px dan greeting 12.5px; nilai tersebut tidak sesuai resource native. CSS kini memakai grid dua kolom teks di samping avatar 55dp dan divider APK asli. Tombol Terima web tetap dipertahankan sebagai aksi tambahan di bawah row, bukan diklaim sebagai bagian native `list_item_invite.xml`. Screenshot parity belum dilakukan.
