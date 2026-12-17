@@ -136,7 +136,7 @@ for (const asset of attachmentAssets) {
 }
 const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
-if (composerJs.includes('id="sendBtn"') || !composerJs.includes('id="inviteMoreAction"') || !composerJs.includes('id="openAttachmentActivity"')) fail('Original conversation footer must omit the on-screen Send button and retain Invite More and Attach actions');
+if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="inviteMoreAction"') || composerJs.includes('id="openAttachmentActivity"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"')) fail('Conversation footer must omit Send/Invite More/Attach buttons while retaining Invite More and Attach in the secondary menu');
 if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || !composerJs.includes('void sendGroupMsg()')) fail('Composer must send on Enter for private and group keyboard flows while preserving Shift+Enter');
 const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
 if ([...homeNavMarkup.matchAll(/<button class="bbm-tab\b/g)].length !== 5) fail('Original BBM home navigation must contain Menu, Chats, Contacts, Groups, and Option only');
