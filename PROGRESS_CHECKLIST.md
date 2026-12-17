@@ -195,3 +195,11 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Screenshot perbandingan profil APK/browser dan validasi posisi akhir.
 
 - [x] Koreksi label form PIN ke 16sp sesuai style InvitePinLabel dan tambahkan guard.
+
+
+## Koreksi profil kontak (17 Desember 2026)
+- [x] Struktur APK `fragment_profile_details.xml` diperiksa: pesan pribadi, status ketersediaan, dan wadah lokasi/zona waktu adalah bagian terpisah.
+- [x] Pesan pribadi tidak lagi digandakan pada baris `Status:`; nilai baris tersebut sekarang menampilkan `Sibuk`/`Tersedia`.
+- [x] Konten profil dibuat terlihat saat dibuka dari percakapan.
+- [x] Tombol header kontak mendapat reset gaya tombol dan fokus keyboard.
+- [ ] Verifikasi visual di browser/perangkat terhadap APK asli masih terbuka.
