@@ -291,3 +291,19 @@ The two original Library archives were materialized and rechecked directly in th
 - SHA-256 comparison of every matching file: 0 mismatches.
 
 This independently reconfirms the **source archive extraction package**. It does not re-hash the 1,905 Git repository destination blobs; that separate repository verification remains open because the full branch archive was not available in the working environment. Do not mark the repository raw import re-hash complete based on this result.
+
+
+## Direct Attachment alias recheck on current preview ref — 17 December 2026
+
+The six Attachment icon aliases were fetched again from the current preview ref and compared with their APK source files by Git blob SHA. All six pairs are exact-byte matches:
+
+| Web alias | APK source | Git blob SHA (both files) |
+|---|---|---|
+| `assets/attach/ic_camera.png` | `res/drawable-mdpi/ic_camera.png` | `7398bc92b28544f6c8ceb2dfa704b1319dd39085` |
+| `assets/attach/ic_attach_picture.png` | `res/drawable-xhdpi/ic_attach_picture.png` | `667bc38d10d98b09c3a367378145f125fadb2826` |
+| `assets/attach/ic_attach_location.png` | `res/drawable-xhdpi/ic_attach_location.png` | `5c926b45538c7a3fc56a7967424901b107960ed5` |
+| `assets/attach/ic_attach_voicenote.png` | `res/drawable-xhdpi/ic_attach_voicenote.png` | `0490f714ddcbdc0ab177e8c5641b7866da808dd7` |
+| `assets/attach/ic_attach_contacts.png` | `res/drawable-xhdpi/ic_attach_contacts.png` | `1b351b490e7546b08de3adc4ce875959fbd2db12` |
+| `assets/attach/ic_attach_file.png` | `res/drawable-xhdpi/ic_attach_file.png` | `28d79d9441fa9131d23f359e61f5309926e3f213` |
+
+The active web Attachment CSS also references the APK mdpi divider resource (assets/original-apk/res/drawable-mdpi/divider_attach_list.png, blob 7348d7f6eec58915a2883031734c82edbac78e65). These checks prove asset presence/provenance in the repository, not screenshot-level visual parity.
