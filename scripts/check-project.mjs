@@ -185,4 +185,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, five-slot navigation, Broadcast, Ping, four functional attachment options plus Location/Voice Note visual placeholders, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, five-slot navigation, Broadcast, five-row conversation overflow including Send placeholder, four functional attachment options plus Location/Voice Note visual placeholders, original Attachment assets, upload preview/cancel, manifest, and security headers.');
