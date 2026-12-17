@@ -34,6 +34,7 @@ let activeChatId = null;
 let activeGroupId = null;
 let chatLoadSequence = 0;
 let conversationChannel = null;
+let activeAttachmentUpload = null;
 let inboxChannel = null;
 let privateOffset = 0;
 let groupOffset = 0;
@@ -2300,12 +2301,13 @@ async function openChat(friendId) {
 
   async function handleAttachmentSelection() {
     const input = document.getElementById('fileInput');
-    if (!input?.files?.length) return;
+    const file = input?.files?.[0];
+    if (!file) return;
     const friendId = activeChatId;
     if (friendId && document.getElementById('attachmentActivity')) {
       await openChat(friendId);
     }
-    await uploadAttachment();
+    await uploadAttachment(file);
   }
 
   function updateRecentMessage(message) {
@@ -2372,31 +2374,184 @@ async function openChat(friendId) {
     }
   }
 
+  function attachmentPreviewIcon() {
+    return 'assets/original-apk/res/drawable/filetype_generic_81x81.png';
+  }
+
+  function formatAttachmentSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function createAttachmentPreview(file, request) {
+    const conversation = document.getElementById('conversation');
+    if (!conversation) throw new Error('Area percakapan tidak tersedia.');
+    const row = document.createElement('div');
+    row.className = 'bbm-message-row outgoing bbm-attachment-pending-row';
+    row.dataset.attachmentPending = 'true';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bbm-bubble outgoing bbm-attachment-preview';
+
+    const icon = document.createElement('img');
+    icon.className = 'bbm-attachment-preview-icon';
+    icon.src = attachmentPreviewIcon();
+    icon.alt = '';
+    icon.width = 40;
+    icon.height = 40;
+
+    const details = document.createElement('div');
+    details.className = 'bbm-attachment-preview-details';
+
+    const name = document.createElement('div');
+    name.className = 'bbm-attachment-preview-name';
+    name.textContent = file.name;
+
+    const size = document.createElement('div');
+    size.className = 'bbm-attachment-preview-size';
+    size.textContent = '(' + formatAttachmentSize(file.size) + ')';
+
+    const progress = document.createElement('progress');
+    progress.className = 'bbm-attachment-preview-progress';
+    progress.max = 100;
+    progress.value = 0;
+    progress.setAttribute('aria-label', 'Progress upload lampiran');
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '100');
+    progress.setAttribute('aria-valuenow', '0');
+
+    const status = document.createElement('div');
+    status.className = 'bbm-attachment-preview-status';
+    status.textContent = 'Menyiapkan upload…';
+
+    details.append(name, size, progress, status);
+
+    const cancel = document.createElement('button');
+    cancel.className = 'bbm-attachment-preview-cancel';
+    cancel.type = 'button';
+    cancel.textContent = 'Batal';
+    cancel.setAttribute('aria-label', 'Batalkan upload lampiran');
+    cancel.addEventListener('click', () => {
+      if (cancel.disabled) return;
+      request.cancelled = true;
+      if (request.xhr && request.xhr.readyState !== XMLHttpRequest.DONE) {
+        request.xhr.abort();
+      }
+    });
+
+    bubble.append(icon, details, cancel);
+    row.append(bubble);
+    conversation.append(row);
+    conversation.scrollTop = conversation.scrollHeight;
+    request.row = row;
+    request.progress = progress;
+    request.status = status;
+    request.cancelButton = cancel;
+    return row;
+  }
+
+  async function uploadAttachmentFileWithProgress(file, path, request) {
+    const { data, error } = await window.bbmSupabase.auth.getSession();
+    if (error) throw error;
+    if (request.cancelled) {
+      const cancelled = new Error('Upload dibatalkan.');
+      cancelled.name = 'AbortError';
+      throw cancelled;
+    }
+    const accessToken = data?.session?.access_token;
+    const projectUrl = String(window.BBM_CONFIG?.supabaseUrl || '').replace(/\/+$/, '');
+    const apiKey = window.BBM_CONFIG?.supabaseAnonKey;
+    if (!accessToken || !projectUrl || !apiKey) {
+      throw new Error('Sesi atau konfigurasi upload tidak tersedia. Masuk kembali lalu coba lagi.');
+    }
+
+    const encodedPath = path.split('/').map((part) => encodeURIComponent(part)).join('/');
+    const xhr = new XMLHttpRequest();
+    request.xhr = xhr;
+    xhr.open('POST', projectUrl + '/storage/v1/object/chat-attachments/' + encodedPath, true);
+    xhr.setRequestHeader('apikey', apiKey);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + accessToken);
+    xhr.setRequestHeader('cache-control', 'max-age=3600');
+    xhr.setRequestHeader('content-type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('x-upsert', 'false');
+
+    await new Promise((resolve, reject) => {
+      xhr.upload.addEventListener('progress', (event) => {
+        if (!event.lengthComputable || !request.progress) return;
+        const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+        request.progress.value = percent;
+        request.progress.setAttribute('aria-valuenow', String(percent));
+        if (request.status) request.status.textContent = 'Mengunggah… ' + percent + '%';
+      });
+      xhr.addEventListener('load', () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve();
+          return;
+        }
+        let message = 'Upload gagal (HTTP ' + xhr.status + ').';
+        try {
+          const body = JSON.parse(xhr.responseText || '{}');
+          message = body.message || body.error || message;
+        } catch (_) {}
+        reject(new Error(message));
+      }, { once: true });
+      xhr.addEventListener('error', () => reject(new Error('Koneksi upload terputus.')), { once: true });
+      xhr.addEventListener('abort', () => {
+        const cancelled = new Error('Upload dibatalkan.');
+        cancelled.name = 'AbortError';
+        reject(cancelled);
+      }, { once: true });
+      if (request.cancelled) {
+        xhr.abort();
+        return;
+      }
+      xhr.send(file);
+    });
+  }
+
   async function uploadAttachment(fileOverride = null) {
     const input = document.getElementById('fileInput');
     const file = fileOverride || input?.files?.[0];
     if (!file) return;
     if (!activeChatId || activeGroupId) {
       showConversationError('Lampiran hanya dapat dikirim dalam obrolan pribadi.');
-      input.value = '';
+      if (input) input.value = '';
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
       showConversationError('Ukuran maksimal lampiran adalah 10 MB.');
-      input.value = '';
+      if (input) input.value = '';
       return;
     }
+    if (activeAttachmentUpload) {
+      showConversationError('Selesaikan atau batalkan upload lampiran sebelumnya terlebih dahulu.');
+      if (input) input.value = '';
+      return;
+    }
+
     const recipientId = activeChatId;
+    const request = { cancelled: false, xhr: null, row: null, progress: null, status: null, cancelButton: null };
+    activeAttachmentUpload = request;
     try {
-      const path = `${activeUserId}/${recipientId}/${crypto.randomUUID()}`;
-      const { error: uploadError } = await window.bbmSupabase.storage
-        .from('chat-attachments')
-        .upload(path, file, {
-          upsert: false,
-          contentType: file.type || 'application/octet-stream',
-          cacheControl: '3600'
-        });
-      if (uploadError) throw uploadError;
+      createAttachmentPreview(file, request);
+      const path = activeUserId + '/' + recipientId + '/' + crypto.randomUUID();
+      await uploadAttachmentFileWithProgress(file, path, request);
+      if (request.cancelled) {
+        const cancelled = new Error('Upload dibatalkan.');
+        cancelled.name = 'AbortError';
+        throw cancelled;
+      }
+      if (request.progress) {
+        request.progress.value = 100;
+        request.progress.setAttribute('aria-valuenow', '100');
+      }
+      if (request.status) request.status.textContent = 'Mengirim lampiran…';
+      if (request.cancelButton) {
+        request.cancelButton.disabled = true;
+        request.cancelButton.textContent = 'Mengirim…';
+      }
+
       const { data, error } = await window.bbmSupabase
         .from('messages')
         .insert({
@@ -2411,18 +2566,23 @@ async function openChat(friendId) {
         .single();
       if (error) {
         const cleanup = await window.bbmSupabase.storage.from('chat-attachments').remove([path]);
-        if (cleanup.error) throw new Error(`${error.message}. File yang gagal terkirim juga gagal dibersihkan: ${cleanup.error.message}`);
+        if (cleanup.error) {
+          throw new Error(error.message + '. File yang gagal terkirim juga gagal dibersihkan: ' + cleanup.error.message);
+        }
         throw error;
       }
       if (activeChatId === recipientId) draw(data);
       updateRecentMessage(data);
     } catch (error) {
-      showConversationError(`Lampiran gagal dikirim: ${error?.message || 'Coba lagi.'}`);
+      if (error?.name !== 'AbortError' && !request.cancelled) {
+        showConversationError('Lampiran gagal dikirim: ' + (error?.message || 'Coba lagi.'));
+      }
     } finally {
-      input.value = '';
+      request.row?.remove();
+      if (activeAttachmentUpload === request) activeAttachmentUpload = null;
+      if (input) input.value = '';
     }
   }
-
   function addOlderMessagesButton(kind, id) {
     const conversation = document.getElementById('conversation');
     if (!conversation || conversation.querySelector('#loadOlderMessages')) return;
