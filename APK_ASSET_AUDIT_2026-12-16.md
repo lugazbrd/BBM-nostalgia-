@@ -277,3 +277,17 @@ Native `list_item_attach.xml` uses an intrinsic-size ImageView (`wrap_content`) 
 ### API 17+ Attachment row variant — 17 December 2026
 
 Decoded `res/layout-v17/list_item_attach.xml` (blob `0eb0102bf3efc614ec2d9b0cfd185cf8f268024b`). Unlike the base layout, the v17 variant includes RTL start/end attributes for ImageView alignment/padding and TextView placement, and references resources for row padding, icon padding, text size, and top margin. The resource table needed to resolve those IDs is absent, so v17 exact dimensions/background remain **BELUM DIVERIFIKASI**. See `APK_SOURCE_AUDIT.md` for the decoded attribute details.
+
+
+## Independent source ZIP ↔ asset-pack recheck — 17 December 2026
+
+The two original Library archives were materialized and rechecked directly in the working environment:
+
+- `BBM_apkasli.zip`: 13,291,210 bytes; SHA-256 `c30480eb9371e05a54823fa33acb2461aa8ae6cd0e999dcc3931dbd6cd27093b`.
+- `BBM_original_APK_assets_pack.zip`: 6,719,263 bytes; SHA-256 `cd40cb1ee0210e3ed3bea5db08a4e1ed77838380181fe35cba6c3c599e167ec1`.
+- Independently enumerated `res/` + `assets/` regular files in the APK: 1,905.
+- Asset-pack regular files: 1,905.
+- Exact relative-path set equality: yes (0 missing, 0 extra).
+- SHA-256 comparison of every matching file: 0 mismatches.
+
+This independently reconfirms the **source archive extraction package**. It does not re-hash the 1,905 Git repository destination blobs; that separate repository verification remains open because the full branch archive was not available in the working environment. Do not mark the repository raw import re-hash complete based on this result.
