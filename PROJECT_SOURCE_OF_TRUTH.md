@@ -171,3 +171,8 @@ Resource APK membuktikan Contacts memiliki SearchEditText 56sp, ListHeaderView 1
 
 ### Status feed fidelity — 17 Desember 2026
 Feed pembaruan memakai avatar 55dp, jarak avatar 10dp, row padding kanan 10dp/bawah 1dp, teks 14sp, tanggal 12sp dan divider 9-patch asli. Riwayat pembaruan profil memakai padding horizontal 10dp/bawah 8dp, teks 14sp, tanggal 12sp, margin atas 4dp. CSS dan static checker telah diselaraskan; screenshot parity belum diverifikasi. Rincian dicatat di `APK_SOURCE_AUDIT.md`.
+
+
+### Profile and contact-detail geometry correction — 17 December 2026
+
+A re-check of the native fragment_profile_details.xml and fragment_own_profile_details.xml layouts found CSS values that had incorrectly halved dp dimensions. Preview CSS now uses 7dp vertical / 10dp horizontal contact-detail padding, a 1dp divider, 10dp own-status padding, 15dp status-input spacing, and 7dp vertical own-profile name margin. Text sizes already expressed in sp were left unchanged. Static guards were added. Screenshot-level parity remains unverified.
