@@ -149,3 +149,7 @@ The APK contains a decoded `layout-v17/list_item_attach.xml` variant with explic
 - Pemeriksaan sintaks `bbm.js` dan `scripts/check-project.mjs` lulus. CI runner masih terblokir kebijakan billing; tidak ada klaim CI sukses.
 - Tidak dilakukan perubahan `main`, database/Supabase, login, emotikon, grup placeholder, workflow, konfigurasi, secret, atau deployment.
 
+
+
+### Audit tampilan daftar Chats — 17 Desember 2026
+Resource `list_item_chat.xml`, style `ListItemAvatar`/`ListItemTitleField`/`ListItemSubtitleField`, dan `resources.arsc` membuktikan avatar 55dp persegi (margin kanan 3dp), Busy 14dp (offset atas 10dp), judul 19sp, subjudul 16sp, tanggal 12sp (margin 5dp/4dp), row padding kanan 10dp/bawah 1dp, serta selection #00A8DF. `chat-list.css` pada branch preview telah diselaraskan dan static checker mengunci ukuran utama. Divider dan background normal/pressed masih provisional; screenshot native/browser belum tersedia. Bukti rinci ada di `APK_SOURCE_AUDIT.md`.
