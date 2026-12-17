@@ -27,13 +27,13 @@ Dokumen ini hanya mencatat status yang didukung bukti. Aturan dan keputusan pemi
 - [x] Pemeriksaan konsistensi dokumen inti dan dokumen historis yang tercantum di indeks selesai; status tahap dan fokus agent diselaraskan pada commit dokumentasi ini.
 
 ## Tahap 1 — Provenance aset APK
-**Status: SEBAGIAN — pekerjaan berikutnya; belum boleh ditutup.**
+**Status: SELESAI — seluruh 1.905 blob repository cocok dengan sumber APK.**
 - [x] ZIP APK sumber dikenali; ukuran 13,291,210 byte.
 - [x] Paket ekstraksi 1.905 file `res/` dan `assets/` dibandingkan langsung dengan APK; tidak ada file hilang, ekstra, atau berbeda byte.
 - [x] Seluruh 1.905 destination path di manifest ditemukan di Git tree branch preview.
 - [x] SHA-256 source/destination pada manifest sama pada seluruh 1.905 baris.
 - [x] Alias Ping yang diketahui mismatch diganti dengan byte drawable APK dan dibaca ulang untuk memastikan sama.
-- [ ] Re-hash independen seluruh 1.905 file repository terhadap ZIP APK sumber.
+- [x] Verifikasi independen seluruh 1.905 Git blob repository terhadap byte file dalam ZIP APK sumber; seluruh hash Git blob cocok, 0 hilang, 0 mismatch (17 Desember 2026).
 - [x] Petakan seluruh 130 alias web: 125 exact-byte, 2 konversi bubble nine-patch, dan 3 alias inputbar (1 dipulihkan exact-byte, 2 crop nine-patch mdpi).
 - [x] Verifikasi pixel RGBA seluruh konversi nine-patch yang tercatat: dua bubble chat dan dua background inputbar; metadata Android `npTc` memang tidak byte-identik pada konversi browser.
 - [x] Pulihkan `assets/inputbar/attach.png` byte-identik dari `drawable-xhdpi/attach.png` (blob SHA identik).
