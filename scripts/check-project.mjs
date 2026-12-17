@@ -112,6 +112,20 @@ if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id=
 for (const icon of ['ic_camera.png', 'ic_attach_contacts.png', 'ic_attach_file.png', 'ic_attach_location.png', 'ic_attach_picture.png', 'ic_attach_voicenote.png']) {
   if (!composerJs.includes(icon)) fail(`Attachment activity is missing the extracted APK drawable: ${icon}`);
 }
+const attachmentAssets = [
+  'assets/attach/ic_camera.png',
+  'assets/attach/ic_attach_contacts.png',
+  'assets/attach/ic_attach_file.png',
+  'assets/attach/ic_attach_location.png',
+  'assets/attach/ic_attach_picture.png',
+  'assets/attach/ic_attach_voicenote.png',
+  'assets/original-apk/res/drawable-mdpi/divider_attach_list.png',
+  'assets/original-apk/res/drawable-xhdpi/ic_attach_location.png',
+  'assets/original-apk/res/drawable-xhdpi/ic_attach_voicenote.png'
+];
+for (const asset of attachmentAssets) {
+  if (!fs.existsSync(path.join(root, asset))) fail(`Missing original Attachment visual asset: ${asset}`);
+}
 const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
 if (composerJs.includes('id="sendBtn"') || !composerJs.includes('id="inviteMoreAction"') || !composerJs.includes('id="openAttachmentActivity"')) fail('Original conversation footer must omit the on-screen Send button and retain Invite More and Attach actions');
