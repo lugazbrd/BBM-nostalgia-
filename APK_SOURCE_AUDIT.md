@@ -546,3 +546,17 @@ Style `InvitePinLabel` pada resource APK menetapkan ukuran 16sp. `profile.css` s
 
 
 **Koreksi state pressed drawer — 17 Desember 2026:** `list_item_slidemenu_background.xml` didekode dari APK. State pressed memakai fill transparan dan stroke 2dp `selection_and_info` (#00A8DF), dengan inset bawah 1dp; bukan latar gelap #1A1A1A. `slide-menu.css` kini memakai outline 2dp sesuai selector. State default tetap transparan di atas background drawer #101010. Screenshot comparison masih diperlukan.
+
+
+## Secondary slide-menu action selector — 17 December 2026
+
+Decoded the APK binary XML `res/drawable/list_item_slidemenu_action_background.xml` directly.
+
+- Selector default state: transparent system drawable (`@android:color/transparent`).
+- Pressed state: a `layer-list` containing a solid fill using `@color/selection_and_info` (`0x7f080012` = `#00A8DF`).
+- The fill layer is inset `1dp` from the bottom; this is not the same selector as the regular navigation drawer item.
+- The regular drawer selector `list_item_slidemenu_background.xml` remains a transparent fill with a 2dp blue stroke. Keep the two selectors distinct.
+
+Applied the action selector to the five conversation overflow rows in `attach-picker.css`: pressed rows show the blue fill with a 1px bottom transparent inset. Added a source guard in `scripts/check-project.mjs`.
+
+**Boundary:** this closes the pressed-state resource mapping only. The current web menu is still a compact popup; its native panel geometry, animation, row ordering, and screenshot parity remain unverified. No claim that the whole secondary slide-menu has been cloned.
