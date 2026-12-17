@@ -11,7 +11,7 @@
 }
 
 .bbm-contact-mood {
-  padding: 3.5px 5px; /* 7dip/10dip asli, dibagi 2 */
+  padding: 7px 10px; /* native profile details padding: 7dp vertical / 10dp horizontal. */
   font-size: 16px;
   color: #000000; /* profile_mood_text_color — diverifikasi */
 }
@@ -19,7 +19,7 @@
 .bbm-contact-status-row {
   display: flex;
   justify-content: space-between;
-  padding: 3.5px 5px;
+  padding: 7px 10px;
 }
 
 .bbm-contact-status-label {
@@ -33,7 +33,7 @@
 }
 
 .bbm-contact-divider {
-  height: 0.5px; /* profile_divider_height = 1dip asli, dibagi 2 */
+  height: 1px; /* profile_divider_height = 1dp. */
   background: #e0e0e0; /* warna divider belum diverifikasi */
 }
 
