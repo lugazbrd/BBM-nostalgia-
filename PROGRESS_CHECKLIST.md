@@ -46,7 +46,7 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 **Status: SEBAGIAN / audit teknis tersedia; belum ada verifikasi visual menyeluruh.**
 - [x] Struktur composer, FooterActionBar, AttachActivity, secondary slide menu, dan jalur native PingMessage telah ditelusuri dalam audit APK.
 - [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/overflow; Send lewat Enter sesuai keputusan owner); AttachActivity pribadi berisi Camera kondisional, Gallery, dan Voice Note placeholder sesuai DEX; overflow percakapan memiliki Ping/Send placeholder/Attach/Invite More/Copy Chat.
-- [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK. Web kini memiliki lima baris aksi (termasuk Send placeholder) dengan ikon APK yang tersedia, tetapi bentuk popup, animasi slide, urutan lengkap, dan state native belum terbukti setara.
+- [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK. Web memiliki lima baris aksi (termasuk Send placeholder); selector pressed native kini sudah dipetakan dan diterapkan, tetapi bentuk panel, animasi slide, urutan lengkap, serta screenshot parity belum terbukti setara.
 - [x] Ekstrak `constructAttachListData` dan resolve resource table: chat pribadi = Camera kondisional, Gallery, Voice Note; conference = Voice Note saja.
 - [x] Verifikasi dari DEX/resource table: Camera dan Gallery memakai `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. `ic_camera` dan `ic_attach_appointments` bukan ikon row AttachActivity yang teridentifikasi.
 - [x] Decode struktur binary XML `activity_attach.xml`, `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`.
