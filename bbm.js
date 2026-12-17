@@ -410,7 +410,7 @@ function createChatShell() {
     </div>
     <div class="bbm-input-bar" id="composer" hidden>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
-      <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Ketik pesan" aria-multiline="false" data-placeholder="Ketik pesan…"></div>
+      <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Masukkan pesan" aria-multiline="false" data-placeholder="Masukkan pesan"></div>
       <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
         <img src="assets/inputbar/emoticon_button.png" alt="">
       </button>
@@ -2057,7 +2057,7 @@ async function openChat(friendId) {
       footer.classList.remove('is-attachment-activity');
     }
     if (nav) nav.hidden = true;
-    composer.querySelector('#messageInput').placeholder = 'Ketik pesan…';
+    composer.querySelector('#messageInput').dataset.placeholder = 'Masukkan pesan';
     conversation.replaceChildren();
     const loading = document.createElement('p');
     loading.className = 'bbm-chat-empty';
