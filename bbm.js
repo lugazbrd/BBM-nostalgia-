@@ -435,7 +435,7 @@ function createChatShell() {
         <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
         <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
         <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
-        <button type="button" role="menuitem" id="copyChatAction"><span>Copy Chat</span></button>
+        <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
       </div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
@@ -446,7 +446,7 @@ function createChatShell() {
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
-        <button type="button" role="menuitem" id="menuBroadcast">Broadcast</button>
+        <button type="button" role="menuitem" id="menuBroadcast"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_broadcast.png" alt=""><span>Broadcast</span></button>
         <button type="button" role="menuitem" id="menuCreateGroup">Buat grup</button>
         <button type="button" role="menuitem" id="menuProfile">Profil</button>
         <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
