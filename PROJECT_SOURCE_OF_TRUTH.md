@@ -126,7 +126,7 @@ Setiap task dilaporkan dengan:
 - Dampak pada branch/CI.
 - Konfirmasi eksplisit bahwa `main`, database, login, emotikon, grup placeholder, dan deployment tidak disentuh jika memang demikian.
 
-- Audit perilaku Attachment web: Camera/Gallery/File memakai file input; Location memakai Geolocation API; Voice Note memakai getUserMedia/MediaRecorder; Contact memakai Contact Picker API. `_headers` saat ini melarang geolocation dan microphone, jadi dua handler tersebut terblokir oleh Permissions-Policy. Ini dicatat sebagai gap, bukan diubah karena konfigurasi/runtime terlindungi.
+- Catatan audit perilaku Attachment yang lebih lama (baris 129 dan uraian historis terkait di `APK_SOURCE_AUDIT.md`) merekam implementasi sebelum keputusan owner terbaru. Status runtime yang berlaku sekarang: Camera/Gallery/File memakai file input; Contact memakai Contact Picker bila browser mendukung; Location dan Voice Note hanya placeholder visual dengan ikon APK dan pemberitahuan belum aktif. Tidak ada handler geolocation/microphone dan tidak ada permintaan izin perangkat. Jangan memakai uraian historis sebagai gambaran runtime HEAD.
 
 
 ### Attachment divider evidence — 17 December 2026
