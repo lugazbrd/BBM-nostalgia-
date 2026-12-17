@@ -393,3 +393,18 @@ Pemeriksaan binary XML terhadap tiga layout quick-action menghasilkan rincian be
 - Drawable `footer_actionbar_action_background.xml` (SHA `363ebe20a637e1c1f8bd8287d12845a2aec0e161`) dan `footer_actionbar_back_action_background.xml` (SHA `c84868b10e822f58f2909c88cc69c9bfd2fc6062`) memiliki string struktur selector, item, layer-list, bitmap, shape, gradient, state_pressed, startColor, endColor, dan angle. Kedua file bukan PNG statis; keduanya adalah drawable XML berbasis state/layer/gradient. Karena nilai resource dan warna belum ter-resolve, jangan menyimpulkan warna, arah gradient, atau state visual dari nama file.
 
 Pencarian kode repository untuk nama layout quick-action dan simbol `constructAttachListData` tidak menemukan source/hasil yang dapat dipakai. Recursive tree pada commit audit tetap tidak memiliki `classes.dex`, `.smali`, `.jar`, `.apk`, atau `.zip`; karena itu pemanggil, adapter, data row, dan handler tidak dapat ditelusuri dari bahan branch. Tidak ada perubahan runtime/CSS/backend.
+
+
+### Koreksi status Attachment setelah keputusan owner — 17 Desember 2026
+
+Bagian “Perilaku enam opsi runtime web yang teramati” dan uraian handler pada audit historis di atas merekam versi implementasi sebelum keputusan owner terbaru. Bagian tersebut dipertahankan sebagai jejak audit, tetapi **bukan deskripsi runtime HEAD saat ini**.
+
+Keputusan owner: semua baris dan ikon Attachment yang relevan dipertahankan untuk kesetiaan visual terlebih dahulu; fitur yang belum disetujui tetap placeholder. Status runtime terkini pada branch preview:
+
+- Mengambil Gambar, Pilih dari Galeri, dan File memakai file picker web.
+- Kontak memakai Contact Picker bila API browser tersedia.
+- Lokasi dan Catatan Suara tetap tampil memakai ikon APK yang sesuai. Saat ditekan, keduanya hanya menampilkan pemberitahuan belum aktif.
+- Tidak ada pemanggilan Geolocation API, `getUserMedia`, atau `MediaRecorder` untuk dua placeholder tersebut; tidak ada permintaan izin lokasi/mikrofon.
+- Tidak ada perubahan pada `_headers`, konfigurasi, backend, atau database untuk keputusan placeholder ini.
+
+Untuk status kode aktif, ikuti `PROJECT_SOURCE_OF_TRUTH.md`, `PROGRESS_CHECKLIST.md`, dan `ROADMAP.md`. Bukti historis di atas tidak boleh digunakan untuk menyatakan bahwa fungsi lokasi atau perekaman suara masih aktif.
