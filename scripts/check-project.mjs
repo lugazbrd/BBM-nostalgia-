@@ -98,20 +98,17 @@ if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('N
 if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
-for (const placeholder of ["label: 'Lokasi'", "label: 'Catatan Suara'"]) {
-  if (!composerJs.includes(placeholder)) fail(`Attachment activity must retain the original ${placeholder.includes('Lokasi') ? 'Location' : 'Voice Note'} row as a visual placeholder`);
-}
-if (['shareCurrentLocation', 'recordVoiceNote', 'navigator.geolocation', 'getCurrentPosition', 'getUserMedia', 'MediaRecorder', 'navigator.mediaDevices'].some((api) => composerJs.includes(api))) fail('Location and voice-note rows must remain visual-only placeholders without geolocation or microphone APIs');
-if (!composerJs.includes('Berbagi lokasi belum diaktifkan.') || !composerJs.includes('Catatan suara belum diaktifkan.')) fail('Tapping inactive attachment placeholders must show a clear not-active notice');
+if (!composerJs.includes("label: 'Catatan Suara'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'")) fail('Private AttachActivity must retain the native Camera, Gallery, and Voice Note rows');
+if (["label: 'Lokasi'", "label: 'Kontak'", "label: 'File'"].some((row) => composerJs.includes(row))) fail('Non-native Location, Contact, and File rows must not be inserted into the private AttachActivity list');
+if (['shareCurrentLocation', 'recordVoiceNote', 'navigator.geolocation', 'getCurrentPosition', 'getUserMedia', 'MediaRecorder', 'navigator.mediaDevices'].some((api) => composerJs.includes(api))) fail('Voice Note must remain a visual-only placeholder without microphone APIs');
+if (!composerJs.includes('Catatan suara belum diaktifkan.')) fail('Tapping the inactive Voice Note row must show a clear not-active notice');
 const inputCss = read('input-bar.css');
 const attachmentCss = read('attach-picker.css');
 const bubbleCss = read('chat-bubble.css');
 if (!inputCss.includes('assets/inputbar/edit_background_enabled.png') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must use extracted BB10Edit background and APK input-bar dimensions');
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"')) fail('Conversation must use the original footer action bar overflow for attachment navigation');
-for (const icon of ['ic_camera.png', 'ic_attach_contacts.png', 'ic_attach_file.png', 'ic_attach_location.png', 'ic_attach_picture.png', 'ic_attach_voicenote.png']) {
-  if (!composerJs.includes(icon)) fail(`Attachment activity is missing the extracted APK drawable: ${icon}`);
-}
+if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
 const attachmentAssets = [
   'assets/attach/ic_camera.png',
   'assets/attach/ic_attach_contacts.png',
@@ -185,4 +182,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, five-slot navigation, Broadcast, five-row conversation overflow including Send placeholder, four functional attachment options plus Location/Voice Note visual placeholders, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, five-slot navigation, Broadcast, five-row conversation overflow including Send placeholder, native Camera/Gallery rows plus a Voice Note visual placeholder, original Attachment assets, upload preview/cancel, manifest, and security headers.');
