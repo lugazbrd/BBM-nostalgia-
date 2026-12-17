@@ -14,7 +14,8 @@
 
 .bbm-chat-screen {
   background: #dbdbdb; /* res/values color/conversation_pane_background = #ffdbdbdb */
-  font-family: "Helvetica Neue", Arial, sans-serif;
+  /* Android BBM inherits the Android sans-serif family (Roboto on target devices). */
+  font-family: Roboto, "Droid Sans", Arial, sans-serif;
   padding: 0; /* activity_conversation.xml fills the ConversationLayout; no 8px outer inset */
 }
 
