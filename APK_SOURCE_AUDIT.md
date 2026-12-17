@@ -622,3 +622,19 @@ Runtime correction on the preview branch:
 - Added static guards for the native row order and placeholder behavior.
 
 The panel width, right-edge slide animation, and touch/gesture thresholds remain open. The web menu is still not claimed to be a fully faithful native sliding panel; only the evidenced row content/order and shared item sizing were corrected.
+
+
+## Conversation secondary-menu symbolic mapping — 18 December 2026
+
+A second pass correlated the decoded `ConversationActivity.createSecondarySlideMenu` method with the APK resource table and field table. The native one-to-one conversation menu is constructed in this exact order:
+
+1. Item ID 0 — `Invite More` (`invite_more` drawable; `slide_menu_invite_more` string).
+2. Item ID 1 — `Attach` (`attach` drawable; `attach` string).
+3. Item ID 2 — `Send` (`selector_send_action` drawable; `slide_menu_send` string); enabled state is supplied by `Conversation.isSendEnabled()`.
+4. Item ID 3 — `Ping` (`selector_ping_action` drawable; `slide_menu_ping` string); enabled state is supplied by `Conversation.isPingEnabled()`.
+5. Item ID 4 — `Copy Chat` (`ic_overflow_copy_chat` drawable; `slide_menu_copy_chat` string).
+6. Item ID 6 — `Leave Chat` (`ic_overflow_delete` drawable; `slide_menu_leave_chat` string), added only when `Conversation.isConference` is false.
+
+The decoded branch reads the `isConference` field and skips the Leave Chat row when it is true. This resolves the earlier unknown conditional. The web UI now preserves the native row order and hides Leave Chat while a group conversation is open; for direct one-to-one chats it remains visible as a non-destructive placeholder. Web Send/Ping enabled-state parity is not claimed because their native model predicates have not yet been mapped to web state.
+
+This mapping is supported by the DEX field/method tables plus resource-table entry names; it is not inferred from the web UI. Panel width, right-edge offset, and transition timing remain separate open items.
