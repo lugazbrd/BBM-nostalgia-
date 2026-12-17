@@ -28,8 +28,8 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 **STATUS: SEBAGIAN — struktur native dan snapshot runtime sudah dipetakan; fidelity visual dan beberapa state/event masih terbuka.**
 
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
-- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), layar lampiran enam baris seperti APK; Lokasi dan Catatan Suara ditampilkan sebagai placeholder tanpa fungsi/izin perangkat, overflow percakapan web berisi Ping/Send placeholder/Attach/Invite More/Copy Chat.
-- [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity. Terblokir karena `classes.dex` tidak tersedia di repository.
+- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), AttachActivity pribadi berisi Camera kondisional, Gallery, dan Voice Note placeholder sesuai DEX; overflow percakapan web berisi Ping/Send placeholder/Attach/Invite More/Copy Chat.
+- [x] Ekstrak `constructAttachListData`: percakapan pribadi memuat Camera kondisional, Gallery, Voice Note; mode conference hanya Voice Note. Label dan pasangan drawable dipetakan dari resource table.
 - [x] Verifikasi provenance enam ikon Attachment web: lima exact-byte xhdpi, kamera exact-byte mdpi; resource Appointments APK tersedia tetapi tidak dipakai web.
 - [ ] Verifikasi apakah Camera atau Appointments (atau keduanya/tidak keduanya) benar-benar menjadi row native melalui `constructAttachListData` (DEX tidak tersedia di repo).
 - [x] Audit statis perilaku Attachment: Camera/Gallery/File memakai file picker/upload; Contact bergantung Contact Picker browser; Location dan Voice Note dipertahankan sebagai placeholder visual berikon APK tanpa handler/izin perangkat. Catatan handler geolocation/microphone pada audit lama berstatus historis dan superseded oleh keputusan owner.
