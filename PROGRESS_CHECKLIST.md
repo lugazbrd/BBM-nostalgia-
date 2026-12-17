@@ -309,3 +309,6 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Verify the conversation-specific ActionBar 64dp height against the current 48dp shared ActionBar implementation and identify the correct scoped selector before changing geometry.
 - [ ] Browser/Android screenshot comparison remains unavailable; visual parity is not claimed.
 - **Scope:** CSS/markup/checker only. No production main branch, database/Supabase, auth/login, emoticon behavior, group feature, workflow, secret, or deployment changes.
+
+- [x] Updated static checker expectations so the footer must omit inline Attach/Invite More while those actions remain in the secondary menu.
+- [ ] Static checker execution and CI for this exact change set are not yet verified; GitHub reports no status checks/workflow runs for the latest recorded commit at the time of audit.
