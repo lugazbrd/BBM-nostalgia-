@@ -55,9 +55,9 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Verifikasi nilai literal baris attachment: padding 7dp; padding ikon 1dp kiri/atas dan 7dp kanan; teks 17sp; margin atas 7dp; satu baris.
 - [ ] Resolve resource ID dimens/style/string/drawable untuk tinggi FooterActionBar dan padding item footer. **Terblokir:** `resources.arsc` dan `res/values*/` tidak ada di Git tree branch.
 - [x] Petakan enam ikon runtime Attachment ke APK: lima ikon exact-byte xhdpi 75×75; kamera exact-byte mdpi 40×40.
-- [x] Catat gap ukuran: native ImageView wrap_content, web CSS memaksa 40×40px; native ListView memakai divider_attach_list, CSS web belum menetapkan divider.
-- [x] Temukan dan petakan `divider_attach_list` native untuk ldpi/mdpi/hdpi/xhdpi; Activity memang mereferensikannya dan CSS web belum punya divider eksplisit.
-- [ ] Uji/putuskan ukuran ikon dan divider setelah screenshot APK/browser pada density/viewport yang sama.
+- [x] Petakan `divider_attach_list` native untuk ldpi/mdpi/hdpi/xhdpi; Activity memang mereferensikannya.
+- [x] Terapkan divider APK mdpi 1×2px pada `.bbm-attach-item` melalui `background-image` dan `repeat-x` di `attach-picker.css`.
+- [ ] Bandingkan ukuran ikon dan hasil divider melalui screenshot APK/browser pada density/viewport yang sama; implementasi CSS belum menjadi bukti parity visual.
 - [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
 - [x] Verifikasi runtime terbaru: Location dan Voice Note adalah placeholder visual, tidak memanggil geolocation/getUserMedia/MediaRecorder dan tidak meminta izin perangkat. Contact Picker tetap bergantung dukungan browser.
 - [ ] Uji Camera capture hint dan Contact Picker pada browser target. Location dan Voice Note tidak perlu diuji sebagai fungsi sampai owner meminta aktivasi dan memberi persetujuan untuk perubahan terkait.
