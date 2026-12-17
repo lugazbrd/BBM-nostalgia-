@@ -43,7 +43,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Arsip APK sumber: `BBM_apkasli.zip`, ukuran 13,291,210 byte.
 - Paket ekstraksi: 1.905 file di bawah `res/` dan `assets/`; pemeriksaan langsung terhadap ZIP sumber menemukan paket ekstraksi identik byte demi byte.
 - Di branch preview, seluruh 1.905 destination path yang tercantum pada `assets/original-apk/IMPORT_SHA256SUMS.csv` ditemukan di Git tree.
-- Hash source/destination dalam manifest sama pada seluruh baris. Ini **belum sama** dengan re-hash independen seluruh 1.905 file di repository.
+- Hash source/destination dalam manifest sama pada seluruh baris. Pada 17 Desember 2026, seluruh 1.905 file sumber dihitung ulang sebagai Git blob SHA-1 dari byte ZIP APK, lalu dibandingkan dengan blob SHA pada Git tree branch preview: 1.905 cocok, 0 hilang, 0 mismatch. Re-hash independen repository kini **SELESAI**; rincian metode ada di `APK_ASSET_AUDIT_2026-12-16.md`.
 - Audit 130 alias web: 125 mempunyai Git blob SHA identik dengan sumber di `assets/original-apk/`; 2 bubble chat adalah konversi nine-patch browser. `assets/inputbar/attach.png` telah dipulihkan byte-identik dari drawable xhdpi APK (blob SHA sumber = hasil). Dua background inputbar terbukti merupakan crop konten dari nine-patch mdpi setelah border 1 px dibuang; pixel RGBA keduanya identik dengan alias web. File background tidak perlu diubah. Re-hash independen seluruh 1.905 file repository terhadap ZIP APK tetap belum selesai. Rincian ada di `APK_ASSET_AUDIT_2026-12-16.md`.
 - Lihat `APK_ASSET_AUDIT_2026-12-16.md` dan `APK_IMPORT_GAPS.md`.
 
