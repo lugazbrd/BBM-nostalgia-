@@ -2022,6 +2022,10 @@ function groupDialog() {
 async function openGroup(groupId) {
   activeGroupId = groupId;
   activeChatId = null;
+  // Native ConversationActivity exposes Leave Chat only for non-conference chats;
+  // group conversations use a separate activity/menu and must not inherit this row.
+  const leaveChatAction = document.getElementById('menuLeaveChatAction');
+  if (leaveChatAction) leaveChatAction.hidden = true;
   const sequence = ++chatLoadSequence;
   removeConversationChannel();
   const actionBar = document.getElementById('actionBar');
@@ -2260,6 +2264,8 @@ function openContactProfile(friendId) {
 
 async function openChat(friendId) {
   activeGroupId = null;
+  const leaveChatAction = document.getElementById('menuLeaveChatAction');
+  if (leaveChatAction) leaveChatAction.hidden = false;
     const friend = friends.find((item) => item.id === friendId);
     if (!friend || friend.status !== 'accepted') return;
     activeChatId = friendId;
