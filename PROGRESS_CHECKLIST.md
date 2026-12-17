@@ -192,3 +192,5 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Koreksi margin vertikal nama profil menjadi 7dp.
 - [x] Tambahkan static guards agar nilai dp tidak kembali dibagi dua.
 - [ ] Screenshot perbandingan profil APK/browser dan validasi posisi akhir.
+
+- [x] Koreksi label form PIN ke 16sp sesuai style InvitePinLabel dan tambahkan guard.
