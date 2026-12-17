@@ -50,10 +50,10 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 ### UI dan fungsi
 - Port UI belum dinyatakan final; belum ada verifikasi visual menyeluruh berdampingan antara APK dan browser.
 - APK: composer berisi input + tombol emotikon; FooterActionBar memiliki Invite More, Attach, Send, dan overflow; secondary slide menu memuat Ping serta aksi percakapan lain; Attach membuka Activity/list terpisah.
-- Runtime HEAD yang diperiksa: composer berisi input lalu emotikon; FooterActionBar web memuat Back, Invite More, Attach, Send, overflow; Attach membuka layar/list lampiran dengan enam opsi; overflow popup saat ini hanya memuat Ping.
-- Jadi runtime bukan lagi versi lama dengan tombol Attach/Ping permanen di composer. Namun overflow popup satu-item belum terbukti setara dengan secondary slide menu APK.
+- Runtime HEAD yang diperiksa: composer berisi input lalu emotikon; FooterActionBar web memuat Back, Invite More, Attach, dan overflow (Send layar dihapus sesuai keputusan owner; Enter mengirim); Attach membuka layar/list lampiran dengan enam opsi; overflow percakapan memuat Ping, Attach, Invite More, dan Copy Chat.
+- Navigasi bawah web kini lima slot (Menu, Obrolan, Kontak, Grup, Option); Undangan dan Pembaruan tetap di drawer. Overflow percakapan sudah multi-aksi, tetapi popup web belum terbukti setara secara struktur/animasi dengan secondary slide menu APK.
 - Pemeriksaan rinci Attachment menemukan runtime menampilkan Camera, Gallery, Location, Voice Note, Contact, File. Enam ikon yang dipakai web terbukti exact-byte dari APK: Picture/Location/Contacts/Voice Note/File berasal dari drawable xhdpi 75×75; Camera alias web cocok dengan drawable mdpi 40×40. APK juga memiliki Appointments xhdpi 75×75 yang tidak dipakai runtime. Relasi Camera/Appointments ke daftar native tetap belum terbukti tanpa `constructAttachListData`. Jangan klaim enam item web identik dengan native. Struktur binary XML native sudah didecode: Activity memakai ListView dan row memakai RelativeLayout + ImageView + TextView.
-- CSS web menetapkan tinggi footer 64px, ikon item 27×27px, label 10px/12px; item attachment memakai ikon 40×40px. Itu nilai implementasi web, bukan ukuran native. Binary XML native kini membuktikan baris attachment: padding 7dp, padding ikon 1/1/7dp, teks 17sp, margin atas 7dp; ImageView native wrap_content. Native ListView memakai drawable divider_attach_list; CSS web belum menetapkan divider dan memaksa ikon 40×40px. Tinggi footer native masih berupa referensi dimens yang belum di-resolve.
+- CSS web menetapkan tinggi footer 64px, ikon footer 27×27px, label 10px/12px; angka footer tetap nilai implementasi web karena dimensi native belum di-resolve. Baris attachment memakai padding 7px, margin ikon 1/7/0/1px, teks 17px dan margin atas 7px. Web kini memakai divider APK mdpi 1×2px; ikon xhdpi 75×75 dipetakan ke 37.5px dan kamera mdpi 40×40 dipertahankan 40px. Ini mengikuti density sumber dan ImageView native wrap_content, tetapi screenshot visual tetap diperlukan.
 - Ping web menyimpan `message_type: 'ping'` pada tabel `messages`; ini belum setara dengan native `BbmdsModel$Msg.pingMessage(...)` / protocol `PingMessage`. Jangan mengklaim protokol atau throttle native sudah diterapkan.
 - Sebagian nilai CSS masih perkiraan/placeholder. Gunakan audit APK untuk membedakan fakta dan asumsi. Rincian koreksi runtime ada di `APK_SOURCE_AUDIT.md`.
 
@@ -135,3 +135,14 @@ The native Attachment Activity explicitly uses APK resource `divider_attach_list
 ### API 17+ Attachment row variant — 17 December 2026
 
 The APK contains a decoded `layout-v17/list_item_attach.xml` variant with explicit RTL-aware `start/end` positioning and padding. Its dimensions/background are resource references that cannot be resolved without the missing resource table. The base layout's literal measurements must not be presented as verified v17 values. No runtime change is authorized by this evidence note.
+
+## 9. Implementasi runtime atas permintaan owner — 17 Desember 2026
+
+- Navigasi bawah lima slot dipulihkan; Undangan/Pembaruan tetap di drawer.
+- Overflow percakapan diperluas ke Ping, Attach, Invite More, dan Copy Chat; menu tetap adaptasi popup web dan belum diklaim sama dengan secondary slide menu native.
+- Broadcast ditambahkan sebagai adaptasi web: pengguna memilih kontak accepted dan tiap penerima mendapat pesan pribadi tersendiri melalui tabel `messages`. Tidak ada perubahan database/schema/RLS. Retry melanjutkan penerima yang belum berhasil, bukan mengirim ulang penerima yang sudah sukses.
+- Ikon Broadcast dan Copy Chat memakai drawable APK yang terdaftar dalam manifest import. Attachment list memakai divider APK mdpi dan ukuran ikon yang mempertimbangkan density sumber.
+- PIN, salin PIN, presence, personal message, dan status feed tetap memakai implementasi yang sudah ada; belum ada uji browser baru pada putaran ini.
+- Pemeriksaan sintaks `bbm.js` dan `scripts/check-project.mjs` lulus. CI runner masih terblokir kebijakan billing; tidak ada klaim CI sukses.
+- Tidak dilakukan perubahan `main`, database/Supabase, login, emotikon, grup placeholder, workflow, konfigurasi, secret, atau deployment.
+
