@@ -28,7 +28,7 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 **STATUS: SEBAGIAN — struktur native dan snapshot runtime sudah dipetakan; fidelity visual dan beberapa state/event masih terbuka.**
 
 - [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
-- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), layar lampiran enam baris seperti APK; Lokasi dan Catatan Suara ditampilkan sebagai placeholder tanpa fungsi/izin perangkat, overflow percakapan web berisi Ping/Attach/Invite More/Copy Chat.
+- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), layar lampiran enam baris seperti APK; Lokasi dan Catatan Suara ditampilkan sebagai placeholder tanpa fungsi/izin perangkat, overflow percakapan web berisi Ping/Send placeholder/Attach/Invite More/Copy Chat.
 - [ ] Ekstrak `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity. Terblokir karena `classes.dex` tidak tersedia di repository.
 - [x] Verifikasi provenance enam ikon Attachment web: lima exact-byte xhdpi, kamera exact-byte mdpi; resource Appointments APK tersedia tetapi tidak dipakai web.
 - [ ] Verifikasi apakah Camera atau Appointments (atau keduanya/tidak keduanya) benar-benar menjadi row native melalui `constructAttachListData` (DEX tidak tersedia di repo).
@@ -50,7 +50,7 @@ Rujukan teknis: [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md).
 ### Tahap 3 — Implementasi terisolasi
 **STATUS: SEBAGIAN — owner meminta pengerjaan pada 17 Desember 2026.**
 
-- Navigasi lima slot, overflow percakapan, ikon APK, divider/ukuran Attachment, dan Broadcast web tanpa perubahan schema sudah diimplementasikan pada branch preview.
+- Navigasi lima slot, overflow percakapan (Ping, Send placeholder, Attach, Invite More, Copy Chat), ikon APK, divider/ukuran Attachment, dan Broadcast web tanpa perubahan schema sudah diimplementasikan pada branch preview.
 - Broadcast mengirim satu pesan pribadi per penerima terpilih; ini adaptasi web, bukan klaim protokol Broadcast native.
 - Keputusan composer owner diterapkan: tidak ada tombol Send di layar; Enter mengirim dan Shift+Enter membuat baris baru.
 - Preview lampiran sebelum upload, progress XHR, pembatalan transfer, batas 10 MB, dan cleanup object saat insert metadata gagal sudah diimplementasikan.
