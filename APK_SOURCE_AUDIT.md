@@ -440,3 +440,16 @@ Resource table dari arsip APK sumber Library berhasil di-resolve untuk referensi
 - Layout FooterActionBar menggunakan drawable `actions_bar` sebagai background. Item Back dan action memakai selector background APK masing-masing; state pressed belum dibandingkan secara visual.
 
 Drawable action FooterActionBar yang dipakai oleh `invite_more`, `attach`, dan `send_message` mempunyai ukuran 40×40 pada mdpi dan 81×81 pada xhdpi (≈40dp). Ikon overflow `ic_tab_actionoverflow_centered` xhdpi berukuran 8×34 (≈4×17dp). CSS preview telah dikoreksi ke 40×40px untuk ikon action dan 4×17px untuk overflow. Nilai CSS preview (tinggi 64px, padding vertikal 5px, label 10px, warna enabled putih) cocok dengan nilai native pada font scale default. Ini memverifikasi ukuran dasar, bukan seluruh parity: state pressed/disabled dan screenshot browser/APK masih perlu diperiksa.
+
+
+### Resolusi ukuran header ActionBar — 17 Desember 2026
+
+Resource table dan drawable APK sumber mengonfirmasi nilai berikut untuk header:
+
+- `actionbar_background.png` berukuran 360×48 pada mdpi dan 720×97 pada xhdpi; header CSS diselaraskan ke tinggi 48px.
+- `avatar_size` = **55dp** pada `view_actionbar_contact_status.xml` dan `view_actionbar_profile.xml`; CSS avatar percakapan dan profil diselaraskan ke 55×55px.
+- Judul umum memakai `fontSizeActionBarTitle` = **20sp**; nama kontak memakai `ActionBarTitleTextStyle` = **19sp**; subteks status memakai `top_main_action_bar_subtext_text_size` = **13sp**.
+- Nama profil sendiri memakai `profile_actionbar_name_text_size` = **16sp**.
+- Tombol Quick Chat memakai drawable `ic_top_new_chat` berukuran 39×39 mdpi dan 79×79 xhdpi (≈40dp), dengan margin kiri 10dp dan kanan 7dp.
+
+CSS preview telah diselaraskan pada nilai-nilai tersebut. Ukuran header/teks/avatar kini bersumber dari resource APK, bukan skala setengah dari piksel drawable xhdpi. Screenshot native/browser pada viewport yang sama tetap diperlukan untuk memeriksa posisi final, clipping avatar 55dp terhadap header 48dp, dan state visual.
