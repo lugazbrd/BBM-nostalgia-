@@ -471,3 +471,24 @@ Audit langsung `res/layout/list_item_chat.xml`, `fragment_chats.xml`, style dan 
 
 
 **Koreksi lanjutan divider daftar Chats — 17 Desember 2026:** resource `0x7f020298` ter-resolve sebagai `list_item_default_divider`. Runtime `chat-list.css` kini memakai `assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png` pada sisi bawah row, bukan border CSS generik. Static checker mengunci pemakaian aset tersebut. Background selector normal/pressed/activated (`list_item_default_background`) masih memerlukan decode state/pixel dan screenshot comparison.
+
+
+### Audit Contacts dan drawer navigasi utama — 17 Desember 2026
+
+Decode fragment_contacts.xml, list_item_contact_grid.xml, list_item_contact_list.xml, fragment_slide_menu.xml, list_item_top_slide_menu.xml, list_item_slide_menu.xml, dan resource table APK menghasilkan:
+
+**Contacts**
+- fragment_contacts.xml memuat SearchEditText, ListHeaderView, GridView tiga kolom, dan ListView. Grid dan List adalah mode alternatif, bukan dua daftar terpisah yang selalu tampil bersamaan.
+- contacts_search_area_height = **56sp**; contacts_status_text_size = **18sp**; contacts_status_padding = **8sp**.
+- GridView memakai **3 kolom** (contacts_grid_column_count) dan jarak horizontal/vertikal **2dp** (contacts_grid_spacing).
+- Nama pada tile grid memakai **13sp** (contacts_name_text_size) dan padding kiri **5dp**. Overlay tile contacts_contact_name_overlay = **#A0000000**; teks label putih. Busy indicator grid/list memakai ukuran view **14dp** dan drawable ic_busy_tiny.
+- List mode memakai ListItemAvatar: avatar **55dp** persegi; row padding kanan **10dp**, bawah **1dp**; Busy margin atas **10dp**; judul **19sp**, subjudul **16sp**; margin atas judul **5dp**. Busy berada di antara avatar dan kolom teks.
+
+**Drawer utama**
+- Header profile row dan menu row menggunakan tinggi slide_menu_item_height = **55dp**.
+- Icon container **55dp × 55dp**; ImageView icon **35dp × 35dp** (slide_menu_icon_size).
+- Judul item **22sp** (SlideMenuTitle), subjudul **14sp** (SlideMenuSubtitle).
+- Padding kanan **10dp**; latar drawer **#101010**; divider **#282828**; teks judul **#FFFFFF**, subjudul **#909090**.
+- Ikon drawer yang cocok adalah ic_mainmenu_chats, ic_mainmenu_contacts, ic_mainmenu_groups, ic_mainmenu_invite, dan ic_mainmenu_updates, bukan ikon tab bawah. CSS memakai file xhdpi dengan ukuran intrinsic dipetakan dari dimensi file sumber agar tidak dibesarkan memenuhi kotak ImageView.
+
+search-bar.css dan slide-menu.css telah diselaraskan dengan nilai resource tersebut; scripts/check-project.mjs menambahkan guard dimensi, tipografi, aset, dan ikon. Background/selector pressed item drawer dan screenshot berdampingan masih belum diverifikasi. Mode list/grid web tetap mengikuti pilihan layout yang sudah ada; tidak ada perubahan database, login, atau perilaku navigasi.
