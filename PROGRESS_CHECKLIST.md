@@ -266,3 +266,13 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Add native margin-edge swipe gesture after touch handling is verified on browser/mobile.
 - [ ] Run browser interaction and screenshot comparison at matching viewport; not yet verified.
 - [ ] Confirm GitHub Actions runner availability. The run for commit `3a3509ecf1bad4da6e794242f2a8566a2e68d4a5` ended in failure before exposing any job steps (runner ID 0, empty step list); it does not provide a code-level pass/fail diagnosis.
+
+
+### Right-edge touch gesture — 18 December 2026
+- [x] Add passive one-finger right-edge swipe-left to open the secondary panel.
+- [x] Add passive one-finger swipe-right from the secondary panel's left boundary to close it.
+- [x] Ignore vertical-dominant movement and clear pending gesture on touch cancellation.
+- [x] Suppress the synthetic click following a completed edge gesture so it cannot immediately close the panel.
+- [x] Source-level validation: JavaScript parses; open/close directions, thresholds, vertical guard, passive listeners, cancellation, and synthetic-click guard are present.
+- [ ] Verify physical touch behavior and screenshot parity in a real Android browser.
+- **Note:** 24px/28px web gesture zones are browser implementation thresholds, not claimed to be exact native library defaults.
