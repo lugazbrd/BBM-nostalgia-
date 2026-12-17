@@ -492,3 +492,16 @@ Decode fragment_contacts.xml, list_item_contact_grid.xml, list_item_contact_list
 - Ikon drawer yang cocok adalah ic_mainmenu_chats, ic_mainmenu_contacts, ic_mainmenu_groups, ic_mainmenu_invite, dan ic_mainmenu_updates, bukan ikon tab bawah. CSS memakai file xhdpi dengan ukuran intrinsic dipetakan dari dimensi file sumber agar tidak dibesarkan memenuhi kotak ImageView.
 
 search-bar.css dan slide-menu.css telah diselaraskan dengan nilai resource tersebut; scripts/check-project.mjs menambahkan guard dimensi, tipografi, aset, dan ikon. Background/selector pressed item drawer dan screenshot berdampingan masih belum diverifikasi. Mode list/grid web tetap mengikuti pilihan layout yang sudah ada; tidak ada perubahan database, login, atau perilaku navigasi.
+
+
+### Audit MainTabBar bawah — 17 Desember 2026
+
+Resource `view_main_tab_bar.xml` dan `resources.arsc` membuktikan:
+- Tinggi root `main_tab_bar_height` = **62.5dp**.
+- Setiap tab utama memakai `layout_width=0dp` + `layout_weight=1`, tinggi match-parent, dan margin kanan **1dp**. Bar memuat tiga tab utama di antara tombol overflow kiri dan kanan.
+- Ikon tab punya margin atas **12dp** (`main_tab_bar_icon_margin_top`); label memakai `MainTabBarLabel`, margin bawah **8dp** (`main_tab_bar_label_margin_bottom`), satu baris, putih dengan shadow hitam.
+- Ikon xhdpi: Chats **57×57px** (=28.5dp), Contacts **57×57px** (=28.5dp), Groups **63×52px** (=31.5×26dp), overflow kiri **81×81px** (=40.5dp), overflow kanan centered **8×34px** (=4×17dp).
+- Gradien tidak aktif: atas **#313131**, bawah **#252525**. Aktif: atas **#3D3D3D**, bawah **#323232**. Garis 9-patch xhdpi **1×9px** (=0.5×4.5dp). Shadow overflow kanan xhdpi **126×126px** (=63dp).
+- Selector `main_tab_bar_tab_background_left` dan `main_tab_bar_tab_background` membedakan tombol overflow kiri dari tab reguler; `main_tab_bar_tab_right_background` adalah selector tombol overflow kanan. PNG pressed `main_tab_bar_tab_pressed_left.png` dan `main_tab_bar_tab_pressed.png` adalah aset terpisah.
+
+`bottom-nav.css` mempertahankan geometri/warna di atas dan kini menggunakan overlay pressed PNG asli untuk tab utama, tombol menu kiri, dan overflow kanan. Static checker memeriksa tinggi, offset, gradien, ukuran ikon, serta aset pressed. Screenshot APK/browser berdampingan masih dibutuhkan untuk membuktikan rendering pixel-identik.
