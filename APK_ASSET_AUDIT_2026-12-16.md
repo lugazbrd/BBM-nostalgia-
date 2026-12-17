@@ -307,3 +307,26 @@ The six Attachment icon aliases were fetched again from the current preview ref 
 | `assets/attach/ic_attach_file.png` | `res/drawable-xhdpi/ic_attach_file.png` | `28d79d9441fa9131d23f359e61f5309926e3f213` |
 
 The active web Attachment CSS also references the APK mdpi divider resource (assets/original-apk/res/drawable-mdpi/divider_attach_list.png, blob 7348d7f6eec58915a2883031734c82edbac78e65). These checks prove asset presence/provenance in the repository, not screenshot-level visual parity.
+
+
+## Independent repository blob verification against source APK ZIP — 17 December 2026
+
+The remaining full repository re-hash was completed without relying on the stored SHA-256 manifest values.
+
+Method:
+1. Read all 1,905 regular files under `res/` and `assets/` directly from `BBM_apkasli.zip`.
+2. For each source file, calculate its Git blob SHA-1 using Git's object format: `SHA1("blob " + byte_length + NUL + file_bytes)`.
+3. Read the recursive Git tree for preview commit `e19d1d1b252c3dbc37cd51b51658aaa71afb4308`.
+4. Match each source path to its manifest destination path under `assets/original-apk/` and compare the locally calculated Git blob identity with the actual blob SHA recorded in that Git tree.
+5. Cross-check the ordered path/blob set with independent aggregate checks (FNV-64, SHA-1 XOR, and SHA-1 sum).
+
+Results:
+- Source APK resource files checked: **1,905**
+- Manifest destination paths found in the preview Git tree: **1,905**
+- Missing destination paths: **0**
+- Blob identity mismatches: **0**
+- All aggregate checks matched between the local source-derived set and GitHub tree-derived set.
+
+This verifies the current repository blobs against the original APK source bytes using Git's content-addressed blob identity. It is an independent verification from the import manifest's SHA-256 columns; it does not require downloading 1,905 files again because the Git tree records the content-addressed blob SHA for each destination path.
+
+**Updated status:** raw APK asset provenance is complete for all 1,905 imported files. This does not verify which UI screens use each asset, nor screenshot-level visual fidelity. Those remain separate tasks.
