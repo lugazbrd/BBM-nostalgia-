@@ -532,6 +532,12 @@ function createChatShell() {
     conversationMenu.hidden = !conversationMenu.hidden;
     conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
   });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('#conversationFooter')) closeConversationMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeConversationMenu();
+  });
   const closeConversationMenu = () => {
     conversationMenu.hidden = true;
     conversationMore.setAttribute('aria-expanded', 'false');
@@ -567,7 +573,7 @@ function createChatShell() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard tidak tersedia di browser ini.');
       await navigator.clipboard.writeText(transcript);
-      showConversationError('Riwayat obrolan berhasil disalin.');
+      showConversationError('Pesan obrolan yang sedang dimuat berhasil disalin.');
     } catch (error) {
       showConversationError(`Obrolan belum dapat disalin: ${error?.message || 'Periksa izin browser.'}`);
     }
