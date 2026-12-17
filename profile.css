@@ -29,7 +29,7 @@
   flex: 1;
   font-size: 16px;
   color: #000000;
-  margin: 3.5px 5px; /* profile_actionbar_name_margin_top/bottom = 7dip, dibagi 2 */
+  margin: 7px 5px; /* profile_actionbar_name_margin_top/bottom = 7dp; CSS px mengikuti dp pada viewport mobile. */
 }
 
 /* --- Status --- */
@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px; /* own_profile_status_list_item_padding = 10dip, dibagi 2 */
+  padding: 10px; /* own_profile_status_list_item_padding = 10dp. */
   font-size: 16px; /* own_profile_status_current_text_size = 16sp asli — dipakai langsung karena sp umumnya tidak diskalakan density */
   color: #000000; /* belum diverifikasi warna spesifik teks status, pakai hitam default */
   border-bottom: 1px solid #e0e0e0; /* belum diverifikasi */
@@ -46,7 +46,7 @@
 .bbm-change-status-row {
   display: flex;
   align-items: center;
-  padding: 5px; /* changestatus_busy_padding = 10dip, dibagi 2 */
+  padding: 10px; /* changestatus_busy_padding = 10dp. */
 }
 
 .bbm-change-status-dot {
@@ -58,7 +58,7 @@
 }
 
 .bbm-change-status-input {
-  margin-left: 7.5px; /* changestatus_status_margin_left = 15dip, dibagi 2 */
+  margin-left: 15px; /* changestatus_status_margin_left = 15dp. */
   font-size: 18px; /* changestatus_status_text_size, dipakai langsung */
   border: none;
   flex: 1;
