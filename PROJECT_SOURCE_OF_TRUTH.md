@@ -126,7 +126,7 @@ Setiap task dilaporkan dengan:
 - Dampak pada branch/CI.
 - Konfirmasi eksplisit bahwa `main`, database, login, emotikon, grup placeholder, dan deployment tidak disentuh jika memang demikian.
 
-- Catatan audit perilaku Attachment yang lebih lama (baris 129 dan uraian historis terkait di `APK_SOURCE_AUDIT.md`) merekam implementasi sebelum keputusan owner terbaru. Status runtime yang berlaku sekarang: Camera/Gallery/File memakai file input; Contact memakai Contact Picker bila browser mendukung; Location dan Voice Note hanya placeholder visual dengan ikon APK dan pemberitahuan belum aktif. Tidak ada handler geolocation/microphone dan tidak ada permintaan izin perangkat. Jangan memakai uraian historis sebagai gambaran runtime HEAD.
+- Catatan audit Attachment yang lebih lama merekam implementasi sebelum pemetaan DEX selesai. Runtime HEAD sekarang mengikuti AttachActivity native untuk chat pribadi: Camera kondisional dan Gallery memakai file picker dengan ikon `ic_attach_picture`; Voice Note adalah placeholder visual tanpa pemanggilan/izin mikrofon. Location/Contacts/File bukan row native Activity ini. Jangan memakai uraian enam opsi pada bagian historis `APK_SOURCE_AUDIT.md` sebagai gambaran runtime HEAD.
 
 
 ### Attachment divider evidence and implementation correction — 17 December 2026
