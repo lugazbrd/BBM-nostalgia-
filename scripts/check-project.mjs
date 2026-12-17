@@ -100,7 +100,7 @@ if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif
 }
 if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat history must be paged');
 if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
-if (!/\.bbm-actionbar\s*\{[^}]*height:\s*48px/s.test(actionBarCss) || !/\.bbm-actionbar-contact-avatar-wrap\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(actionBarCss)) fail('Top ActionBar must use the APK 48dp background height and 55dp contact avatar');
+if (!/\.bbm-actionbar\s*\{[^}]*height:\s*48px/s.test(actionBarCss) || !/\.bbm-actionbar-contact-avatar-wrap\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(actionBarCss) || !/\.bbm-actionbar:has\(\.bbm-actionbar-contact\)\s*\{[^}]*height:\s*64px;[^}]*min-height:\s*64px/s.test(actionBarCss)) fail('Home/title ActionBar must use 48dp; conversation contact ActionBar must use 64dp and 55dp avatar');
 if (!actionBarCss.includes('font-size: 20px') || !actionBarCss.includes('font-size: 19px') || !actionBarCss.includes('font-size: 13px') || !actionBarCss.includes('width: 40px; height: 40px')) fail('Top ActionBar title, contact status, and quick-chat dimensions must match APK resources');
 if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('Native hidden state must override component display rules');
 if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
