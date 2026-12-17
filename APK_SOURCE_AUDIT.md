@@ -413,3 +413,12 @@ Untuk status kode aktif, ikuti `PROJECT_SOURCE_OF_TRUTH.md`, `PROGRESS_CHECKLIST
 ### Koreksi secondary slide menu: baris Send dipertahankan — 17 Desember 2026
 
 Bytecode audit sebelumnya membuktikan secondary slide menu native memuat aksi Ping, Send, Attach, Invite More, dan Copy Chat. Runtime preview kini mempertahankan kelima baris tersebut; Send menggunakan drawable APK xhdpi `ic_overflow_send.png` dan ditampilkan sebagai placeholder pemberitahuan. Ini tidak mengembalikan tombol Send ke FooterActionBar/composer: keputusan owner bahwa pengiriman pesan dilakukan dengan Enter tetap berlaku. Popup web tetap adaptasi platform dan belum diklaim identik dengan animasi/struktur native.
+
+
+### Koreksi audit AttachActivity dari DEX APK sumber — 17 Desember 2026
+
+Arsip APK sumber yang tersimpan di Library berhasil dibuka kembali dan memang memuat `classes.dex` serta `resources.arsc`. Karena itu catatan sebelumnya yang menyatakan DEX tidak tersedia harus dibaca sebagai keterbatasan Git tree repository, bukan ketiadaan pada arsip APK sumber.
+
+Pemeriksaan DEX langsung menemukan `Lcom/bbm/ui/activities/AttachActivity;->constructAttachListData()` dan empat lokasi konstruksi `AttachItem`. Salah satu jalur penambahan item bergantung pada `PackageManager.hasSystemFeature("android.hardware.camera")`. Handler `AttachActivity$1.onItemClick` secara eksplisit mencatat jalur Camera, Gallery/Picture, dan Voice Note. Ini membuktikan bahwa daftar native tidak boleh diasumsikan berisi enam opsi web yang sekarang tampil. Jumlah item native adalah empat ketika fitur kamera tersedia, atau tiga ketika tidak tersedia, berdasarkan empat lokasi konstruksi dan satu kondisi kamera.
+
+Resource ID string/drawable yang dipakai method telah terlihat pada bytecode, tetapi pemetaan akhir ID ke label/ikon per baris dan seluruh cabang handler belum ditutup dalam audit ini. Jangan mengubah urutan/label runtime berdasarkan tebakan. Langkah berikutnya: selesaikan pemetaan resource ID `constructAttachListData`, identifikasi item keempat dan seluruh pasangan label/ikon, lalu cocokkan handler masing-masing. Sampai itu selesai, enam baris runtime web adalah shell/placeholder yang belum terbukti setara dengan daftar native.
