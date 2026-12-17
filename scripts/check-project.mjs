@@ -123,6 +123,10 @@ if (!composerJs.includes('id="copyChatAction"') || !composerJs.includes('id="men
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and density-specific camera icon sizing');
 if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('ic_overflow_broadcast.png')) fail('Conversation and Broadcast menus must use the original APK overflow icon assets');
+if (!composerJs.includes("rpc('get_my_bbm_pin')") || !composerJs.includes('id="copyProfilePin"') || !composerJs.includes('navigator.clipboard.writeText(ownPin)')) fail('Profile PIN must load from the approved RPC and expose its copy action');
+if (!composerJs.includes(".from('status_posts')") || !composerJs.includes("expires_at')") || !composerJs.includes("body });")) fail('Status updates must use the existing expiring status_posts flow');
+if (!composerJs.includes('Pesan obrolan yang sedang dimuat berhasil disalin.')) fail('Copy Chat must accurately describe that it copies the currently loaded messages only');
+
 
 if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
