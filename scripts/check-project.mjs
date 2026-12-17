@@ -18,6 +18,7 @@ const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
 const chatListCss = read('chat-list.css');
 const inviteCss = read('invite-list.css');
+const statusFeedCss = read('status-feed.css');
 const actionBarCss = read('action-bar.css');
 const bottomNavCss = read('bottom-nav.css');
 const composerJs = read('bbm.js');
@@ -139,6 +140,10 @@ if ([...homeNavMarkup.matchAll(/<button class="bbm-tab\b/g)].length !== 5) fail(
 if (/data-tab="(?:invites|feeds)"/.test(homeNavMarkup)) fail('Invites and Updates must remain in the slide menu, not the five-slot home tab bar');
 const mainDrawerMarkup = composerJs.match(/<aside class="bbm-slidemenu"[\s\S]*?<\/aside>/)?.[0] || '';
 if (!mainDrawerMarkup.includes('data-drawer-tab="invites"') || !mainDrawerMarkup.includes('data-drawer-tab="feeds"')) fail('Slide menu must retain Invites and Updates navigation');
+if (!/\.bbm-update-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.test(statusFeedCss) || !statusFeedCss.includes('margin-right: 10px; /* update_avatar_margin_right = 10dp */')) fail('Status feed avatar must use the native 55dp size and 10dp spacing');
+if (!statusFeedCss.includes('font-size: 14px; /* update_title_text_size = 14sp */') || !statusFeedCss.includes('font-size: 12px; /* update_date_text_size = 12sp */')) fail('Status feed title/date text sizes must match APK 14sp/12sp');
+if (!statusFeedCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !statusFeedCss.includes('padding: 2px 10px 1px 0;')) fail('Status feed rows must use native divider and 10dp/1dp padding');
+if (!statusFeedCss.includes('padding: 0 10px 8px;') || !statusFeedCss.includes('margin-top: 4px; /* native XML margin = 4dp */')) fail('Profile update history must retain native padding and text spacing');
 if (!/\.bbm-tab-bar\s*\{[^}]*height:\s*62\.5px;[^}]*min-height:\s*62\.5px/s.test(bottomNavCss) || !bottomNavCss.includes('font-size: 10px;') || !bottomNavCss.includes('bottom: 8px') || !bottomNavCss.includes('top: 12px')) fail('Bottom tab bar height, label, and icon offsets must match native MainTabBar resources');
 if (!bottomNavCss.includes('#313131 0%, #252525 100%') || !bottomNavCss.includes('#3d3d3d 0%, #323232 100%') || !bottomNavCss.includes('background-size: 0.5px 4.5px, 100% 100%')) fail('Bottom tab selected/unselected gradients and native nine-patch line must match APK resources');
 if (!bottomNavCss.includes('main_tab_bar_tab_pressed.png') || !bottomNavCss.includes('main_tab_bar_tab_pressed_left.png')) fail('Bottom tab controls must retain native pressed-state overlays');
