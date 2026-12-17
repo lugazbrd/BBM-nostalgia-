@@ -420,14 +420,6 @@ function createChatShell() {
         <img src="assets/actionbar/back.png" alt="">
         <span>Back</span>
       </button>
-      <button class="bbm-footer-actionbar-item" id="inviteMoreAction" type="button" aria-label="Invite More">
-        <img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt="">
-        <span>Invite More</span>
-      </button>
-      <button class="bbm-footer-actionbar-item" id="openAttachmentActivity" type="button" aria-label="Attach">
-        <img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt="">
-        <span>Attach</span>
-      </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
