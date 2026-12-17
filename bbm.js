@@ -2193,6 +2193,64 @@ function drawGroup(message) {
   conversation.scrollTop = conversation.scrollHeight;
 }
 
+function openContactProfile(friendId) {
+  const friend = friends.find((item) => item.id === friendId);
+  if (!friend || friend.status !== 'accepted') return;
+
+  activeChatId = null;
+  activeGroupId = null;
+  chatLoadSequence += 1;
+  removeConversationChannel();
+
+  const actionBar = document.getElementById('actionBar');
+  const list = document.getElementById('chatList');
+  const conversation = document.getElementById('conversation');
+  const composer = document.getElementById('composer');
+  const nav = document.querySelector('.bbm-tab-bar');
+  const footer = document.getElementById('conversationFooter');
+  if (!actionBar || !list || !conversation || !composer) return;
+
+  conversation.hidden = true;
+  composer.hidden = true;
+  if (footer) footer.hidden = true;
+  if (nav) nav.hidden = true;
+
+  const name = friend.display_name || 'Pengguna BBM';
+  const status = contactStatusText(friend) || 'Tidak Ada Pesan Status';
+  const avatar = friend.avatar_signed_url
+    ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">`
+    : `<img src="assets/original-apk/res/drawable-xhdpi/default_avatar.png" alt="">`;
+
+  actionBar.classList.remove('bbm-actionbar-home');
+  actionBar.innerHTML = `
+    <button class="bbm-actionbar-back" id="contactProfileBack" type="button" aria-label="Kembali ke Kontak"></button>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil</div></div>`;
+
+  list.className = 'bbm-screen-body bbm-contact-profile-screen';
+  list.removeAttribute('role');
+  list.setAttribute('aria-live', 'polite');
+  list.innerHTML = `
+    <section class="bbm-contact-profile" aria-label="Profil kontak">
+      <div class="bbm-contact-profile-header">
+        <div class="bbm-contact-profile-avatar">${avatar}</div>
+        <div class="bbm-contact-profile-name">${escapeHtml(name)}</div>
+      </div>
+      <div class="bbm-contact-mood">${escapeHtml(status)}</div>
+      <div class="bbm-contact-divider" aria-hidden="true"></div>
+      <div class="bbm-contact-status-row">
+        <span class="bbm-contact-status-label">Status:</span>
+        <span class="bbm-contact-status-value">${escapeHtml(String(friend.status_text || '').trim() || 'Tidak Ada Pesan Status')}</span>
+      </div>
+      <div class="bbm-contact-divider" aria-hidden="true"></div>
+      <div class="bbm-contact-profile-actions">
+        <button class="bbm-contact-profile-chat" id="contactProfileChat" type="button">Obrolan</button>
+      </div>
+    </section>`;
+
+  document.getElementById('contactProfileBack')?.addEventListener('click', () => switchTab(currentTab));
+  document.getElementById('contactProfileChat')?.addEventListener('click', () => void openChat(friendId));
+}
+
 async function openChat(friendId) {
   activeGroupId = null;
     const friend = friends.find((item) => item.id === friendId);
@@ -2210,13 +2268,14 @@ async function openChat(friendId) {
     actionBar.classList.remove('bbm-actionbar-home');
     actionBar.innerHTML = `
       <button class="bbm-actionbar-back" id="backToChats" type="button" aria-label="Kembali ke Obrolan"></button>
-      <div class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}">
-        <div class="bbm-actionbar-contact-avatar-wrap"><div class="bbm-actionbar-contact-avatar">${friend.avatar_signed_url ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">` : escapeHtml(initials(friend.display_name))}</div><span class="bbm-actionbar-contact-busy" aria-label="Sibuk"></span></div>
-        <div class="bbm-actionbar-contact-text">
-          <div class="bbm-actionbar-contact-name">${escapeHtml(friend.display_name || 'Pengguna BBM')}</div>
-          <div class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</div>
-        </div>
-      </div>`;
+      <button class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}" id="openContactProfile" type="button" aria-label="Lihat profil ${escapeHtml(friend.display_name || 'kontak')}">
+        <span class="bbm-actionbar-contact-avatar-wrap"><span class="bbm-actionbar-contact-avatar">${friend.avatar_signed_url ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">` : escapeHtml(initials(friend.display_name))}</span><span class="bbm-actionbar-contact-busy" aria-label="Sibuk"></span></span>
+        <span class="bbm-actionbar-contact-text">
+          <span class="bbm-actionbar-contact-name">${escapeHtml(friend.display_name || 'Pengguna BBM')}</span>
+          <span class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</span>
+        </span>
+      </button>`;
+    document.getElementById('openContactProfile')?.addEventListener('click', () => openContactProfile(friendId));
     document.getElementById('backToChats').addEventListener('click', () => {
       activeChatId = null;
       chatLoadSequence += 1;
