@@ -1610,7 +1610,7 @@ function broadcastDialog() {
         sentRecipients.add(recipientId);
       }
     } catch (error) {
-      status.textContent = `Broadcast terhenti. Berhasil ke ${sentRecipients.size} dari ${chosenIds.length} kontak. Tekan Kirim Broadcast lagi untuk melanjutkan tanpa mengulang penerima yang sudah berhasil. Penyebab: ${error?.message || 'koneksi bermasalah'}.`;
+      status.textContent = `Broadcast terhenti. Berhasil ke ${sentRecipients.size} dari ${chosenIds.length} kontak. Tekan Kirim Broadcast lagi untuk melanjutkan; penerima yang sudah terkonfirmasi berhasil dilewati. Jika koneksi terputus, periksa riwayat kontak yang gagal sebelum retry karena hasil request mungkin belum pasti. Penyebab: ${error?.message || 'koneksi bermasalah'}.`;
       send.disabled = false;
       cancel.disabled = false;
       selectAll.disabled = false;
