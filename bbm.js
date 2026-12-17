@@ -2443,6 +2443,7 @@ async function openChat(friendId) {
       const button = document.createElement('button');
       button.className = 'bbm-attach-item';
       button.type = 'button';
+      button.dataset.attachIcon = item.icon;
       button.setAttribute('role', 'listitem');
       const image = document.createElement('img');
       image.src = `assets/attach/${item.icon}`;
