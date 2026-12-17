@@ -142,3 +142,6 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Selaraskan `chat-list.css` dan tambahkan guard static checker untuk ukuran utama daftar Chats.
 - [ ] Audit drawable normal/pressed dan divider native sampai ke pixel/density.
 - [ ] Screenshot comparison APK/browser pada viewport, density, font scale, dan isi row yang sama; belum ada klaim parity visual.
+
+- [x] Resolve `0x7f020298` sebagai `list_item_default_divider`; terapkan aset nine-patch mdpi pada batas bawah row dan tambahkan static guard.
+- [ ] Decode state normal/pressed/activated dari `list_item_default_background` dan cocokkan pixel native/browser.
