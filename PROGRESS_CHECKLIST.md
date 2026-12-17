@@ -64,7 +64,7 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Verifikasi runtime terbaru: Voice Note adalah placeholder visual tanpa pemanggilan getUserMedia/MediaRecorder atau permintaan izin mikrofon.
 - [ ] Uji Camera capture hint dan Gallery picker pada browser target. Voice Note tetap placeholder sampai owner menyetujui aktivasi mikrofon.
 - [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
-- [ ] Implementasikan layar detail profil kontak dan hubungkan dari daftar kontak; saat ini `contact-profile.css` belum dimuat oleh `index.html` dan tidak ditemukan renderer layar detail kontak pada `bbm.js`. CSS yang ada belum berarti layar tersebut aktif.
+- [x] Tambahkan layar detail profil kontak yang dapat dibuka dari header kontak di percakapan; stylesheet kini dimuat, avatar 55dp ditampilkan, dan tombol kembali ke obrolan tersedia. Struktur dasar menggunakan field profil yang memang sudah tersedia; nilai PIN/lokasi tidak direkayasa. Screenshot parity dengan APK tetap terbuka.
 - [ ] Selesaikan peta setiap layar aktif ke layout/menu/drawable/string/dimens APK.
 - [ ] Pisahkan nilai yang benar-benar terverifikasi dari placeholder/perkiraan CSS.
 - [ ] Sediakan screenshot APK dan browser dengan viewport yang sama.
