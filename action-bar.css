@@ -11,7 +11,7 @@
 .bbm-actionbar {
   display: flex;
   align-items: center;
-  height: 35px;
+  height: 48px;
   background: #0D8DC6;
   background-image: url('assets/settings/actionbar_background.png');
   background-size: 100% 100%; /* original PNG asset confirmed in repository */
@@ -43,11 +43,10 @@
 .bbm-actionbar-title-wrap {
   flex: 1;
   min-width: 0;
-  padding-left: 5px; /* header_actionbar_text_default_margin_left 10dip/2 */
+  padding-left: 10px; /* header_actionbar_text_default_margin_left = 10dp */
 }
 .bbm-actionbar-title {
-  font-size: 9.5px; /* style/ActionBarTitleTextStyle 19sp (verified), dibesarkan sedikit di render */
-  font-size: 15px;
+  font-size: 20px; /* fontSizeActionBarTitle = 20sp, resolved from APK resources.arsc */
   color: #ffffff;   /* literal #FFFFFFFF (verified) */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -58,11 +57,11 @@
   align-items: center;
   flex: 1;
   min-width: 0;
-  gap: 5px; /* status_action_bar_avatar_status_margin 10dip/2 */
+  gap: 10px; /* status_action_bar_avatar_status_margin = 10dp */
 }
 .bbm-actionbar-contact-avatar-wrap {
   position: relative;
-  width: 20px; height: 20px; /* avatar_size reused tapi dikecilkan utk muat di actionbar 35px */
+  width: 55px; height: 55px; /* avatar_size reused tapi dikecilkan utk muat di actionbar 35px */
   flex-shrink: 0;
 }
 .bbm-actionbar-contact-avatar {
@@ -89,17 +88,17 @@
 .bbm-actionbar-contact.is-busy .bbm-actionbar-contact-busy { display: block; }
 .bbm-actionbar-contact-text { min-width: 0; flex: 1; }
 .bbm-actionbar-contact-name {
-  font-size: 11px; /* style/ActionBarTitleTextStyle 19sp, diskalakan turun krn ada subteks di bawahnya */
+  font-size: 19px; /* ActionBarTitleTextStyle = 19sp */
   color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bbm-actionbar-contact-status {
-  font-size: 9px; /* top_main_action_bar_subtext_text_size 13sp (verified) */
+  font-size: 13px; /* top_main_action_bar_subtext_text_size = 13sp */
   color: #ffffff; /* color/white (verified) */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bbm-actionbar-quickchat {
-  width: 16px; height: 16px;
+  width: 40px; height: 40px;
   margin: 0 3.5px 0 5px; /* margin left/right 10dip/7dip, dibulatkan */
   /* KOREKSI: quick_chat_button_background ternyata selector yang merujuk ke
      ikon asli ic_top_new_chat.png (bukan lingkaran warna solid seperti
@@ -115,8 +114,8 @@
 
 /* Main BBM 1.0 profile strip: profile picture/name/status + new-chat action. */
 .bbm-actionbar.bbm-actionbar-home {
-  height: 40px;
-  min-height: 40px;
+  height: 48px;
+  min-height: 48px;
   padding: 0 7px 0 5px;
 }
 .bbm-home-profile {
@@ -135,10 +134,10 @@
 }
 .bbm-home-avatar {
   display: block;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  margin-right: 7px;
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px;
+  margin-right: 10px;
   overflow: hidden;
   background: #ffffff;
 }
@@ -159,24 +158,24 @@
 .bbm-home-profile-name {
   overflow: hidden;
   color: #ffffff;
-  font-size: 15px;
-  line-height: 17px;
+  font-size: 16px; /* profile_actionbar_name_text_size = 16sp */
+  line-height: 18px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .bbm-home-profile-status {
   overflow: hidden;
   color: #ffffff;
-  font-size: 12px;
-  line-height: 14px;
+  font-size: 13px;
+  line-height: 15px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .bbm-actionbar.bbm-actionbar-home .bbm-actionbar-quickchat {
   display: block;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   margin: 0 1px 0 7px;
   padding: 0;
   border: 0;
