@@ -111,28 +111,17 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 
 ## Keputusan owner — Replikasi composer dan preview attachment (2026-12-17)
 
-- [x] Owner memutuskan tombol Send pada layar dihapus; pengiriman pesan melalui Enter / tombol Kirim keyboard, tanpa tombol Send di footer.
-- [x] Owner menyetujui preview attachment sebelum upload: progress bar, ikon file, nama, ukuran, dan tombol batal.
-- [ ] Task A: hapus `#sendBtn` dan click handler; pertahankan Enter untuk kirim serta Shift+Enter untuk newline; hapus ketergantungan fungsi send pada elemen tombol.
-- [ ] Task B: implementasikan preview attachment sebelum upload dengan progress dan pembatalan upload yang benar-benar membatalkan transfer.
-- [ ] Uji pengiriman pesan pribadi dan grup via keyboard; pastikan tidak ada tombol Send di layar.
-- [ ] Uji preview file, ukuran 10 MB, progress, batal sebelum/saat upload, cleanup jika metadata gagal, dan pengiriman sukses.
-- [ ] Ambil screenshot browser untuk bukti kedua task; jangan klaim selesai sebelum screenshot tersedia.
-- [ ] Commit implementasi Task A dan Task B secara terpisah pada `preview/bbm-original-ui-fixes`.
-- [ ] Jangan deploy tanpa izin eksplisit.
+- [x] Keputusan owner: tombol Send pada layar dihapus; Enter mengirim pesan dan Shift+Enter membuat baris baru.
+- [x] Task A — tombol Send layar dihapus dan handler Enter/Shift+Enter dipertahankan. Commit: `f9a70652f513c154b790a35f9c30b4dc2cf9cf6b`.
+- [x] Task B — preview lampiran sebelum upload dengan ikon, nama, ukuran, progress XHR, dan pembatalan transfer aktif. Commit runtime: `5d00767c5b49bec4ca4cb4453a92ff3da23b2949`; commit CSS: `29d7063a8e37e4d7a69f1756dfa107fd68eaf477`.
+- [x] Batas ukuran 10 MB dan pencegahan upload bersamaan diterapkan.
+- [x] Jika insert metadata pesan gagal, aplikasi mencoba menghapus object yang sudah diunggah dan melaporkan kegagalan cleanup bila terjadi.
+- [x] Pemeriksaan sintaks statis `bbm.js` lulus; referensi `sendBtn` sudah nol.
+- [x] Static checker diperluas untuk mengunci perilaku preview, progress, cancel/abort, batas ukuran, cleanup, dan release upload lock.
+- [ ] Uji browser nyata untuk chat pribadi via keyboard, Shift+Enter, preview, progress, cancel, batas 10 MB, cleanup, dan upload sukses.
+- [ ] Uji end-to-end upload dan pesan pada dua akun; screenshot browser belum tersedia.
+- [ ] CI sukses pada commit terbaru. Runner terakhir terblokir kebijakan billing; belum ada run sukses yang membuktikan CI.
+- [ ] Deployment preview hanya setelah izin eksplisit owner.
 
-Rincian bukti, perbandingan, dan batas UNVERIFIED: `AUDIT_TEKNIS_APK_vs_WEB.md`.
-
-
-### Status implementasi keputusan owner (17 Desember 2026)
-
-- [x] Task A — tombol Send layar dihapus; handler Enter/Shift+Enter dipertahankan. Commit: `f9a70652f513c154b790a35f9c30b4dc2cf9cf6b`.
-- [x] Task B — preview file sebelum upload dengan progress XHR dan pembatalan upload. Commit runtime: `5d00767c5b49bec4ca4cb4453a92ff3da23b2949`; commit CSS: `29d7063a8e37e4d7a69f1756dfa107fd68eaf477`.
-- [x] Pemeriksaan sintaks statis `bbm.js` lulus dan referensi `sendBtn` sudah nol.
-- [ ] Uji browser nyata untuk chat pribadi dan grup via keyboard, Shift+Enter, preview, progress, cancel, batas 10 MB, cleanup, dan upload sukses.
-- [ ] Screenshot browser untuk bukti hasil kedua task.
-- [ ] CI sukses pada commit terbaru; run terakhir failure dan log tidak tersedia (`BlobNotFound`), penyebab belum diverifikasi.
-- [ ] Deployment preview setelah izin eksplisit owner; deployment belum dilakukan.
-
-Status: implementasi kode sudah tercommit; jangan menandai Tahap 3/4 selesai sebelum uji fungsi, screenshot, dan CI berhasil.
+Status: implementasi kode sudah tercommit; jangan menandai Tahap 3/4 selesai sebelum uji browser nyata, screenshot, dan CI berhasil.
 Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
