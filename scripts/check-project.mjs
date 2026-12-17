@@ -17,6 +17,7 @@ const worker = read('sw.js');
 const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
 const chatListCss = read('chat-list.css');
+const inviteCss = read('invite-list.css');
 const actionBarCss = read('action-bar.css');
 const bottomNavCss = read('bottom-nav.css');
 const composerJs = read('bbm.js');
@@ -193,6 +194,8 @@ if (!/\.bbm-contact-list-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.tes
 if (!contactsCss.includes('padding: 0 10px 1px 0;') || !contactsCss.includes('gap: 2px; /* contacts_grid_spacing = 2dp */')) fail('Contacts row padding and GridView spacing must match APK dimensions');
 if (!contactsCss.includes('height: 56px; /* contacts_search_area_height = 56sp */') || !contactsCss.includes('font-size: 18px; /* contacts_status_text_size = 18sp */') || !contactsCss.includes('font-size: 13px; /* contacts_name_text_size = 13sp */')) fail('Contacts search/header/name dimensions must match APK resources');
 if ((contactsCss.match(/\.bbm-contact-grid-busy\s*\{[^}]*width:\s*14px/s) || []).length < 1 || contactsCss.includes('assets/contacts/ic_busy_tiny.png') || !contactsCss.includes('background: rgb(0 0 0 / 62.5%); /* contacts_contact_name_overlay = #A0000000 */')) fail('Contacts GridView must use native Busy geometry and contact-name overlay');
+if (!/\.bbm-invite-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.test(inviteCss) || !inviteCss.includes('font-size: 19px; /* fontSizeListItemTitle */') || !inviteCss.includes('font-size: 16px; /* fontSizeListItemSubTitle */') || !inviteCss.includes('font-size: 12px; /* contact_list_date_text_size */')) fail('Invite row avatar, title, greeting, and date must match resolved APK dimensions');
+if (!inviteCss.includes('padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */') || !inviteCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !inviteCss.includes('margin: 0 10px 0 0; /* invites_list_item_avatar_margin = 10dp */')) fail('Invite row spacing and divider must use original APK resources');
 const drawerCss = read('slide-menu.css');
 if (!drawerCss.includes('height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 55px; height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */') || !drawerCss.includes('font-size: 22px; /* style/SlideMenuTitle = 22sp */') || !drawerCss.includes('font-size: 14px; /* style/SlideMenuSubtitle 14sp */')) fail('Drawer geometry and typography must match resolved APK resources');
 if (!drawerCss.includes('background-size: 27.5px 26px;') || !drawerCss.includes('background-size: 31.5px 26px;') || !drawerCss.includes('background-size: 29.5px 25px;')) fail('Drawer icons must retain their APK xhdpi intrinsic dimensions');
