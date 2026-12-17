@@ -132,3 +132,13 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Temukan `AttachActivity.constructAttachListData()`: empat lokasi konstruksi `AttachItem`, dengan Camera kondisional pada `hasSystemFeature("android.hardware.camera")`.
 - [x] Identifikasi jalur handler yang tercatat eksplisit untuk Camera, Gallery/Picture, dan Voice Note.
 - [x] Resolve label/ikon dan cabang handler AttachActivity dari DEX/resource table. Empat lokasi konstruksi adalah cabang alternatif: conference Voice Note saja; chat pribadi Camera kondisional, Gallery, Voice Note. Tidak ada row keempat yang tampil bersamaan.
+
+
+### Audit lanjutan daftar Chats — 17 Desember 2026
+- [x] Decode `list_item_chat.xml` dan resolve `ListItemAvatar`, `ListItemTitleField`, `ListItemSubtitleField` dari resource table.
+- [x] Resolve avatar 55dp persegi, margin kanan 3dp; Busy 14dp dengan offset atas 10dp.
+- [x] Resolve judul 19sp/#000000, subjudul 16sp/#7D7D7D, tanggal 12sp/#7C7E81 dengan margin 5dp/4dp.
+- [x] Resolve row padding kanan 10dp dan bawah 1dp serta selection color #00A8DF.
+- [x] Selaraskan `chat-list.css` dan tambahkan guard static checker untuk ukuran utama daftar Chats.
+- [ ] Audit drawable normal/pressed dan divider native sampai ke pixel/density.
+- [ ] Screenshot comparison APK/browser pada viewport, density, font scale, dan isi row yang sama; belum ada klaim parity visual.
