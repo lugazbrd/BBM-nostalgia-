@@ -27,3 +27,7 @@ Tahap 1 masih terbuka hanya untuk re-hash independen 1.905 file terhadap ZIP sum
 5. `APK_SOURCE_AUDIT.md` — bukti teknis layout/menu/bytecode APK.
 
 Dokumen `bbmate-ui-README.md` dan `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` adalah catatan paket lama, bukan instruksi aktif. Jangan mengikuti task list lama di dalamnya.
+
+
+### Update audit Attachment — 17 Desember 2026
+Arsip APK sumber di Library memuat `classes.dex` meskipun DEX tidak ada di Git tree. Audit awal menemukan `AttachActivity.constructAttachListData()` dengan empat lokasi konstruksi `AttachItem`; Camera ditambahkan hanya jika perangkat melaporkan fitur kamera. Handler eksplisit mencatat Camera, Gallery/Picture, dan Voice Note. Jangan menyatakan enam row web sama dengan daftar native. Selesaikan pemetaan resource ID label/ikon, row keempat, dan cabang handler sebelum mengubah urutan/label UI.
