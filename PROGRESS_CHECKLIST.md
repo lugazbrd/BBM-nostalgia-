@@ -117,7 +117,7 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - [x] Batas ukuran 10 MB dan pencegahan upload bersamaan diterapkan.
 - [x] Jika insert metadata pesan gagal, aplikasi mencoba menghapus object yang sudah diunggah dan melaporkan kegagalan cleanup bila terjadi.
 - [x] Pemeriksaan sintaks statis `bbm.js` lulus; referensi `sendBtn` sudah nol.
-- [x] Static checker diperluas untuk mengunci perilaku preview, progress, cancel/abort, batas ukuran, cleanup, dan release upload lock.
+- [x] Static checker diperluas untuk mengunci perilaku preview, progress, cancel/abort, batas ukuran, cleanup, dan release upload lock; juga memastikan Location/Voice Note tetap placeholder tanpa API GPS/mikrofon serta sembilan aset ikon/divider Attachment tersedia.
 - [ ] Uji browser nyata untuk chat pribadi via keyboard, Shift+Enter, preview, progress, cancel, batas 10 MB, cleanup, dan upload sukses.
 - [ ] Uji end-to-end upload dan pesan pada dua akun; screenshot browser belum tersedia.
 - [ ] CI sukses pada commit terbaru. Runner terakhir terblokir kebijakan billing; belum ada run sukses yang membuktikan CI.
