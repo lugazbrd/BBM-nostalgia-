@@ -527,3 +527,8 @@ Resource layout feed status yang telah diekstrak sebelumnya mencatat avatar `ava
 ### Koreksi geometri layar profil — 17 Desember 2026
 
 Pemeriksaan ulang layout binary XML fragment_profile_details.xml dan fragment_own_profile_details.xml menemukan bahwa beberapa nilai dp pada CSS sebelumnya keliru dibagi dua. Nilai native 7dp/10dp untuk padding detail kontak, 1dp untuk divider, 10dp untuk padding status profil sendiri, dan 15dp untuk jarak input status sekarang dipakai langsung sebagai CSS px pada viewport mobile. Margin vertikal nama profil 7dp juga tidak lagi dibagi dua. Ukuran teks yang sudah memakai sp tidak diubah. Ini koreksi geometri sumber; belum ada screenshot native/browser untuk membuktikan pixel parity.
+
+
+### Koreksi tipografi label PIN — 17 Desember 2026
+
+Style `InvitePinLabel` pada resource APK menetapkan ukuran 16sp. `profile.css` sebelumnya menampilkan label form PIN dengan 11px walaupun komentar sudah menyebut 16sp. Nilai runtime dikoreksi menjadi 16px pada skala font default dan ditambahkan guard static checker. Ini hanya label input PIN untuk mencari/menambahkan kontak; bukan tampilan PIN milik sendiri. Screenshot parity masih belum dilakukan.
