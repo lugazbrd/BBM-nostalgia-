@@ -235,3 +235,12 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Reorder web rows, add non-destructive Leave Chat placeholder with original APK icon, and apply shared 55dp/35dp/22sp SlideMenuFragment row sizing.
 - [x] Add static guards for exact order and placeholder-only Leave Chat behavior.
 - [ ] Resolve native secondary panel width, shadow, right-edge animation, and touch thresholds before claiming full slide-panel parity.
+
+
+### Conversation secondary-menu symbolic mapping — 18 December 2026
+- [x] Resolve native row IDs and resource names: Invite More, Attach, Send, Ping, Copy Chat, and conditional Leave Chat.
+- [x] Confirm native order: Invite More → Attach → Send → Ping → Copy Chat → Leave Chat.
+- [x] Confirm Leave Chat is omitted for conference conversations (`Conversation.isConference == true`).
+- [x] Web menu row order matches native; Leave Chat is hidden in group conversations and remains a placeholder in direct chats.
+- [ ] Map native Send/Ping enabled-state predicates to safe web state before claiming full parity.
+- [ ] Resolve secondary panel width/offset and transition timing from SlidingMenu resource/configuration code before replacing popup geometry.
