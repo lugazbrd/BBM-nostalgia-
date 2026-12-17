@@ -193,6 +193,7 @@ if (!attachmentCss.includes('.bbm-attachment-preview-progress') ||
 
 if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
+if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
 if (!chatListCss.includes('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') || !chatListCss.includes('.bbm-chat-row-top')) fail('Chat rows must use the original Busy drawable and top-aligned title/time layout');
 if (!chatListCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !chatListCss.includes('background-position: left bottom')) fail('Chat list rows must use the original APK list_item_default_divider drawable');
 if (!/\.bbm-chat-avatar\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(chatListCss) || !chatListCss.includes('font-size: 19px') || !chatListCss.includes('font-size: 16px') || !chatListCss.includes('font-size: 12px') || !chatListCss.includes('width: 14px') || !chatListCss.includes('height: 14px')) fail('Chat list avatar, Busy indicator, title, subtitle, and date must match resolved APK dimensions/styles');
