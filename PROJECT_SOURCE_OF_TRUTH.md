@@ -153,3 +153,5 @@ The APK contains a decoded `layout-v17/list_item_attach.xml` variant with explic
 
 ### Audit tampilan daftar Chats — 17 Desember 2026
 Resource `list_item_chat.xml`, style `ListItemAvatar`/`ListItemTitleField`/`ListItemSubtitleField`, dan `resources.arsc` membuktikan avatar 55dp persegi (margin kanan 3dp), Busy 14dp (offset atas 10dp), judul 19sp, subjudul 16sp, tanggal 12sp (margin 5dp/4dp), row padding kanan 10dp/bawah 1dp, serta selection #00A8DF. `chat-list.css` pada branch preview telah diselaraskan dan static checker mengunci ukuran utama. Divider dan background normal/pressed masih provisional; screenshot native/browser belum tersedia. Bukti rinci ada di `APK_SOURCE_AUDIT.md`.
+
+**Koreksi divider daftar Chats:** `0x7f020298` adalah `list_item_default_divider`; `chat-list.css` kini memakai nine-patch mdpi asli pada sisi bawah row dan checker memverifikasinya. Selector background normal/pressed/activated masih terbuka untuk audit state/pixel.
