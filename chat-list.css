@@ -26,9 +26,23 @@
   cursor: pointer;
 }
 
-.bbm-chat-row:active,
+/* Native list_item_default_background selector:
+   pressed = transparent fill + 2dp selection_and_info outline;
+   activated = selection_and_info fill, inset 1dp from the bottom. */
+.bbm-chat-row:active {
+  background-color: transparent;
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
 .bbm-chat-row.selected {
-  background: #00a8df; /* color/selection_and_info = #ff00a8df */
+  background-color: transparent;
+  background-image: linear-gradient(
+    to bottom,
+    #00a8df 0,
+    #00a8df calc(100% - 1px),
+    transparent calc(100% - 1px)
+  );
+  background-repeat: no-repeat;
 }
 
 .bbm-chat-avatar {
@@ -105,8 +119,9 @@
    - Title/subtitle sizes are 19sp/16sp; date is 12sp.
    - Row right/bottom padding is 10dp/1dp.
    - Native list_item_default_divider.9.png is used as the row divider.
-   - The normal/pressed/activated background selector still needs pixel-level
-     drawable-state inspection and screenshot comparison.
+   - Native selector decoded: default transparent; pressed transparent fill with
+     2dp #00A8DF stroke; activated #00A8DF fill inset 1dp from the bottom.
+   - CSS mirrors those states; screenshot comparison remains outstanding.
    - Android TextView font metrics and exact row clipping still need a
      matching device screenshot; CSS values mirror resource dimensions.
 */
