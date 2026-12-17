@@ -226,3 +226,12 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Trace SlidingMenu panel width/offset, mode, touch behavior, and animation configuration from setup code/resources.
 - [ ] Only after those checks, reconcile the web five-row popup with the native secondary slide menu and implement the evidenced structure.
 - **Runtime unchanged:** no guessed panel geometry or row ordering was applied. Main branch, DB/auth, login, emoticons, and deployment remain untouched.
+
+
+### Conversation secondary-menu row mapping and correction — 18 December 2026
+- [x] Resolve DEX resource IDs to APK names/labels through `resources.arsc`.
+- [x] Establish native order: Invite More, Attach, Send, Ping, Copy Chat.
+- [x] Establish conditional Leave Chat row: shown when `Conversation.isConference == false`; omitted for conference conversations.
+- [x] Reorder web rows, add non-destructive Leave Chat placeholder with original APK icon, and apply shared 55dp/35dp/22sp SlideMenuFragment row sizing.
+- [x] Add static guards for exact order and placeholder-only Leave Chat behavior.
+- [ ] Resolve native secondary panel width, shadow, right-edge animation, and touch thresholds before claiming full slide-panel parity.
