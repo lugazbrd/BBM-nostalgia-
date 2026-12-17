@@ -195,7 +195,7 @@
   display: block;
   padding: 4px 5px;
   overflow: hidden;
-  background: rgb(0 0 0 / 55%);
+  background: rgb(0 0 0 / 62.5%); /* contacts_contact_name_overlay = #A0000000 */
   color: #ffffff;
   font-size: 13px; /* contacts_name_text_size = 13sp */
   line-height: normal;
