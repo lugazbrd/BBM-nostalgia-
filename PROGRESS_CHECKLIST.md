@@ -165,3 +165,12 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Terapkan PNG pressed asli untuk tab utama dan kedua tombol overflow.
 - [x] Tambahkan guard static checker untuk geometri, warna, ikon, dan aset pressed.
 - [ ] Screenshot perbandingan native/browser untuk memastikan hasil render final.
+
+
+### Audit baris Undangan — 17 Desember 2026
+- [x] Resolve avatar 55dp × 55dp dan margin kanan 10dp.
+- [x] Resolve row padding kanan 10dp/bawah 1dp dan divider native.
+- [x] Resolve nama 19sp, title height 25dp, margin atas 5dp.
+- [x] Resolve tanggal 12sp dengan margin kiri 5dp/atas 4dp; greeting 16sp.
+- [x] Ganti dimensi CSS yang sebelumnya diperkecil; tambah guard static checker.
+- [ ] Verifikasi tampilan Invite native/browser melalui screenshot berdampingan.
