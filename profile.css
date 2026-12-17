@@ -15,11 +15,13 @@
 }
 
 .bbm-profile-avatar {
-  width: 28px;  /* avatar_size = 55dip (xhdpi), dip-equivalent dibagi 2 */
-  height: 28px;
-  border-radius: 50%;
+  /* APK resource avatar_size = 55dp. With the page's mobile viewport meta,
+     CSS px map to the Android dp layout baseline; do not halve dp values. */
+  width: 55px;
+  height: 55px;
+  border-radius: 50%; /* Shape retained; exact native corner treatment remains unverified. */
   background: #cfd3d6;
-  margin-right: 5px; /* profile_actionbar_avatar_margin_right = 10dip, dibagi 2 */
+  margin-right: 10px; /* profile_actionbar_avatar_margin_right = 10dp. */
   flex-shrink: 0;
 }
 
