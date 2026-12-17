@@ -155,7 +155,8 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Resolve drawer row 55dp, icon container 55dp, icon ImageView 35dp, title 22sp, subtitle 14sp, padding kanan 10dp; colors #101010/#282828/#FFFFFF/#909090.
 - [x] Ganti ikon drawer ke drawable ic_mainmenu_* asli; ukuran intrinsic xhdpi dipetakan ke dp.
 - [x] Tambahkan static guards untuk Contacts dan drawer.
-- [ ] Audit selector pressed/activated drawer dan screenshot native/browser pada viewport serta density yang sama.
+- [x] Decode `list_item_slidemenu_background`: pressed memakai fill transparan dan stroke 2dp #00A8DF; CSS diselaraskan.
+- [ ] Screenshot native/browser pada viewport serta density yang sama.
 
 
 ### Audit MainTabBar — 17 Desember 2026
