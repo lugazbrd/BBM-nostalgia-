@@ -129,9 +129,9 @@ Setiap task dilaporkan dengan:
 - Catatan audit perilaku Attachment yang lebih lama (baris 129 dan uraian historis terkait di `APK_SOURCE_AUDIT.md`) merekam implementasi sebelum keputusan owner terbaru. Status runtime yang berlaku sekarang: Camera/Gallery/File memakai file input; Contact memakai Contact Picker bila browser mendukung; Location dan Voice Note hanya placeholder visual dengan ikon APK dan pemberitahuan belum aktif. Tidak ada handler geolocation/microphone dan tidak ada permintaan izin perangkat. Jangan memakai uraian historis sebagai gambaran runtime HEAD.
 
 
-### Attachment divider evidence — 17 December 2026
+### Attachment divider evidence and implementation correction — 17 December 2026
 
-The native Attachment Activity explicitly uses APK resource `divider_attach_list` (ldpi/mdpi/hdpi/xhdpi variants). The web `.bbm-attach-item` rows currently have no explicit divider, so this is a confirmed structural fidelity gap. The `layout-v17/list_item_attach.xml` variant also exists but is not yet decoded; do not assume base and v17 row geometry are identical. No runtime or CSS change is authorized by this audit note.
+The native Attachment Activity explicitly uses APK resource `divider_attach_list` (ldpi/mdpi/hdpi/xhdpi variants). The earlier audit note saying web `.bbm-attach-item` rows had no explicit divider became stale after the preview implementation. Current `attach-picker.css` applies `assets/original-apk/res/drawable-mdpi/divider_attach_list.png` as a horizontally repeated bottom background on each row. This closes the known structural CSS gap; it does **not** establish screenshot-level visual parity. The `layout-v17/list_item_attach.xml` variant has been decoded and contains RTL-aware start/end attributes; its resource-backed dimensions/background remain unresolved.
 
 
 ### API 17+ Attachment row variant — 17 December 2026
