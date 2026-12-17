@@ -125,3 +125,8 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 
 Status: implementasi kode sudah tercommit; jangan menandai Tahap 3/4 selesai sebelum uji browser nyata, screenshot, dan CI berhasil.
 Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
+
+- [x] Buka ulang arsip APK sumber dari Library; `classes.dex` tersedia di arsip walau tidak ada di Git tree repository.
+- [x] Temukan `AttachActivity.constructAttachListData()`: empat lokasi konstruksi `AttachItem`, dengan Camera kondisional pada `hasSystemFeature("android.hardware.camera")`.
+- [x] Identifikasi jalur handler yang tercatat eksplisit untuk Camera, Gallery/Picture, dan Voice Note.
+- [ ] Resolve resource ID untuk label/ikon tiap row, identifikasi row keempat, dan petakan semua cabang handler. Enam row web saat ini belum boleh diklaim sama dengan daftar native.
