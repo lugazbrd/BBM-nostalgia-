@@ -415,10 +415,15 @@ Untuk status kode aktif, ikuti `PROJECT_SOURCE_OF_TRUTH.md`, `PROGRESS_CHECKLIST
 Bytecode audit sebelumnya membuktikan secondary slide menu native memuat aksi Ping, Send, Attach, Invite More, dan Copy Chat. Runtime preview kini mempertahankan kelima baris tersebut; Send menggunakan drawable APK xhdpi `ic_overflow_send.png` dan ditampilkan sebagai placeholder pemberitahuan. Ini tidak mengembalikan tombol Send ke FooterActionBar/composer: keputusan owner bahwa pengiriman pesan dilakukan dengan Enter tetap berlaku. Popup web tetap adaptasi platform dan belum diklaim identik dengan animasi/struktur native.
 
 
-### Koreksi audit AttachActivity dari DEX APK sumber — 17 Desember 2026
+### Audit lengkap AttachActivity dari DEX APK sumber — 17 Desember 2026
 
-Arsip APK sumber yang tersimpan di Library berhasil dibuka kembali dan memang memuat `classes.dex` serta `resources.arsc`. Karena itu catatan sebelumnya yang menyatakan DEX tidak tersedia harus dibaca sebagai keterbatasan Git tree repository, bukan ketiadaan pada arsip APK sumber.
+Arsip APK sumber di Library memuat `classes.dex` dan `resources.arsc`. Pemeriksaan langsung atas `AttachActivity.constructAttachListData()`, field `mIsConference`, resource table, dan `AttachActivity$1.onItemClick` menghasilkan struktur berikut:
 
-Pemeriksaan DEX langsung menemukan `Lcom/bbm/ui/activities/AttachActivity;->constructAttachListData()` dan empat lokasi konstruksi `AttachItem`. Salah satu jalur penambahan item bergantung pada `PackageManager.hasSystemFeature("android.hardware.camera")`. Handler `AttachActivity$1.onItemClick` secara eksplisit mencatat jalur Camera, Gallery/Picture, dan Voice Note. Ini membuktikan bahwa daftar native tidak boleh diasumsikan berisi enam opsi web yang sekarang tampil. Jumlah item native adalah empat ketika fitur kamera tersedia, atau tiga ketika tidak tersedia, berdasarkan empat lokasi konstruksi dan satu kondisi kamera.
+- Percakapan pribadi biasa: **Camera** (hanya bila perangkat mendukung `android.hardware.camera`), **Gallery**, dan **Voice Note**.
+- Mode conference: hanya **Voice Note**.
+- Empat lokasi konstruksi `AttachItem` di bytecode adalah cabang alternatif: satu jalur conference membuat Voice Note lalu return; jalur normal membuat Camera secara kondisional, lalu Gallery dan Voice Note. Empat lokasi konstruksi bukan empat baris yang tampil bersamaan.
+- Label Indonesia berasal dari resource `attach_list_camera` = “Mengambil Gambar”, `attach_list_picture` = “Pilih dari Galeri”, dan `attach_list_voicenote` = “Catatan Suara”.
+- Camera dan Gallery memakai drawable `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. Drawable `ic_camera` bukan ikon yang dipakai oleh daftar AttachActivity ini.
+- Handler Camera membuka intent `android.media.action.IMAGE_CAPTURE`; Gallery membuka `android.intent.action.PICK` dengan MIME `image/*`; Voice Note mengembalikan hasil dengan extra `is_voicenote`.
 
-Resource ID string/drawable yang dipakai method telah terlihat pada bytecode, tetapi pemetaan akhir ID ke label/ikon per baris dan seluruh cabang handler belum ditutup dalam audit ini. Jangan mengubah urutan/label runtime berdasarkan tebakan. Langkah berikutnya: selesaikan pemetaan resource ID `constructAttachListData`, identifikasi item keempat dan seluruh pasangan label/ikon, lalu cocokkan handler masing-masing. Sampai itu selesai, enam baris runtime web adalah shell/placeholder yang belum terbukti setara dengan daftar native.
+Karena itu Location, Contacts, dan File bukan baris pada daftar AttachActivity pribadi yang dibuktikan DEX. Runtime web telah diselaraskan ke tiga baris native untuk percakapan pribadi; Voice Note tetap placeholder visual tanpa izin mikrofon. Aset Location/Contacts/File tetap dipertahankan di arsip APK repository, tetapi tidak dipaksakan menjadi baris Attachment. Mode conference belum menjadi ruang lingkup runtime karena chat grup dibekukan sebagai placeholder.
