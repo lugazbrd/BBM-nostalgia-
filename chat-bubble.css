@@ -74,15 +74,15 @@
 }
 
 .bbm-sender-name {
-  font-size: 11px;
+  font-size: 17px; /* ConversationSender = 17sp */
   font-weight: bold;
-  color: #3a6ea5;
+  color: #262626; /* ConversationSender text color */
   margin-bottom: 2px;
 }
 
 .bbm-timestamp {
-  font-size: 10px;
-  color: #7c7e81; /* approximate — ConversationDate style color not yet decoded, flagged below */
+  font-size: 13px; /* ConversationDate = 13sp */
+  color: #686868; /* ConversationDate text color */
   margin-top: 2px;
   text-align: right;
 }
