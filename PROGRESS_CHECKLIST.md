@@ -155,3 +155,13 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Ganti ikon drawer ke drawable ic_mainmenu_* asli; ukuran intrinsic xhdpi dipetakan ke dp.
 - [x] Tambahkan static guards untuk Contacts dan drawer.
 - [ ] Audit selector pressed/activated drawer dan screenshot native/browser pada viewport serta density yang sama.
+
+
+### Audit MainTabBar — 17 Desember 2026
+- [x] Resolve tinggi bar 62.5dp, tab utama weight 1 dan margin kanan 1dp.
+- [x] Resolve offset ikon 12dp, label margin bawah 8dp, label satu baris putih/shadow.
+- [x] Verifikasi ukuran intrinsic ikon xhdpi: Chats/Contacts 28.5dp, Groups 31.5×26dp, overflow kiri 40.5dp, kanan 4×17dp.
+- [x] Resolve gradien aktif #3D3D3D → #323232 dan nonaktif #313131 → #252525; garis 9-patch 0.5×4.5dp.
+- [x] Terapkan PNG pressed asli untuk tab utama dan kedua tombol overflow.
+- [x] Tambahkan guard static checker untuk geometri, warna, ikon, dan aset pressed.
+- [ ] Screenshot perbandingan native/browser untuk memastikan hasil render final.
