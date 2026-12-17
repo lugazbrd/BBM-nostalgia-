@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: 28px; /* contacts_search_area_height = 56sp (xhdpi) / 2 */
+  height: 56px; /* contacts_search_area_height = 56sp */
   background: #e8e8e8; /* com.bbm.ui.SearchEditText adalah custom View — background internalnya didefinisikan di kode Java, bukan di resource XML, jadi TETAP belum bisa diverifikasi literal walau sudah dicek ulang. Dibiarkan abu-abu generik */
   box-sizing: border-box;
   padding: 5px; /* view_search_edit_text_margin = 10dip (xhdpi) / 2, dipakai di semua sisi */
@@ -77,9 +77,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 4px 10px 1.25px; /* contacts_header_bottom_margin 2.5dip/2 */
-  font-size: 9px; /* contacts_status_text_size 18sp, dikecilkan proporsional spt komponen lain */
-  font-size: 13px;
+  padding: 8px 10px; /* contacts_status_padding = 8sp */
+  font-size: 18px; /* contacts_status_text_size = 18sp */
   color: #262626; /* color/message (verified) */
 }
 .bbm-contacts-grid {
@@ -132,8 +131,7 @@
   display: flex;
 }
 .bbm-contacts-empty-text {
-  font-size: 9px; /* contacts_status_text_size 18sp, dikecilkan proporsional */
-  font-size: 13px;
+  font-size: 18px; /* contacts_status_text_size = 18sp */
   color: #262626; /* color/message (verified) */
   margin: 8px 0 12px;
 }
@@ -199,8 +197,8 @@
   overflow: hidden;
   background: rgb(0 0 0 / 55%);
   color: #ffffff;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: 13px; /* contacts_name_text_size = 13sp */
+  line-height: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
