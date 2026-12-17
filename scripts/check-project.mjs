@@ -17,6 +17,7 @@ const worker = read('sw.js');
 const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
 const chatListCss = read('chat-list.css');
+const actionBarCss = read('action-bar.css');
 const composerJs = read('bbm.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
@@ -94,6 +95,8 @@ if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif
 }
 if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat history must be paged');
 if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
+if (!/\.bbm-actionbar\s*\{[^}]*height:\s*48px/s.test(actionBarCss) || !/\.bbm-actionbar-contact-avatar-wrap\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(actionBarCss)) fail('Top ActionBar must use the APK 48dp background height and 55dp contact avatar');
+if (!actionBarCss.includes('font-size: 20px') || !actionBarCss.includes('font-size: 19px') || !actionBarCss.includes('font-size: 13px') || !actionBarCss.includes('width: 40px; height: 40px')) fail('Top ActionBar title, contact status, and quick-chat dimensions must match APK resources');
 if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('Native hidden state must override component display rules');
 if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
