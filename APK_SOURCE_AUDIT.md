@@ -522,3 +522,8 @@ Resource `view_main_tab_bar.xml` dan `resources.arsc` membuktikan:
 ### Audit feed Pembaruan dan riwayat status — 17 Desember 2026
 
 Resource layout feed status yang telah diekstrak sebelumnya mencatat avatar `avatar_size` **55dp**, jarak avatar **10dp**, padding kanan row **10dp**, padding bawah **1dp**, ukuran teks judul **14sp**, dan tanggal **12sp**. Riwayat pembaruan pada profil memakai padding horizontal **10dp**, padding bawah **8dp**, teks **14sp**, tanggal **12sp**, serta jarak atas teks **4dp**. Implementasi CSS sebelumnya membagi sejumlah ukuran dengan dua (misalnya avatar 27,5px dan teks 11px), padahal komponen UI lain memakai skala 1 CSS px per dp. `status-feed.css` kini mengembalikan dimensi tersebut ke ukuran dp/sp yang konsisten dan memakai divider 9-patch APK asli. Static checker mengunci ukuran avatar, teks, divider, dan padding. Screenshot native/browser tetap diperlukan untuk konfirmasi pixel parity.
+
+
+### Koreksi geometri layar profil — 17 Desember 2026
+
+Pemeriksaan ulang layout binary XML fragment_profile_details.xml dan fragment_own_profile_details.xml menemukan bahwa beberapa nilai dp pada CSS sebelumnya keliru dibagi dua. Nilai native 7dp/10dp untuk padding detail kontak, 1dp untuk divider, 10dp untuk padding status profil sendiri, dan 15dp untuk jarak input status sekarang dipakai langsung sebagai CSS px pada viewport mobile. Margin vertikal nama profil 7dp juga tidak lagi dibagi dua. Ukuran teks yang sudah memakai sp tidak diubah. Ini koreksi geometri sumber; belum ada screenshot native/browser untuk membuktikan pixel parity.
