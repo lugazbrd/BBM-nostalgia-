@@ -48,7 +48,12 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 Rujukan teknis: [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md).
 
 ### Tahap 3 — Implementasi terisolasi
-Hanya setelah sumber dan target UI terbukti serta pemilik memberi instruksi untuk melanjutkan. Jangan menyentuh login/emotikon yang dibekukan. Grup tetap placeholder.
+**STATUS: SEBAGIAN — owner meminta pengerjaan pada 17 Desember 2026.**
+
+- Navigasi lima slot, overflow percakapan, ikon APK, divider/ukuran Attachment, dan Broadcast web tanpa perubahan schema sudah diimplementasikan pada branch preview.
+- Broadcast mengirim satu pesan pribadi per penerima terpilih; ini adaptasi web, bukan klaim protokol Broadcast native.
+- Login/emotikon tetap dibekukan; grup tetap placeholder.
+- Pengujian browser nyata, kegagalan parsial Broadcast, dan perbandingan screenshot masih terbuka.
 
 ### Tahap 4 — Verifikasi visual dan fungsi
 - Screenshot APK dan browser pada ukuran layar yang sama.
