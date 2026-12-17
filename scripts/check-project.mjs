@@ -129,6 +129,31 @@ if (!composerJs.includes('Pesan obrolan yang sedang dimuat berhasil disalin.')) 
 if (!composerJs.includes('function showConversationNotice(message)')) fail('Successful Copy Chat feedback must use a neutral status notice');
 
 
+if (!composerJs.includes('function createAttachmentPreview(file, request)') ||
+    !composerJs.includes('bbm-attachment-preview-progress') ||
+    !composerJs.includes('bbm-attachment-preview-cancel')) {
+  fail('Attachment preview must show file metadata, progress, and a cancel control before upload');
+}
+if (!composerJs.includes("xhr.upload.addEventListener('progress'") ||
+    !composerJs.includes("xhr.addEventListener('abort'") ||
+    !composerJs.includes('request.xhr.abort()')) {
+  fail('Attachment upload must report real XHR progress and abort the in-flight transfer on cancel');
+}
+if (!composerJs.includes('file.size > 10 * 1024 * 1024') ||
+    !composerJs.includes('if (activeAttachmentUpload)')) {
+  fail('Attachment upload must enforce the 10 MB limit and prevent concurrent uploads');
+}
+if (!composerJs.includes("storage.from('chat-attachments').remove([path])") ||
+    !composerJs.includes('if (activeAttachmentUpload === request) activeAttachmentUpload = null')) {
+  fail('Failed attachment message inserts must clean up the uploaded object and release the upload lock');
+}
+if (!attachmentCss.includes('.bbm-attachment-preview-progress') ||
+    !attachmentCss.includes('.bbm-attachment-preview-cancel') ||
+    !attachmentCss.includes('.bbm-attachment-preview-name')) {
+  fail('Attachment preview progress, filename, and cancel controls must have dedicated styles');
+}
+
+
 if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!chatListCss.includes('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') || !chatListCss.includes('.bbm-chat-row-top')) fail('Chat rows must use the original Busy drawable and top-aligned title/time layout');
