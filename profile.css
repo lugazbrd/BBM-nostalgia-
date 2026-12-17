@@ -78,7 +78,7 @@
 }
 
 .bbm-pin-label {
-  font-size: 11px; /* style/InvitePinLabel 16sp (verified) */
+  font-size: 16px; /* style/InvitePinLabel = 16sp; CSS px mengikuti sp pada font scale default. */
   color: #000000;  /* literal di XML, tidak ada textColor eksplisit -> default hitam */
   margin-bottom: 4px;
 }
