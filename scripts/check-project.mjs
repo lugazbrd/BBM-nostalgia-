@@ -99,6 +99,7 @@ if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(co
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
 const inputCss = read('input-bar.css');
+const attachmentCss = read('attach-picker.css');
 const bubbleCss = read('chat-bubble.css');
 if (!inputCss.includes('assets/inputbar/edit_background_enabled.png') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must use extracted BB10Edit background and APK input-bar dimensions');
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
@@ -110,11 +111,17 @@ const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
 if (composerJs.includes('id="sendBtn"') || !composerJs.includes('id="inviteMoreAction"') || !composerJs.includes('id="openAttachmentActivity"')) fail('Original conversation footer must omit the on-screen Send button and retain Invite More and Attach actions');
 if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || !composerJs.includes('void sendGroupMsg()')) fail('Composer must send on Enter for private and group keyboard flows while preserving Shift+Enter');
-const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\\s\\S]*?<\\/nav>/)?.[0] || '';
-if ([...homeNavMarkup.matchAll(/<button class="bbm-tab\\b/g)].length !== 5) fail('Original BBM home navigation must contain Menu, Chats, Contacts, Groups, and Option only');
+const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
+if ([...homeNavMarkup.matchAll(/<button class="bbm-tab\b/g)].length !== 5) fail('Original BBM home navigation must contain Menu, Chats, Contacts, Groups, and Option only');
 if (/data-tab="(?:invites|feeds)"/.test(homeNavMarkup)) fail('Invites and Updates must remain in the slide menu, not the five-slot home tab bar');
-const mainDrawerMarkup = composerJs.match(/<aside class="bbm-slidemenu"[\\s\\S]*?<\\/aside>/)?.[0] || '';
+const mainDrawerMarkup = composerJs.match(/<aside class="bbm-slidemenu"[\s\S]*?<\/aside>/)?.[0] || '';
 if (!mainDrawerMarkup.includes('data-drawer-tab="invites"') || !mainDrawerMarkup.includes('data-drawer-tab="feeds"')) fail('Slide menu must retain Invites and Updates navigation');
+if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
+if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
+if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
+if (!composerJs.includes('id="copyChatAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuInviteMoreAction"')) fail('Conversation overflow must expose the verified secondary-menu actions');
+if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
+
 if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!chatListCss.includes('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') || !chatListCss.includes('.bbm-chat-row-top')) fail('Chat rows must use the original Busy drawable and top-aligned title/time layout');
