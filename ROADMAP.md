@@ -52,8 +52,11 @@ Rujukan teknis: [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md).
 
 - Navigasi lima slot, overflow percakapan, ikon APK, divider/ukuran Attachment, dan Broadcast web tanpa perubahan schema sudah diimplementasikan pada branch preview.
 - Broadcast mengirim satu pesan pribadi per penerima terpilih; ini adaptasi web, bukan klaim protokol Broadcast native.
+- Keputusan composer owner diterapkan: tidak ada tombol Send di layar; Enter mengirim dan Shift+Enter membuat baris baru.
+- Preview lampiran sebelum upload, progress XHR, pembatalan transfer, batas 10 MB, dan cleanup object saat insert metadata gagal sudah diimplementasikan.
 - Login/emotikon tetap dibekukan; grup tetap placeholder.
-- Pengujian browser nyata, kegagalan parsial Broadcast, dan perbandingan screenshot masih terbuka.
+- Static checker memuat guard untuk navigasi, Broadcast, overflow, Attachment, dan preview upload. Pemeriksaan sintaks lokal lulus.
+- Pengujian browser nyata, kegagalan parsial Broadcast, upload dua akun, screenshot, dan CI sukses masih terbuka.
 
 ### Tahap 4 — Verifikasi visual dan fungsi
 - Screenshot APK dan browser pada ukuran layar yang sama.
