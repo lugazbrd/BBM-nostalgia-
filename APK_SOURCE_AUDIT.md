@@ -190,7 +190,7 @@ Pemeriksaan ulang langsung pada `bbm.js` branch preview (blob 8115173e1478c87490
 - Change was applied live via SQL; supabase/ remains untouched per protected-path rule. This is database state and must be reconciled into authoritative migration history only when that protected path is explicitly authorized for edits.
 
 
-## Koreksi audit runtime terkini — 17 Desember 2026
+## Snapshot audit runtime historis — 17 Desember 2026 (superseded oleh branch HEAD terbaru)
 
 Pemeriksaan ulang dilakukan pada branch preview setelah commit `b3207faecc98583988a891938d5885bf531bba71`. Blob `bbm.js` yang diperiksa: `efe2f56f357b4c5a03681c98694bb237e153d303`. Karena runtime sudah berubah sejak pemeriksaan 15 Desember, bagian historis yang menyatakan runtime masih memiliki `attachBtn`/`pingBtn` permanen di composer tidak lagi menggambarkan HEAD terkini.
 
@@ -218,7 +218,7 @@ Pemeriksaan ulang dilakukan pada branch preview setelah commit `b3207faecc985839
 **Tetap belum selesai:** fidelity visual FooterActionBar/secondary menu/AttachActivity, kesetaraan semantik PingMessage, throttle native, dan uji fungsi/permission attachment. Tidak ada perubahan runtime, Supabase, schema, RLS, login, emotikon, grup, atau deployment dalam audit koreksi ini.
 
 
-## Audit rinci AttachActivity web vs bukti APK — 17 Desember 2026
+## Snapshot historis AttachActivity web vs bukti APK — 17 Desember 2026 (status runtime superseded; bukti APK tetap relevan)
 
 ### Runtime web yang diperiksa
 
