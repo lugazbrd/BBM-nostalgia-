@@ -560,3 +560,15 @@ Decoded the APK binary XML `res/drawable/list_item_slidemenu_action_background.x
 Applied the action selector to the five conversation overflow rows in `attach-picker.css`: pressed rows show the blue fill with a 1px bottom transparent inset. Added a source guard in `scripts/check-project.mjs`.
 
 **Boundary:** this closes the pressed-state resource mapping only. The current web menu is still a compact popup; its native panel geometry, animation, row ordering, and screenshot parity remain unverified. No claim that the whole secondary slide-menu has been cloned.
+
+
+## Top ActionBar layout cross-check — 17 December 2026
+
+Decoded the APK binary XML for `view_actionbar_contact_status.xml`, `view_actionbar_title.xml`, `view_actionbar_profile.xml`, and `view_back_button.xml` to avoid conflating separate navigation controls.
+
+- `view_actionbar_contact_status.xml` places the contact avatar at the resolved 55dp dimension; contact title uses `ActionBarTitleTextStyle`, and the secondary status line uses the 13sp resource. The existing web CSS values 55px / 19px / 13px are consistent with these resource values at the default density/font scale.
+- `view_actionbar_title.xml` uses the ActionBar title text resource (20sp) and the native header divider include.
+- `view_actionbar_profile.xml` uses the same 55dp avatar dimension and the own-profile name text resource (16sp), consistent with the current CSS mapping.
+- `view_back_button.xml` is a separate compound Back control: its root width is a literal 70dp and it contains a back drawable plus a 10sp text label and a divider image. It must not be used as evidence for the size of the compact top-header back control without confirming its actual parent/inflation path. The web class `.bbm-actionbar-back` is used in the top header, while `.bbm-footer-actionbar-back` is the footer control; do not copy dimensions between them.
+
+**Result:** the already-mapped top ActionBar avatar/title/status dimensions are consistent with the current CSS. The exact top-header back control mapping and screenshot clipping remain open; no speculative size change was made.
