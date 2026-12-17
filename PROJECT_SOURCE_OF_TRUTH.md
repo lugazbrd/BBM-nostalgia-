@@ -182,3 +182,11 @@ A re-check of the native fragment_profile_details.xml and fragment_own_profile_d
 ### Invite PIN label typography correction — 17 December 2026
 
 The APK `InvitePinLabel` style specifies 16sp. The preview form label had been rendered at 11px despite its source comment; it is now 16px at default font scale, with a static guard. This is the add-contact-by-PIN form, not a self-PIN display screen. Screenshot parity remains unverified.
+
+
+## Catatan koreksi terbaru — profil kontak (17 Desember 2026)
+- Struktur `fragment_profile_details.xml` sudah dibaca dari APK: baris mood/pesan pribadi terpisah dari baris ketersediaan, lalu ada wadah lokasi/zona waktu.
+- Implementasi web memisahkan pesan pribadi dari status ketersediaan (`Sibuk`/`Tersedia`) dan membuka kembali konten profil yang sebelumnya masih tersembunyi setelah keluar dari layar chat.
+- Data lokasi/zona waktu belum tersedia pada record kontak saat ini; tidak dibuat-buat dan tidak meminta izin lokasi.
+- Tombol nama/avatar di action bar sudah mendapat reset gaya tombol browser dan indikator fokus keyboard.
+- Pemeriksaan visual terhadap screenshot perangkat dan parity penuh masih belum dilakukan.
