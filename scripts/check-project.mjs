@@ -126,6 +126,7 @@ if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('i
 if (!composerJs.includes("rpc('get_my_bbm_pin')") || !composerJs.includes('id="copyProfilePin"') || !composerJs.includes('navigator.clipboard.writeText(ownPin)')) fail('Profile PIN must load from the approved RPC and expose its copy action');
 if (!composerJs.includes(".from('status_posts')") || !composerJs.includes("expires_at')") || !composerJs.includes("body });")) fail('Status updates must use the existing expiring status_posts flow');
 if (!composerJs.includes('Pesan obrolan yang sedang dimuat berhasil disalin.')) fail('Copy Chat must accurately describe that it copies the currently loaded messages only');
+if (!composerJs.includes('function showConversationNotice(message)')) fail('Successful Copy Chat feedback must use a neutral status notice');
 
 
 if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
