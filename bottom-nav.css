@@ -84,6 +84,12 @@
   height: 26px;
 }
 
+.bbm-tab-invites > img,
+.bbm-tab-updates > img {
+  width: 28.5px;
+  height: 28.5px;
+}
+
 .bbm-tab-main > span {
   position: absolute;
   right: 0;
