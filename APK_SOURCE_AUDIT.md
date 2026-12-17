@@ -666,3 +666,15 @@ The conversation overflow popup has now been converted to a right-side secondary
 - Existing action handlers are retained. The panel closes on action selection, outside click, or Escape; the overflow control updates `aria-expanded` and references the panel with `aria-controls`.
 
 **Not yet verified:** real-browser rendering, exact transition curve, native screenshot parity, and native margin-edge swipe gesture. The current implementation opens through the overflow control; the native edge-swipe gesture has not been added. No database, auth, login, emoticon, main branch, or deployment changes were made.
+
+
+### Right-edge touch gesture — 18 December 2026
+
+The web secondary panel now also supports a mobile touch gesture in addition to the overflow button:
+
+- Closed state: a single-finger horizontal swipe beginning in the final 24 CSS pixels at the right edge and moving left by at least 55px opens the panel.
+- Open state: a swipe beginning in a 28px strip at the panel's left boundary and moving right by at least 55px closes it.
+- Vertical-dominant movement is ignored (45px vertical tolerance and a horizontal/vertical dominance check); listeners are passive, and touch cancellation clears the pending gesture.
+- A short synthetic-click suppression window prevents the browser's click after a completed edge swipe from immediately closing the newly opened panel.
+
+The 24px/28px web gesture zones are deliberate browser interaction thresholds, not asserted to be the exact Android SlidingMenu library defaults. Gesture logic has passed source-level checks for syntax, direction, scroll guard, passive listeners, cancellation, and synthetic-click handling. Physical Android/browser gesture behavior is still unverified.
