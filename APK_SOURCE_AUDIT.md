@@ -583,3 +583,18 @@ This is **string-table reconnaissance, not a disassembly of method bodies**. The
 Resource inventory confirms `view_secondary_slide_menu.xml` is a distinct resource from `view_slide_menu.xml`; the APK also contains `list_item_slide_menu.xml`, `list_item_top_slide_menu.xml`, and `list_item_bottom_slide_menu.xml`. The latter list-item layouts are evidence of reusable row variants, but without resolving the dynamic DEX construction path and their exact use by the secondary panel, their dimensions must not be assigned to the web popup speculatively. `fragment_slide_menu.xml` is the main drawer resource and must remain a separate reference.
 
 **Next evidence required:** decode the actual DEX code items for `createRightSlideMenu` / `createSecondarySlideMenu` and the SlidingMenu setup path, then trace adapter/item construction and resource references. If a trustworthy disassembler is unavailable, retain this as an explicit audit limitation rather than infer geometry or ordering from names alone.
+
+
+## Secondary slide-menu method disassembly — 18 December 2026
+
+The source APK `classes.dex` was parsed through the DEX header tables, class-data method lists, method/prototype IDs, and `code_item` bodies. This goes beyond the earlier string-table reconnaissance. The following method bodies were located and decoded:
+
+- `ConversationActivity.createSecondarySlideMenu(SlideMenuFragment)`: code item at DEX offset `0x0AEF58` (220 code units; 11 registers; 2 incoming words; 6 outgoing words).
+- `ConversationActivity.createContextSlideMenuForVoiceNote(SlideMenuFragment)`: code item at `0x0AEF08` (64 code units).
+- `ConversationActivity.createContextSlideMenuForPictureTransfer(SlideMenuFragment, boolean)`: code item at `0x0AEDEC` (113 code units).
+
+The conversation secondary-menu method constructs `SlideMenuItem` instances with item IDs 0, 1, 2, 3, and 4, then has a conditional branch that constructs item ID 6. The item constructors receive drawable resource IDs and string resource IDs directly. The voice-note and picture-transfer context-menu methods construct separate item sets (IDs 11–12 and 7–10 respectively). This proves that the native conversation secondary menu is assembled dynamically and that context menus are not interchangeable with it.
+
+**Still unresolved:** symbolic mapping of every numeric resource ID to its resource entry name, the exact condition for item ID 6, the final visible ordering when that condition is true/false, and the SlidingMenu panel dimensions/animation configuration. The custom decoder is intentionally treated as a limited method-body reader; it is not a full decompiler, and branch-heavy methods outside the decoded targets are not used as evidence. No CSS/runtime menu changes were made from numeric IDs alone.
+
+The web conversation menu currently contains five authored rows. Its parity with the native method is therefore still unverified; do not claim the current row set/order is native-equivalent until resource IDs and the conditional branch are fully resolved.
