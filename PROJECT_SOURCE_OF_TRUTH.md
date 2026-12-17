@@ -199,3 +199,34 @@ The APK `InvitePinLabel` style specifies 16sp. The preview form label had been r
 - `view_back_button.xml` is a separate compound Back control (70dp root with icon, 10sp label and divider). It does not prove the dimensions of the top-header `.bbm-actionbar-back`; that mapping remains unresolved and must not be changed by assumption.
 - The secondary menu's `view_secondary_slide_menu.xml` is an empty FrameLayout; panel geometry appears to be populated dynamically. Do not substitute the main drawer's `fragment_slide_menu.xml` measurements as proof for the secondary action menu. Next evidence needed: decode the relevant DEX methods and/or obtain native screenshots at a known viewport/density before structural CSS changes.
 - No screenshot comparison, browser test, CI success, deployment, `main` change, or database/auth change is claimed by this note.
+
+
+## Full project recheck — 18 December 2026
+
+### Repository and PR state
+- Audited preview HEAD: `336bc3522a89d06d9c20d01ccaffbaf3feff2bca`.
+- PR #14 remains open, draft, and unmerged; base is `main`. GitHub reports 6,528 changed files (22,801 additions / 1,189 deletions).
+- Compare against current `main` reports a divergent history: preview is 629 commits ahead and 2 behind; merge base is `dd7c51a14635da78bdf89629d542539be87c0e6e`. Do not merge, rebase, force-push, or retarget without explicit owner approval.
+- `.github/workflows/static-checks.yml` is modified relative to `main`. Workflow files are protected; do not further change or merge this workflow without explicit owner review. No workflow file was changed in this audit.
+
+### Static checks performed from the GitHub branch snapshot
+- JavaScript parse checks: `bbm.js`, `config.js`, and `sw.js` passed using a source parser check. `manifest.webmanifest` parsed as valid JSON.
+- All 25 local stylesheet/script references extracted from `index.html` resolve to tracked paths.
+- All 33 required `test -f` paths listed by the static-check workflow exist in the branch tree; all four workflow negative-path checks are also satisfied.
+- The service-worker shell list contains 33 entries; all referenced paths exist, with `./` correctly representing the site root/index.
+- `config.js` contains a public Supabase client key and no detected service-role/secret-key pattern. `_headers` includes CSP, nosniff, Referrer-Policy, frame denial, HSTS, and restrictive Permissions-Policy. This source inspection is not a runtime security/RLS audit.
+- Git tree contains 6,558 tracked blobs. APK asset verification previously recorded above remains the source for the 1,905 APK-import integrity claim.
+
+### CI result — current preview HEAD
+- GitHub Actions run `50121927356` (`BBMate static checks`, PR event) completed with conclusion `failure`.
+- The run exposes one `syntax` job but zero step records; the job-log endpoint returns `BlobNotFound` (404). Combined commit statuses are empty. Therefore the actual failure cause is **BELUM DIVERIFIKASI**; do not attribute it to application syntax, billing, or a particular workflow command without logs.
+- The source-level parse and path checks above are not a substitute for a successful CI run.
+
+### Group freeze consistency finding
+- Runtime `loadGroups()` currently renders only the approved placeholder. The visible `Buat grup` option only navigates to that placeholder.
+- Legacy implementations remain in `bbm.js`: `groupDialog()`, `openGroup()`, and `sendGroupMsg()`; no active call site was found for `groupDialog()` or `openGroup()`. The keyboard handler still contains a conditional `sendGroupMsg()` path if `activeGroupId` is set.
+- `scripts/check-project.mjs` still asserts the group-message keyboard path. This is a maintenance inconsistency with the owner rule that Groups remain placeholder-only. It is recorded for a separately scoped cleanup; no group code, SQL, database, or RLS was changed during this audit.
+
+### Explicit limits of this recheck
+- No real browser session was connected; no Android-device test, screenshot comparison, visual parity test, end-to-end auth/chat/upload test, Supabase live-data/RLS test, or deployment test was performed.
+- No source code, workflow, config, Supabase schema/data/RLS, login, emoticon behavior, production branch, or deployment was changed during this audit. No paid service or billing was enabled.
