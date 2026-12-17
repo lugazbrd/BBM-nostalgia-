@@ -109,6 +109,8 @@ if (!inputCss.includes('assets/inputbar/edit_background_enabled.png') || !inputC
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"')) fail('Conversation must use the original footer action bar overflow for attachment navigation');
 if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
+const attachmentRows = composerJs.match(/const items = \[([\\s\\S]*?)\\n    \];/)?.[1] || '';
+if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
 const attachmentAssets = [
   'assets/attach/ic_camera.png',
   'assets/attach/ic_attach_contacts.png',
@@ -137,7 +139,7 @@ if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id:
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
 if (!composerJs.includes('id="copyChatAction"') || !composerJs.includes('id="menuSendAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuInviteMoreAction"')) fail('Conversation overflow must retain Send, Attach, Invite More, and Copy Chat menu rows alongside Ping');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
-if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and density-specific camera icon sizing');
+if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and xhdpi picture-icon density sizing without a non-native camera icon override');
 if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('ic_overflow_send.png') || !composerJs.includes('ic_overflow_broadcast.png')) fail('Conversation and Broadcast menus must use the original APK overflow icon assets');
 if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png'))) fail('Original APK Send menu icon is missing');
 if (!composerJs.includes('Aksi Send di menu belum diaktifkan.')) fail('Original Send menu row must remain a visual placeholder until its behavior is approved');
