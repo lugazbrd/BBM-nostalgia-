@@ -2064,6 +2064,8 @@ async function openChat(friendId) {
     loading.textContent = 'Memuat pesan…';
     conversation.append(loading);
 
+    const liveMessagesDuringLoad = new Map();
+    let privateHistoryLoaded = false;
     try {
       conversationChannel = window.bbmSupabase
         .channel(`private-${[activeUserId, friendId].sort().join('-')}`)
@@ -2073,7 +2075,8 @@ async function openChat(friendId) {
             (message.sender_id === activeUserId && message.recipient_id === friendId)
             || (message.sender_id === friendId && message.recipient_id === activeUserId)
           )) return;
-          draw(message);
+          if (message.id) liveMessagesDuringLoad.set(message.id, message);
+          if (privateHistoryLoaded) draw(message);
           updateRecentMessage(message);
           if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId && message.message_type !== 'ping') {
             playIncomingMessageSound();
@@ -2097,6 +2100,10 @@ async function openChat(friendId) {
       const messages = data || [];
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       for (const message of [...messages].reverse()) draw(message);
+      // Replay events received while the initial history query was in flight.
+      // draw() de-duplicates rows already present in the fetched history.
+      privateHistoryLoaded = true;
+      for (const message of liveMessagesDuringLoad.values()) draw(message);
       privateOffset = messages.length;
       if (messages.length === privatePageSize) addOlderMessagesButton('private', friendId);
       if (!messages.length) {
