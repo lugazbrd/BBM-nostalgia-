@@ -79,3 +79,7 @@ ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi 
 - [ ] Telusuri pemanggil, adapter, data, dan handler native untuk `view_quick_action_attachments`; belum dapat dipastikan dari layout saja.
 - [x] Periksa keberadaan resource table secara menyeluruh pada Git tree HEAD; `resources.arsc` dan seluruh `res/values*/` tidak tersedia.
 - [ ] Bandingkan screenshot native/browser dengan viewport, density, font scale, dan arah layout identik; screenshot sumber belum tersedia.
+
+- [x] Temukan kembali `classes.dex` di arsip APK sumber Library dan identifikasi `AttachActivity.constructAttachListData()`.
+- [x] Buktikan empat lokasi konstruksi `AttachItem`; item Camera ditambahkan kondisional berdasarkan fitur perangkat.
+- [ ] Selesaikan pemetaan resource ID label/ikon dan identifikasi item keempat serta semua cabang handler Attachment. Jangan menganggap enam baris web saat ini identik dengan native.
