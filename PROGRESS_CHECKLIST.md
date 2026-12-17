@@ -53,7 +53,8 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Decode varian `layout-v17/list_item_attach.xml`: tiga view sama, tetapi memakai resource dimensi dan atribut RTL start/end.
 - [ ] Resolve resource ID dimensi/background varian v17; terblokir karena `resources.arsc` / `res/values*/` tidak ada.
 - [x] Verifikasi nilai literal baris attachment: padding 7dp; padding ikon 1dp kiri/atas dan 7dp kanan; teks 17sp; margin atas 7dp; satu baris.
-- [ ] Resolve resource ID dimens/style/string/drawable untuk tinggi FooterActionBar dan padding item footer. **Terblokir:** `resources.arsc` dan `res/values*/` tidak ada di Git tree branch.
+- [x] Resolve resource table APK: FooterActionBar 64dp, padding vertikal item 5dp, BottomActionBar 10sp, enabled text #FFFFFF, disabled text #909090; CSS preview cocok pada font scale default.
+- [ ] Verifikasi state pressed/disabled dan screenshot FooterActionBar native/browser pada viewport/density yang sama.
 - [x] Petakan ikon runtime AttachActivity: `ic_attach_picture` dan `ic_attach_voicenote` exact APK xhdpi 75×75; aset Location/Contacts/File tetap ada di arsip tetapi bukan row native.
 - [x] Petakan `divider_attach_list` native untuk ldpi/mdpi/hdpi/xhdpi; Activity memang mereferensikannya.
 - [x] Terapkan divider APK mdpi 1×2px pada `.bbm-attach-item` melalui `background-image` dan `repeat-x` di `attach-picker.css`.
