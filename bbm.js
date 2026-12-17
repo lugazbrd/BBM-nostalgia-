@@ -2383,13 +2383,12 @@ async function openChat(friendId) {
     actionBar.innerHTML = `
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampirkan</div></div>`;
 
+    // AttachActivity DEX: private chat rows are Camera (when supported),
+    // Gallery, and Voice Note. Camera and Gallery share the APK picture icon.
     const items = [
-      { label: 'Mengambil Gambar', icon: 'ic_camera.png', accept: 'image/*', capture: 'environment' },
+      { label: 'Mengambil Gambar', icon: 'ic_attach_picture.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
-      { label: 'Lokasi', icon: 'ic_attach_location.png', action: () => showConversationNotice('Berbagi lokasi belum diaktifkan.') },
-      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: () => showConversationNotice('Catatan suara belum diaktifkan.') },
-      { label: 'Kontak', icon: 'ic_attach_contacts.png', action: shareContact },
-      { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
+      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: () => showConversationNotice('Catatan suara belum diaktifkan.') }
     ];
     const list = document.createElement('div');
     list.id = 'attachmentActivity';
