@@ -45,8 +45,8 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 ## Tahap 2 — Pemetaan UI dari APK
 **Status: SEBAGIAN / audit teknis tersedia; belum ada verifikasi visual menyeluruh.**
 - [x] Struktur composer, FooterActionBar, AttachActivity, secondary slide menu, dan jalur native PingMessage telah ditelusuri dalam audit APK.
-- [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/Send/overflow); layar/list Attach dengan enam opsi; overflow popup saat ini hanya Ping.
-- [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK yang berisi beberapa aksi; popup satu-item belum setara terbukti.
+- [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/overflow; Send lewat Enter sesuai keputusan owner); layar/list Attach dengan enam opsi; overflow percakapan kini memiliki Ping/Attach/Invite More/Copy Chat.
+- [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK. Web kini memiliki empat aksi dengan ikon APK yang tersedia, tetapi bentuk popup, animasi slide, urutan lengkap, dan state native belum terbukti setara.
 - [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
 - [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`; seluruh enam ikon yang dipakai web kini terbukti exact-byte dari APK, tetapi daftar native belum terbukti tanpa `constructAttachListData`.
 - [x] Decode struktur binary XML `activity_attach.xml`, `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`.
@@ -69,10 +69,15 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 
 ## Tahap 3 — Implementasi UI
-**Status: BELUM DIMULAI pada putaran dokumentasi ini.**
-- [ ] Tidak ada implementasi yang diizinkan hanya berdasarkan dugaan.
-- [ ] Login/emotikon tetap dibekukan.
-- [ ] Grup tetap placeholder.
+**Status: SEBAGIAN — implementasi terisolasi dimulai atas permintaan owner 17 Desember 2026; verifikasi browser belum dilakukan.**
+- [x] Pulihkan navigasi bawah lima slot BBM; Undangan dan Pembaruan tetap di drawer.
+- [x] Tambahkan aksi percakapan Ping, Attach, Invite More, dan Copy Chat pada overflow; gunakan ikon APK yang tersedia. Bentuk menu belum diklaim identik dengan native secondary slide menu.
+- [x] Tambahkan Broadcast web dengan pemilihan kontak dan pengiriman pesan pribadi terpisah per penerima; tanpa perubahan schema/database. Retry melewati penerima yang sudah berhasil.
+- [x] Tambahkan ikon Broadcast/Copy Chat dari APK, divider AttachActivity, dan ukuran ikon lampiran mengikuti density sumber (kamera mdpi 40px; ikon xhdpi 37.5px).
+- [x] Tambahkan static guards untuk navigasi lima slot, Broadcast, overflow, dan provenance ikon/divider.
+- [ ] Uji Broadcast dengan dua akun dan banyak penerima, termasuk kegagalan parsial/retry.
+- [ ] Uji Ping web; semantik protocol PingMessage native dan throttle masih belum tersedia.
+- [ ] Login/emotikon tetap dibekukan; grup tetap placeholder.
 - [ ] Setiap perubahan harus punya sumber APK dan verifikasi terpisah.
 
 ## Tahap 4 — Runtime dan rilis
