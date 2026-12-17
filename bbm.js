@@ -2210,13 +2210,15 @@ function openContactProfile(friendId) {
   const footer = document.getElementById('conversationFooter');
   if (!actionBar || !list || !conversation || !composer) return;
 
+  list.hidden = false;
   conversation.hidden = true;
   composer.hidden = true;
   if (footer) footer.hidden = true;
   if (nav) nav.hidden = true;
 
   const name = friend.display_name || 'Pengguna BBM';
-  const status = contactStatusText(friend) || 'Tidak Ada Pesan Status';
+  const mood = String(friend.status_text || '').trim() || 'Tidak Ada Pesan Status';
+  const availability = friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia';
   const avatar = friend.avatar_signed_url
     ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">`
     : `<img src="assets/original-apk/res/drawable-xhdpi/default_avatar.png" alt="">`;
@@ -2235,11 +2237,11 @@ function openContactProfile(friendId) {
         <div class="bbm-contact-profile-avatar">${avatar}</div>
         <div class="bbm-contact-profile-name">${escapeHtml(name)}</div>
       </div>
-      <div class="bbm-contact-mood">${escapeHtml(status)}</div>
+      <div class="bbm-contact-mood">${escapeHtml(mood)}</div>
       <div class="bbm-contact-divider" aria-hidden="true"></div>
       <div class="bbm-contact-status-row">
         <span class="bbm-contact-status-label">Status:</span>
-        <span class="bbm-contact-status-value">${escapeHtml(String(friend.status_text || '').trim() || 'Tidak Ada Pesan Status')}</span>
+        <span class="bbm-contact-status-value">${escapeHtml(availability)}</span>
       </div>
       <div class="bbm-contact-divider" aria-hidden="true"></div>
       <div class="bbm-contact-profile-actions">
