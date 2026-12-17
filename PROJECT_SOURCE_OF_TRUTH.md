@@ -141,7 +141,7 @@ The APK contains a decoded `layout-v17/list_item_attach.xml` variant with explic
 
 - Navigasi bawah lima slot dipulihkan; Undangan/Pembaruan tetap di drawer.
 - Overflow percakapan diperluas ke Ping, Attach, Invite More, dan Copy Chat; menu tetap adaptasi popup web dan belum diklaim sama dengan secondary slide menu native.
-- Broadcast ditambahkan sebagai adaptasi web: pengguna memilih kontak accepted dan tiap penerima mendapat pesan pribadi tersendiri melalui tabel `messages`. Tidak ada perubahan database/schema/RLS. Retry melanjutkan penerima yang belum berhasil, bukan mengirim ulang penerima yang sudah sukses.
+- Broadcast ditambahkan sebagai adaptasi web: pengguna memilih kontak accepted dan tiap penerima mendapat pesan pribadi tersendiri melalui tabel `messages`. Tidak ada perubahan database/schema/RLS. Retry melewati penerima yang terkonfirmasi berhasil; jika koneksi terputus saat request, hasil penerima tersebut mungkin ambigu dan perlu diperiksa manual sebelum retry.
 - Ikon Broadcast dan Copy Chat memakai drawable APK yang terdaftar dalam manifest import. Attachment list memakai divider APK mdpi dan ukuran ikon yang mempertimbangkan density sumber.
 - PIN, salin PIN, presence, personal message, dan status feed tetap memakai implementasi yang sudah ada; belum ada uji browser baru pada putaran ini.
 - Pemeriksaan sintaks `bbm.js` dan `scripts/check-project.mjs` lulus. CI runner masih terblokir kebijakan billing; tidak ada klaim CI sukses.
