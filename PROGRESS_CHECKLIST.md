@@ -145,3 +145,13 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 
 - [x] Resolve `0x7f020298` sebagai `list_item_default_divider`; terapkan aset nine-patch mdpi pada batas bawah row dan tambahkan static guard.
 - [ ] Decode state normal/pressed/activated dari `list_item_default_background` dan cocokkan pixel native/browser.
+
+
+### Audit Contacts dan drawer — 17 Desember 2026
+- [x] Decode fragment Contacts: SearchEditText, ListHeaderView, GridView 3 kolom, ListView; mode Grid/List adalah alternatif.
+- [x] Resolve search area 56sp, header status 18sp, padding 8sp; grid spacing 2dp, label 13sp, overlay #A0000000.
+- [x] Resolve list row: avatar 55dp, padding kanan 10dp/bawah 1dp, Busy 14dp dan offset 10dp, title 19sp, subtitle 16sp, title margin top 5dp.
+- [x] Resolve drawer row 55dp, icon container 55dp, icon ImageView 35dp, title 22sp, subtitle 14sp, padding kanan 10dp; colors #101010/#282828/#FFFFFF/#909090.
+- [x] Ganti ikon drawer ke drawable ic_mainmenu_* asli; ukuran intrinsic xhdpi dipetakan ke dp.
+- [x] Tambahkan static guards untuk Contacts dan drawer.
+- [ ] Audit selector pressed/activated drawer dan screenshot native/browser pada viewport serta density yang sama.
