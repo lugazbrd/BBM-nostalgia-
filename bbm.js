@@ -418,7 +418,7 @@ function createChatShell() {
     <div class="bbm-footer-actionbar" id="conversationFooter" hidden>
       <button class="bbm-footer-actionbar-back" id="footerBack" type="button">
         <img src="assets/actionbar/back.png" alt="">
-        <span>Back</span>
+        <span>Kembali</span>
       </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
@@ -637,13 +637,6 @@ function createChatShell() {
     } catch (error) {
       showConversationError(`Obrolan belum dapat disalin: ${error?.message || 'Periksa izin browser.'}`);
     }
-  });
-  document.getElementById('openAttachmentActivity').addEventListener('click', () => {
-    closeConversationMenu();
-    if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
-  });
-  document.getElementById('inviteMoreAction').addEventListener('click', () => {
-    showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
   });
   document.getElementById('footerBack').addEventListener('click', () => {
     closeConversationMenu();
