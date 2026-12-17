@@ -397,7 +397,7 @@ Pencarian kode repository untuk nama layout quick-action dan simbol `constructAt
 
 ### Koreksi status Attachment setelah keputusan owner — 17 Desember 2026
 
-Bagian “Perilaku enam opsi runtime web yang teramati” dan uraian handler pada audit historis di atas merekam versi implementasi sebelum keputusan owner terbaru. Bagian tersebut dipertahankan sebagai jejak audit, tetapi **bukan deskripsi runtime HEAD saat ini**.
+Bagian “Perilaku enam opsi runtime web yang teramati” dan uraian handler di atas merekam versi implementasi historis sebelum DEX APK sumber tersedia untuk audit. Bagian tersebut dipertahankan sebagai jejak audit, tetapi **bukan deskripsi runtime HEAD saat ini**. Gunakan bagian “Audit lengkap AttachActivity dari DEX APK sumber” di bawah sebagai temuan native terbaru; daftar web kini telah diselaraskan ke Camera kondisional, Gallery, dan Voice Note untuk chat pribadi.
 
 Keputusan owner: semua baris dan ikon Attachment yang relevan dipertahankan untuk kesetiaan visual terlebih dahulu; fitur yang belum disetujui tetap placeholder. Status runtime terkini pada branch preview:
 
