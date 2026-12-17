@@ -94,26 +94,30 @@
   box-shadow: 0 2px 5px rgb(0 0 0 / 35%);
 }
 
+/* SlideMenuFragment reuses the native 55dp row, 55dp icon slot,
+   35dp drawable, and 22sp SlideMenuTitle style. */
 .bbm-conversation-menu button {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0;
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 55px;
+  padding: 0 10px 0 0;
   border: 0;
   background: transparent;
   color: #fff;
   text-align: left;
   font: inherit;
-  font-size: 14px;
+  font-size: 22px;
 }
 
 .bbm-conversation-menu button img {
   display: block;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px;
+  padding: 10px;
+  box-sizing: border-box;
   object-fit: contain;
 }
 
