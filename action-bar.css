@@ -203,3 +203,9 @@
   outline: 2px solid #ffffff;
   outline-offset: -2px;
 }
+
+/* ConversationActivity's contact-status ActionBar is 64dp high; the home/title ActionBar remains 48dp. */
+.bbm-actionbar:has(.bbm-actionbar-contact) {
+  height: 64px;
+  min-height: 64px;
+}
