@@ -90,6 +90,12 @@
 .bbm-slidemenu-item-icon.groups   { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png'); }
 .bbm-slidemenu-item-icon.invites  { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_invite.png'); }
 .bbm-slidemenu-item-icon.updates  { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_updates.png'); }
+/* APK xhdpi intrinsic drawable sizes mapped to dp for ImageView fitCenter. */
+.bbm-slidemenu-item-icon.chats    { background-size: 27.5px 26px; }
+.bbm-slidemenu-item-icon.contacts { background-size: 27.5px 27.5px; }
+.bbm-slidemenu-item-icon.groups   { background-size: 31.5px 26px; }
+.bbm-slidemenu-item-icon.invites  { background-size: 25px 23.5px; }
+.bbm-slidemenu-item-icon.updates  { background-size: 29.5px 25px; }
 .bbm-slidemenu-item-badge {
   position: absolute;
   top: 0; right: 0;
