@@ -559,6 +559,7 @@ function createChatShell() {
   // Native secondary menu uses a right-edge margin gesture. Keep the gesture
   // passive so ordinary vertical scrolling and browser navigation remain intact.
   let secondaryMenuTouchStart = null;
+  let secondaryMenuGestureAt = 0;
   app.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1 || conversation.hidden) {
       secondaryMenuTouchStart = null;
@@ -582,14 +583,20 @@ function createChatShell() {
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
     if (Math.abs(dy) > 45 || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
-    if (!start.menuOpen && dx < -55) openConversationMenu();
-    else if (start.menuOpen && dx > 55) closeConversationMenu();
+    if (!start.menuOpen && dx < -55) {
+      secondaryMenuGestureAt = Date.now();
+      openConversationMenu();
+    } else if (start.menuOpen && dx > 55) {
+      secondaryMenuGestureAt = Date.now();
+      closeConversationMenu();
+    }
   }, { passive: true });
   app.addEventListener('touchcancel', () => {
     secondaryMenuTouchStart = null;
   }, { passive: true });
 
   document.addEventListener('click', (event) => {
+    if (Date.now() - secondaryMenuGestureAt < 400) return;
     if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationMore')) closeConversationMenu();
   });
   document.addEventListener('keydown', (event) => {
