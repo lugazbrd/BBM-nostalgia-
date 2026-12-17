@@ -18,6 +18,7 @@ const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
 const chatListCss = read('chat-list.css');
 const actionBarCss = read('action-bar.css');
+const bottomNavCss = read('bottom-nav.css');
 const composerJs = read('bbm.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
@@ -137,6 +138,10 @@ if ([...homeNavMarkup.matchAll(/<button class="bbm-tab\b/g)].length !== 5) fail(
 if (/data-tab="(?:invites|feeds)"/.test(homeNavMarkup)) fail('Invites and Updates must remain in the slide menu, not the five-slot home tab bar');
 const mainDrawerMarkup = composerJs.match(/<aside class="bbm-slidemenu"[\s\S]*?<\/aside>/)?.[0] || '';
 if (!mainDrawerMarkup.includes('data-drawer-tab="invites"') || !mainDrawerMarkup.includes('data-drawer-tab="feeds"')) fail('Slide menu must retain Invites and Updates navigation');
+if (!/\.bbm-tab-bar\s*\{[^}]*height:\s*62\.5px;[^}]*min-height:\s*62\.5px/s.test(bottomNavCss) || !bottomNavCss.includes('font-size: 10px;') || !bottomNavCss.includes('bottom: 8px') || !bottomNavCss.includes('top: 12px')) fail('Bottom tab bar height, label, and icon offsets must match native MainTabBar resources');
+if (!bottomNavCss.includes('#313131 0%, #252525 100%') || !bottomNavCss.includes('#3d3d3d 0%, #323232 100%') || !bottomNavCss.includes('background-size: 0.5px 4.5px, 100% 100%')) fail('Bottom tab selected/unselected gradients and native nine-patch line must match APK resources');
+if (!bottomNavCss.includes('main_tab_bar_tab_pressed.png') || !bottomNavCss.includes('main_tab_bar_tab_pressed_left.png')) fail('Bottom tab controls must retain native pressed-state overlays');
+if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 28.5px;') || !bottomNavCss.includes('width: 31.5px;') || !bottomNavCss.includes('height: 26px;')) fail('Bottom tab icon dimensions must match xhdpi APK drawables');
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
