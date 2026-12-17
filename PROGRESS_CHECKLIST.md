@@ -174,3 +174,12 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Resolve tanggal 12sp dengan margin kiri 5dp/atas 4dp; greeting 16sp.
 - [x] Ganti dimensi CSS yang sebelumnya diperkecil; tambah guard static checker.
 - [ ] Verifikasi tampilan Invite native/browser melalui screenshot berdampingan.
+
+
+### Feed Pembaruan — 17 Desember 2026
+- [x] Avatar feed 55dp dan jarak 10dp.
+- [x] Row padding kanan 10dp/bawah 1dp dan divider 9-patch asli.
+- [x] Teks judul 14sp dan tanggal 12sp.
+- [x] Riwayat profil: padding 10dp horizontal/8dp bawah, teks 14sp, tanggal 12sp, margin atas 4dp.
+- [x] Tambah static checker untuk dimensi feed dan riwayat.
+- [ ] Perbandingan screenshot dengan APK asli.
