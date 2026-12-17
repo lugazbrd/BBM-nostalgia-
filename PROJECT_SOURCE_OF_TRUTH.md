@@ -167,3 +167,7 @@ Resource APK membuktikan Contacts memiliki SearchEditText 56sp, ListHeaderView 1
 
 ### Invite list row fidelity — 17 Desember 2026
 `list_item_invite.xml` membuktikan avatar 55dp dengan margin kanan 10dp; row padding kanan 10dp/bawah 1dp; title 19sp dengan tinggi 25dp dan margin atas 5dp; tanggal 12sp dengan margin kiri 5dp/atas 4dp; greeting 16sp. `invite-list.css` telah diselaraskan dan menggunakan divider native. Tombol Terima web tetap merupakan tambahan fungsional, bukan bagian dari layout APK yang diaudit. Rincian ada di `APK_SOURCE_AUDIT.md`.
+
+
+### Status feed fidelity — 17 Desember 2026
+Feed pembaruan memakai avatar 55dp, jarak avatar 10dp, row padding kanan 10dp/bawah 1dp, teks 14sp, tanggal 12sp dan divider 9-patch asli. Riwayat pembaruan profil memakai padding horizontal 10dp/bawah 8dp, teks 14sp, tanggal 12sp, margin atas 4dp. CSS dan static checker telah diselaraskan; screenshot parity belum diverifikasi. Rincian dicatat di `APK_SOURCE_AUDIT.md`.
