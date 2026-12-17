@@ -428,17 +428,17 @@ function createChatShell() {
         <img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt="">
         <span>Attach</span>
       </button>
-      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-expanded="false">
+      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
-      <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
-        <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
-        <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
-        <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
-        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
-        <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
-        <button type="button" role="menuitem" id="menuLeaveChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Leave Chat</span></button>
-      </div>
+    </div>
+    <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Menu percakapan" hidden>
+      <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
+      <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
+      <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
+      <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
+      <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
+      <button type="button" role="menuitem" id="menuLeaveChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Leave Chat</span></button>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
@@ -530,20 +530,37 @@ function createChatShell() {
   const conversationFooter = document.getElementById('conversationFooter');
   const conversationMenu = document.getElementById('conversationMenu');
   const conversationMore = document.getElementById('conversationMore');
+  let conversationMenuFrame = 0;
+  let conversationMenuCloseTimer = 0;
+  const openConversationMenu = () => {
+    window.clearTimeout(conversationMenuCloseTimer);
+    conversationMenu.hidden = false;
+    conversationMenuFrame = window.requestAnimationFrame(() => {
+      app.classList.add('bbm-secondary-menu-open');
+    });
+    conversationMore.setAttribute('aria-expanded', 'true');
+  };
+  const closeConversationMenu = () => {
+    window.cancelAnimationFrame(conversationMenuFrame);
+    app.classList.remove('bbm-secondary-menu-open');
+    conversationMore.setAttribute('aria-expanded', 'false');
+    window.clearTimeout(conversationMenuCloseTimer);
+    if (!conversationMenu.hidden) {
+      conversationMenuCloseTimer = window.setTimeout(() => {
+        if (!app.classList.contains('bbm-secondary-menu-open')) conversationMenu.hidden = true;
+      }, 220);
+    }
+  };
   conversationMore.addEventListener('click', () => {
-    conversationMenu.hidden = !conversationMenu.hidden;
-    conversationMore.setAttribute('aria-expanded', String(!conversationMenu.hidden));
+    if (conversationMenu.hidden) openConversationMenu();
+    else closeConversationMenu();
   });
   document.addEventListener('click', (event) => {
-    if (!event.target.closest('#conversationFooter')) closeConversationMenu();
+    if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationMore')) closeConversationMenu();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeConversationMenu();
   });
-  const closeConversationMenu = () => {
-    conversationMenu.hidden = true;
-    conversationMore.setAttribute('aria-expanded', 'false');
-  };
   document.getElementById('sendPingAction').addEventListener('click', () => {
     closeConversationMenu();
     void sendPing();
