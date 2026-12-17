@@ -184,6 +184,13 @@ if (!chatListCss.includes('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.p
 if (!chatListCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !chatListCss.includes('background-position: left bottom')) fail('Chat list rows must use the original APK list_item_default_divider drawable');
 if (!/\.bbm-chat-avatar\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(chatListCss) || !chatListCss.includes('font-size: 19px') || !chatListCss.includes('font-size: 16px') || !chatListCss.includes('font-size: 12px') || !chatListCss.includes('width: 14px') || !chatListCss.includes('height: 14px')) fail('Chat list avatar, Busy indicator, title, subtitle, and date must match resolved APK dimensions/styles');
 if (!contactsCss.includes('.bbm-contacts-items.is-grid') || !contactsCss.includes('.bbm-contacts-items.is-list') || !contactsCss.includes('.bbm-contact-list-item')) fail('Contacts must implement both original grid and list layouts');
+if (!/\.bbm-contact-list-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.test(contactsCss) || !contactsCss.includes('font-size: 19px; /* fontSizeListItemTitle */') || !contactsCss.includes('font-size: 16px; /* fontSizeListItemSubTitle */') || !contactsCss.includes('margin-top: 10px; /* contact_list_busy_icon_margin_top */') || !contactsCss.includes('width: 14px;') || !contactsCss.includes('height: 14px;')) fail('Contacts list avatar, typography, and Busy indicator must match resolved APK resources');
+if (!contactsCss.includes('padding: 0 10px 1px 0;') || !contactsCss.includes('gap: 2px; /* contacts_grid_spacing = 2dp */')) fail('Contacts row padding and GridView spacing must match APK dimensions');
+const drawerCss = read('slide-menu.css');
+if (!drawerCss.includes('height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 55px; height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */') || !drawerCss.includes('font-size: 22px; /* style/SlideMenuTitle 22sp */') || !drawerCss.includes('font-size: 14px; /* style/SlideMenuSubtitle 14sp */')) fail('Drawer geometry and typography must match resolved APK resources');
+for (const asset of ['ic_mainmenu_chats.png', 'ic_mainmenu_contacts.png', 'ic_mainmenu_groups.png', 'ic_mainmenu_invite.png', 'ic_mainmenu_updates.png']) {
+  if (!drawerCss.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) fail('Drawer must use original APK menu icon: ' + asset);
+}
 if (/service_role|sb_secret_/i.test(read('config.js'))) fail('A secret/service_role key must never be stored in frontend config');
 
 const headers = read('_headers');
