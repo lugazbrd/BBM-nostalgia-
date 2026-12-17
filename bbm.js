@@ -579,12 +579,14 @@ function createChatShell() {
     }
   });
   document.getElementById('openAttachmentActivity').addEventListener('click', () => {
+    closeConversationMenu();
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
   });
   document.getElementById('inviteMoreAction').addEventListener('click', () => {
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
   });
   document.getElementById('footerBack').addEventListener('click', () => {
+    closeConversationMenu();
     if (document.getElementById('attachmentActivity')) {
       if (activeChatId) void openChat(activeChatId);
       return;
