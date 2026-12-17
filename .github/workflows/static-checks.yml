@@ -2,7 +2,7 @@ name: BBMate static checks
 
 on:
   push:
-    branches: [main, 'preview/bbm-original-ui-fixes']
+    branches: [main]
   pull_request:
     branches: [main]
 
