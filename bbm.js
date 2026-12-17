@@ -440,6 +440,8 @@ function createChatShell() {
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img src="assets/tabicons/ic_tab_contacts.png" alt=""><span>Kontak</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img src="assets/tabicons/ic_tab_groups.png" alt=""><span>Grup</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img src="assets/tabicons/ic_tab_invites.png" alt=""><span>Undangan</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-updates" type="button" data-tab="feeds"><img src="assets/tabicons/ic_tab_updates.png" alt=""><span>Pembaruan</span></button>
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
