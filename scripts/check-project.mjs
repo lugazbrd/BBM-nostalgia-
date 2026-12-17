@@ -101,7 +101,7 @@ if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('asse
 for (const placeholder of ["label: 'Lokasi'", "label: 'Catatan Suara'"]) {
   if (!composerJs.includes(placeholder)) fail(`Attachment activity must retain the original ${placeholder.includes('Lokasi') ? 'Location' : 'Voice Note'} row as a visual placeholder`);
 }
-if (composerJs.includes('shareCurrentLocation') || composerJs.includes('recordVoiceNote') || composerJs.includes('navigator.geolocation') || composerJs.includes('getUserMedia')) fail('Location and voice-note rows must remain visual-only placeholders without requesting device permissions');
+if (['shareCurrentLocation', 'recordVoiceNote', 'navigator.geolocation', 'getCurrentPosition', 'getUserMedia', 'MediaRecorder', 'navigator.mediaDevices'].some((api) => composerJs.includes(api))) fail('Location and voice-note rows must remain visual-only placeholders without geolocation or microphone APIs');
 if (!composerJs.includes('Berbagi lokasi belum diaktifkan.') || !composerJs.includes('Catatan suara belum diaktifkan.')) fail('Tapping inactive attachment placeholders must show a clear not-active notice');
 const inputCss = read('input-bar.css');
 const attachmentCss = read('attach-picker.css');
