@@ -453,3 +453,18 @@ Resource table dan drawable APK sumber mengonfirmasi nilai berikut untuk header:
 - Tombol Quick Chat memakai drawable `ic_top_new_chat` berukuran 39×39 mdpi dan 79×79 xhdpi (≈40dp), dengan margin kiri 10dp dan kanan 7dp.
 
 CSS preview telah diselaraskan pada nilai-nilai tersebut. Ukuran header/teks/avatar kini bersumber dari resource APK, bukan skala setengah dari piksel drawable xhdpi. Screenshot native/browser pada viewport yang sama tetap diperlukan untuk memeriksa posisi final, clipping avatar 55dp terhadap header 48dp, dan state visual.
+
+
+### Resolusi geometri dan tipografi daftar Chats — 17 Desember 2026
+
+Audit langsung `res/layout/list_item_chat.xml`, `fragment_chats.xml`, style dan `resources.arsc` APK sumber menghasilkan nilai berikut:
+
+- Avatar memakai `style/ListItemAvatar`: lebar/tinggi `avatar_size` = **55dp**, bentuk persegi, margin kanan **3dp**.
+- Indikator Busy adalah `ObservingImageView` berukuran **14dp × 14dp**, margin atas **10dp**, diletakkan tepat di sebelah kanan avatar; drawable `ic_busy_tiny`.
+- Judul memakai `ListItemTitleField` dengan `fontSizeListItemTitle` = **19sp**, warna `listItemTitle` = **#000000**.
+- Subjudul memakai `ListItemSubtitleField` dengan `fontSizeListItemSubTitle` = **16sp**, warna `listItemSubtitle` = **#7D7D7D**.
+- Tanggal: **12sp**, warna `listItemDate` = **#7C7E81**, margin kiri **5dp**, margin atas **4dp**.
+- Root row: padding kanan **10dp**, padding bawah **1dp**. Tinggi efektif minimal sekitar **56dp** karena avatar 55dp ditambah padding bawah 1dp.
+- Selector pressed/selected memakai `selection_and_info` = **#00A8DF**.
+
+`chat-list.css` diselaraskan dengan ukuran dan warna ter-resolve tersebut. Catatan penting: warna/background normal dan drawable divider native masih perlu inspeksi selector/drawable lebih lanjut; border CSS saat ini tetap provisional. Screenshot APK/browser dengan viewport, density, font scale, dan data row yang sama tetap diperlukan untuk membuktikan parity visual.
