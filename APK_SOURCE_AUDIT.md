@@ -638,3 +638,19 @@ A second pass correlated the decoded `ConversationActivity.createSecondarySlideM
 The decoded branch reads the `isConference` field and skips the Leave Chat row when it is true. This resolves the earlier unknown conditional. The web UI now preserves the native row order and hides Leave Chat while a group conversation is open; for direct one-to-one chats it remains visible as a non-destructive placeholder. Web Send/Ping enabled-state parity is not claimed because their native model predicates have not yet been mapped to web state.
 
 This mapping is supported by the DEX field/method tables plus resource-table entry names; it is not inferred from the web UI. Panel width, right-edge offset, and transition timing remain separate open items.
+
+
+## SlidingMenu secondary-panel geometry and motion — 18 December 2026
+
+The native setup path was traced from `ChildActivity.onCreate(Bundle)` into the bundled `com.slidingmenu.lib` implementation. This resolves the remaining panel geometry/configuration items from code and resource evidence:
+
+- `ChildActivity.onCreate` calls `SlidingMenu.setMode(1)`; in this library mode 1 is RIGHT. The secondary content is therefore the right-side page, not a bottom popup or a second left drawer.
+- It calls `setSecondaryMenu(R.layout.view_secondary_slide_menu)`. The resolved resource is `view_secondary_slide_menu`, whose root is a match-parent `FrameLayout` with ID `secondary_slide_menu`.
+- It calls `setTouchModeAbove(1)` (the library's margin-edge touch mode), not full-screen swipe activation. The exact margin threshold is not separately overridden in this Activity and remains library-default.
+- The Activity reads `DisplayMetrics.widthPixels`, divides it by the integer resource `main_tab_bar_view_tab_count = 5`, then passes that result to `setBehindOffset`. The bundled `CustomViewBehind.layoutContent` measures both the primary and secondary content widths as available width minus `mWidthOffset`. Therefore the secondary panel's measured width is 4/5 (80%) of the available SlidingMenu content width; the remaining 1/5 is the content offset. This is a code-derived ratio, not a screenshot estimate.
+- `setShadowWidthRes(R.dimen.slide_menu_shadow_width)` resolves to **10dp**, and `setShadowDrawable(R.drawable.slidingmenu_shadow)` resolves to the original `slidingmenu_shadow` drawable.
+- `setBehindScrollScale(0)` is explicit. `setFadeDegree(0.35f)` is explicit. No separate `setSecondaryShadowDrawable` call appears in this setup method, so a distinct secondary-only shadow is not claimed.
+- The library's `CustomViewAbove.smoothScrollTo` caps the calculated scroll duration at **200ms**. This is the maximum native slide transition duration, not a claim that every gesture always takes exactly 200ms.
+- `SlidingMenu.showSecondaryMenu()` selects page index 2 in the three-page above-content pager, confirming the right-hand secondary page is revealed by horizontal content sliding.
+
+The native geometry/motion configuration is now sufficiently traced to guide a web implementation. The current web implementation is still an anchored popup at this audit point; it has **not** yet been converted to the right-side sliding panel, and browser screenshot parity remains unverified. The edge activation threshold and visual comparison against a running APK remain open.
