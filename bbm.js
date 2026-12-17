@@ -432,11 +432,12 @@ function createChatShell() {
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
       <div class="bbm-conversation-menu" id="conversationMenu" role="menu" hidden>
-        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
-        <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
-        <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
         <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
+        <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
+        <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
+        <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
         <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
+        <button type="button" role="menuitem" id="menuLeaveChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Leave Chat</span></button>
       </div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
@@ -558,6 +559,10 @@ function createChatShell() {
   document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
     closeConversationMenu();
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
+  });
+  document.getElementById('menuLeaveChatAction').addEventListener('click', () => {
+    closeConversationMenu();
+    showConversationNotice('Aksi Leave Chat belum diaktifkan di versi web ini.');
   });
   document.getElementById('copyChatAction').addEventListener('click', async () => {
     closeConversationMenu();
