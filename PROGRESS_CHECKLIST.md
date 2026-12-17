@@ -115,3 +115,17 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - [ ] Jangan deploy tanpa izin eksplisit.
 
 Rincian bukti, perbandingan, dan batas UNVERIFIED: `AUDIT_TEKNIS_APK_vs_WEB.md`.
+
+
+### Status implementasi keputusan owner (17 Desember 2026)
+
+- [x] Task A — tombol Send layar dihapus; handler Enter/Shift+Enter dipertahankan. Commit: `f9a70652f513c154b790a35f9c30b4dc2cf9cf6b`.
+- [x] Task B — preview file sebelum upload dengan progress XHR dan pembatalan upload. Commit runtime: `5d00767c5b49bec4ca4cb4453a92ff3da23b2949`; commit CSS: `29d7063a8e37e4d7a69f1756dfa107fd68eaf477`.
+- [x] Pemeriksaan sintaks statis `bbm.js` lulus dan referensi `sendBtn` sudah nol.
+- [ ] Uji browser nyata untuk chat pribadi dan grup via keyboard, Shift+Enter, preview, progress, cancel, batas 10 MB, cleanup, dan upload sukses.
+- [ ] Screenshot browser untuk bukti hasil kedua task.
+- [ ] CI sukses pada commit terbaru; run terakhir failure dan log tidak tersedia (`BlobNotFound`), penyebab belum diverifikasi.
+- [ ] Deployment preview setelah izin eksplisit owner; deployment belum dilakukan.
+
+Status: implementasi kode sudah tercommit; jangan menandai Tahap 3/4 selesai sebelum uji fungsi, screenshot, dan CI berhasil.
+Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
