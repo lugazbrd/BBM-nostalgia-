@@ -45,7 +45,7 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 ## Tahap 2 — Pemetaan UI dari APK
 **Status: SEBAGIAN / audit teknis tersedia; belum ada verifikasi visual menyeluruh.**
 - [x] Struktur composer, FooterActionBar, AttachActivity, secondary slide menu, dan jalur native PingMessage telah ditelusuri dalam audit APK.
-- [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/overflow; Send lewat Enter sesuai keputusan owner); layar/list Attach dengan enam opsi; overflow percakapan kini memiliki Ping/Attach/Invite More/Copy Chat.
+- [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/overflow; Send lewat Enter sesuai keputusan owner); layar/list Attach dengan empat opsi aktif (kamera, galeri, kontak, file); Voice Note dan Lokasi dikecualikan sesuai keputusan owner; overflow percakapan kini memiliki Ping/Attach/Invite More/Copy Chat.
 - [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK. Web kini memiliki empat aksi dengan ikon APK yang tersedia, tetapi bentuk popup, animasi slide, urutan lengkap, dan state native belum terbukti setara.
 - [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
 - [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`; seluruh enam ikon yang dipakai web kini terbukti exact-byte dari APK, tetapi daftar native belum terbukti tanpa `constructAttachListData`.
