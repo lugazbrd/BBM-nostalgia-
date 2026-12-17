@@ -204,3 +204,15 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Konten profil dibuat terlihat saat dibuka dari percakapan.
 - [x] Tombol header kontak mendapat reset gaya tombol dan fokus keyboard.
 - [ ] Verifikasi visual di browser/perangkat terhadap APK asli masih terbuka.
+
+
+### Secondary slide-menu audit — 18 December 2026
+- [x] Re-extract source APK and inspect `classes.dex` string table for secondary/right slide-menu and SlidingMenu helper identifiers.
+- [x] Record distinct native builders/handlers found by identifier: right/secondary menu, common items, delete item, and context-menu variants.
+- [x] Confirm secondary view resource is distinct from main drawer resources; retain `fragment_slide_menu.xml` as main-drawer evidence only.
+- [ ] Disassemble DEX code items and trace `createRightSlideMenu` / `createSecondarySlideMenu` to actual item construction, conditions, and ordering.
+- [ ] Resolve SlidingMenu secondary panel width, edge, shadow, touch/gesture thresholds, and animation from code/resources.
+- [ ] Verify with native APK screenshot and browser screenshot at matching viewport/density/font scale.
+- [ ] Only after evidence is complete, implement native-equivalent secondary panel; do not infer dimensions or order from string names.
+
+**Audit limitation:** current DEX result is string-table reconnaissance only, not method-body disassembly. No menu geometry/order claim and no runtime menu change is made from this evidence. See `APK_SOURCE_AUDIT.md`.
