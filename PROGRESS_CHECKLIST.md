@@ -283,3 +283,17 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Include the picker in the reduced-motion override.
 - [x] Recheck JavaScript syntax, panel geometry, hidden-state rule, and touch-handler presence after the CSS change.
 - [ ] Verify in an actual browser/device; no browser session is connected in this run.
+
+
+### Full project recheck — 18 December 2026
+- [x] Confirm PR #14 is still draft/open/unmerged and preview HEAD is `336bc3522a89d06d9c20d01ccaffbaf3feff2bca`.
+- [x] Record branch divergence from `main`: 629 ahead / 2 behind; no merge/rebase performed.
+- [x] Source parse checks for `bbm.js`, `config.js`, `sw.js`; validate manifest JSON.
+- [x] Confirm 25 local index references and all 33 required workflow file paths exist.
+- [x] Inspect public client config, security headers, and service-worker shell references.
+- [x] Record CI run 50121927356 failure; zero steps/logs unavailable, cause unverified.
+- [x] Identify dormant legacy group code and checker mismatch with placeholder-only rule.
+- [ ] Real browser/Android visual and interaction tests.
+- [ ] End-to-end authentication, messaging, attachment, realtime, and Supabase RLS tests.
+- [ ] Resolve CI run cause using accessible runner logs / successful rerun; do not infer the cause.
+- [ ] Separately review and remove/disable dormant group paths and align static checker, without touching SQL/schema unless explicitly approved.
