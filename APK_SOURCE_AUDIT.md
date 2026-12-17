@@ -598,3 +598,27 @@ The conversation secondary-menu method constructs `SlideMenuItem` instances with
 **Still unresolved:** symbolic mapping of every numeric resource ID to its resource entry name, the exact condition for item ID 6, the final visible ordering when that condition is true/false, and the SlidingMenu panel dimensions/animation configuration. The custom decoder is intentionally treated as a limited method-body reader; it is not a full decompiler, and branch-heavy methods outside the decoded targets are not used as evidence. No CSS/runtime menu changes were made from numeric IDs alone.
 
 The web conversation menu currently contains five authored rows. Its parity with the native method is therefore still unverified; do not claim the current row set/order is native-equivalent until resource IDs and the conditional branch are fully resolved.
+
+
+### Resource-ID resolution and row-order correction — 18 December 2026
+
+The relevant `resources.arsc` type/key tables were parsed and the IDs passed by `ConversationActivity.createSecondarySlideMenu` were resolved:
+
+| Native item ID | Drawable resource | String resource | Native order |
+|---:|---|---|---:|
+| 0 | `invite_more` | `slide_menu_invite_more` | 1 |
+| 1 | `attach` | `attach` | 2 |
+| 2 | `selector_send_action` | `slide_menu_send` | 3 |
+| 3 | `selector_ping_action` | `slide_menu_ping` | 4 |
+| 4 | `ic_overflow_copy_chat` | `slide_menu_copy_chat` | 5 |
+| 6 | `ic_overflow_delete` | `slide_menu_leave_chat` | 6, conditional |
+
+The conditional branch reads `Conversation.isConference`. When that boolean is false, the method adds item ID 6 (Leave Chat); when true, it skips that row. The method also calls `isSendEnabled` and `isPingEnabled` and applies those values to the Send and Ping item enabled states. This resolves the earlier uncertainty about the six possible labels and proves the web's previous five-row order was wrong.
+
+Runtime correction on the preview branch:
+- Reordered the rows to Invite More → Attach → Send → Ping → Copy Chat.
+- Added the native conditional Leave Chat row for the web's current private-chat screen, using the original `ic_overflow_delete.png` asset. Its click action is deliberately a non-destructive placeholder; no conversation deletion/leave behavior was added.
+- Updated action-row dimensions to the shared SlideMenuFragment item geometry already resolved from APK resources: 55dp row/icon slot, 35dp icon inside the slot, and 22sp title.
+- Added static guards for the native row order and placeholder behavior.
+
+The panel width, right-edge slide animation, and touch/gesture thresholds remain open. The web menu is still not claimed to be a fully faithful native sliding panel; only the evidenced row content/order and shared item sizing were corrected.
