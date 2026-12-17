@@ -297,3 +297,15 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] End-to-end authentication, messaging, attachment, realtime, and Supabase RLS tests.
 - [ ] Resolve CI run cause using accessible runner logs / successful rerun; do not infer the cause.
 - [ ] Separately review and remove/disable dormant group paths and align static checker, without touching SQL/schema unless explicitly approved.
+
+
+### Audit Chat List & Conversation v2 implementation — 18 December 2026
+- [x] Set chat-list avatar corner radius to 3dp as specified by the uploaded audit v2.
+- [x] Set conversation sender label to 17sp bold / #262626 and timestamp to 13sp / #686868.
+- [x] Preserve message body text as #000000 for both incoming and outgoing bubbles.
+- [x] Keep tab labels at 10sp on narrow viewports; remove the 9px responsive override.
+- [x] Reduce conversation footer markup to Back (localized as “Kembali”) plus overflow only; remove obsolete Attach/Invite More inline buttons and their dead event bindings. Attach/Invite More remain available in the secondary menu.
+- [ ] Resolve the uploaded audit's seven-slot bottom-tab order against the existing owner-approved five-slot navigation freeze (Menu, Chats, Contacts, Groups, Option; Invites/Updates in drawer). No navigation restructuring made because the two specifications conflict.
+- [ ] Verify the conversation-specific ActionBar 64dp height against the current 48dp shared ActionBar implementation and identify the correct scoped selector before changing geometry.
+- [ ] Browser/Android screenshot comparison remains unavailable; visual parity is not claimed.
+- **Scope:** CSS/markup/checker only. No production main branch, database/Supabase, auth/login, emoticon behavior, group feature, workflow, secret, or deployment changes.
