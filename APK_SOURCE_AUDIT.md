@@ -678,3 +678,8 @@ The web secondary panel now also supports a mobile touch gesture in addition to 
 - A short synthetic-click suppression window prevents the browser's click after a completed edge swipe from immediately closing the newly opened panel.
 
 The 24px/28px web gesture zones are deliberate browser interaction thresholds, not asserted to be the exact Android SlidingMenu library defaults. Gesture logic has passed source-level checks for syntax, direction, scroll guard, passive listeners, cancellation, and synthetic-click handling. Physical Android/browser gesture behavior is still unverified.
+
+
+### Emoticon-picker alignment with secondary panel — 18 December 2026
+
+A follow-up layout review found that the open right-side panel shifted the conversation, composer, and footer, but the separately rendered emoticon picker was not included in that content shift. The picker now shares the same 200ms transform and reduced-motion rule, and moves left with the rest of the conversation content. This prevents it remaining visually detached when the secondary panel is open. Source-level checks confirm the selector is present; live rendering is still pending.
