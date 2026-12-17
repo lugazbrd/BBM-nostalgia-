@@ -163,3 +163,7 @@ Resource APK membuktikan Contacts memiliki SearchEditText 56sp, ListHeaderView 1
 
 ### MainTabBar fidelity — 17 Desember 2026
 `view_main_tab_bar.xml` dan resource table menetapkan tinggi 62.5dp; tab utama weight 1/margin kanan 1dp; ikon offset 12dp; label margin bawah 8dp; ikon xhdpi 28.5dp (Chats/Contacts), 31.5×26dp (Groups), 40.5dp (overflow kiri), 4×17dp (overflow kanan). Gradien nonaktif #313131→#252525, aktif #3D3D3D→#323232; pressed states memakai PNG APK yang berbeda untuk tombol kiri dan tab reguler. `bottom-nav.css` telah diselaraskan dan static checker mengunci ukuran/warna/aset. Screenshot parity belum dilakukan; rincian di `APK_SOURCE_AUDIT.md`.
+
+
+### Invite list row fidelity — 17 Desember 2026
+`list_item_invite.xml` membuktikan avatar 55dp dengan margin kanan 10dp; row padding kanan 10dp/bawah 1dp; title 19sp dengan tinggi 25dp dan margin atas 5dp; tanggal 12sp dengan margin kiri 5dp/atas 4dp; greeting 16sp. `invite-list.css` telah diselaraskan dan menggunakan divider native. Tombol Terima web tetap merupakan tambahan fungsional, bukan bagian dari layout APK yang diaudit. Rincian ada di `APK_SOURCE_AUDIT.md`.
