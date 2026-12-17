@@ -2346,28 +2346,6 @@ async function openChat(friendId) {
     }
   }
 
-  async function shareCurrentLocation() {
-    const friendId = activeChatId;
-    if (!friendId) return;
-    await openChat(friendId);
-    if (activeChatId !== friendId) return;
-    if (!navigator.geolocation) {
-      showConversationError('Browser ini tidak mendukung berbagi lokasi.');
-      return;
-    }
-    showConversationError('Meminta izin lokasi…');
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const url = `https://maps.google.com/?q=${coords.latitude},${coords.longitude}`;
-        void sendAttachmentNote(`Lokasi saya: ${url}`);
-      },
-      (error) => showConversationError(error.code === 1
-        ? 'Izin lokasi ditolak. Aktifkan izin lokasi browser untuk berbagi lokasi.'
-        : 'Lokasi tidak dapat diperoleh. Periksa GPS dan coba lagi.'),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-    );
-  }
-
   async function shareContact() {
     if (!('contacts' in navigator) || typeof navigator.contacts.select !== 'function') {
       showConversationError('Pemilih kontak belum didukung browser ini. Fitur ini memerlukan browser yang mendukung Contact Picker.');
@@ -2387,56 +2365,6 @@ async function openChat(friendId) {
     }
   }
 
-  async function recordVoiceNote() {
-    const friendId = activeChatId;
-    if (!friendId) return;
-    await openChat(friendId);
-    if (activeChatId !== friendId) return;
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      showConversationError('Perekam suara belum didukung browser ini.');
-      return;
-    }
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      const chunks = [];
-      const panel = document.createElement('div');
-      panel.className = 'bbm-voice-recording';
-      const status = document.createElement('span');
-      status.textContent = 'Merekam catatan suara…';
-      const stop = document.createElement('button');
-      stop.type = 'button';
-      stop.textContent = 'Selesai & kirim';
-      panel.append(status, stop);
-      const conversation = document.getElementById('conversation');
-      conversation?.prepend(panel);
-      recorder.addEventListener('dataavailable', (event) => {
-        if (event.data.size) chunks.push(event.data);
-      });
-      recorder.addEventListener('stop', async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        panel.remove();
-        if (!chunks.length) return;
-        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-        const extension = blob.type.includes('ogg') ? 'ogg' : 'webm';
-        const file = new File([blob], `catatan-suara-${Date.now()}.${extension}`, { type: blob.type });
-        await uploadAttachment(file);
-      }, { once: true });
-      stop.addEventListener('click', () => {
-        stop.disabled = true;
-        status.textContent = 'Menyimpan rekaman…';
-        if (recorder.state !== 'inactive') recorder.stop();
-      }, { once: true });
-      recorder.start();
-    } catch (error) {
-      stream?.getTracks().forEach((track) => track.stop());
-      showConversationError(error?.name === 'NotAllowedError'
-        ? 'Izin mikrofon ditolak. Aktifkan izin mikrofon untuk merekam suara.'
-        : 'Perekaman suara gagal dimulai. Pastikan situs dibuka melalui HTTPS.');
-    }
-  }
-
   function openAttachmentActivity(friendId) {
     if (!activeChatId || activeChatId !== friendId || activeGroupId) return;
     const actionBar = document.getElementById('actionBar');
@@ -2453,8 +2381,6 @@ async function openChat(friendId) {
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_camera.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
-      { label: 'Lokasi', icon: 'ic_attach_location.png', action: shareCurrentLocation },
-      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: recordVoiceNote },
       { label: 'Kontak', icon: 'ic_attach_contacts.png', action: shareContact },
       { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
     ];
