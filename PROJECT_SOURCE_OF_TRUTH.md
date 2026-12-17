@@ -159,3 +159,7 @@ Resource `list_item_chat.xml`, style `ListItemAvatar`/`ListItemTitleField`/`List
 
 ### Contacts dan drawer fidelity — 17 Desember 2026
 Resource APK membuktikan Contacts memiliki SearchEditText 56sp, ListHeaderView 18sp/8sp, GridView 3 kolom dengan spacing 2dp, serta ListView alternatif dengan avatar 55dp, Busy 14dp, title 19sp dan subtitle 16sp. Grid label 13sp dengan overlay #A0000000. Drawer memakai row 55dp, icon container 55dp, icon 35dp, title/subtitle 22sp/14sp, padding kanan 10dp dan warna #101010/#282828/#FFFFFF/#909090. Runtime preview menyelaraskan search-bar.css dan slide-menu.css, mengganti ikon menu ke drawable APK ic_mainmenu_*, dan menambah static guards. Selector pressed dan screenshot parity masih terbuka; rincian bukti di APK_SOURCE_AUDIT.md.
+
+
+### MainTabBar fidelity — 17 Desember 2026
+`view_main_tab_bar.xml` dan resource table menetapkan tinggi 62.5dp; tab utama weight 1/margin kanan 1dp; ikon offset 12dp; label margin bawah 8dp; ikon xhdpi 28.5dp (Chats/Contacts), 31.5×26dp (Groups), 40.5dp (overflow kiri), 4×17dp (overflow kanan). Gradien nonaktif #313131→#252525, aktif #3D3D3D→#323232; pressed states memakai PNG APK yang berbeda untuk tombol kiri dan tab reguler. `bottom-nav.css` telah diselaraskan dan static checker mengunci ukuran/warna/aset. Screenshot parity belum dilakukan; rincian di `APK_SOURCE_AUDIT.md`.
