@@ -2383,8 +2383,10 @@ async function openChat(friendId) {
     actionBar.innerHTML = `
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Lampirkan</div></div>`;
 
-    // AttachActivity DEX: private chat rows are Camera (when supported),
-    // Gallery, and Voice Note. Camera and Gallery share the APK picture icon.
+    // AttachActivity DEX: private chat rows are Camera (native adds it only
+    // when hardware supports it), Gallery, and Voice Note. The browser has no
+    // equivalent permission-free hardware check, so keep the Camera row visible.
+    // Camera and Gallery share the APK picture icon.
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_attach_picture.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
