@@ -256,3 +256,13 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Implement the evidenced right-side sliding panel in web without disturbing the separately implemented main left drawer.
 - [ ] Verify browser geometry/gesture and screenshot against the native APK; exact margin-edge threshold remains library-default and needs visual/runtime confirmation.
 - **Runtime status:** the web conversation menu remains an anchored popup until the implementation and validation step is completed. No unverified geometry was applied.
+
+
+### Web secondary-panel implementation — 18 December 2026
+- [x] Move conversation menu out of the footer so it can occupy the activity content area independently.
+- [x] Implement right panel at 80% app width, below the 48px ActionBar; shift conversation/composer/footer left 80% while open.
+- [x] Keep native action row order, APK icons, 55dp row/icon slot, 35dp icon, 22sp label, and #101010 SlideMenuFragment background.
+- [x] Preserve existing action handlers; close on selection, outside click, and Escape; keep accessible expanded/control state.
+- [ ] Add native margin-edge swipe gesture after touch handling is verified on browser/mobile.
+- [ ] Run browser interaction and screenshot comparison at matching viewport; not yet verified.
+- [ ] Confirm GitHub Actions runner availability. The run for commit `3a3509ecf1bad4da6e794242f2a8566a2e68d4a5` ended in failure before exposing any job steps (runner ID 0, empty step list); it does not provide a code-level pass/fail diagnosis.
