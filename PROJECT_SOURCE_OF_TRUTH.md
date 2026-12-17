@@ -176,3 +176,8 @@ Feed pembaruan memakai avatar 55dp, jarak avatar 10dp, row padding kanan 10dp/ba
 ### Profile and contact-detail geometry correction — 17 December 2026
 
 A re-check of the native fragment_profile_details.xml and fragment_own_profile_details.xml layouts found CSS values that had incorrectly halved dp dimensions. Preview CSS now uses 7dp vertical / 10dp horizontal contact-detail padding, a 1dp divider, 10dp own-status padding, 15dp status-input spacing, and 7dp vertical own-profile name margin. Text sizes already expressed in sp were left unchanged. Static guards were added. Screenshot-level parity remains unverified.
+
+
+### Invite PIN label typography correction — 17 December 2026
+
+The APK `InvitePinLabel` style specifies 16sp. The preview form label had been rendered at 11px despite its source comment; it is now 16px at default font scale, with a static guard. This is the add-contact-by-PIN form, not a self-PIN display screen. Screenshot parity remains unverified.
