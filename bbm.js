@@ -2381,6 +2381,8 @@ async function openChat(friendId) {
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_camera.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
+      { label: 'Lokasi', icon: 'ic_attach_location.png', action: () => showConversationNotice('Berbagi lokasi belum diaktifkan.') },
+      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: () => showConversationNotice('Catatan suara belum diaktifkan.') },
       { label: 'Kontak', icon: 'ic_attach_contacts.png', action: shareContact },
       { label: 'File', icon: 'ic_attach_file.png', accept: '*/*' }
     ];
