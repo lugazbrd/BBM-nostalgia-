@@ -44,7 +44,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 - Paket ekstraksi: 1.905 file di bawah `res/` dan `assets/`; pemeriksaan langsung terhadap ZIP sumber menemukan paket ekstraksi identik byte demi byte.
 - Di branch preview, seluruh 1.905 destination path yang tercantum pada `assets/original-apk/IMPORT_SHA256SUMS.csv` ditemukan di Git tree.
 - Hash source/destination dalam manifest sama pada seluruh baris. Pada 17 Desember 2026, seluruh 1.905 file sumber dihitung ulang sebagai Git blob SHA-1 dari byte ZIP APK, lalu dibandingkan dengan blob SHA pada Git tree branch preview: 1.905 cocok, 0 hilang, 0 mismatch. Re-hash independen repository kini **SELESAI**; rincian metode ada di `APK_ASSET_AUDIT_2026-12-16.md`.
-- Audit 130 alias web: 125 mempunyai Git blob SHA identik dengan sumber di `assets/original-apk/`; 2 bubble chat adalah konversi nine-patch browser. `assets/inputbar/attach.png` telah dipulihkan byte-identik dari drawable xhdpi APK (blob SHA sumber = hasil). Dua background inputbar terbukti merupakan crop konten dari nine-patch mdpi setelah border 1 px dibuang; pixel RGBA keduanya identik dengan alias web. File background tidak perlu diubah. Re-hash independen seluruh 1.905 file repository terhadap ZIP APK tetap belum selesai. Rincian ada di `APK_ASSET_AUDIT_2026-12-16.md`.
+- Audit 130 alias web: 125 mempunyai Git blob SHA identik dengan sumber di `assets/original-apk/`; 2 bubble chat adalah konversi nine-patch browser. `assets/inputbar/attach.png` telah dipulihkan byte-identik dari drawable xhdpi APK (blob SHA sumber = hasil). Dua background inputbar terbukti merupakan crop konten dari nine-patch mdpi setelah border 1 px dibuang; pixel RGBA keduanya identik dengan alias web. File background tidak perlu diubah. Pemeriksaan independen seluruh 1.905 Git blob repository terhadap byte ZIP APK selesai: 1.905 cocok, 0 hilang, 0 mismatch. Rincian ada di `APK_ASSET_AUDIT_2026-12-16.md`.
 - Lihat `APK_ASSET_AUDIT_2026-12-16.md` dan `APK_IMPORT_GAPS.md`.
 
 ### UI dan fungsi
@@ -72,10 +72,10 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 **Tahap 0 — Dokumentasi dan tata kelola (SELESAI untuk cakupan dokumen yang tercantum pada indeks).**
 Aturan, keputusan pemilik, status terkini, dan indeks dokumen sudah disatukan. Dokumen lama yang berpotensi disalahartikan sebagai instruksi aktif sudah diberi label historis/legacy. Konsistensi status antara sumber kebenaran, checklist, roadmap, dan briefing agent sudah diperiksa dan diselaraskan.
 
-**Tahap 1 — Audit provenance aset (SEBAGIAN).**
+**Tahap 1 — Audit provenance aset (SELESAI untuk inventaris dan hash yang tercatat).**
 - Pemetaan seluruh 130 alias web ke sumber APK/konversi browser dan verifikasi pixel konversi yang tercatat sudah selesai.
-- Re-hash independen seluruh 1.905 file APK yang ada di repository terhadap ZIP sumber masih terbuka.
-- Jangan mengubah kode UI pada tahap audit ini.
+- Re-hash independen seluruh 1.905 Git blob repository terhadap byte ZIP sumber: 1.905 cocok, 0 hilang, 0 mismatch.
+- Gap yang masih terbuka adalah pemetaan UI dan verifikasi visual pada Tahap 2/4, bukan provenance 1.905 aset.
 
 **Tahap 2 — Pemetaan UI dari APK.**
 - Petakan layout, menu, selector, drawable, string, dimensi, dan perilaku yang relevan.
@@ -190,3 +190,12 @@ The APK `InvitePinLabel` style specifies 16sp. The preview form label had been r
 - Data lokasi/zona waktu belum tersedia pada record kontak saat ini; tidak dibuat-buat dan tidak meminta izin lokasi.
 - Tombol nama/avatar di action bar sudah mendapat reset gaya tombol browser dan indikator fokus keyboard.
 - Pemeriksaan visual terhadap screenshot perangkat dan parity penuh masih belum dilakukan.
+
+
+### Secondary slide-menu selector and ActionBar cross-check — 17 December 2026
+
+- Native `list_item_slidemenu_action_background.xml` selector: default transparent; pressed state uses `selection_and_info` (`#00A8DF`) with a 1dp bottom inset. This is distinct from the regular drawer row selector, which uses a 2dp blue outline while pressed. Preview `attach-picker.css` now maps the action-row active state to the native blue fill/inset; `scripts/check-project.mjs` has a static guard. This confirms only the pressed-state treatment, not the secondary panel's width, placement, animation, item ordering, or screenshot parity.
+- Native ActionBar layouts cross-checked: contact/profile avatar dimension 55dp; contact title style 19sp; secondary status 13sp; generic title 20sp; own-profile name 16sp. Current preview mappings match these values at default browser scale.
+- `view_back_button.xml` is a separate compound Back control (70dp root with icon, 10sp label and divider). It does not prove the dimensions of the top-header `.bbm-actionbar-back`; that mapping remains unresolved and must not be changed by assumption.
+- The secondary menu's `view_secondary_slide_menu.xml` is an empty FrameLayout; panel geometry appears to be populated dynamically. Do not substitute the main drawer's `fragment_slide_menu.xml` measurements as proof for the secondary action menu. Next evidence needed: decode the relevant DEX methods and/or obtain native screenshots at a known viewport/density before structural CSS changes.
+- No screenshot comparison, browser test, CI success, deployment, `main` change, or database/auth change is claimed by this note.
