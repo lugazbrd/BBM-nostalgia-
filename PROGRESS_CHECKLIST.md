@@ -47,20 +47,20 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Struktur composer, FooterActionBar, AttachActivity, secondary slide menu, dan jalur native PingMessage telah ditelusuri dalam audit APK.
 - [x] Cocokkan ulang shell runtime HEAD: composer input+emoticon; FooterActionBar web (Back/Invite More/Attach/overflow; Send lewat Enter sesuai keputusan owner); AttachActivity pribadi berisi Camera kondisional, Gallery, dan Voice Note placeholder sesuai DEX; overflow percakapan memiliki Ping/Send placeholder/Attach/Invite More/Copy Chat.
 - [ ] Verifikasi visual/struktur overflow web terhadap secondary slide menu APK. Web kini memiliki lima baris aksi (termasuk Send placeholder) dengan ikon APK yang tersedia, tetapi bentuk popup, animasi slide, urutan lengkap, dan state native belum terbukti setara.
-- [ ] Ekstrak isi `constructAttachListData` untuk memastikan label, ikon, urutan, dan kondisi item AttachActivity native.
-- [ ] Verifikasi apakah `ic_camera.png` adalah item AttachActivity native dan bagaimana hubungannya dengan `ic_attach_appointments.png`; seluruh enam ikon yang dipakai web kini terbukti exact-byte dari APK, tetapi daftar native belum terbukti tanpa `constructAttachListData`.
+- [x] Ekstrak `constructAttachListData` dan resolve resource table: chat pribadi = Camera kondisional, Gallery, Voice Note; conference = Voice Note saja.
+- [x] Verifikasi dari DEX/resource table: Camera dan Gallery memakai `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. `ic_camera` dan `ic_attach_appointments` bukan ikon row AttachActivity yang teridentifikasi.
 - [x] Decode struktur binary XML `activity_attach.xml`, `list_item_attach.xml`, `view_footer_actionbar.xml`, dan `view_footer_actionbar_item.xml`.
 - [x] Decode varian `layout-v17/list_item_attach.xml`: tiga view sama, tetapi memakai resource dimensi dan atribut RTL start/end.
 - [ ] Resolve resource ID dimensi/background varian v17; terblokir karena `resources.arsc` / `res/values*/` tidak ada.
 - [x] Verifikasi nilai literal baris attachment: padding 7dp; padding ikon 1dp kiri/atas dan 7dp kanan; teks 17sp; margin atas 7dp; satu baris.
 - [ ] Resolve resource ID dimens/style/string/drawable untuk tinggi FooterActionBar dan padding item footer. **Terblokir:** `resources.arsc` dan `res/values*/` tidak ada di Git tree branch.
-- [x] Petakan enam ikon runtime Attachment ke APK: lima ikon exact-byte xhdpi 75×75; kamera exact-byte mdpi 40×40.
+- [x] Petakan ikon runtime AttachActivity: `ic_attach_picture` dan `ic_attach_voicenote` exact APK xhdpi 75×75; aset Location/Contacts/File tetap ada di arsip tetapi bukan row native.
 - [x] Petakan `divider_attach_list` native untuk ldpi/mdpi/hdpi/xhdpi; Activity memang mereferensikannya.
 - [x] Terapkan divider APK mdpi 1×2px pada `.bbm-attach-item` melalui `background-image` dan `repeat-x` di `attach-picker.css`.
 - [ ] Bandingkan ukuran ikon dan hasil divider melalui screenshot APK/browser pada density/viewport yang sama; implementasi CSS belum menjadi bukti parity visual.
 - [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
-- [x] Verifikasi runtime terbaru: Location dan Voice Note adalah placeholder visual, tidak memanggil geolocation/getUserMedia/MediaRecorder dan tidak meminta izin perangkat. Contact Picker tetap bergantung dukungan browser.
-- [ ] Uji Camera capture hint dan Contact Picker pada browser target. Location dan Voice Note tidak perlu diuji sebagai fungsi sampai owner meminta aktivasi dan memberi persetujuan untuk perubahan terkait.
+- [x] Verifikasi runtime terbaru: Voice Note adalah placeholder visual tanpa pemanggilan getUserMedia/MediaRecorder atau permintaan izin mikrofon.
+- [ ] Uji Camera capture hint dan Gallery picker pada browser target. Voice Note tetap placeholder sampai owner menyetujui aktivasi mikrofon.
 - [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
 - [ ] Selesaikan peta setiap layar aktif ke layout/menu/drawable/string/dimens APK.
 - [ ] Pisahkan nilai yang benar-benar terverifikasi dari placeholder/perkiraan CSS.
@@ -98,8 +98,8 @@ Rujukan: `APK_SOURCE_AUDIT.md`, `HARDCORE_UI_FIDELITY_2013.md`.
 - Koreksi audit ini hanya mengubah dokumentasi; tidak ada perubahan kode aplikasi, database, login, emotikon, grup, `main`, atau deployment.
 
 - Decode binary XML selesai sebagian; nilai resource literal baris attachment terverifikasi, sedangkan referensi dimens/style footer masih belum di-resolve. Rincian: `APK_SOURCE_AUDIT.md`.
-- Pengecekan tree memastikan file sumber lanjutan (`classes.dex`, `resources.arsc`, `res/values*/dimens.xml`) memang tidak tersedia di branch; jangan menebak hasil dekompilasi. Rincian: `APK_SOURCE_AUDIT.md`.
-- [x] Audit gabungan perilaku enam opsi web, alur upload 10 MB, serta permission policy; rincian dan batas adaptasi tercatat di `APK_SOURCE_AUDIT.md`.
+- `classes.dex` dan `resources.arsc` tidak diimpor ke Git tree, tetapi tersedia di arsip APK sumber Library dan telah dipakai untuk audit AttachActivity. `res/values*/` tetap tidak tersedia sebagai file source; gunakan nilai ter-resolve dari resource table bila diperlukan.
+- [x] Audit historis enam opsi web, alur upload 10 MB, serta permission policy; enam opsi bukan daftar native AttachActivity dan runtime kini diselaraskan ke DEX.
 
 - [x] Verifikasi keberadaan dan ukuran PNG `divider_attach_list` untuk empat density APK; rincian SHA/dimensi ada di `APK_SOURCE_AUDIT.md`.
 
