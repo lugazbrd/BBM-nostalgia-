@@ -1532,7 +1532,10 @@ function broadcastDialog() {
   const selectAll = dialog.querySelector('#broadcastSelectAll');
   const status = dialog.querySelector('#broadcastStatus');
   const send = dialog.querySelector('#broadcastSend');
+  const cancel = dialog.querySelector('#broadcastCancel');
+  const message = dialog.querySelector('#broadcastBody');
   const selected = new Set();
+  const sentRecipients = new Set();
   const boxes = [];
   for (const friend of recipients) {
     const label = document.createElement('label');
@@ -1562,12 +1565,12 @@ function broadcastDialog() {
     selectAll.indeterminate = false;
     status.textContent = `${selected.size} kontak dipilih.`;
   });
-  dialog.querySelector('#broadcastCancel').addEventListener('click', () => dialog.close());
+  cancel.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const body = dialog.querySelector('#broadcastBody').value.trim();
-    const recipientIds = [...selected];
+    const body = message.value.trim();
+    const chosenIds = [...selected];
     if (activeUserId !== userId) {
       status.textContent = 'Sesi akun berubah. Buka kembali Broadcast.';
       return;
@@ -1576,42 +1579,52 @@ function broadcastDialog() {
       status.textContent = 'Tulis pesan Broadcast terlebih dahulu.';
       return;
     }
-    if (!recipientIds.length) {
+    if (!chosenIds.length) {
       status.textContent = 'Pilih minimal satu kontak.';
       return;
     }
-    send.disabled = true;
-    selectAll.disabled = true;
-    boxes.forEach((checkbox) => { checkbox.disabled = true; });
-    dialog.querySelector('#broadcastBody').disabled = true;
-    let sent = 0;
-    for (const recipientId of recipientIds) {
-      if (activeUserId !== userId) break;
-      status.textContent = `Mengirim ke ${sent + 1} dari ${recipientIds.length} kontak…`;
-      const { error } = await window.bbmSupabase
-        .from('messages')
-        .insert({ sender_id: userId, recipient_id: recipientId, body });
-      if (error) {
-        status.textContent = `Broadcast terhenti. Terkirim ke ${sent} dari ${recipientIds.length} kontak. Gagal pada satu kontak: ${error.message}. Jangan kirim ulang sebelum memeriksa riwayat obrolan.`;
-        send.disabled = false;
-        selectAll.disabled = false;
-        boxes.forEach((checkbox) => { checkbox.disabled = false; });
-        dialog.querySelector('#broadcastBody').disabled = false;
-        return;
-      }
-      sent += 1;
-    }
-    if (activeUserId !== userId) {
-      status.textContent = `Sesi akun berubah setelah ${sent} pesan terkirim. Periksa riwayat obrolan sebelum mencoba lagi.`;
+    const pendingIds = chosenIds.filter((id) => !sentRecipients.has(id));
+    if (!pendingIds.length) {
+      status.textContent = `Broadcast sudah terkirim ke ${sentRecipients.size} kontak yang dipilih.`;
       return;
     }
-    status.textContent = `Broadcast berhasil dikirim ke ${sent} kontak.`;
     send.disabled = true;
-    dialog.querySelector('#broadcastCancel').textContent = 'Tutup';
-    dialog.querySelector('#broadcastCancel').focus();
+    cancel.disabled = true;
+    selectAll.disabled = true;
+    boxes.forEach((checkbox) => { checkbox.disabled = true; });
+    message.disabled = true;
+    try {
+      for (const recipientId of pendingIds) {
+        if (activeUserId !== userId) break;
+        status.textContent = `Mengirim ke ${sentRecipients.size + 1} dari ${chosenIds.length} kontak…`;
+        const { error } = await window.bbmSupabase
+          .from('messages')
+          .insert({ sender_id: userId, recipient_id: recipientId, body });
+        if (error) throw error;
+        sentRecipients.add(recipientId);
+      }
+    } catch (error) {
+      status.textContent = `Broadcast terhenti. Berhasil ke ${sentRecipients.size} dari ${chosenIds.length} kontak. Tekan Kirim Broadcast lagi untuk melanjutkan tanpa mengulang penerima yang sudah berhasil. Penyebab: ${error?.message || 'koneksi bermasalah'}.`;
+      send.disabled = false;
+      cancel.disabled = false;
+      selectAll.disabled = false;
+      boxes.forEach((checkbox) => { checkbox.disabled = false; });
+      message.disabled = false;
+      return;
+    }
+    if (activeUserId !== userId) {
+      status.textContent = `Sesi akun berubah setelah ${sentRecipients.size} pesan terkirim. Periksa riwayat obrolan sebelum melanjutkan.`;
+      cancel.disabled = false;
+      return;
+    }
+    status.textContent = `Broadcast berhasil dikirim ke ${sentRecipients.size} kontak.`;
+    send.disabled = true;
+    cancel.disabled = false;
+    cancel.textContent = 'Tutup';
+    cancel.focus();
   });
   dialog.showModal();
-  dialog.querySelector('#broadcastBody').focus();
+  message.focus();
 }
 
 function lookupFriendIdentifier(identifier) {
