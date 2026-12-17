@@ -60,6 +60,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 ### CI
 - Run `BBMate static checks` pada commit `5b7a43d40ed57a03a6ae2232a8d14ad1c88e9381` (run `49885280209`, job `syntax` / `153731428818`) berstatus **failure**. Pengambilan log menghasilkan `BlobNotFound` 404; penyebab kegagalan **BELUM DIVERIFIKASI**. Jangan simpulkan mismatch versi cache sebagai penyebab tanpa log.
 - Run `BBMate static checks` pada commit `bf10058dba6a0e87566419e2c8543b207f92216f` (run `49981856445`, job `syntax` / `154064559588`) juga berstatus **failure**; job tidak menyediakan steps dan unduhan log menghasilkan `BlobNotFound` 404. Penyebab run terbaru **BELUM DIVERIFIKASI**. Pemeriksaan sintaks statis lokal untuk `bbm.js` dan `scripts/check-project.mjs` lulus, tetapi ini bukan pengganti CI.
+- Run `BBMate static checks` pada commit `d0a694645a5abcf6b8c19d50e8a2c388a9c1e8b1` (run `49982290951`, job `syntax` / `154065973888`) juga **failure**; job tidak menyediakan steps dan unduhan log kembali `BlobNotFound` 404. Penyebab **BELUM DIVERIFIKASI**; pemeriksaan sintaks statis lokal lulus, tetapi bukan pengganti CI.
 - Jangan mengklaim CI hijau sampai ada run sukses yang terverifikasi pada commit terbaru.
 
 ### Branch
