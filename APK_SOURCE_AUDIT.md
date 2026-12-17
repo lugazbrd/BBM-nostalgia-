@@ -543,3 +543,6 @@ Style `InvitePinLabel` pada resource APK menetapkan ukuran 16sp. `profile.css` s
 
 
 **Koreksi selector background daftar Chats — 17 Desember 2026:** `res/drawable/list_item_default_background.xml` didekode. State default memakai warna transparan; pressed memakai layer-list dengan fill transparan dan stroke 2dp `selection_and_info` (#00A8DF); activated memakai fill #00A8DF dengan inset bawah 1dp. `chat-list.css` kini memisahkan pressed outline dari activated fill, bukan memberi keduanya latar biru penuh. Static checker mengunci kedua state. Screenshot comparison native/browser masih diperlukan untuk memvalidasi hasil render.
+
+
+**Koreksi state pressed drawer — 17 Desember 2026:** `list_item_slidemenu_background.xml` didekode dari APK. State pressed memakai fill transparan dan stroke 2dp `selection_and_info` (#00A8DF), dengan inset bawah 1dp; bukan latar gelap #1A1A1A. `slide-menu.css` kini memakai outline 2dp sesuai selector. State default tetap transparan di atas background drawer #101010. Screenshot comparison masih diperlukan.
