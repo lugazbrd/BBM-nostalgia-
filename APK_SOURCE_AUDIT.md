@@ -427,3 +427,16 @@ Arsip APK sumber di Library memuat `classes.dex` dan `resources.arsc`. Pemeriksa
 - Handler Camera membuka intent `android.media.action.IMAGE_CAPTURE`; Gallery membuka `android.intent.action.PICK` dengan MIME `image/*`; Voice Note mengembalikan hasil dengan extra `is_voicenote`.
 
 Karena itu Location, Contacts, dan File bukan baris pada daftar AttachActivity pribadi yang dibuktikan DEX. Runtime web telah diselaraskan ke tiga baris native untuk percakapan pribadi; Voice Note tetap placeholder visual tanpa izin mikrofon. Aset Location/Contacts/File tetap dipertahankan di arsip APK repository, tetapi tidak dipaksakan menjadi baris Attachment. Mode conference belum menjadi ruang lingkup runtime karena chat grup dibekukan sebagai placeholder.
+
+
+### Resolusi dimensi FooterActionBar dari resources.arsc APK sumber — 17 Desember 2026
+
+Resource table dari arsip APK sumber Library berhasil di-resolve untuk referensi pada layout FooterActionBar:
+
+- `0x7f09000f` = `dimen/actionbar_height` = **64dp** (complex dimension `0x4001`).
+- `0x7f09000e` = `dimen/bottom_actionbar_vertical_padding` = **5dp** (complex dimension `0x501`). Layout item memakai nilai ini untuk padding atas dan bawah.
+- `0x7f0e0020` = style `BottomActionBar`; text size = **10sp**, text color = `selector_footer_action_text_color`.
+- Selector text color merujuk ke `slide_menu_title_text` = **#FFFFFF** saat enabled dan `slide_menu_title_text_disabled` = **#909090** saat disabled.
+- Layout FooterActionBar menggunakan drawable `actions_bar` sebagai background. Item Back dan action memakai selector background APK masing-masing; state pressed belum dibandingkan secara visual.
+
+Nilai CSS preview saat ini (tinggi 64px, padding vertikal 5px, label 10px, warna enabled putih) cocok dengan nilai native pada font scale default. Ini memverifikasi dimensi utama, bukan seluruh parity: state pressed/disabled, ukuran aktual drawable tiap item, dan screenshot browser/APK masih perlu diperiksa.
