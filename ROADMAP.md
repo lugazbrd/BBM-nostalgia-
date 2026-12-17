@@ -34,7 +34,8 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [x] DEX/resource table membuktikan Camera/Gallery memakai `ic_attach_picture`, Voice Note memakai `ic_attach_voicenote`; `ic_camera`/Appointments bukan row Attachment yang teridentifikasi.
 - [x] Audit DEX Attachment: Camera (kondisional) dan Gallery memakai picker; Voice Note placeholder visual tanpa izin mikrofon. Location/Contacts/File bukan row AttachActivity native.
 - [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; web kini memakai varian mdpi 1×2px sebagai divider.
-- [ ] Bandingkan tampilan divider native dan web melalui screenshot dengan density/viewport identik.
+- [x] Resolve ukuran header ActionBar dari resource table/drawable APK dan selaraskan CSS (48dp background, avatar55dp, judul20sp, nama19sp, status13sp, Quick Chat40dp).
+- [ ] Bandingkan tampilan divider, header, dan avatar native/web melalui screenshot dengan density/viewport identik.
 - [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
 - [x] Decode varian `layout-v17/list_item_attach.xml`; terbukti memiliki atribut RTL start/end dan resource dimensi terpisah.
 - [ ] Resolve nilai resource dimensi/background layout v17; terblokir oleh `resources.arsc` dan `res/values*/` yang tidak tersedia.
