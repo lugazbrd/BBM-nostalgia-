@@ -206,11 +206,11 @@
 }
 .bbm-contact-grid-busy {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 10px;
-  height: 10px;
-  background: url('assets/contacts/ic_busy_tiny.png') center / contain no-repeat;
+  top: calc(50% - 7px);
+  left: 0;
+  width: 14px;
+  height: 14px; /* chats_busy_icon_size = 14dp */
+  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
 }
 .bbm-contact-grid-cell:focus-visible {
   outline: 2px solid #00a8df;
@@ -236,7 +236,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-content: start;
-  gap: 1px;
+  gap: 2px; /* contacts_grid_spacing = 2dp */
   padding: 0;
   background: transparent;
 }
@@ -304,8 +304,8 @@
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 28px;
-  padding: 0 5px 1px;
+  min-height: 56px; /* 55dp avatar + 1dp native bottom padding */
+  padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
   border: 0;
   border-radius: 0;
   background: #ffffff;
@@ -320,10 +320,10 @@
 .bbm-contact-list-avatar {
   position: relative;
   display: block;
-  flex: 0 0 27.5px;
-  width: 27.5px;
-  height: 27.5px;
-  margin-left: 5px;
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px; /* style/ListItemAvatar: avatar_size = 55dp */
+  margin-right: 3px;
   overflow: hidden;
 }
 .bbm-contact-list-avatar img {
@@ -333,12 +333,13 @@
   object-fit: cover;
 }
 .bbm-contact-list-busy {
-  position: absolute;
-  top: 5px;
-  left: 37.5px;
-  width: 10px;
-  height: 10px;
-  background: url('assets/contacts/ic_busy_tiny.png') center / contain no-repeat;
+  position: relative;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  align-self: flex-start;
+  margin-top: 10px; /* contact_list_busy_icon_margin_top */
+  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
 }
 .bbm-contact-list-text {
   display: flex;
@@ -346,23 +347,23 @@
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-  margin-left: 10px;
+  margin-left: 0;
 }
 .bbm-contact-list-title {
-  margin-top: 2.5px;
+  margin-top: 5px; /* contact_list_item_title_margin_top */
   overflow: hidden;
   color: #000000;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: 19px; /* fontSizeListItemTitle */
+  font-weight: normal;
+  line-height: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .bbm-contact-list-subtitle {
   overflow: hidden;
   color: #7d7d7d;
-  font-size: 12.5px;
-  line-height: 15px;
+  font-size: 16px; /* fontSizeListItemSubTitle */
+  line-height: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
