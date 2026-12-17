@@ -107,13 +107,15 @@
 
 #conversation,
 #composer,
+#emojiPanel,
 #conversationFooter {
   transition: transform 200ms ease;
   will-change: transform;
 }
 
 .app-screen.bbm-screen.bbm-secondary-menu-open #conversation,
-.app-screen.bbm-screen.bbm-secondary-menu-open #composer,
+ .app-screen.bbm-screen.bbm-secondary-menu-open #composer,
+.app-screen.bbm-screen.bbm-secondary-menu-open #emojiPanel,
 .app-screen.bbm-screen.bbm-secondary-menu-open #conversationFooter {
   transform: translateX(-80%);
 }
@@ -155,6 +157,7 @@
   .bbm-conversation-menu,
   #conversation,
   #composer,
+  #emojiPanel,
   #conversationFooter {
     transition-duration: 0.01ms;
   }
