@@ -2,7 +2,8 @@
  * BBM 1.0.0.72 — bottom tab bar web port.
  * Values below are transcribed from the supplied APK:
  * res/layout/view_main_tab_bar.xml, resources.arsc and drawable selectors.
- * Source PNGs in assets/tabbar-original/ are kept byte-for-byte.
+ * Source PNGs in assets/tabbar-original/ and original-apk/res/drawable-xhdpi/
+ * are kept byte-for-byte; density is mapped from xhdpi to CSS dp at 1:2.
  */
 
 .bbm-tab-bar {
@@ -161,4 +162,37 @@
   background-repeat: repeat-x, no-repeat;
   background-position: left top, left top;
   background-size: 0.5px 4.5px, 100% 100%;
+}
+
+
+/* Native pressed selectors: the APK uses separate left-tab and regular-tab
+   overlays (main_tab_bar_tab_pressed_left / main_tab_bar_tab_pressed). */
+.bbm-tab-main:not(.active):active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed.png"),
+    url("assets/tabbar-original/main_tab_bar_tab_base_line.9.png"),
+    linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-repeat: no-repeat, repeat-x, no-repeat;
+  background-position: center, left top, left top;
+  background-size: 62.5px 62.5px, 0.5px 4.5px, 100% 100%;
+}
+
+.bbm-tab-overflow-left:active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed_left.png"),
+    url("assets/tabbar-original/main_tab_bar_tab_base_line.9.png"),
+    linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-repeat: no-repeat, repeat-x, no-repeat;
+  background-position: center, left top, left top;
+  background-size: 62.5px 62.5px, 0.5px 4.5px, 100% 100%;
+}
+
+.bbm-tab-overflow-right:active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed.png"),
+    url("assets/tabbar-original/main_tab_bar_tab_overflow_shadow.png"),
+    linear-gradient(to bottom, #000000 0%, #000000 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center, center top, left top;
+  background-size: 62.5px 62.5px, 63px 63px, 100% 100%;
 }
