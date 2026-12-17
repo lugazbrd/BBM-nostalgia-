@@ -59,8 +59,8 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Temukan dan petakan `divider_attach_list` native untuk ldpi/mdpi/hdpi/xhdpi; Activity memang mereferensikannya dan CSS web belum punya divider eksplisit.
 - [ ] Uji/putuskan ukuran ikon dan divider setelah screenshot APK/browser pada density/viewport yang sama.
 - [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
-- [x] Audit statis permission `_headers`: geolocation dan microphone dilarang (`geolocation=()`, `microphone=()`), sehingga Location dan Voice Note web terblokir oleh response policy saat ini; Contact Picker bergantung dukungan browser.
-- [ ] Uji Camera capture hint, Contact Picker, lokasi, dan mikrofon pada browser target setelah kebijakan/konfigurasi disetujui; jangan ubah `_headers` tanpa otorisasi.
+- [x] Verifikasi runtime terbaru: Location dan Voice Note adalah placeholder visual, tidak memanggil geolocation/getUserMedia/MediaRecorder dan tidak meminta izin perangkat. Contact Picker tetap bergantung dukungan browser.
+- [ ] Uji Camera capture hint dan Contact Picker pada browser target. Location dan Voice Note tidak perlu diuji sebagai fungsi sampai owner meminta aktivasi dan memberi persetujuan untuk perubahan terkait.
 - [ ] Rancang representasi PingMessage web hanya setelah ada kontrak yang disetujui; jangan ubah schema/backend tanpa izin.
 - [ ] Selesaikan peta setiap layar aktif ke layout/menu/drawable/string/dimens APK.
 - [ ] Pisahkan nilai yang benar-benar terverifikasi dari placeholder/perkiraan CSS.
