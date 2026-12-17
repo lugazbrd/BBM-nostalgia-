@@ -654,3 +654,15 @@ The native setup path was traced from `ChildActivity.onCreate(Bundle)` into the 
 - `SlidingMenu.showSecondaryMenu()` selects page index 2 in the three-page above-content pager, confirming the right-hand secondary page is revealed by horizontal content sliding.
 
 The native geometry/motion configuration is now sufficiently traced to guide a web implementation. The current web implementation is still an anchored popup at this audit point; it has **not** yet been converted to the right-side sliding panel, and browser screenshot parity remains unverified. The edge activation threshold and visual comparison against a running APK remain open.
+
+
+### Web secondary-panel implementation — 18 December 2026
+
+The conversation overflow popup has now been converted to a right-side secondary panel using the geometry above:
+
+- The panel is a sibling of the conversation footer (not nested in the footer), anchored below the 48px ActionBar, starts at 20% of the app width, and occupies 80% of the app width.
+- Opening it shifts the conversation pane, composer, and conversation footer left by 80%, revealing the panel from the right. The ActionBar remains stationary.
+- The panel uses the main SlideMenuFragment background color (#101010) and the already-resolved native row order/assets/sizes. CSS slide and content-shift transitions are set to 200ms, matching the library's 200ms maximum duration.
+- Existing action handlers are retained. The panel closes on action selection, outside click, or Escape; the overflow control updates `aria-expanded` and references the panel with `aria-controls`.
+
+**Not yet verified:** real-browser rendering, exact transition curve, native screenshot parity, and native margin-edge swipe gesture. The current implementation opens through the overflow control; the native edge-swipe gesture has not been added. No database, auth, login, emoticon, main branch, or deployment changes were made.
