@@ -49,7 +49,7 @@
   position: relative;
   width: 55px;
   height: 55px;
-  border-radius: 0; /* MpcAvatarView uses square ListItemAvatar style */
+  border-radius: 3px; /* ListItemAvatar corner radius = 3dip (audit teknis v2) */
   background: #cfd3d6;
   margin-right: 3px; /* ListItemAvatar style: 3dp */
   flex: 0 0 55px;
