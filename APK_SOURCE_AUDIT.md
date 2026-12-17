@@ -517,3 +517,8 @@ Resource `view_main_tab_bar.xml` dan `resources.arsc` membuktikan:
 - Greeting/subtitle memakai `fontSizeListItemSubTitle` **16sp**, warna `#7D7D7D**, satu baris ellipsize.
 
 `invite-list.css` sebelumnya memakai avatar 27.5px, nama 15px, tanggal 10.5px dan greeting 12.5px; nilai tersebut tidak sesuai resource native. CSS kini memakai grid dua kolom teks di samping avatar 55dp dan divider APK asli. Tombol Terima web tetap dipertahankan sebagai aksi tambahan di bawah row, bukan diklaim sebagai bagian native `list_item_invite.xml`. Screenshot parity belum dilakukan.
+
+
+### Audit feed Pembaruan dan riwayat status — 17 Desember 2026
+
+Resource layout feed status yang telah diekstrak sebelumnya mencatat avatar `avatar_size` **55dp**, jarak avatar **10dp**, padding kanan row **10dp**, padding bawah **1dp**, ukuran teks judul **14sp**, dan tanggal **12sp**. Riwayat pembaruan pada profil memakai padding horizontal **10dp**, padding bawah **8dp**, teks **14sp**, tanggal **12sp**, serta jarak atas teks **4dp**. Implementasi CSS sebelumnya membagi sejumlah ukuran dengan dua (misalnya avatar 27,5px dan teks 11px), padahal komponen UI lain memakai skala 1 CSS px per dp. `status-feed.css` kini mengembalikan dimensi tersebut ke ukuran dp/sp yang konsisten dan memakai divider 9-patch APK asli. Static checker mengunci ukuran avatar, teks, divider, dan padding. Screenshot native/browser tetap diperlukan untuk konfirmasi pixel parity.
