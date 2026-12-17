@@ -589,9 +589,9 @@ Resource inventory confirms `view_secondary_slide_menu.xml` is a distinct resour
 
 The source APK `classes.dex` was parsed through the DEX header tables, class-data method lists, method/prototype IDs, and `code_item` bodies. This goes beyond the earlier string-table reconnaissance. The following method bodies were located and decoded:
 
-- `ConversationActivity.createSecondarySlideMenu(SlideMenuFragment)`: code item at DEX offset `0x0AEF58` (220 code units; 11 registers; 2 incoming words; 6 outgoing words).
-- `ConversationActivity.createContextSlideMenuForVoiceNote(SlideMenuFragment)`: code item at `0x0AEF08` (64 code units).
-- `ConversationActivity.createContextSlideMenuForPictureTransfer(SlideMenuFragment, boolean)`: code item at `0x0AEDEC` (113 code units).
+- `ConversationActivity.createSecondarySlideMenu(SlideMenuFragment)`: code item at DEX offset `0x0AED78` (220 code units; 11 registers; 2 incoming words; 6 outgoing words).
+- `ConversationActivity.createContextSlideMenuForVoiceNote(SlideMenuFragment)`: code item at `0x0AECE8` (64 code units).
+- `ConversationActivity.createContextSlideMenuForPictureTransfer(SlideMenuFragment, boolean)`: code item at `0x0AEBF4` (113 code units).
 
 The conversation secondary-menu method constructs `SlideMenuItem` instances with item IDs 0, 1, 2, 3, and 4, then has a conditional branch that constructs item ID 6. The item constructors receive drawable resource IDs and string resource IDs directly. The voice-note and picture-transfer context-menu methods construct separate item sets (IDs 11–12 and 7–10 respectively). This proves that the native conversation secondary menu is assembled dynamically and that context menus are not interchangeable with it.
 
