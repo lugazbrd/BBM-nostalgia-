@@ -58,7 +58,8 @@ Rujukan: `APK_ASSET_AUDIT_2026-12-16.md`, `APK_IMPORT_GAPS.md`.
 - [x] Petakan ikon runtime AttachActivity: `ic_attach_picture` dan `ic_attach_voicenote` exact APK xhdpi 75×75; aset Location/Contacts/File tetap ada di arsip tetapi bukan row native.
 - [x] Petakan `divider_attach_list` native untuk ldpi/mdpi/hdpi/xhdpi; Activity memang mereferensikannya.
 - [x] Terapkan divider APK mdpi 1×2px pada `.bbm-attach-item` melalui `background-image` dan `repeat-x` di `attach-picker.css`.
-- [ ] Bandingkan ukuran ikon dan hasil divider melalui screenshot APK/browser pada density/viewport yang sama; implementasi CSS belum menjadi bukti parity visual.
+- [x] Resolve resource table header ActionBar: background 48dp, avatar 55dp, title 20sp, contact name 19sp, status 13sp, profile name 16sp, Quick Chat 40dp dan margin 10/7dp; CSS preview diselaraskan.
+- [ ] Bandingkan ukuran ikon dan hasil divider Attachment serta posisi/clipping header/avatar melalui screenshot APK/browser pada density/viewport yang sama; implementasi CSS belum menjadi bukti parity visual.
 - [ ] Verifikasi state, ikon, urutan FooterActionBar dan seluruh opsi Attach Activity terhadap APK.
 - [x] Verifikasi runtime terbaru: Voice Note adalah placeholder visual tanpa pemanggilan getUserMedia/MediaRecorder atau permintaan izin mikrofon.
 - [ ] Uji Camera capture hint dan Gallery picker pada browser target. Voice Note tetap placeholder sampai owner menyetujui aktivasi mikrofon.
