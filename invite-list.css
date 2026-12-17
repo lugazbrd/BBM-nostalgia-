@@ -5,54 +5,85 @@
 
 .bbm-invite-row {
   position: relative;
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) auto;
+  grid-template-rows: 25px auto;
+  column-gap: 10px;
+  align-items: start;
   width: 100%;
-  min-height: 55px;
-  padding: 5px 5px 0.5px 0; /* padding-right/bottom sama seperti contact-list.css */
-  background: #ffffff;
+  min-height: 56px; /* avatar_size 55dp + contact_list_item_padding_bottom 1dp */
+  padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
+  border-bottom: 0;
+  background-image: url('assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png');
+  background-repeat: repeat-x;
+  background-position: left bottom;
   box-sizing: border-box;
 }
 
 .bbm-invite-avatar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 27.5px; /* avatar_size xhdpi / 2, reused */
-  height: 27.5px;
-  margin-right: 5px; /* invites_list_item_avatar_margin = 10dip (xhdpi) / 2 */
-  border-radius: 4px;
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px; /* avatar_size = 55dp */
+  height: 55px;
+  margin: 0 10px 0 0; /* invites_list_item_avatar_margin = 10dp */
+  overflow: hidden;
+  border-radius: 0;
   background: #cfcfcf;
+  color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.bbm-invite-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
 
 .bbm-invite-username {
-  position: absolute;
-  left: 37.5px;
-  right: 60px;
-  top: 0;
-  font-size: 15px;  /* fontSizeListItemTitle 19sp, dibesarkan utk keterbacaan sama seperti contact-list */
-  color: #000000;   /* color/listItemTitle (verified) */
-  white-space: nowrap;
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  height: 25px; /* contact_list_item_title_height = 25dp */
+  margin-top: 5px; /* contact_list_item_title_margin_top */
   overflow: hidden;
+  color: #000000; /* listItemTitle */
+  font-size: 19px; /* fontSizeListItemTitle */
+  font-weight: normal;
+  line-height: normal;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .bbm-invite-date {
-  position: absolute;
-  right: 0;
-  top: 0;
-  font-size: 10.5px; /* contact_list_date_text_size 12sp */
-  color: #7c7e81;    /* color/listItemDate (verified) */
+  position: static;
+  grid-column: 3;
+  grid-row: 1;
+  height: 25px;
+  margin: 4px 0 0 5px; /* contact_list_date_margin_top/left */
+  color: #7c7e81; /* listItemDate */
+  font-size: 12px; /* contact_list_date_text_size */
+  line-height: normal;
+  white-space: nowrap;
 }
 
 .bbm-invite-greeting {
-  position: absolute;
-  left: 37.5px;
-  right: 10px;
-  top: 20px;
-  font-size: 12.5px; /* fontSizeListItemSubTitle 16sp */
-  color: #7d7d7d;    /* color/listItemSubtitle (verified) */
-  white-space: nowrap;
+  position: static;
+  grid-column: 2 / 4;
+  grid-row: 2;
+  min-width: 0;
   overflow: hidden;
+  color: #7d7d7d; /* listItemSubtitle */
+  font-size: 16px; /* fontSizeListItemSubTitle */
+  line-height: normal;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
