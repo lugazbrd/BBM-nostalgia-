@@ -38,9 +38,10 @@ The five files are present and fetchable from GitHub. Copilot reports that their
 - Exact-path presence for the five latest files is confirmed against GitHub.
 - Do not infer byte-for-byte identity from path presence. Record source and destination SHA-256 for each batch, and retain the command output or manifest as evidence.
 - The full source-to-repository comparison for all 1,905 resource files remains incomplete.
-- Next batch: compare every source `res/raw/` entry and its corresponding `assets/original-apk/res/raw/` destination against the ZIP, including original audio bytes. Copy only genuinely missing or mismatched source entries; do not overwrite without reporting the mismatch and its cause. Then proceed through drawable density folders and remaining layouts/menus/XML/assets in bounded batches.
-- Do not generate substitute icons, audio, layouts, or other resources. Do not rewrite existing app code during resource import.
-- Do not change login, redesign UI, implement Janji Temu, or mark APK asset import complete until full source-to-repository verification passes.
+- The source APK archive includes `classes.dex` and `resources.arsc`; DEX is available for source audit even though it is not imported into the repository's `assets/original-apk/` resource folder. The AttachActivity list and its click paths have now been mapped; see `APK_SOURCE_AUDIT.md`.
+- Continue the remaining independent byte re-hash of all 1,905 repository destinations against the source ZIP. Do not treat the import manifest alone as a fresh re-hash.
+- Do not generate substitute icons, audio, layouts, or other resources. Do not rewrite protected backend/auth files during resource import.
+- Do not change login, emoticons, group placeholder policy, or mark APK asset import complete until full source-to-repository verification passes.
 - Web runtime visual verification remains separate from resource import verification.
 
 
