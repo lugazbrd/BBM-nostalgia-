@@ -51,7 +51,7 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-/* Varian "contact status" — dipakai di layar percakapan 1-on-1 (avatar kecil + nama + status) */
+/* Varian "contact status" — layar percakapan 1-on-1 (avatar APK 55dp + nama + status) */
 .bbm-actionbar-contact {
   display: flex;
   align-items: center;
