@@ -18,7 +18,7 @@
 .bbm-slidemenu-header {
   display: flex;
   align-items: center;
-  height: 55px; /* literal 55dip */
+  height: 55px; /* list_item_top_slide_menu: slide_menu_item_height = 55dp */
   padding-right: 10px; /* literal */
   background: #202020; /* android:background="@android:...divider" sistem — belum diverifikasi presisi, approx gelap */
   box-sizing: border-box;
@@ -46,12 +46,12 @@
 .bbm-slidemenu-header.has-update .bbm-slidemenu-header-badge { display: block; }
 .bbm-slidemenu-header-text { flex: 1; min-width: 0; }
 .bbm-slidemenu-header-name {
-  font-size: 15px; /* literal 22sp, dikecilkan sedikit biar muat di 260px drawer */
+  font-size: 22px; /* SlideMenuTitle: 22sp */
   color: #ffffff;   /* color/slide_menu_title_text (verified) */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bbm-slidemenu-header-status {
-  font-size: 10px; /* literal 14sp */
+  font-size: 14px; /* SlideMenuSubtitle: 14sp */
   color: #909090;  /* color/slide_menu_subtitle_text (verified) */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -65,31 +65,31 @@
 .bbm-slidemenu-item {
   display: flex;
   align-items: center;
-  height: 27.5px; /* slide_menu_item_height 55dip(xhdpi)/2 */
-  padding-right: 5px; /* slide_menu_padding_right 10dip/2 */
+  height: 55px; /* slide_menu_item_height = 55dp */
+  padding-right: 10px; /* slide_menu_padding_right = 10dp */
   box-sizing: border-box;
   cursor: pointer;
 }
 .bbm-slidemenu-item:active { background: #1a1a1a; }
 .bbm-slidemenu-item-icon-wrap {
   position: relative;
-  width: 27.5px; height: 27.5px; /* slide_menu_item_height reused for square icon area */
+  width: 55px; height: 55px; /* slide_menu_item_height = 55dp */
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 .bbm-slidemenu-item-icon {
-  width: 17.5px; height: 17.5px; /* slide_menu_icon_size 35dip/2 */
+  width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */
   background-size: contain;
   background-repeat: no-repeat;
 }
 /* Ikon menu reuse dari ikon tab bawah (ic_tab_*.png) yang sudah diverifikasi di komponen #3 */
-.bbm-slidemenu-item-icon.chats    { background-image: url('assets/tabicons/ic_tab_chats.png'); }
-.bbm-slidemenu-item-icon.contacts { background-image: url('assets/tabicons/ic_tab_contacts.png'); }
-.bbm-slidemenu-item-icon.groups   { background-image: url('assets/tabicons/ic_tab_groups.png'); }
-.bbm-slidemenu-item-icon.invites  { background-image: url('assets/tabicons/ic_tab_invites.png'); }
-.bbm-slidemenu-item-icon.updates  { background-image: url('assets/tabicons/ic_tab_updates.png'); }
+.bbm-slidemenu-item-icon.chats    { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_chats.png'); }
+.bbm-slidemenu-item-icon.contacts { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_contacts.png'); }
+.bbm-slidemenu-item-icon.groups   { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png'); }
+.bbm-slidemenu-item-icon.invites  { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_invite.png'); }
+.bbm-slidemenu-item-icon.updates  { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_updates.png'); }
 .bbm-slidemenu-item-badge {
   position: absolute;
   top: 0; right: 0;
@@ -102,11 +102,11 @@
 .bbm-slidemenu-item.has-badge .bbm-slidemenu-item-badge { display: block; }
 .bbm-slidemenu-item-text { flex: 1; }
 .bbm-slidemenu-item-title {
-  font-size: 11px; /* style/SlideMenuTitle 22sp, dikecilkan sesuai skala CSS lain */
+  font-size: 22px; /* style/SlideMenuTitle = 22sp */
   color: #ffffff;   /* selector_footer_action_text_color -> putih saat normal (verified utk state default) */
 }
 .bbm-slidemenu-item-subtitle {
-  font-size: 9px; /* style/SlideMenuSubtitle 14sp */
+  font-size: 14px; /* style/SlideMenuSubtitle = 14sp */
   color: #909090; /* literal #FF909090 */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   display: none;
