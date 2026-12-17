@@ -39,7 +39,8 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [x] Decode varian `layout-v17/list_item_attach.xml`; terbukti memiliki atribut RTL start/end dan resource dimensi terpisah.
 - [ ] Resolve nilai resource dimensi/background layout v17; terblokir oleh `resources.arsc` dan `res/values*/` yang tidak tersedia.
 - [x] Verifikasi dimensi literal row attachment: padding 7dp; padding ikon 1/1/7dp; teks 17sp; margin atas 7dp.
-- [ ] Resolve resource ID dimensi/style/string FooterActionBar untuk memperoleh tinggi dan padding native; bandingkan sesudahnya dengan CSS web. Terblokir karena `resources.arsc` dan `res/values*/` tidak tersedia di repository.
+- [x] Resolve resource table FooterActionBar: tinggi 64dp, padding vertikal 5dp, label 10sp, warna enabled #FFFFFF/disabled #909090; cocokkan dengan CSS preview.
+- [ ] Verifikasi state pressed/disabled dan screenshot native/browser.
 - [ ] Bandingkan seluruh ikon, label, urutan, state, dan interaksi dengan APK.
 - [ ] Verifikasi screenshot APK dan browser pada viewport identik.
 - [ ] Tentukan gap PingMessage web tanpa mengubah schema/backend yang dilindungi.
