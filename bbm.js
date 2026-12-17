@@ -1373,7 +1373,7 @@ async function showChats(user) {
     const [profilesResult, messagesResult] = await Promise.all([
       window.bbmSupabase.from('profiles').select('id,display_name,avatar_url,status,status_text').in('id', friendIds),
       window.bbmSupabase.from('messages')
-        .select('sender_id,recipient_id,body,created_at,message_type')
+        .select('id,sender_id,recipient_id,body,created_at,message_type,attachment_name,attachment_type')
         .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
         .order('created_at', { ascending: false })
         .limit(1000)
