@@ -555,6 +555,40 @@ function createChatShell() {
     if (conversationMenu.hidden) openConversationMenu();
     else closeConversationMenu();
   });
+
+  // Native secondary menu uses a right-edge margin gesture. Keep the gesture
+  // passive so ordinary vertical scrolling and browser navigation remain intact.
+  let secondaryMenuTouchStart = null;
+  app.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1 || conversation.hidden) {
+      secondaryMenuTouchStart = null;
+      return;
+    }
+    const touch = event.touches[0];
+    const rect = app.getBoundingClientRect();
+    const panelEdge = rect.left + rect.width * 0.2;
+    const menuOpen = !conversationMenu.hidden && app.classList.contains('bbm-secondary-menu-open');
+    const startsAtRightEdge = touch.clientX >= rect.right - 24;
+    const startsAtPanelEdge = menuOpen && touch.clientX >= panelEdge && touch.clientX <= panelEdge + 28;
+    secondaryMenuTouchStart = (startsAtRightEdge || startsAtPanelEdge)
+      ? { x: touch.clientX, y: touch.clientY, menuOpen }
+      : null;
+  }, { passive: true });
+  app.addEventListener('touchend', (event) => {
+    if (!secondaryMenuTouchStart || event.changedTouches.length !== 1) return;
+    const start = secondaryMenuTouchStart;
+    secondaryMenuTouchStart = null;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dy) > 45 || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    if (!start.menuOpen && dx < -55) openConversationMenu();
+    else if (start.menuOpen && dx > 55) closeConversationMenu();
+  }, { passive: true });
+  app.addEventListener('touchcancel', () => {
+    secondaryMenuTouchStart = null;
+  }, { passive: true });
+
   document.addEventListener('click', (event) => {
     if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationMore')) closeConversationMenu();
   });
