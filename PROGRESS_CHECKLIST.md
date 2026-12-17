@@ -306,7 +306,7 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Keep tab labels at 10sp on narrow viewports; remove the 9px responsive override.
 - [x] Reduce conversation footer markup to Back (localized as “Kembali”) plus overflow only; remove obsolete Attach/Invite More inline buttons and their dead event bindings. Attach/Invite More remain available in the secondary menu.
 - [ ] Resolve the uploaded audit's seven-slot bottom-tab order against the existing owner-approved five-slot navigation freeze (Menu, Chats, Contacts, Groups, Option; Invites/Updates in drawer). No navigation restructuring made because the two specifications conflict.
-- [ ] Verify the conversation-specific ActionBar 64dp height against the current 48dp shared ActionBar implementation and identify the correct scoped selector before changing geometry.
+- [x] Scope the ActionBar to 64dp only when it contains the conversation contact-status header; preserve 48dp for home/title ActionBars using a dedicated :has() selector.
 - [ ] Browser/Android screenshot comparison remains unavailable; visual parity is not claimed.
 - **Scope:** CSS/markup/checker only. No production main branch, database/Supabase, auth/login, emoticon behavior, group feature, workflow, secret, or deployment changes.
 
