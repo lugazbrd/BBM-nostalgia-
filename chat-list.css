@@ -9,7 +9,8 @@
 
 .bbm-chat-list {
   background: #ffffff;
-  font-family: "Helvetica Neue", Arial, sans-serif;
+  /* Android BBM inherits the Android sans-serif family (Roboto on target devices). */
+  font-family: Roboto, "Droid Sans", Arial, sans-serif;
 }
 
 .bbm-chat-row {
