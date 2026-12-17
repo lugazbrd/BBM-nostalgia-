@@ -61,7 +61,7 @@
 }
 .bbm-actionbar-contact-avatar-wrap {
   position: relative;
-  width: 55px; height: 55px; /* avatar_size reused tapi dikecilkan utk muat di actionbar 35px */
+  width: 55px; height: 55px; /* avatar_size = 55dp, resolved from APK resources.arsc */
   flex-shrink: 0;
 }
 .bbm-actionbar-contact-avatar {
@@ -99,7 +99,7 @@
 }
 .bbm-actionbar-quickchat {
   width: 40px; height: 40px;
-  margin: 0 3.5px 0 5px; /* margin left/right 10dip/7dip, dibulatkan */
+  margin: 0 7px 0 10px; /* top_main_action_bar_quick_chat_margin_right/left = 7dp/10dp */
   /* KOREKSI: quick_chat_button_background ternyata selector yang merujuk ke
      ikon asli ic_top_new_chat.png (bukan lingkaran warna solid seperti
      dugaan sebelumnya) — diverifikasi dari drawable/quick_chat_button_background.xml */
@@ -176,7 +176,7 @@
   flex: 0 0 40px;
   width: 40px;
   height: 40px;
-  margin: 0 1px 0 7px;
+  margin: 0 7px 0 10px; /* native quick-chat margins: right 7dp, left 10dp */
   padding: 0;
   border: 0;
   background-color: transparent;
