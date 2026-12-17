@@ -18,6 +18,8 @@ const shellCss = read('bbm-shell.css');
 const contactsCss = read('search-bar.css');
 const chatListCss = read('chat-list.css');
 const inviteCss = read('invite-list.css');
+const profileCss = read('profile.css');
+const contactProfileCss = read('contact-profile.css');
 const statusFeedCss = read('status-feed.css');
 const actionBarCss = read('action-bar.css');
 const bottomNavCss = read('bottom-nav.css');
@@ -204,6 +206,8 @@ if (!inviteCss.includes('padding: 0 10px 1px 0; /* contact_list_item_padding_rig
 const drawerCss = read('slide-menu.css');
 if (!drawerCss.includes('height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 55px; height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */') || !drawerCss.includes('font-size: 22px; /* style/SlideMenuTitle = 22sp */') || !drawerCss.includes('font-size: 14px; /* style/SlideMenuSubtitle 14sp */')) fail('Drawer geometry and typography must match resolved APK resources');
 if (!drawerCss.includes('background-size: 27.5px 26px;') || !drawerCss.includes('background-size: 31.5px 26px;') || !drawerCss.includes('background-size: 29.5px 25px;')) fail('Drawer icons must retain their APK xhdpi intrinsic dimensions');
+if (!profileCss.includes('margin: 7px 5px; /* profile_actionbar_name_margin_top/bottom = 7dp') || !profileCss.includes('padding: 10px; /* own_profile_status_list_item_padding = 10dp') || !profileCss.includes('padding: 10px; /* changestatus_busy_padding = 10dp') || !profileCss.includes('margin-left: 15px; /* changestatus_status_margin_left = 15dp')) fail('Own-profile layout spacing must use native dp values without halving');
+if (!contactProfileCss.includes('padding: 7px 10px; /* native profile details padding: 7dp vertical / 10dp horizontal.') || !contactProfileCss.includes('height: 1px; /* profile_divider_height = 1dp. */')) fail('Contact profile details padding and divider must use native dp values without halving');
 for (const asset of ['ic_mainmenu_chats.png', 'ic_mainmenu_contacts.png', 'ic_mainmenu_groups.png', 'ic_mainmenu_invite.png', 'ic_mainmenu_updates.png']) {
   if (!drawerCss.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) fail('Drawer must use original APK menu icon: ' + asset);
 }
