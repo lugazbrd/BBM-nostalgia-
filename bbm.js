@@ -427,10 +427,6 @@ function createChatShell() {
         <img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt="">
         <span>Attach</span>
       </button>
-      <button class="bbm-footer-actionbar-item" id="sendBtn" type="button" aria-label="Send">
-        <img src="assets/original-apk/res/drawable-xhdpi/send_message.png" alt="">
-        <span>Send</span>
-      </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-expanded="false">
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
       </button>
@@ -537,9 +533,6 @@ function createChatShell() {
   });
   document.getElementById('openAttachmentActivity').addEventListener('click', () => {
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
-  });
-  document.getElementById('sendBtn').addEventListener('click', () => {
-    void sendMsg();
   });
   document.getElementById('inviteMoreAction').addEventListener('click', () => {
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
@@ -1964,8 +1957,6 @@ async function sendGroupMsg() {
   const input = document.getElementById('messageInput');
   const body = composerToCanonical(input).trim();
   if (!body || !activeGroupId) return;
-  const button = document.getElementById('sendBtn');
-  button.disabled = true;
   try {
     const { data, error } = await window.bbmSupabase
       .from('group_messages')
@@ -1979,8 +1970,6 @@ async function sendGroupMsg() {
     input.focus();
   } catch (error) {
     showConversationError(`Pesan grup gagal dikirim: ${error?.message || 'Coba lagi.'}`);
-  } finally {
-    if (button?.isConnected) button.disabled = false;
   }
 }
 
@@ -2334,8 +2323,6 @@ async function openChat(friendId) {
     const input = document.getElementById('messageInput');
     const body = composerToCanonical(input).trim();
     if (!body || !activeChatId) return;
-    const button = document.getElementById('sendBtn');
-    if (button) button.disabled = true;
     try {
       const { data, error } = await window.bbmSupabase
         .from('messages')
@@ -2349,8 +2336,6 @@ async function openChat(friendId) {
       input.focus();
     } catch (error) {
       showConversationError(`Pesan gagal dikirim: ${error?.message || 'Coba lagi.'}`);
-    } finally {
-      if (button?.isConnected) button.disabled = false;
     }
   }
 
