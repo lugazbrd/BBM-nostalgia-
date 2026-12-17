@@ -209,6 +209,9 @@ if (!drawerCss.includes('background-size: 27.5px 26px;') || !drawerCss.includes(
 if (!profileCss.includes('font-size: 16px; /* style/InvitePinLabel = 16sp')) fail('Invite-by-PIN label must use the native 16sp style size');
 if (!profileCss.includes('margin: 7px 5px; /* profile_actionbar_name_margin_top/bottom = 7dp') || !profileCss.includes('padding: 10px; /* own_profile_status_list_item_padding = 10dp') || !profileCss.includes('padding: 10px; /* changestatus_busy_padding = 10dp') || !profileCss.includes('margin-left: 15px; /* changestatus_status_margin_left = 15dp')) fail('Own-profile layout spacing must use native dp values without halving');
 if (!contactProfileCss.includes('padding: 7px 10px; /* native profile details padding: 7dp vertical / 10dp horizontal.') || !contactProfileCss.includes('height: 1px; /* profile_divider_height = 1dp. */')) fail('Contact profile details padding and divider must use native dp values without halving');
+if (!index.includes('href="contact-profile.css"') || !app.includes('function openContactProfile(friendId)') || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactProfileChat\"")) fail('Contact profile detail screen must be linked, reachable from the conversation header, and provide a return-to-chat action');
+if (!contactProfileCss.includes('.bbm-contact-profile-header') || !contactProfileCss.includes('width: 55px;') || !contactProfileCss.includes('height: 55px;')) fail('Contact profile screen must render the native-sized 55dp avatar header');
+
 for (const asset of ['ic_mainmenu_chats.png', 'ic_mainmenu_contacts.png', 'ic_mainmenu_groups.png', 'ic_mainmenu_invite.png', 'ic_mainmenu_updates.png']) {
   if (!drawerCss.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) fail('Drawer must use original APK menu icon: ' + asset);
 }
