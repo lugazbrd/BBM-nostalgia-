@@ -53,12 +53,27 @@
 
 /* Varian "contact status" — layar percakapan 1-on-1 (avatar APK 55dp + nama + status) */
 .bbm-actionbar-contact {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   align-items: center;
   flex: 1;
   min-width: 0;
   gap: 10px; /* status_action_bar_avatar_status_margin = 10dp */
 }
+.bbm-actionbar-contact:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
 .bbm-actionbar-contact-avatar-wrap {
   position: relative;
   width: 55px; height: 55px; /* avatar_size = 55dp, resolved from APK resources.arsc */
