@@ -375,8 +375,9 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Profil kontak: header ActionBar avatar/nama/status, tab Detail/Pembaruan, status post kontak dimuat, dan kembali ke chat asal.
 - [x] CSS profile: spinner/mood/PIN row kembali ke skala dp/sp native yang terverifikasi dari binary XML.
 - [ ] Uji bunyi Ping pada Android/browser nyata dan dua akun.
-- [x] FooterActionBar chat kembali ke dua kontrol asli: Kembali + overflow, tinggi 64dp; Attach berada di layar terpisah dan Send tidak ditampilkan sebagai tombol layar.
-- [ ] Profil sendiri, profil kontak, dan Pengaturan masih perlu memakai footer Back+overflow seperti include APK.
+- [x] FooterActionBar chat memakai tiga aksi runtime DEX (Invite More, Attach, Send) + overflow; composer tetap hanya EditText + emoticon.
+- [x] AttachActivity memakai footer Kembali + overflow.
+- [ ] Profil sendiri, profil kontak, dan Pengaturan masih perlu memakai footer native sesuai activity masing-masing.
 - [ ] Pengaturan web masih perlu dipisah/ditata ulang mengikuti activity_settings dan notification_settings APK. Status Musik di-skip sesuai instruksi owner.
 - [ ] Screenshot native-vs-web, uji akun dua sisi, dan uji end-to-end belum dilakukan.
 - [ ] Akun Auth uji baru belum dibuat karena tidak tersedia operasi Auth Admin create-user di konektor; tidak menggunakan direct SQL auth.users.
