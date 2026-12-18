@@ -97,8 +97,11 @@ ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi 
 - [x] Pengaturan notifikasi web: aktif/nonaktif semua notifikasi, getar, pilihan nada Default/Ping/Senyap, dan Jangan Ganggu 30 menit/1 jam/8 jam. Preferensi disimpan lokal di browser.
 - [x] Permintaan izin Notification API hanya dilakukan setelah pengguna menekan tombol di Pengaturan. Notifikasi browser tampil ketika tab tidak aktif dan izin telah diberikan.
 - [x] Voice Note web: setelah pengguna memilih Catatan Suara, browser meminta izin mikrofon; MediaRecorder merekam maksimal 3 menit, menyediakan preview/pemutaran, Buang, dan Kirim melalui bucket/metadata lampiran yang sudah ada. Tidak ada perubahan schema.
-- [x] Service worker cache dinaikkan ke v36.
+- [x] Service worker cache dinaikkan ke v38.
 - [ ] Uji langsung dua akun untuk pesan masuk, D/R, dan Voice Note; browser runtime belum diverifikasi.
 - [ ] Notifikasi tidak memakai Web Push: pesan hanya dapat diberi notifikasi saat halaman aplikasi masih terbuka/berjalan. Notifikasi ketika browser benar-benar ditutup memerlukan infrastruktur push yang belum disetujui.
 - [ ] Pengaturan yang bergantung pada API/platform atau model data belum tersedia tetap diberi label jelas, bukan switch palsu: negara/waktu perangkat, status musik, keyboard action bar, privasi status teman, tambah kontak satu ketukan, pertanyaan keamanan undangan, daftar blokir, hapus riwayat, dan laporan masalah.
 - [ ] Audit dan implementasi fungsi lain dilanjutkan bertahap; jangan mengubah login/emotikon yang dibekukan, grup placeholder, database/schema/RLS/auth SQL, atau production.
+
+- [x] Pengaturan menyediakan layar daftar kontak terblokir dan aksi Buka blokir memakai tabel/policy `blocks` yang sudah ada. Pembuatan blokir baru belum diaktifkan karena policy pengiriman pesan belum menegakkan daftar blokir; tidak akan ditampilkan seolah perlindungan penuh.
+- [x] Laporkan Masalah aktif dari drawer dan Pengaturan melalui tabel `reports` dan policy INSERT yang sudah ada.
