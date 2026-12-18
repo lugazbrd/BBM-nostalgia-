@@ -336,3 +336,20 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Check the workflow run for current preview HEAD `3a202a6f98bd37bcee46b8da4c2ba4aae26a31fd`: run `50218813534` (#1889, `pull_request`) is **failure**; `syntax` job has `runner_id: 0`, empty runner name, and no steps.
 - [ ] Root cause of the latest Actions failure remains unverified. `cancel-in-progress: true` exists, but no evidence currently proves that this HEAD run was canceled by a newer run; do not attribute the failure to concurrency without evidence.
 - **Safety scope:** docs only on `preview/bbm-original-ui-fixes`; no workflow changes, `main` changes, merge/rebase, database/auth changes, deployment, or paid usage.
+
+
+## Implementasi fungsi lanjutan — 18 Desember 2026
+
+Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
+
+- [x] Inbox realtime menangani seluruh pesan pribadi yang masuk, termasuk pesan teks dan Ping.
+- [x] Status D/R memakai `delivered_at` / `read_at` yang sudah ada. Audit read-only menemukan policy UPDATE `messages_recipient_receipt` untuk penerima, sehingga implementasi tidak membutuhkan perubahan RLS.
+- [x] Menu Send pada overflow percakapan mengirim pesan nyata melalui fungsi pengiriman yang sama dengan composer.
+- [x] Pengaturan notifikasi, getar, nada dering, dan Jangan Ganggu berfungsi serta tersimpan lokal di browser.
+- [x] Izin notifikasi browser diminta hanya setelah tindakan pengguna; notifikasi hanya ketika tab tidak aktif dan Notification API telah diizinkan.
+- [x] Voice Note memakai MediaRecorder setelah ketukan pengguna, maksimum 3 menit, preview audio, Buang, dan upload lewat alur lampiran yang sudah ada.
+- [x] Service worker cache v36.
+- [ ] Uji browser nyata, dua akun, permission mikrofon, upload audio, dan D/R belum dilakukan.
+- [ ] Push notification ketika browser ditutup belum tersedia; memerlukan subscription/push server dan perubahan backend yang belum diizinkan.
+- [ ] Fitur Pengaturan berikut masih belum aktif: lokasi/negara/waktu, pembaruan musik, action bar keyboard, privasi status teman, tambah kontak satu ketukan, pertanyaan keamanan undangan, edit kontak terblokir, hapus riwayat, dan laporkan masalah. Fitur yang belum didukung ditampilkan sebagai keterangan, bukan kontrol palsu.
+- [ ] Login dan emotikon tetap dibekukan; grup tetap placeholder; tidak ada perubahan schema/database/RLS/auth SQL; tidak ada deployment.
