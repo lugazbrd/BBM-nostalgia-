@@ -3313,6 +3313,7 @@ function draw(message) {
 }
 
 async function start() {
+  let initialSessionResolved = false;
   if (!window.supabase?.createClient) {
     document.getElementById('authNote').textContent = 'Supabase SDK tidak dapat dimuat. Periksa koneksi internet.';
     return;
@@ -3334,16 +3335,25 @@ async function start() {
       }
     }
   );
-  showLogin();
+  app.innerHTML = `
+    <main class="bbm-setup-screen" role="status" aria-live="polite">
+      <div class="bbm-setup-body">
+        <div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>
+        <h1 class="bbm-setup-title">BBM Nostalgia</h1>
+        <p class="bbm-setup-text">Memulihkan sesi akun…</p>
+      </div>
+    </main>`;
 
   window.bbmSupabase.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') {
+      initialSessionResolved = true;
       passwordRecoveryMode = false;
       showLogin();
     } else if (event === 'PASSWORD_RECOVERY') {
+      initialSessionResolved = true;
       passwordRecoveryMode = true;
       renderPasswordReset();
-    } else if (event === 'SIGNED_IN' && session?.user) {
+    } else if (event === 'SIGNED_IN' && session?.user && initialSessionResolved) {
       if (!passwordRecoveryMode) window.setTimeout(() => showChats(session.user), 0);
     }
   });
@@ -3351,6 +3361,7 @@ async function start() {
   try {
     const { data, error } = await window.bbmSupabase.auth.getSession();
     if (error) throw error;
+    initialSessionResolved = true;
     if (isPasswordRecoveryRoute()) {
       if (data.session?.user) {
         passwordRecoveryMode = true;
@@ -3360,10 +3371,11 @@ async function start() {
       }
     } else if (data.session?.user) {
       await showChats(data.session.user);
+    } else {
+      showLogin();
     }
   } catch (error) {
-    document.getElementById('authNote').textContent =
-      `Tidak dapat memeriksa sesi. Periksa koneksi lalu coba masuk lagi. ${error?.message || ''}`.trim();
+    showLogin(`Tidak dapat memeriksa sesi. Periksa koneksi lalu coba masuk lagi. ${error?.message || ''}`.trim());
   }
 }
 
