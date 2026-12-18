@@ -489,6 +489,11 @@ body {
   font-family: Roboto, "Droid Sans", sans-serif;
 }
 
+/* Keep the owner-approved login/setup screen unchanged. */
+.bbm-setup-screen {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
 /* Use the original ActionBar drawable instead of a hand-recreated gradient. */
 .bbm-actionbar {
   background-color: #087fae;
