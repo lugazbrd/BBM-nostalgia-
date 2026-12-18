@@ -377,7 +377,7 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [ ] Uji bunyi Ping pada Android/browser nyata dan dua akun.
 - [x] FooterActionBar chat memakai tiga aksi runtime DEX (Invite More, Attach, Send) + overflow; composer tetap hanya EditText + emoticon.
 - [x] AttachActivity memakai footer Kembali + overflow.
-- [ ] Profil sendiri, profil kontak, dan Pengaturan masih perlu memakai footer native sesuai activity masing-masing.
+- [x] Footer Back+overflow generik tampil pada profil sendiri, profil kontak, Pengaturan, dan daftar kontak terblokir. Overflow non-chat masih disabled sampai menu native-nya dipetakan.
 - [ ] Pengaturan web masih perlu dipisah/ditata ulang mengikuti activity_settings dan notification_settings APK. Status Musik di-skip sesuai instruksi owner.
 - [ ] Screenshot native-vs-web, uji akun dua sisi, dan uji end-to-end belum dilakukan.
 - [ ] Akun Auth uji baru belum dibuat karena tidak tersedia operasi Auth Admin create-user di konektor; tidak menggunakan direct SQL auth.users.
