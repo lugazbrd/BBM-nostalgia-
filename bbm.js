@@ -216,7 +216,7 @@ function createChatShell() {
       <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
       <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
       <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
-      <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
+      <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><span class="bbm-ping-action-icon" aria-hidden="true">⚡</span><span>Ping</span></button>
       <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
       <button type="button" role="menuitem" id="menuLeaveChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Leave Chat</span></button>
     </div>
@@ -3373,11 +3373,10 @@ function draw(message) {
     body.className = 'bbm-message-body';
     if (message.message_type === 'ping') {
       body.classList.add('bbm-ping-content');
-      const icon = document.createElement('img');
-      icon.src = 'assets/ping/ic_item_message_ping.png';
-      icon.alt = '';
-      icon.width = 14;
-      icon.height = 14;
+      const icon = document.createElement('span');
+      icon.className = 'bbm-ping-symbol';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '⚡';
       const label = document.createElement('span');
       label.textContent = 'PING';
       body.append(icon, label);
