@@ -35,3 +35,7 @@ DEX APK membuktikan AttachActivity percakapan pribadi memiliki Camera (kondision
 
 ### Update implementasi fungsi — 18 Desember 2026
 Runtime preview kini juga memiliki inbox pesan masuk (bukan Ping saja), indikator Sent/D/R dengan kolom yang sudah ada, aksi Send aktif pada menu percakapan, pengaturan notifikasi/getar/nada/Jangan Ganggu yang tersimpan lokal, serta Voice Note berbasis MediaRecorder dan upload lampiran. Lihat addendum terbaru di `PROJECT_SOURCE_OF_TRUTH.md`, `ROADMAP.md`, dan `PROGRESS_CHECKLIST.md`. Uji browser nyata dan dua akun tetap belum diverifikasi. Notifikasi browser tidak memakai Web Push; fitur yang tidak didukung Settings tetap ditandai, bukan disimulasikan.
+
+- [x] Preferensi Tampilkan Bar Tindakan Dengan Keyboard kini berfungsi: saat editor pesan fokus, footer action bar mengikuti pilihan pengguna. Default nonaktif; preferensi disimpan lokal.
+- [x] Cache service worker terbaru: v39.
+- [ ] CI GitHub Actions untuk commit runtime terbaru belum membuat workflow run; pemeriksaan penuh scripts/check-project.mjs juga belum dapat dijalankan di container karena akses GitHub tidak tersedia. Source/syntax checks yang tersedia lulus, tetapi bukan pengganti CI.
