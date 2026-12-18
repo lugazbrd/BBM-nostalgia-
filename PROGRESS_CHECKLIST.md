@@ -348,8 +348,11 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Pengaturan notifikasi, getar, nada dering, dan Jangan Ganggu berfungsi serta tersimpan lokal di browser.
 - [x] Izin notifikasi browser diminta hanya setelah tindakan pengguna; notifikasi hanya ketika tab tidak aktif dan Notification API telah diizinkan.
 - [x] Voice Note memakai MediaRecorder setelah ketukan pengguna, maksimum 3 menit, preview audio, Buang, dan upload lewat alur lampiran yang sudah ada.
-- [x] Service worker cache v36.
+- [x] Service worker cache v38.
 - [ ] Uji browser nyata, dua akun, permission mikrofon, upload audio, dan D/R belum dilakukan.
 - [ ] Push notification ketika browser ditutup belum tersedia; memerlukan subscription/push server dan perubahan backend yang belum diizinkan.
 - [ ] Fitur Pengaturan berikut masih belum aktif: lokasi/negara/waktu, pembaruan musik, action bar keyboard, privasi status teman, tambah kontak satu ketukan, pertanyaan keamanan undangan, edit kontak terblokir, hapus riwayat, dan laporkan masalah. Fitur yang belum didukung ditampilkan sebagai keterangan, bukan kontrol palsu.
 - [ ] Login dan emotikon tetap dibekukan; grup tetap placeholder; tidak ada perubahan schema/database/RLS/auth SQL; tidak ada deployment.
+
+- [x] Pengaturan menyediakan layar daftar kontak terblokir dan aksi Buka blokir memakai tabel/policy `blocks` yang sudah ada. Pembuatan blokir baru belum diaktifkan karena policy pengiriman pesan belum menegakkan daftar blokir; tidak akan ditampilkan seolah perlindungan penuh.
+- [x] Laporkan Masalah aktif dari drawer dan Pengaturan melalui tabel `reports` dan policy INSERT yang sudah ada.
