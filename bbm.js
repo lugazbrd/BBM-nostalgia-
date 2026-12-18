@@ -37,6 +37,8 @@ let conversationChannel = null;
 let activeAttachmentUpload = null;
 let inboxChannel = null;
 let friendshipsChannel = null;
+let profileStatusTimer = null;
+let profileStatusRefreshInFlight = false;
 let privateOffset = 0;
 let groupOffset = 0;
 let groupNames = {};
@@ -220,7 +222,75 @@ function subscribeFriendships(userId) {
     });
 }
 
+function stopProfileStatusRefresh() {
+  if (profileStatusTimer !== null) {
+    window.clearInterval(profileStatusTimer);
+    profileStatusTimer = null;
+  }
+}
+
+async function refreshFriendStatuses(userId = activeUserId) {
+  if (!userId || userId !== activeUserId || document.visibilityState === 'hidden' || profileStatusRefreshInFlight) return;
+  const acceptedIds = friends
+    .filter((friend) => friend.status === 'accepted')
+    .map((friend) => friend.id);
+  if (!acceptedIds.length || !window.bbmSupabase) return;
+
+  profileStatusRefreshInFlight = true;
+  try {
+    const { data, error } = await window.bbmSupabase
+      .from('profiles')
+      .select('id,status,status_text')
+      .in('id', acceptedIds);
+    if (error) throw error;
+    if (activeUserId !== userId) return;
+
+    const statusById = new Map((data || []).map((item) => [item.id, item]));
+    let changed = false;
+    friends = friends.map((friend) => {
+      const latest = statusById.get(friend.id);
+      if (!latest || (friend.presence === latest.status && friend.status_text === latest.status_text)) return friend;
+      changed = true;
+      return { ...friend, presence: latest.status, status_text: latest.status_text };
+    });
+    if (!changed) return;
+
+    const list = document.getElementById('chatList');
+    if (!list || list.hidden) return;
+    if (currentTab === 'chats') {
+      renderChatRows(friends, recentMessages, userId);
+    } else if (currentTab === 'contacts') {
+      const search = list.querySelector('.bbm-search-input');
+      const query = search?.value || '';
+      renderPeople();
+      const nextSearch = document.querySelector('#chatList .bbm-search-input');
+      if (nextSearch) {
+        nextSearch.value = query;
+        nextSearch.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  } catch (error) {
+    console.warn('Friend profile status refresh unavailable:', error?.message || error);
+  } finally {
+    profileStatusRefreshInFlight = false;
+  }
+}
+
+function startProfileStatusRefresh(userId) {
+  stopProfileStatusRefresh();
+  if (!userId || userId !== activeUserId) return;
+  void refreshFriendStatuses(userId);
+  profileStatusTimer = window.setInterval(() => void refreshFriendStatuses(userId), 30000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && activeUserId) {
+    void refreshFriendStatuses(activeUserId);
+  }
+});
+
 function showLogin(message = '') {
+  stopProfileStatusRefresh();
   activeUserId = null;
   profile = {};
   activeChatId = null;
@@ -1503,6 +1573,7 @@ async function showChats(user) {
       recentMessages = [];
       subscribeInbox(user.id);
       renderTabContent();
+      startProfileStatusRefresh(user.id);
       return;
     }
 
@@ -1547,6 +1618,7 @@ async function showChats(user) {
     });
     subscribeInbox(user.id);
     renderTabContent();
+    startProfileStatusRefresh(user.id);
   } catch (error) {
     if (sequence === loadSequence && activeUserId === user.id) {
       showChatError(`Obrolan tidak dapat dimuat: ${error?.message || 'Periksa koneksi dan akses Supabase.'}`);
