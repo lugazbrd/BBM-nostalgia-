@@ -85,6 +85,7 @@ let chatLoadSequence = 0;
 let conversationChannel = null;
 let activeAttachmentUpload = null;
 let activeVoiceRecording = null;
+let activeProfileBackAction = null;
 let notificationAudioContext = null;
 let notificationAudioUnlockBound = false;
 
@@ -452,6 +453,12 @@ function createChatShell() {
     closeConversationMenu();
     if (document.getElementById('attachmentActivity')) {
       window.history.back();
+      return;
+    }
+    if (activeProfileBackAction) {
+      const backAction = activeProfileBackAction;
+      activeProfileBackAction = null;
+      backAction();
       return;
     }
     if (!activeChatId) return;
@@ -949,7 +956,6 @@ async function editProfile() {
   actionBar.classList.remove('bbm-actionbar-home');
   actionBar.classList.add('bbm-actionbar-own-profile');
   actionBar.innerHTML = `
-    <div class="bbm-actionbar-back" id="profileBack" role="button" tabindex="0" aria-label="Kembali"></div>
     <div class="bbm-ownprofile-actionbar-avatar" id="ownProfileActionAvatar" aria-hidden="true"></div>
     <input class="bbm-ownprofile-actionbar-name" id="ownProfileName" type="text" aria-label="Nama profil" autocomplete="off">
     <span class="bbm-ownprofile-actionbar-edit" aria-hidden="true">✎</span>`;
@@ -1010,7 +1016,15 @@ async function editProfile() {
   const closeProfile = () => {
     if (!profileViewOpen) return;
     profileViewOpen = false;
+    activeProfileBackAction = null;
     if (nav) nav.hidden = false;
+    const profileFooter = document.getElementById('conversationFooter');
+    if (profileFooter) {
+      profileFooter.hidden = true;
+      profileFooter.classList.remove('is-profile-activity');
+    }
+    const profileMore = document.getElementById('conversationMore');
+    if (profileMore) profileMore.disabled = false;
     actionBar.classList.remove('bbm-actionbar-own-profile');
     list.className = 'bbm-screen-body bbm-chat-list';
     list.setAttribute('role', 'list');
@@ -1019,14 +1033,14 @@ async function editProfile() {
     renderTabContent();
   };
 
-  const back = actionBar.querySelector('#profileBack');
-  back.addEventListener('click', closeProfile);
-  back.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      closeProfile();
-    }
-  });
+  activeProfileBackAction = closeProfile;
+  const profileFooter = document.getElementById('conversationFooter');
+  if (profileFooter) {
+    profileFooter.hidden = false;
+    profileFooter.classList.add('is-profile-activity');
+  }
+  const profileMore = document.getElementById('conversationMore');
+  if (profileMore) profileMore.disabled = true;
 
   const showProfileTab = (tab) => {
     activeProfileTab = tab;
@@ -2252,6 +2266,7 @@ function drawGroup(message) {
 function openContactProfile(friendId, options = {}) {
   const friend = friends.find((item) => item.id === friendId);
   if (!friend || friend.status !== 'accepted') return;
+  const returnToConversation = activeChatId === friendId;
   const profileUserIdForContact = activeUserId;
   if (!options.fromHistory) pushBbmViewState('contact-profile', friendId);
 
@@ -2271,7 +2286,16 @@ function openContactProfile(friendId, options = {}) {
   list.hidden = false;
   conversation.hidden = true;
   composer.hidden = true;
-  if (footer) footer.hidden = true;
+  if (footer) {
+    footer.hidden = false;
+    footer.classList.add('is-profile-activity');
+  }
+  const profileMore = document.getElementById('conversationMore');
+  if (profileMore) profileMore.disabled = true;
+  activeProfileBackAction = () => {
+    if (returnToConversation) window.history.back();
+    else switchTab(currentTab);
+  };
   if (nav) nav.hidden = true;
 
   const name = friend.display_name || 'Pengguna BBM';
@@ -2419,8 +2443,11 @@ async function openChat(friendId, options = {}) {
     const footer = document.getElementById('conversationFooter');
     if (footer) {
       footer.hidden = false;
-      footer.classList.remove('is-attachment-activity');
+      footer.classList.remove('is-profile-activity', 'is-attachment-activity');
     }
+    activeProfileBackAction = null;
+    const profileMore = document.getElementById('conversationMore');
+    if (profileMore) profileMore.disabled = false;
     if (nav) nav.hidden = true;
     composer.querySelector('#messageInput').dataset.placeholder = 'Masukkan pesan';
     conversation.replaceChildren();
