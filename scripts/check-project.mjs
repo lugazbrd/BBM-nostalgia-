@@ -280,24 +280,46 @@ if (!statusFeedCss.includes('font-size: 14px; /* update_title_text_size = 14sp *
 if (!statusFeedCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !statusFeedCss.includes('padding: 2px 10px 1px 0;')) fail('Status feed rows must use native divider and 10dp/1dp padding');
 if (!statusFeedCss.includes('padding: 0 10px 8px;') || !statusFeedCss.includes('margin-top: 4px; /* native XML margin = 4dp */')) fail('Profile update history must retain native padding and text spacing');
 if (!/\.bbm-tab-bar\s*\{[^}]*height:\s*62\.5px;[^}]*min-height:\s*62\.5px/s.test(bottomNavCss) || !bottomNavCss.includes('background: #000000;') || !/\.bbm-tab\s*\{[^}]*flex:\s*1 1 0;[^}]*height:\s*62\.5px/s.test(bottomNavCss) || !bottomNavCss.includes('font-size: 10px;') || !bottomNavCss.includes('color: #ffffff;') || !bottomNavCss.includes('bottom: 8px') || !bottomNavCss.includes('top: 12px')) fail('Seven-slot bottom tab bar must use native 62.5dp height, black background, equal slot sizing, white 10sp labels, and native icon/label offsets');
-if (!/\.bbm-tab-invites\s*>\s*img\s*,\s*\.bbm-tab-updates\s*>\s*img\s*\{[^}]*width:\s*28\.5px;[^}]*height:\s*28\.5px/s.test(bottomNavCss)) fail('Invites and Updates tabs must use the original 28.5dp tab icon sizing');
+if (!/\.bbm-tab-invites\s+\.bbm-tab-icon-image\s*,\s*\.bbm-tab-updates\s+\.bbm-tab-icon-image\s*\{[^}]*width:\s*28\.5px;[^}]*height:\s*28\.5px/s.test(bottomNavCss)) fail('Invites and Updates tabs must use the original 28.5dp tab icon sizing');
 if (!bottomNavCss.includes('#313131 0%, #252525 100%') || !bottomNavCss.includes('#3d3d3d 0%, #323232 100%') || !bottomNavCss.includes('background-size: 0.5px 4.5px, 100% 100%')) fail('Bottom tab selected/unselected gradients and native nine-patch line must match APK resources');
 if (!bottomNavCss.includes('main_tab_bar_tab_pressed.png') || !bottomNavCss.includes('main_tab_bar_tab_pressed_left.png')) fail('Bottom tab controls must retain native pressed-state overlays');
 if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 28.5px;') || !bottomNavCss.includes('width: 31.5px;') || !bottomNavCss.includes('height: 26px;')) fail('Bottom tab icon dimensions must match xhdpi APK drawables');
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
-if (!composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuLeaveChatAction"')) fail('Main overflow must retain its two approved text-only actions');
-if (!composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"') || !composerJs.includes('id="sendPingAction"') || !composerJs.includes('id="copyChatAction"')) fail('Separate extra-actions panel must retain Attach, Send, Ping, and Copy Chat');
+const actionBarOverflowMarkup = composerJs.match(/<div class="bbm-conversation-overflow-menu"[\s\S]*?<\/div>/)?.[0] || '';
+const actionBarOverflowRows = [...actionBarOverflowMarkup.matchAll(/<button\b[^>]*role="menuitem"[^>]*>([\s\S]*?)<\/button>/g)];
+if (actionBarOverflowRows.length !== 2 ||
+    !actionBarOverflowMarkup.includes('id="menuInviteMoreAction">Undang Lainnya</button>') ||
+    !actionBarOverflowMarkup.includes('id="menuLeaveChatAction">Akhiri Obrolan</button>') ||
+    /<img|<span/.test(actionBarOverflowMarkup)) {
+  fail('ActionBar overflow resource must remain exactly two text-only items: Undang Lainnya and Akhiri Obrolan');
+}
+const nativeSecondaryMenuMarkup = composerJs.match(/<div class="bbm-conversation-menu"[^>]*>[\s\S]*?<\/div>/)?.[0] || '';
+const nativeSecondaryMenuOrder = ['menuInviteMoreSecondaryAction', 'menuAttachAction', 'menuSendAction', 'sendPingAction', 'copyChatAction', 'menuLeaveChatSecondaryAction'];
+if (nativeSecondaryMenuOrder.some((id, index) =>
+  !nativeSecondaryMenuMarkup.includes('id="' + id + '"') ||
+  (index > 0 && nativeSecondaryMenuMarkup.indexOf('id="' + id + '"') <= nativeSecondaryMenuMarkup.indexOf('id="' + nativeSecondaryMenuOrder[index - 1] + '"')))) {
+  fail('Native secondary slide-menu must retain the six decoded rows in APK order');
+}
+for (const asset of ['invite_more.png', 'attach.png', 'ic_overflow_send.png', 'ic_overflow_ping.png', 'ic_overflow_copy_chat.png', 'ic_overflow_delete.png']) {
+  if (!nativeSecondaryMenuMarkup.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) {
+    fail('Native secondary slide-menu must use the original APK drawable: ' + asset);
+  }
+}
+if (!composerJs.includes('function syncConversationSecondaryMenuContext()') ||
+    !composerJs.includes('leaveAction.hidden = Boolean(activeGroupId);') ||
+    !composerJs.includes('syncConversationSecondaryMenuContext();')) {
+  fail('Secondary-menu Leave Chat visibility must follow the native private-chat/group condition');
+}
 if (!composerJs.includes('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.')) fail('Akhiri Obrolan must remain a visible, non-destructive placeholder until its behavior is explicitly implemented');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
 if (!attachmentCss.includes('border-bottom: 1px solid #c4c4c4') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must recreate its divider in CSS and preserve xhdpi picture-icon density sizing');
 if (attachmentCss.includes('.bbm-footer-actionbar-item .bbm-footer-actionbar-icon')) fail('Conversation footer must not style Invite More, Attach, or Send action items.');
 if (!attachmentCss.includes('.bbm-conversation-overflow-menu button') || !attachmentCss.includes('.bbm-footer-actionbar-tools')) fail('Main overflow popup and separate extra-actions control must be styled.');
-if (!composerJs.includes('bbm-menu-action-icon') ||
-    ['ic_overflow_copy_chat.png','ic_overflow_send.png','ic_overflow_delete.png','ic_overflow_broadcast.png','invite_more.png','attach.png'].some((asset) => composerJs.includes(asset))) {
-  fail('Conversation and Broadcast menu actions must use generic web glyphs instead of original APK icons');
+if (/bbm-menu-action-icon|bbm-ping-action-icon/.test(nativeSecondaryMenuMarkup)) {
+  fail('Native secondary slide-menu rows must use original APK bitmap icons, not Unicode/glyph substitutes');
 }
 if (!composerJs.includes("document.getElementById('menuSendAction').addEventListener('click', () => {") || !composerJs.includes("if (activeChatId && !activeGroupId) void sendMsg();")) fail('Original Send menu row must invoke the private-message sender');
 if (!composerJs.includes("Memulihkan sesi akun…") || composerJs.includes("  showLogin();\\n\\n  window.bbmSupabase.auth.onAuthStateChange") || !composerJs.includes("initialSessionResolved = true;")) fail('Startup must restore an existing session before rendering the login screen.');
@@ -357,7 +379,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v58';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v59';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
@@ -394,7 +416,7 @@ if (!app.includes('activeProfileBackAction = closeProfile') ||
     !app.includes("id=\"settingsReportProblem\"")) {
   fail('Own/contact profiles and Settings must use the native generic Back/overflow footer for navigation');
 }
-if (!index.includes('href="contact-profile.css"') || !app.includes('function openContactProfile(friendId)') || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactDetailTab\"") || !app.includes("id=\"contactUpdatesTab\"") || !app.includes("if (returnToConversation) window.history.back();")) fail('Contact profile must use the native ActionBar header, Detail/Updates tabs, and restore the previous conversation through history');
+if (!index.includes('href="contact-profile.css"') || !/function openContactProfile\(friendId(?:,\s*options\s*=\s*\{\})?\)/.test(app) || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactDetailTab\"") || !app.includes("id=\"contactUpdatesTab\"") || !app.includes("if (returnToConversation) window.history.back();")) fail('Contact profile must use the native ActionBar header, Detail/Updates tabs, and restore the previous conversation through history');
 if (!contactProfileCss.includes('.bbm-contact-profile-header') || !contactProfileCss.includes('width: 55px;') || !contactProfileCss.includes('height: 55px;')) fail('Contact profile screen must render the native-sized 55dp avatar header');
 
 for (const asset of ['ic_mainmenu_chats.png', 'ic_mainmenu_contacts.png', 'ic_mainmenu_groups.png', 'ic_mainmenu_invite.png', 'ic_mainmenu_updates.png']) {
