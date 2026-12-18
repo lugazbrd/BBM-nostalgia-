@@ -31,11 +31,24 @@
 .bbm-footer-actionbar-back {
   flex-grow: 1.05;
 }
-.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-back {
+.bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-back {
   display: none;
 }
-.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-item {
+.bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-item {
   display: flex;
+}
+.bbm-footer-actionbar.is-profile-activity .bbm-footer-actionbar-back {
+  display: flex;
+}
+.bbm-footer-actionbar.is-profile-activity .bbm-footer-actionbar-item {
+  display: none;
+}
+.bbm-footer-actionbar.is-profile-activity .bbm-footer-actionbar-overflow {
+  display: flex;
+}
+.bbm-footer-actionbar .bbm-footer-actionbar-overflow:disabled {
+  opacity: .45;
+  cursor: default;
 }
 .bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-overflow {
   flex: 0 0 44px;
