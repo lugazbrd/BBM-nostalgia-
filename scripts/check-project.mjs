@@ -204,6 +204,10 @@ if (!app.includes("void markIncomingMessagesRead(messages, activeUserId)") || !a
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
+const updateRowRule = statusFeedCss.match(/\.bbm-update-row\\s*\\{([^}]*)\\}/s)?.[1] || '';
+if (!updateRowRule.includes('background-image: url(') || !updateRowRule.includes('background-color: #ffffff') || /background\\s*:\\s*#ffffff/.test(updateRowRule)) {
+  fail('Updates rows must preserve the native divider image while setting the white background color.');
+}
 if (['function groupDialog()', 'async function openGroup(', 'async function sendGroupMsg()', 'function drawGroup(', 'chat_groups', 'group_messages', 'group_members'].some((token) => app.includes(token))) {
   fail('Groups must remain a UI placeholder with no group CRUD, chat, or database handlers.');
 }
