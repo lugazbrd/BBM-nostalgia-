@@ -106,7 +106,7 @@ if (!composerJs.includes('function bindBbmHistory()') ||
     !composerJs.includes("state?.bbmView === 'attachment'")) {
   fail('Browser Back must restore chat, contact profile, and attachment navigation states');
 }
-if (!attachmentCss.includes('.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-back') ||
+if (!attachmentCss.includes('.bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-back') ||
     !attachmentCss.includes('.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back')) {
   fail('Conversation footer actions and AttachActivity generic Back footer must be styled separately');
 }
@@ -153,9 +153,8 @@ if (!composerJs.includes('async function openVoiceNoteRecorder(friendId, contain
   fail('Voice Note must request microphone access only after user action, record audio, allow cancellation, and use the existing attachment upload flow');
 }
 const inputCss = read('input-bar.css');
-const attachmentCss = read('attach-picker.css');
 const bubbleCss = read('chat-bubble.css');
-if (!inputCss.includes('assets/inputbar/edit_background_enabled.png') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must use extracted BB10Edit background and APK input-bar dimensions');
+if (!inputCss.includes('border: 1px solid #a6a6a6') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must recreate the native input field border and APK input-bar dimensions in CSS');
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!bubbleCss.includes('font-size: 17px; /* ConversationSender = 17sp */') || !bubbleCss.includes('color: #262626; /* ConversationSender text color */') || !bubbleCss.includes('font-size: 13px; /* ConversationDate = 13sp */') || !bubbleCss.includes('color: #686868; /* ConversationDate text color */') || !bubbleCss.includes('color: #000000; /* conversation_chat_content = #ff000000 */')) fail('Conversation sender/date typography and message body color must match audit v2.');
 if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"') || !composerJs.includes('id="footerInviteMoreAction"') || !composerJs.includes('id="footerAttachAction"') || !composerJs.includes('id="footerSendAction"')) fail('ConversationActivity must dynamically populate FooterActionBar with Invite More, Attach, Send, and overflow.');
@@ -216,7 +215,7 @@ if (!composerJs.includes('Aksi Leave Chat belum diaktifkan di versi web ini.')) 
 if (!composerJs.includes("if (leaveChatAction) leaveChatAction.hidden = true;") || !composerJs.includes("if (leaveChatAction) leaveChatAction.hidden = false;")) fail('Leave Chat must only appear in direct one-to-one conversations, matching the native ConversationActivity menu condition');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
-if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and xhdpi picture-icon density sizing without a non-native camera icon override');
+if (!attachmentCss.includes('border-bottom: 1px solid #c4c4c4') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must recreate its divider in CSS and preserve xhdpi picture-icon density sizing');
 if (!/\.bbm-footer-actionbar-item \.bbm-footer-actionbar-icon\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s.test(attachmentCss)) fail('FooterActionBar glyphs must match the native 40dp icon slot size');
 if (!composerJs.includes('bbm-menu-action-icon') ||
     ['ic_overflow_copy_chat.png','ic_overflow_send.png','ic_overflow_delete.png','ic_overflow_broadcast.png','invite_more.png','attach.png'].some((asset) => composerJs.includes(asset))) {
@@ -280,7 +279,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v53';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v54';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
