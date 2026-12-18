@@ -25,7 +25,7 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 - `view_actionbar_contact_status.xml`: avatar, nama, dan status kontak berada di ActionBar.
 - `activity_profile.xml`: tab Detail/Pembaruan. `fragment_profile_details.xml`: pesan pribadi, Status, dan Location/Timezone.
 - Ketidaksesuaian runtime yang ditemukan: web sebelumnya mengulang avatar/nama di body, memakai judul generik “Profil”, dan tidak memiliki tab Pembaruan.
-- Perbaikan source: ActionBar menampilkan avatar/nama/status; body memakai tab Detail/Pembaruan; tab Pembaruan membaca `status_posts` dengan policy `status_read_contacts` yang sudah ada; tombol kembali dari profil mengembalikan chat yang sebelumnya dibuka.
+- Perbaikan source: ActionBar menampilkan avatar/nama/status; body memakai tab Detail/Pembaruan; tab Pembaruan membaca `status_posts` dengan policy `status_read_contacts` yang sudah ada; footer Back+overflow mengembalikan chat yang sebelumnya dibuka.
 - Location/Timezone tetap tidak ditampilkan tanpa data yang sah.
 
 ## Peta fidelity dan gap yang masih terbuka
