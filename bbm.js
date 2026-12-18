@@ -1739,6 +1739,8 @@ async function showSettings() {
     <div class="bbm-settings-switch" aria-disabled="true"><span>Pembaruan Status Musik</span><span class="bbm-settings-unavailable">Tidak tersedia di web</span></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Notifikasi</div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Ikon Terhubung ke BBM</span><span class="bbm-settings-unavailable">Tidak tersedia di browser</span></div>
+    <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-switch"><span>Semua Notifikasi</span><button class="bbm-settings-switch-toggle${appSettings.notifications ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.notifications}" data-setting-toggle="notifications" aria-label="Semua Notifikasi"></button></div>
     <div class="bbm-settings-switch"><span>Getar</span><button class="bbm-settings-switch-toggle${appSettings.vibration ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.vibration}" data-setting-toggle="vibration" aria-label="Getar"></button></div>
     <div class="bbm-settings-spinner"><label for="ringtoneSetting">Nada Dering</label><select id="ringtoneSetting"><option value="default">Default</option><option value="ping">Ping BBM</option><option value="silent">Senyap</option></select></div>
@@ -1747,6 +1749,7 @@ async function showSettings() {
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
+    <button class="bbm-settings-button bbm-settings-wide-button" type="button" disabled title="Kebijakan database saat ini tidak menyediakan penghapusan riwayat pesan.">Hapus Riwayat Obrolan</button>
     <div class="bbm-settings-switch"><span>Tampilkan Bar Tindakan Dengan Keyboard</span><button class="bbm-settings-switch-toggle${appSettings.actionBarWithKeyboard ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.actionBarWithKeyboard}" data-setting-toggle="actionBarWithKeyboard" aria-label="Tampilkan Bar Tindakan Dengan Keyboard"></button></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Kontak</div>
@@ -1761,6 +1764,7 @@ async function showSettings() {
     <div class="bbm-settings-header">Tentang</div>
     <div class="bbm-settings-about-row"><span>Versi</span><span>1.0.0.72</span></div>
     <div class="bbm-settings-about-row"><span>Platform</span><span>BBM Nostalgia Web</span></div>
+    <button class="bbm-settings-button bbm-settings-wide-button" type="button" disabled title="Informasi hukum belum disiapkan.">Hukum</button>
     <button class="bbm-settings-button bbm-settings-wide-button" id="settingsReportProblem" type="button">Laporkan Masalah</button>`;
   document.getElementById('settingsBack').addEventListener('click', () => {
     if (activeUserId === settingsUserId) switchTab(currentTab);
