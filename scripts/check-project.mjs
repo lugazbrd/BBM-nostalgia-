@@ -92,9 +92,13 @@ if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache ve
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
 if (!app.includes("assets/ping/ic_item_message_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
-if (app.includes('bbm-message-status') || app.includes('mark_message_delivered') || app.includes('mark_message_read')) fail('Unverified BBM D/R behavior must not be simulated in the web UI');
+if (!app.includes('function markMessagesDelivered') || !app.includes('function markMessagesRead') || !app.includes('bbm-message-status') || !app.includes('message.read_at') || !app.includes('message.delivered_at')) fail('Private chat must persist and render BBM Delivered/Read receipts');
+for (const receiptIcon of ['ic_item_message_sent.png', 'ic_item_message_delivered.png', 'ic_item_message_read.png']) {
+  if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi', receiptIcon))) fail(`Missing original BBM message receipt drawable: ${receiptIcon}`);
+}
 if (!read('chat-bubble.css').includes('width: 40px') || !read('chat-bubble.css').includes('height: 40px')) fail('Conversation avatar must use the APK 40dp dimension');
-if (!app.includes("function subscribeInbox(userId)") || !app.includes("event: 'INSERT'") || !app.includes("message.message_type !== 'ping'")) fail('Inbox Ping alerts must be limited to new incoming Ping events');
+if (!app.includes("function subscribeInbox(userId)") || !app.includes("event: 'INSERT'") || !app.includes('inbox-messages-') || app.includes("message.message_type !== 'ping'")) fail('Inbox must subscribe to all incoming private messages, not Ping only');
+if (!app.includes("void markMessagesRead(messages, activeUserId)")) fail('Opening a private conversation must mark incoming messages as read');
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
