@@ -187,3 +187,41 @@
 .bbm-settings-switch[aria-disabled="true"] {
   color: #777777;
 }
+
+
+/* Browser adaptation of the native Voice Note action. */
+.bbm-voice-note-status,
+.bbm-voice-note-preview > p {
+  margin: 8px 0;
+  color: #333333;
+  font-size: 15px;
+}
+.bbm-voice-note-stop,
+.bbm-voice-note-cancel,
+.bbm-voice-note-send {
+  min-height: 40px;
+  margin: 6px 8px 6px 0;
+  padding: 8px 16px;
+  border: 1px solid #b9b9b9;
+  border-radius: 3px;
+  color: #111111;
+  background: #eeeeee;
+  font: inherit;
+}
+.bbm-voice-note-stop,
+.bbm-voice-note-send {
+  color: #ffffff;
+  border-color: #087fae;
+  background: #087fae;
+}
+.bbm-voice-note-preview audio {
+  display: block;
+  width: min(100%, 320px);
+  margin: 10px 0;
+}
+.bbm-voice-note-stop:focus-visible,
+.bbm-voice-note-cancel:focus-visible,
+.bbm-voice-note-send:focus-visible {
+  outline: 2px solid #00A8DF;
+  outline-offset: 2px;
+}
