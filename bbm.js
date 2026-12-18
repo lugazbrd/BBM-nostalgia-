@@ -2733,6 +2733,8 @@ function drawGroup(message) {
 function openContactProfile(friendId) {
   const friend = friends.find((item) => item.id === friendId);
   if (!friend || friend.status !== 'accepted') return;
+  const returnToConversation = activeChatId === friendId;
+  const profileUserIdForContact = activeUserId;
 
   activeChatId = null;
   activeGroupId = null;
@@ -2760,36 +2762,106 @@ function openContactProfile(friendId) {
     ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">`
     : `<img src="assets/original-apk/res/drawable-xhdpi/default_avatar.png" alt="">`;
 
-  actionBar.classList.remove('bbm-actionbar-home');
+  actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
-    <button class="bbm-actionbar-back" id="contactProfileBack" type="button" aria-label="Kembali ke Kontak"></button>
-    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil</div></div>`;
+    <button class="bbm-actionbar-back" id="contactProfileBack" type="button" aria-label="Kembali"></button>
+    <div class="bbm-actionbar-contact">
+      <span class="bbm-actionbar-contact-avatar-wrap"><span class="bbm-actionbar-contact-avatar">${avatar}</span></span>
+      <span class="bbm-actionbar-contact-text">
+        <span class="bbm-actionbar-contact-name">${escapeHtml(name)}</span>
+        <span class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</span>
+      </span>
+    </div>`;
 
   list.className = 'bbm-screen-body bbm-contact-profile-screen';
   list.removeAttribute('role');
   list.setAttribute('aria-live', 'polite');
   list.innerHTML = `
-    <section class="bbm-contact-profile" aria-label="Profil kontak">
-      <div class="bbm-contact-profile-header">
-        <div class="bbm-contact-profile-avatar">${avatar}</div>
-        <div class="bbm-contact-profile-name">${escapeHtml(name)}</div>
+    <div class="bbm-ownprofile-segmented" role="tablist" aria-label="Bagian profil kontak">
+      <button class="active" type="button" id="contactDetailTab" role="tab" aria-selected="true" aria-controls="contactDetailPanel">Detail</button>
+      <button type="button" id="contactUpdatesTab" role="tab" aria-selected="false" aria-controls="contactUpdatesPanel">Pembaruan</button>
+    </div>
+    <div class="bbm-ownprofile-divider"></div>
+    <section class="tab-panel active" id="contactDetailPanel" role="tabpanel" aria-labelledby="contactDetailTab">
+      <div class="bbm-contact-profile">
+        <div class="bbm-contact-mood">${escapeHtml(mood)}</div>
+        <div class="bbm-contact-divider" aria-hidden="true"></div>
+        <div class="bbm-contact-status-row">
+          <span class="bbm-contact-status-label">Status:</span>
+          <span class="bbm-contact-status-value">${escapeHtml(availability)}</span>
+        </div>
+        <div class="bbm-contact-divider" aria-hidden="true"></div>
       </div>
-      <div class="bbm-contact-mood">${escapeHtml(mood)}</div>
-      <div class="bbm-contact-divider" aria-hidden="true"></div>
-      <div class="bbm-contact-status-row">
-        <span class="bbm-contact-status-label">Status:</span>
-        <span class="bbm-contact-status-value">${escapeHtml(availability)}</span>
-      </div>
-      <div class="bbm-contact-divider" aria-hidden="true"></div>
-      <div class="bbm-contact-profile-actions">
-        <button class="bbm-contact-profile-chat" id="contactProfileChat" type="button">Obrolan</button>
-      </div>
-    </section>`;
+    </section>
+    <section class="tab-panel" id="contactUpdatesPanel" role="tabpanel" aria-labelledby="contactUpdatesTab" hidden></section>`;
 
-  document.getElementById('contactProfileBack')?.addEventListener('click', () => switchTab(currentTab));
-  document.getElementById('contactProfileChat')?.addEventListener('click', () => void openChat(friendId));
+  const detailTab = list.querySelector('#contactDetailTab');
+  const updatesTab = list.querySelector('#contactUpdatesTab');
+  const detailPanel = list.querySelector('#contactDetailPanel');
+  const updatesPanel = list.querySelector('#contactUpdatesPanel');
+  let activeProfileTab = 'detail';
+  const showContactTab = (tab) => {
+    activeProfileTab = tab;
+    const showingDetails = tab === 'detail';
+    detailPanel.hidden = !showingDetails;
+    updatesPanel.hidden = showingDetails;
+    detailPanel.classList.toggle('active', showingDetails);
+    updatesPanel.classList.toggle('active', !showingDetails);
+    detailTab.classList.toggle('active', showingDetails);
+    updatesTab.classList.toggle('active', !showingDetails);
+    detailTab.setAttribute('aria-selected', String(showingDetails));
+    updatesTab.setAttribute('aria-selected', String(!showingDetails));
+    if (!showingDetails) void loadContactUpdates();
+  };
+  const loadContactUpdates = async () => {
+    updatesPanel.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'bbm-chat-loading';
+    loading.textContent = 'Memuat pembaruan…';
+    updatesPanel.append(loading);
+    const { data, error } = await window.bbmSupabase
+      .from('status_posts').select('id,body,created_at')
+      .eq('user_id', friendId)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false }).limit(50);
+    if (activeUserId !== profileUserIdForContact || activeProfileTab !== 'updates' || !updatesPanel.isConnected) return;
+    if (error) {
+      const failure = document.createElement('p');
+      failure.className = 'bbm-chat-error';
+      failure.textContent = `Pembaruan gagal dimuat: ${error.message}`;
+      updatesPanel.replaceChildren(failure);
+      return;
+    }
+    if (!data?.length) {
+      const empty = document.createElement('p');
+      empty.className = 'bbm-chat-empty';
+      empty.textContent = 'Belum ada pembaruan.';
+      updatesPanel.replaceChildren(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    for (const item of data) {
+      const row = document.createElement('div');
+      row.className = 'bbm-profile-update-row';
+      const body = document.createElement('div');
+      body.className = 'bbm-profile-update-text';
+      body.textContent = item.body || '';
+      const date = document.createElement('div');
+      date.className = 'bbm-profile-update-date';
+      date.textContent = formatChatTime(item.created_at);
+      date.title = new Date(item.created_at).toLocaleString('id-ID');
+      row.append(body, date);
+      fragment.append(row);
+    }
+    updatesPanel.replaceChildren(fragment);
+  };
+  detailTab.addEventListener('click', () => showContactTab('detail'));
+  updatesTab.addEventListener('click', () => showContactTab('updates'));
+  document.getElementById('contactProfileBack')?.addEventListener('click', () => {
+    if (returnToConversation) void openChat(friendId);
+    else switchTab(currentTab);
+  });
 }
-
 async function openChat(friendId) {
   activeGroupId = null;
   const leaveChatAction = document.getElementById('menuLeaveChatAction');
