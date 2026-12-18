@@ -61,6 +61,6 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 ## Batas rilis
 - Semua perubahan tetap di `preview/bbm-original-ui-fixes`.
 - PR #14 tetap draft/open dan tidak di-merge.
-- `main` tidak disentuh; tidak ada deployment baru.
+- `main` tidak disentuh. GitHub push ke branch preview memicu auto-deploy Cloudflare Pages (bukan deploy manual). Deployment preview terbaru untuk commit audit berstatus success: `https://5762f417.bbm-nostalgia-preview.pages.dev` (alias branch `https://preview-bbm-original-ui-fixe.bbm-nostalgia-preview.pages.dev`). `production_deployments_enabled=false`; tidak ada deployment production.
 - Tidak ada layanan berbayar atau biaya baru.
 - ZIP final tidak dibuat sampai gap utama dan pengujian selesai.
