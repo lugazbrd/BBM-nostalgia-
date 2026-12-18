@@ -253,7 +253,7 @@ Catatan runtime sebelumnya yang menyebut Voice Note sebagai placeholder, Send me
 - Service worker cache v41.
 - Verifikasi saat ini baru berupa source/syntax assertions; uji browser, dua akun, izin mikrofon, upload audio, dan status D/R tetap BELUM DIVERIFIKASI.
 - Fitur Settings yang belum didukung tetap diberi keterangan nonaktif; tidak boleh dipresentasikan sebagai fitur aktif.
-- Semua perubahan tetap pada `preview/bbm-original-ui-fixes`. Tidak ada perubahan `main`, merge, deploy, database/schema/RLS/auth SQL, login, emotikon, atau fitur grup.
+- Semua perubahan tetap pada `preview/bbm-original-ui-fixes`. Tidak ada perubahan `main`, merge, database/schema/RLS/auth SQL, login, emotikon, atau fitur grup. GitHub push otomatis memicu Cloudflare Pages preview deployment; preview commit audit `a5b7f0f7f5d49e76e77d991a4294bf2a79b3099f` sukses di `https://5762f417.bbm-nostalgia-preview.pages.dev`. Production deployment dinonaktifkan.
 
 - [x] Pengaturan menyediakan layar daftar kontak terblokir dan aksi Buka blokir memakai tabel/policy `blocks` yang sudah ada. Pembuatan blokir baru belum diaktifkan karena policy pengiriman pesan belum menegakkan daftar blokir; tidak akan ditampilkan seolah perlindungan penuh.
 - [x] Laporkan Masalah aktif dari drawer dan Pengaturan melalui tabel `reports` dan policy INSERT yang sudah ada.
