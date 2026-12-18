@@ -204,6 +204,9 @@ if (!app.includes("void markIncomingMessagesRead(messages, activeUserId)") || !a
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
+if (['function groupDialog()', 'async function openGroup(', 'async function sendGroupMsg()', 'function drawGroup(', 'chat_groups', 'group_messages', 'group_members'].some((token) => app.includes(token))) {
+  fail('Groups must remain a UI placeholder with no group CRUD, chat, or database handlers.');
+}
 if (!app.includes('async function showNotificationSettings()') || !app.includes("id=\"openNotificationSettings\"") || !app.includes('id="requestNotificationPermission"')) {
   fail('Notification preferences must remain a separate drill-down screen with explicit browser permission control.');
 }
