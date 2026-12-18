@@ -690,3 +690,14 @@ Klaim bahwa method tersebut mengganti footer menjadi Invite More, Attach, Send +
 Resource menu yang sudah didekode menunjukkan dua item teks tanpa ikon: **Undang Lainnya** dan **Akhiri Obrolan**. Layout footer dasar memiliki kontrol Kembali dan overflow. Penempatan Attach, Send, Ping, dan Copy Chat di UI web dipisahkan ke kelompok aksi tambahan untuk menjaga fungsinya; posisi kelompok ini adalah keputusan implementasi web, **bukan klaim bahwa tampilannya identik dengan APK**.
 
 Send melalui keyboard/IME tetap dipertahankan sebagai jalur pengiriman composer. Tidak ada klaim bahwa footer ConversationActivity asli memiliki tiga tombol aksi sampai bukti method aslinya tersedia.
+
+
+## Koreksi implementasi menu dan AutoText — 18 Desember 2026
+
+Pemeriksaan ulang source branch preview menemukan dua hal yang perlu diluruskan:
+
+1. **Menu ActionBar dan secondary slide-menu adalah dua struktur berbeda.** Resource `res/menu/activity_conversation.xml` tetap direpresentasikan sebagai popup ActionBar berisi tepat dua item teks tanpa ikon: Undang Lainnya dan Akhiri Obrolan. Secara terpisah, hasil disassembly `ConversationActivity.createSecondarySlideMenu()` membuktikan enam baris dalam urutan Invite More → Attach → Send → Ping → Copy Chat → Leave Chat (baris Leave Chat hanya untuk percakapan pribadi, tidak untuk conference/group). Implementasi web sebelumnya baru menampilkan empat baris di panel samping. Koreksi ini menambahkan Invite More dan Leave Chat ke panel samping tersebut, memakai bitmap APK xhdpi asli untuk keenam baris, serta mempertahankan popup ActionBar dua-item. Tombol Leave Chat pada panel samping disembunyikan ketika percakapan grup aktif. Aksi Leave Chat tetap placeholder non-destruktif; belum ada penghapusan/keluar percakapan yang dilakukan.
+
+2. **AutoText BBM sebenarnya sudah diimplementasikan pada source branch ini.** `BBM_EMOTICON_SOURCE` memuat 73 kode emotikon dan 255 alias AutoText; parser `BBM_AUTOTEXT_PATTERN` mengenali token `[bbm:0xNN]` maupun alias teks, dan `renderBbmEmoticonText()` menggantinya dengan file bitmap `assets/emoticons/emoticon_0xNN.png`. Kode `0x05` (ROTFL, alias `=))`) termasuk di dalam tabel dan aset PNG tersedia. Renderer dipakai untuk isi pesan serta preview chat. Dengan demikian, laporan sebelumnya yang menyatakan konversi `[bbm:0x05]` belum ada adalah false negative dari inspeksi yang tidak mencakup seluruh source; tidak perlu menambahkan parser kedua yang berisiko membuat konversi ganda.
+
+Pemeriksaan di atas adalah inspeksi source dan struktur aset. Hasil rendering visual pada browser/perangkat Android dan pertukaran pesan dua akun tetap perlu diuji terpisah. Service-worker cache dinaikkan ke v59 agar aset UI/menu yang baru dirujuk ikut dimuat ulang.
