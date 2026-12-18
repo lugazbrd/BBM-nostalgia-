@@ -96,9 +96,9 @@ ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi 
 - [x] Menu percakapan Send kini memanggil pengiriman pesan nyata; composer tetap mengirim dengan Enter dan Shift+Enter untuk baris baru.
 - [x] Pengaturan notifikasi web: aktif/nonaktif semua notifikasi, getar, pilihan nada Default/Ping/Senyap, dan Jangan Ganggu 30 menit/1 jam/8 jam. Preferensi disimpan lokal di browser.
 - [x] Permintaan izin Notification API hanya dilakukan setelah pengguna menekan tombol di Pengaturan. Notifikasi browser tampil ketika tab tidak aktif dan izin telah diberikan.
-- [x] Voice Note web: setelah pengguna memilih Catatan Suara, browser meminta izin mikrofon; MediaRecorder merekam maksimal 3 menit, menyediakan preview/pemutaran, Buang, dan Kirim melalui bucket/metadata lampiran yang sudah ada. Tidak ada perubahan schema.
+- [x] (HISTORIS — SUDAH DICABUT) Implementasi Voice Note berbasis MediaRecorder pernah ada; keputusan owner terbaru menetapkan Voice Note sebagai placeholder saja. Seluruh kode izin mikrofon, perekaman, preview, dan upload suara telah dihapus.
 - [x] Service worker cache dinaikkan ke v38.
-- [ ] Uji langsung dua akun untuk pesan masuk, D/R, dan Voice Note; browser runtime belum diverifikasi.
+- [ ] Uji langsung dua akun untuk pesan masuk dan status D/R; Voice Note tidak termasuk fitur aktif karena ditetapkan sebagai placeholder.
 - [ ] Notifikasi tidak memakai Web Push: pesan hanya dapat diberi notifikasi saat halaman aplikasi masih terbuka/berjalan. Notifikasi ketika browser benar-benar ditutup memerlukan infrastruktur push yang belum disetujui.
 - [ ] Pengaturan yang bergantung pada API/platform atau model data belum tersedia tetap diberi label jelas, bukan switch palsu: negara/waktu perangkat, status musik, keyboard action bar, privasi status teman, tambah kontak satu ketukan, pertanyaan keamanan undangan, daftar blokir, hapus riwayat, dan laporan masalah.
 - [ ] Audit dan implementasi fungsi lain dilanjutkan bertahap; jangan mengubah login/emotikon yang dibekukan, grup placeholder, database/schema/RLS/auth SQL, atau production.
@@ -127,7 +127,8 @@ Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk matriks bukti APK vs runtime web.
 - [x] FooterActionBar chat mengikuti bytecode runtime: Invite More, Attach, Send + overflow; composer tetap tanpa tombol Send. Attach membuka Activity terpisah.
 - [x] Footer Activity Attachment memakai Kembali + overflow dari layout generik.
 - [x] Footer generik Back+overflow ditampilkan pada profil sendiri, profil kontak, Pengaturan, dan daftar kontak terblokir; Back ekstra di ActionBar dihapus. Menu overflow khusus non-chat masih perlu dipetakan.
-- [ ] Pisahkan dan tata ulang Pengaturan agar mengikuti `activity_settings.xml` dan Notification Settings asli. **Status Musik tetap di-skip** sesuai permintaan owner.
+- [x] Pisahkan Pengaturan Notifikasi menjadi layar drill-down tersendiri, mengikuti pemisahan Activity native; kontrol notifikasi browser tetap merupakan adaptasi web.
+- [ ] Tata ulang sisa layar Pengaturan agar semakin dekat dengan `activity_settings.xml`. **Status Musik tetap di-skip** sesuai permintaan owner.
 - [ ] Siapkan uji akun dua sisi dan bandingkan screenshot native/browser pada viewport yang sama. Akun Auth uji baru belum dapat dibuat melalui operasi Supabase Auth Admin yang tersedia.
 - [ ] Jangan klaim visual/function parity sampai uji perangkat/browser selesai.
 
@@ -146,3 +147,14 @@ Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
 
 - [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
+
+
+## Koreksi keputusan owner dan cleanup runtime — 19 Desember 2026
+
+- [x] Voice Note hanya placeholder: row AttachActivity tetap tampil nonaktif; kode `getUserMedia`, `MediaRecorder`, preview, upload, dan style perekam dihapus.
+- [x] Group Chat hanya placeholder: tab Grup menampilkan empty state; form buat grup, buka obrolan grup, pengiriman pesan grup, render pesan grup, realtime/history handler, dan query tabel grup dihapus dari runtime.
+- [x] Pengaturan Notifikasi dipindahkan dari layar Pengaturan utama ke layar drill-down tersendiri. Toggle, nada dering, Jangan Ganggu, dan permintaan izin browser tetap dipertahankan.
+- [x] Static checker diperbarui untuk mencegah recorder Voice Note dan handler/database Group Chat kembali masuk.
+- [x] GitHub Actions static checks untuk commit `278597a396ee5e177a40d3d09c412e9dca9962f2` berhasil: syntax, required assets, dan repository consistency lulus.
+- [ ] Uji visual/runtime pada Android nyata, screenshot perbandingan APK-vs-web, dan pengujian dua akun masih terbuka.
+- Batas tetap: branch preview saja; login/emotikon dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh; tidak ada rilis ZIP final.
