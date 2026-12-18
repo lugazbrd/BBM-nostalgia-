@@ -256,7 +256,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v46';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v47';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
@@ -286,6 +286,12 @@ if (!app.includes('bbm-actionbar-own-profile') ||
     app.includes('id="ownProfileAvatar"') ||
     app.includes('id="profileCurrentStatus"')) {
   fail('Own profile must use the native ActionBar avatar/name editor and avoid duplicate non-native body header rows');
+}
+if (!app.includes('activeProfileBackAction = closeProfile') ||
+    !app.includes("footer.classList.add('is-profile-activity')") ||
+    !app.includes("activeProfileBackAction = () => {") ||
+    !app.includes("id=\"settingsReportProblem\"")) {
+  fail('Own/contact profiles and Settings must use the native generic Back/overflow footer for navigation');
 }
 if (!index.includes('href="contact-profile.css"') || !app.includes('function openContactProfile(friendId)') || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactDetailTab\"") || !app.includes("id=\"contactUpdatesTab\"") || !app.includes("if (returnToConversation) void openChat(friendId);")) fail('Contact profile must use the native ActionBar header, Detail/Updates tabs, and return to the previous conversation');
 if (!contactProfileCss.includes('.bbm-contact-profile-header') || !contactProfileCss.includes('width: 55px;') || !contactProfileCss.includes('height: 55px;')) fail('Contact profile screen must render the native-sized 55dp avatar header');
