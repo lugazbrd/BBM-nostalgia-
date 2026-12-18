@@ -12,9 +12,7 @@
   display: flex;
   align-items: center;
   height: 48px;
-  background: #0D8DC6;
-  background-image: url('assets/settings/actionbar_background.png');
-  background-size: 100% 100%; /* original PNG asset confirmed in repository */
+  background: linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%); /* exact sampled APK colors, recreated in CSS */
   color: #ffffff;
   box-sizing: border-box;
   position: relative;
@@ -27,12 +25,17 @@
   justify-content: center;
   width: 35px; /* literal 70dip(xhdpi)/2 */
   height: 100%;
-  background-image: url('assets/actionbar/back.png');
-  background-size: 10px 10px;
-  background-repeat: no-repeat;
-  background-position: center 4px;
+  background-image: none;
+  position: relative;
   flex-shrink: 0;
   cursor: pointer;
+}
+.bbm-actionbar-back::before {
+  content: '‹';
+  display: block;
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 24px;
 }
 .bbm-actionbar-back-label {
   font-size: 7px; /* literal 10sp */
@@ -95,9 +98,9 @@
   position: absolute;
   bottom: -2px; left: 10px;
   width: 8px; height: 8px;
-  background-image: url('assets/contacts/ic_busy_tiny.png');
-  background-size: contain;
-  background-repeat: no-repeat;
+  background: #ef5350;
+  border: 1px solid #ffffff;
+  border-radius: 50%;
   display: none;
 }
 .bbm-actionbar-contact.is-busy .bbm-actionbar-contact-busy { display: block; }
@@ -115,13 +118,19 @@
 .bbm-actionbar-quickchat {
   width: 40px; height: 40px;
   margin: 0 7px 0 10px; /* top_main_action_bar_quick_chat_margin_right/left = 7dp/10dp */
-  /* KOREKSI: quick_chat_button_background ternyata selector yang merujuk ke
-     ikon asli ic_top_new_chat.png (bukan lingkaran warna solid seperti
-     dugaan sebelumnya) — diverifikasi dari drawable/quick_chat_button_background.xml */
-  background-image: url('assets/actionbar/ic_top_new_chat.png');
-  background-size: contain;
-  background-repeat: no-repeat;
+  background-image: none;
+  background-color: rgba(255, 255, 255, .14);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+}
+.bbm-actionbar-quickchat::before {
+  content: '+';
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1;
 }
 
 
