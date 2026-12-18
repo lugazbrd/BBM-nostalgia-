@@ -124,8 +124,9 @@ Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk matriks bukti APK vs runtime web.
 - [x] Perbaiki Ping agar berbunyi saat chat penerima sedang terbuka; unlock audio dilakukan setelah interaksi pengguna. Masih perlu uji browser/Android nyata.
 - [x] Susun ulang profil sendiri: avatar/nama editable di ActionBar; body hanya Detail/Pembaruan dan isi native.
 - [x] Susun ulang profil kontak: avatar/nama/status di ActionBar; Detail/Pembaruan; tab update memakai status_posts; kembali ke chat sebelumnya.
-- [x] FooterActionBar chat dikembalikan ke struktur APK: Kembali + overflow pada tinggi 64dp. Attach tetap membuka layar terpisah; composer tidak memiliki tombol Send.
-- [ ] Samakan include footer Back+overflow pada layar profil sendiri, profil kontak, dan Pengaturan; hapus Back ekstra di ActionBar jika tidak ada di layout native.
+- [x] FooterActionBar chat mengikuti bytecode runtime: Invite More, Attach, Send + overflow; composer tetap tanpa tombol Send. Attach membuka Activity terpisah.
+- [x] Footer Activity Attachment memakai Kembali + overflow dari layout generik.
+- [ ] Samakan footer native pada layar profil sendiri, profil kontak, dan Pengaturan; hapus Back ekstra di ActionBar bila tidak ada pada layout native.
 - [ ] Pisahkan dan tata ulang Pengaturan agar mengikuti `activity_settings.xml` dan Notification Settings asli. **Status Musik tetap di-skip** sesuai permintaan owner.
 - [ ] Siapkan uji akun dua sisi dan bandingkan screenshot native/browser pada viewport yang sama. Akun Auth uji baru belum dapat dibuat melalui operasi Supabase Auth Admin yang tersedia.
 - [ ] Jangan klaim visual/function parity sampai uji perangkat/browser selesai.
