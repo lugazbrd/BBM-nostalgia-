@@ -14,9 +14,8 @@
   min-height: 56px; /* avatar_size 55dp + contact_list_item_padding_bottom 1dp */
   padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
   border-bottom: 0;
-  background-image: url('assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png');
-  background-repeat: repeat-x;
-  background-position: left bottom;
+  background-image: none;
+  border-bottom: 1px solid #d4d4d4;
   box-sizing: border-box;
 }
 
