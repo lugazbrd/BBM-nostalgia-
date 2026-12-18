@@ -18,8 +18,11 @@
   align-items: flex-start;
   width: 100%;
   padding: 2px 10px 1px 0; /* update row native padding: right 10dp, bottom 1dp */
-  border-bottom: 1px solid #d4d4d4;
-  background-image: none;
+  border-bottom: 0;
+  background-image: url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: repeat-x;
+  background-size: 1px 1px;
+  background-position: left bottom;
   box-sizing: border-box;
   background: #ffffff;
 }
