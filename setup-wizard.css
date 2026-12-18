@@ -143,3 +143,58 @@
   font-weight: bold;
   margin-top: 10px;
 }
+
+
+/* BBM Nostalgia login and password-recovery forms */
+.app-login-form {
+  width: 100%;
+  box-sizing: border-box;
+}
+.login-spacer {
+  flex: 1 1 12px;
+  min-height: 12px;
+}
+.login-label {
+  width: min(100%, 260px);
+  margin: 7px 0 0;
+  color: #404040;
+  font-size: 13px;
+  text-align: left;
+}
+.login-input {
+  box-sizing: border-box;
+  display: block;
+}
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 260px);
+  margin: 10px 0 4px;
+  color: #404040;
+  font-size: 13px;
+  text-align: left;
+}
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #087fae;
+}
+.login-note {
+  width: min(100%, 320px);
+  min-height: 18px;
+  margin: 8px 0;
+  color: #404040;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.login-submit {
+  margin-top: 12px;
+}
+.login-footer {
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 12px;
+}
