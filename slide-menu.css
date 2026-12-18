@@ -37,10 +37,10 @@
 .bbm-slidemenu-header-badge {
   position: absolute;
   top: 0; right: 0;
-  width: 15px; height: 15px; /* literal 15dip */
-  background-image: url('assets/groups/ic_badge.png');
-  background-size: contain;
-  background-repeat: no-repeat;
+  width: 15px; height: 15px;
+  background: #00A8DF;
+  border: 1px solid #101010;
+  border-radius: 50%;
   display: none;
 }
 .bbm-slidemenu-header.has-update .bbm-slidemenu-header-badge { display: block; }
@@ -87,15 +87,19 @@
 }
 .bbm-slidemenu-item-icon {
   width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */
-  background-size: contain;
-  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  background: none;
 }
-/* Ikon menu reuse dari ikon tab bawah (ic_tab_*.png) yang sudah diverifikasi di komponen #3 */
-.bbm-slidemenu-item-icon.chats    { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_chats.png'); }
-.bbm-slidemenu-item-icon.contacts { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_contacts.png'); }
-.bbm-slidemenu-item-icon.groups   { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png'); }
-.bbm-slidemenu-item-icon.invites  { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_invite.png'); }
-.bbm-slidemenu-item-icon.updates  { background-image: url('assets/original-apk/res/drawable-xhdpi/ic_mainmenu_updates.png'); }
+.bbm-slidemenu-item-icon.chats::before    { content: '▤'; }
+.bbm-slidemenu-item-icon.contacts::before { content: '◉'; }
+.bbm-slidemenu-item-icon.groups::before   { content: '♧'; }
+.bbm-slidemenu-item-icon.invites::before  { content: '✉'; }
+.bbm-slidemenu-item-icon.updates::before  { content: '◌'; }
 /* APK xhdpi intrinsic drawable sizes mapped to dp for ImageView fitCenter. */
 .bbm-slidemenu-item-icon.chats    { background-size: 27.5px 26px; }
 .bbm-slidemenu-item-icon.contacts { background-size: 27.5px 27.5px; }
@@ -106,9 +110,8 @@
   position: absolute;
   top: 0; right: 0;
   width: 7.5px; height: 7.5px; /* slide_menu_splat_icon_size 15dip/2 */
-  background-image: url('assets/groups/ic_badge.png');
-  background-size: contain;
-  background-repeat: no-repeat;
+  background: #00A8DF;
+  border-radius: 50%;
   display: none;
 }
 .bbm-slidemenu-item.has-badge .bbm-slidemenu-item-badge { display: block; }
