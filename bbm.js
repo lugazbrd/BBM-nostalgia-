@@ -906,7 +906,7 @@ async function editProfile() {
     <div class="bbm-actionbar-back" id="profileBack" role="button" tabindex="0" aria-label="Kembali"></div>
     <div class="bbm-ownprofile-actionbar-avatar" id="ownProfileActionAvatar" aria-hidden="true"></div>
     <input class="bbm-ownprofile-actionbar-name" id="ownProfileName" type="text" aria-label="Nama profil" autocomplete="off">
-    <img class="bbm-ownprofile-actionbar-edit" src="assets/original-apk/res/drawable-xhdpi/edit.png" alt="">`;
+    <span class="bbm-ownprofile-actionbar-edit" aria-hidden="true">✎</span>`;
 
   list.className = 'bbm-screen-body';
   list.removeAttribute('role');
