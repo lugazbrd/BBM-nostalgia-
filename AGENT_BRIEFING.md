@@ -6,7 +6,7 @@
 - Kerja hanya di `preview/bbm-original-ui-fixes`; jangan sentuh `main`.
 - Jangan merge/rebase/force-push atau deploy tanpa izin eksplisit.
 - Jangan ubah database/Supabase, migrasi, RLS, konfigurasi, secret, workflow CI, atau data ketika tugasnya audit/dokumentasi.
-- Login dan emotikon sudah disetujui pemilik: **freeze, jangan diutak-atik**.
+- Login dan emotikon awalnya dibekukan. Pada 18 Desember 2026 pemilik memberi izin terbatas untuk memulihkan login yang rusak (adapter penyimpanan sesi, handler sign-in, dan pemulihan password). Pertahankan UI/flow login yang sudah disetujui; jangan redesign atau mengubah Supabase Auth/backend. Emotikon tetap dibekukan.
 - Grup hanya placeholder: jangan aktifkan CRUD, chat, invite, atau layar info grup.
 - Jangan mengarang aset, layout, warna, ukuran, ikon, atau perilaku. Semua klaim "asli" harus menunjuk bukti APK.
 - Pisahkan status aset sumber, salinan repo, pemakaian runtime, dan verifikasi visual/fungsi.
