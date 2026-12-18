@@ -1743,7 +1743,7 @@ async function showSettings() {
     <div class="bbm-settings-switch"><span>Getar</span><button class="bbm-settings-switch-toggle${appSettings.vibration ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.vibration}" data-setting-toggle="vibration" aria-label="Getar"></button></div>
     <div class="bbm-settings-spinner"><label for="ringtoneSetting">Nada Dering</label><select id="ringtoneSetting"><option value="default">Default</option><option value="ping">Ping BBM</option><option value="silent">Senyap</option></select></div>
     <div class="bbm-settings-spinner"><label for="doNotDisturbSetting">Jangan Ganggu</label><select id="doNotDisturbSetting"><option value="0">Tidak Aktif</option><option value="active">Sedang aktif</option><option value="1800000">30 menit</option><option value="3600000">1 jam</option><option value="28800000">8 jam</option></select></div>
-    <div class="bbm-settings-notification-permission">Izin notifikasi browser: <strong>${permissionText}</strong><button class="bbm-settings-button" id="requestNotificationPermission" type="button">Aktifkan Notifikasi Browser</button></div>
+    <div class="bbm-settings-notification-permission">Izin notifikasi browser: <strong id="notificationPermissionStatus">${permissionText}</strong><button class="bbm-settings-button" id="requestNotificationPermission" type="button">Aktifkan Notifikasi Browser</button></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
@@ -1816,6 +1816,9 @@ async function showSettings() {
     if (Notification.permission === 'denied') { button.textContent = 'Izinkan melalui pengaturan browser'; return; }
     try {
       const permission = await Notification.requestPermission();
+      const permissionStatus = document.getElementById('notificationPermissionStatus');
+      if (permissionStatus) permissionStatus.textContent = permission === 'granted' ? 'Diizinkan' :
+        (permission === 'denied' ? 'Diblokir browser' : 'Belum diizinkan');
       button.textContent = permission === 'granted' ? 'Notifikasi diizinkan' :
         (permission === 'denied' ? 'Izin ditolak browser' : 'Izin belum diberikan');
     } catch { button.textContent = 'Tidak dapat meminta izin browser'; }
@@ -3585,8 +3588,8 @@ function escapeHtml(value) {
 function playIncomingPingSound() {
   if (notificationsAreMuted()) return;
   if (appSettings.ringtone !== 'silent') {
-    const source = appSettings.ringtone === 'default' ? 'assets/sounds/beep.ogg' : 'assets/sounds/notification_bbm.wav';
-    try { const sound = new Audio(source); sound.preload = 'auto'; sound.volume = 1; void sound.play().catch(() => {}); } catch (_) {}
+    const sound = new Audio('assets/sounds/beep.ogg');
+    try { sound.preload = 'auto'; sound.volume = 1; void sound.play().catch(() => {}); } catch (_) {}
   }
   if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
     try { navigator.vibrate([90, 45, 90]); } catch (_) {}
