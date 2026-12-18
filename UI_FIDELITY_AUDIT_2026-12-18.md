@@ -18,7 +18,7 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 - `view_actionbar_profile.xml`: avatar 55dp, nama editable (`InlineImageEditText`) 16sp, dan ikon edit di ActionBar.
 - `activity_own_profile.xml`: segmented control Detail/Pembaruan; `fragment_own_profile_details.xml`: pesan pribadi, spinner ketersediaan, row PIN + Copy PIN, dan Location/Timezone container.
 - Ketidaksesuaian runtime yang ditemukan: web sebelumnya menaruh avatar/nama sebagai header tambahan di badan layar, menampilkan row status tambahan yang tidak ada pada fragment native, dan memakai beberapa ukuran CSS yang dibagi dua.
-- Perbaikan source: avatar/nama editable dipindah ke ActionBar, row duplikat dibuang, nama disimpan lewat policy update profil sendiri yang sudah ada, dan ukuran mood/spinner/PIN row diperbaiki ke skala dp/sp native.
+- Perbaikan source: avatar/nama editable dipindah ke ActionBar, row duplikat dibuang, nama disimpan lewat policy update profil sendiri yang sudah ada, ukuran mood/spinner/PIN row diperbaiki ke skala dp/sp native, dan footer Back+overflow ditampilkan seperti include native.
 - Location/Timezone tidak direkayasa karena field/data yang diperlukan belum tersedia pada model web.
 
 ### Profil kontak
