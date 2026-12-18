@@ -136,3 +136,54 @@
   padding: 10px;
   font-size: 16px;
 }
+
+
+/* Functional web controls: notification preferences and contact layout. */
+.bbm-settings-switch-toggle {
+  border: 0;
+  padding: 0;
+  appearance: none;
+}
+.bbm-settings-switch-toggle:focus-visible,
+.bbm-settings-spinner select:focus-visible,
+.bbm-settings-button:focus-visible {
+  outline: 2px solid #00A8DF;
+  outline-offset: 2px;
+}
+.bbm-settings-switch-toggle[aria-checked="false"] {
+  background: #cccccc;
+}
+.bbm-settings-unavailable {
+  color: #909090;
+  font-size: 12px;
+  text-align: right;
+  max-width: 48%;
+}
+.bbm-settings-spinner select {
+  max-width: 58%;
+  min-width: 112px;
+  border: 0;
+  border-radius: 3px;
+  padding: 7px 8px;
+  color: #333333;
+  background: transparent;
+  font: inherit;
+  text-align: right;
+}
+.bbm-settings-notification-permission {
+  padding: 8px 10px 12px;
+  color: #676767;
+  font-size: 12px;
+}
+.bbm-settings-notification-permission strong {
+  color: #333333;
+  font-weight: 600;
+}
+.bbm-settings-notification-permission .bbm-settings-button {
+  margin: 8px 0 0;
+  width: auto;
+  min-height: 36px;
+}
+.bbm-settings-switch[aria-disabled="true"] {
+  color: #777777;
+}
