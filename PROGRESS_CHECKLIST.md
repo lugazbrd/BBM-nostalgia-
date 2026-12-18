@@ -305,10 +305,15 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Preserve message body text as #000000 for both incoming and outgoing bubbles.
 - [x] Keep tab labels at 10sp on narrow viewports; remove the 9px responsive override.
 - [x] Reduce conversation footer markup to Back (localized as “Kembali”) plus overflow only; remove obsolete Attach/Invite More inline buttons and their dead event bindings. Attach/Invite More remain available in the secondary menu.
-- [ ] Resolve the uploaded audit's seven-slot bottom-tab order against the existing owner-approved five-slot navigation freeze (Menu, Chats, Contacts, Groups, Option; Invites/Updates in drawer). No navigation restructuring made because the two specifications conflict.
+- [x] Apply the owner's final decision: native seven-slot bottom bar in this exact order — left overflow, Undangan, Pembaruan, Obrolan (initially active), Kontak, Grup, right overflow. This supersedes the earlier five-slot + drawer decision.
+- [x] Move Undangan and Pembaruan into their native bottom-bar slots and remove all tab destinations from the drawer; drawer remains for profile/settings utilities.
+- [ ] Verify live-preview screenshot against APK for the seven-slot bar; do not mark visual parity complete until screenshot comparison is actually performed.
 - [x] Scope the ActionBar to 64dp only when it contains the conversation contact-status header; preserve 48dp for home/title ActionBars using a dedicated :has() selector.
 - [ ] Browser/Android screenshot comparison remains unavailable; visual parity is not claimed.
 - **Scope:** CSS/markup/checker only. No production main branch, database/Supabase, auth/login, emoticon behavior, group feature, workflow, secret, or deployment changes.
 
 - [x] Updated static checker expectations so the footer must omit inline Attach/Invite More while those actions remain in the secondary menu.
 - [ ] Static checker execution and CI for this exact change set are not yet verified; GitHub reports no status checks/workflow runs for the latest recorded commit at the time of audit.
+
+- [x] Update static project checks to require seven slots, exact left-to-right order, initially active Obrolan, and no drawer tab destinations.
+- [ ] Verify the updated static checker and the latest GitHub Actions run; no successful result is claimed yet.
