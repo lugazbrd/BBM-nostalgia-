@@ -184,6 +184,16 @@ if (!composerJs.includes("rpc('get_my_bbm_pin')") || !composerJs.includes('id="c
 if (!composerJs.includes(".from('status_posts')") || !composerJs.includes("expires_at')") || !composerJs.includes("body });")) fail('Status updates must use the existing expiring status_posts flow');
 if (!composerJs.includes('Pesan obrolan yang sedang dimuat berhasil disalin.')) fail('Copy Chat must accurately describe that it copies the currently loaded messages only');
 if (!composerJs.includes('function showConversationNotice(message)')) fail('Successful Copy Chat feedback must use a neutral status notice');
+if (!composerJs.includes("from('blocks').select('blocked_id,created_at')") ||
+    !composerJs.includes("from('blocks').delete()") ||
+    !composerJs.includes("id=\"editBlockedContacts\"")) {
+  fail('Settings must expose the existing per-user blocked-contact list and unblock action');
+}
+if (!composerJs.includes("from('reports').insert({ reporter_id: userId, reason })") ||
+    !composerJs.includes("id=\"settingsReportProblem\"") ||
+    !composerJs.includes("id=\"drawerReportProblem\"")) {
+  fail('Problem reports must be submittable from Settings and the utility drawer using the existing reports table');
+}
 
 
 if (!composerJs.includes('function createAttachmentPreview(file, request)') ||
@@ -260,4 +270,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, seven-slot navigation, Broadcast, six-row conversation overflow with active Send action, native Camera/Gallery rows plus a functional Voice Note recording/upload, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, seven-slot navigation, Broadcast, six-row conversation overflow with active Send action, native Camera/Gallery rows plus a functional Voice Note recording/upload, blocked-contact management, and problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
