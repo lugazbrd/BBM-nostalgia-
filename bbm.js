@@ -667,7 +667,7 @@ function createChatShell() {
       <div class="bbm-slidemenu-divider-top"></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSignOut"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Keluar</div></div></div>
-      <div class="bbm-slidemenu-item" aria-disabled="true"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerReportProblem"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
     </aside>`;
 
   const leftMenuButton = document.getElementById('leftTabMenuButton');
@@ -706,6 +706,12 @@ function createChatShell() {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openOwnProfile(); }
   });
   document.getElementById('drawerSettings').addEventListener('click', () => { closeTabMenus(); void showSettings(); });
+  const reportFromDrawer = () => { closeTabMenus(); reportProblemDialog(); };
+  const drawerReport = document.getElementById('drawerReportProblem');
+  drawerReport.addEventListener('click', reportFromDrawer);
+  drawerReport.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); reportFromDrawer(); }
+  });
   const signOutCurrentDevice = async () => {
     closeTabMenus();
     const { error } = await window.bbmSupabase.auth.signOut({ scope: 'local' });
@@ -1559,6 +1565,133 @@ async function editProfile() {
   detailTab.addEventListener('click', () => showProfileTab('detail'));
   updatesTab.addEventListener('click', () => showProfileTab('updates'));
 }
+async function showBlockedContacts() {
+  const userId = activeUserId;
+  const list = document.getElementById('chatList');
+  const actionBar = document.getElementById('actionBar');
+  const nav = document.querySelector('.bbm-tab-bar');
+  if (!userId || !list || !actionBar) return;
+  if (nav) nav.hidden = true;
+  activeChatId = null;
+  activeGroupId = null;
+  removeConversationChannel();
+  actionBar.innerHTML = `
+    <button class="bbm-actionbar-back" id="blockedContactsBack" type="button" aria-label="Kembali"></button>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Kontak Terblokir</div></div>`;
+  list.className = 'bbm-screen-body bbm-settings-screen';
+  list.removeAttribute('role');
+  list.replaceChildren();
+  const loading = document.createElement('p');
+  loading.className = 'bbm-settings-empty';
+  loading.textContent = 'Memuat kontak terblokir…';
+  list.append(loading);
+  document.getElementById('blockedContactsBack').addEventListener('click', () => {
+    if (activeUserId === userId) void showSettings();
+  });
+  try {
+    const { data: blocks, error } = await window.bbmSupabase
+      .from('blocks').select('blocked_id,created_at').eq('blocker_id', userId).order('created_at', { ascending: false });
+    if (error) throw error;
+    if (activeUserId !== userId) return;
+    const ids = [...new Set((blocks || []).map((item) => item.blocked_id).filter(Boolean))];
+    let profilesById = new Map();
+    if (ids.length) {
+      const result = await window.bbmSupabase.from('profiles').select('id,display_name,pin').in('id', ids);
+      if (!result.error) profilesById = new Map((result.data || []).map((item) => [item.id, item]));
+    }
+    list.replaceChildren();
+    if (!blocks?.length) {
+      const empty = document.createElement('p');
+      empty.className = 'bbm-settings-empty';
+      empty.textContent = 'Tidak ada kontak yang diblokir.';
+      list.append(empty);
+      return;
+    }
+    for (const block of blocks) {
+      const row = document.createElement('div');
+      row.className = 'bbm-blocked-contact-row';
+      const details = document.createElement('div');
+      const person = profilesById.get(block.blocked_id);
+      const name = document.createElement('strong');
+      name.textContent = person?.display_name || 'Kontak BBM';
+      const pin = document.createElement('span');
+      pin.textContent = person?.pin ? `PIN: ${person.pin}` : 'Profil tidak tersedia';
+      details.append(name, pin);
+      const unblock = document.createElement('button');
+      unblock.type = 'button';
+      unblock.className = 'bbm-settings-button';
+      unblock.textContent = 'Buka blokir';
+      unblock.addEventListener('click', async () => {
+        unblock.disabled = true;
+        const result = await window.bbmSupabase.from('blocks').delete()
+          .eq('blocker_id', userId).eq('blocked_id', block.blocked_id);
+        if (result.error) {
+          unblock.disabled = false;
+          showChatError(`Gagal membuka blokir: ${result.error.message}`);
+          return;
+        }
+        row.remove();
+        if (!list.querySelector('.bbm-blocked-contact-row')) {
+          const empty = document.createElement('p');
+          empty.className = 'bbm-settings-empty';
+          empty.textContent = 'Tidak ada kontak yang diblokir.';
+          list.append(empty);
+        }
+      });
+      row.append(details, unblock);
+      list.append(row);
+    }
+  } catch (error) {
+    list.replaceChildren();
+    const failure = document.createElement('p');
+    failure.className = 'bbm-chat-error';
+    failure.textContent = `Daftar blokir gagal dimuat: ${error?.message || 'Coba lagi.'}`;
+    list.append(failure);
+  }
+}
+
+function reportProblemDialog() {
+  const userId = activeUserId;
+  if (!userId) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'bbm-native-dialog';
+  dialog.setAttribute('aria-labelledby', 'reportProblemTitle');
+  dialog.innerHTML = `
+    <form class="bbm-setup-body app-login-form">
+      <h2 class="bbm-setup-title" id="reportProblemTitle">Laporkan Masalah</h2>
+      <textarea class="bbm-ownprofile-mood" id="reportProblemReason" rows="5" maxlength="2000" placeholder="Jelaskan masalah yang terjadi…" required></textarea>
+      <p class="login-note" id="reportProblemStatus" role="status" aria-live="polite">Jangan sertakan password atau kode rahasia.</p>
+      <button class="bbm-setup-btn" id="submitProblemReport" type="submit">Kirim Laporan</button>
+      <button class="bbm-setup-btn" id="cancelProblemReport" type="button">Batal</button>
+    </form>`;
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.querySelector('#cancelProblemReport').addEventListener('click', () => dialog.close());
+  dialog.querySelector('form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const reason = dialog.querySelector('#reportProblemReason').value.trim();
+    const status = dialog.querySelector('#reportProblemStatus');
+    const submit = dialog.querySelector('#submitProblemReport');
+    if (!reason) { status.textContent = 'Tuliskan masalah terlebih dahulu.'; return; }
+    if (activeUserId !== userId) { status.textContent = 'Sesi akun berubah. Buka kembali formulir.'; return; }
+    submit.disabled = true;
+    submit.textContent = 'Mengirim…';
+    try {
+      const { error } = await window.bbmSupabase.from('reports').insert({ reporter_id: userId, reason });
+      if (error) throw error;
+      status.textContent = 'Laporan berhasil dikirim. Terima kasih.';
+      submit.textContent = 'Terkirim';
+      window.setTimeout(() => { if (dialog.open) dialog.close(); }, 900);
+    } catch (error) {
+      status.textContent = `Laporan gagal dikirim: ${error?.message || 'Coba lagi.'}`;
+      submit.disabled = false;
+      submit.textContent = 'Kirim Laporan';
+    }
+  });
+  dialog.showModal();
+  dialog.querySelector('#reportProblemReason').focus();
+}
+
 async function showSettings() {
   const settingsUserId = activeUserId;
   if (!settingsUserId) return;
@@ -1614,11 +1747,12 @@ async function showSettings() {
     <div class="bbm-settings-switch" aria-disabled="true"><span>Tambah Kontak Saat Ketukan</span><span class="bbm-settings-unavailable">Belum didukung web</span></div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Pertanyaan Keamanan dalam Undangan</span><span class="bbm-settings-unavailable">Belum didukung web</span></div>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-about-row"><span>Edit Kontak Terblokir</span><span class="bbm-settings-unavailable">Belum tersedia</span></div>
+    <button class="bbm-settings-button bbm-settings-wide-button" id="editBlockedContacts" type="button">Edit Kontak Terblokir</button>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Tentang</div>
     <div class="bbm-settings-about-row"><span>Versi</span><span>1.0.0.72</span></div>
-    <div class="bbm-settings-about-row"><span>Platform</span><span>BBM Nostalgia Web</span></div>`;
+    <div class="bbm-settings-about-row"><span>Platform</span><span>BBM Nostalgia Web</span></div>
+    <button class="bbm-settings-button bbm-settings-wide-button" id="settingsReportProblem" type="button">Laporkan Masalah</button>`;
   document.getElementById('settingsBack').addEventListener('click', () => {
     if (activeUserId === settingsUserId) switchTab(currentTab);
   });
@@ -1660,6 +1794,8 @@ async function showSettings() {
       control.setAttribute('aria-checked', String(appSettings[key]));
     });
   });
+  document.getElementById('editBlockedContacts').addEventListener('click', () => { void showBlockedContacts(); });
+  document.getElementById('settingsReportProblem').addEventListener('click', reportProblemDialog);
   document.getElementById('requestNotificationPermission').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     if (!('Notification' in window)) {
