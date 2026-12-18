@@ -85,6 +85,66 @@ let chatLoadSequence = 0;
 let conversationChannel = null;
 let activeAttachmentUpload = null;
 let activeVoiceRecording = null;
+let notificationAudioContext = null;
+const notificationAudioBuffers = new Map();
+let notificationAudioUnlockBound = false;
+
+function unlockNotificationAudio() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
+    if (notificationAudioContext.state === 'suspended') {
+      void notificationAudioContext.resume().catch((error) => console.warn('BBM audio unlock failed:', error));
+    }
+  } catch (error) { console.warn('BBM audio is unavailable:', error); }
+}
+
+function bindNotificationAudioUnlock() {
+  if (notificationAudioUnlockBound) return;
+  notificationAudioUnlockBound = true;
+  const unlock = () => {
+    unlockNotificationAudio();
+    document.removeEventListener('pointerdown', unlock, true);
+    document.removeEventListener('touchstart', unlock, true);
+    document.removeEventListener('keydown', unlock, true);
+  };
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('touchstart', unlock, true);
+  document.addEventListener('keydown', unlock, true);
+}
+
+async function playNotificationAudio(assetPath) {
+  unlockNotificationAudio();
+  const context = notificationAudioContext;
+  if (context && context.state === 'running') {
+    try {
+      let buffer = notificationAudioBuffers.get(assetPath);
+      if (!buffer) {
+        const response = await fetch(assetPath, { cache: 'force-cache' });
+        if (!response.ok) throw new Error('Audio HTTP ' + response.status);
+        buffer = await context.decodeAudioData(await response.arrayBuffer());
+        notificationAudioBuffers.set(assetPath, buffer);
+      }
+      if (context.state !== 'running') throw new Error('AudioContext suspended');
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      source.start(0);
+      return true;
+    } catch (error) { console.warn('BBM audio buffer playback failed:', error); }
+  }
+  try {
+    const audio = new Audio(assetPath);
+    audio.preload = 'auto';
+    audio.volume = 1;
+    await audio.play();
+    return true;
+  } catch (error) {
+    console.warn('BBM audio playback was blocked:', error);
+    return false;
+  }
+}
 let inboxChannel = null;
 let friendshipsChannel = null;
 let profileStatusTimer = null;
@@ -601,6 +661,7 @@ function renderPasswordReset() {
 }
 
 function createChatShell() {
+  bindNotificationAudioUnlock();
   app.innerHTML = `
     <header class="bbm-actionbar" id="actionBar">
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">BBM</div></div>
@@ -2785,9 +2846,12 @@ async function openChat(friendId) {
             void markIncomingMessagesRead([message], activeUserId);
             const chatIsForeground = activeChatId === message.sender_id &&
               document.visibilityState === 'visible' && document.hasFocus();
-            if (!chatIsForeground) {
-              if (message.message_type === 'ping') playIncomingPingSound();
-              else playIncomingMessageSound();
+            if (message.message_type === 'ping') {
+              // Ping is an attention action, including when its conversation is open.
+              playIncomingPingSound();
+              if (!chatIsForeground) notifyIncomingMessage(message);
+            } else if (!chatIsForeground) {
+              playIncomingMessageSound();
               notifyIncomingMessage(message);
             }
           }
@@ -3591,22 +3655,19 @@ function escapeHtml(value) {
 
 function playIncomingPingSound() {
   if (notificationsAreMuted()) return;
-  if (appSettings.ringtone !== 'silent') {
-    const sound = new Audio('assets/sounds/beep.ogg');
-    try { sound.preload = 'auto'; sound.volume = 1; void sound.play().catch(() => {}); } catch (_) {}
-  }
+  if (appSettings.ringtone !== 'silent') void playNotificationAudio('assets/sounds/beep.ogg');
   if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
-    try { navigator.vibrate([90, 45, 90]); } catch (_) {}
+    try { navigator.vibrate([90, 45, 90]); } catch (error) { console.warn('Ping vibration unavailable:', error); }
   }
 }
 function playIncomingMessageSound() {
   if (notificationsAreMuted()) return;
   if (appSettings.ringtone !== 'silent') {
     const source = appSettings.ringtone === 'ping' ? 'assets/sounds/beep.ogg' : 'assets/sounds/notification_bbm.wav';
-    try { const sound = new Audio(source); sound.preload = 'auto'; sound.volume = 1; void sound.play().catch(() => {}); } catch (_) {}
+    void playNotificationAudio(source);
   }
   if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
-    try { navigator.vibrate([90]); } catch (_) {}
+    try { navigator.vibrate([90]); } catch (error) { console.warn('Message vibration unavailable:', error); }
   }
 }
 
