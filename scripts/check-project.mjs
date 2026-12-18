@@ -172,9 +172,10 @@ if (!app.includes('bindNotificationAudioUnlock();\nstart();') ||
     !app.includes('function playNotificationTone(kind = \'message\')')) {
   fail('Web Audio must be unlocked from the first login gesture and use a synthetic Ping tone');
 }
-if (app.includes('ic_overflow_ping.png') || app.includes('ic_item_message_ping.png') ||
+if (app.includes('ic_item_message_ping.png') ||
+    !app.includes('assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png') ||
     !app.includes('bbm-ping-symbol') || !chatBubbleCss.includes('.bbm-ping-action-icon')) {
-  fail('Ping icons must use the generic web glyph, not original BBM icon files');
+  fail('Ping message/status rendering must keep its separate synthetic glyph while the native secondary menu uses the original APK Ping bitmap');
 }
 if (!app.includes('function bindNotificationAudioUnlock()') ||
     !app.includes("playNotificationTone('ping')") ||
