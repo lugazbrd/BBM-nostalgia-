@@ -32,7 +32,7 @@ const composerJs = read('bbm.js');
 
 const emoticonSourcePrefix = 'const BBM_EMOTICON_SOURCE = ';
 const emoticonSourceStart = app.indexOf(emoticonSourcePrefix);
-const emoticonSourceEnd = emoticonSourceStart < 0 ? -1 : app.indexOf(';\\nconst BBM_EMOTICONS', emoticonSourceStart);
+const emoticonSourceEnd = emoticonSourceStart < 0 ? -1 : app.indexOf(';\nconst BBM_EMOTICONS', emoticonSourceStart);
 let emoticonRows = [];
 if (emoticonSourceStart < 0 || emoticonSourceEnd < 0) {
   fail('Original BBM emoticon source data is missing.');
@@ -66,9 +66,9 @@ if (!app.includes('const BBM_AUTOTEXT_PATTERN = new RegExp(') ||
     !app.includes('function renderMessageBody(')) {
   fail('Composer and message history must both use the original BBM AutoText renderer.');
 } else {
-  const escapeAlias = (value) => value.replace(/[-/\\^$*+?.()|[\\]{}]/g, '\\\\const composerJs = read('bbm.js');');
+  const escapeAlias = (value) => [...value].map((char) => '.^$*+?()[]{}|\\/'.includes(char) ? '\\' + char : char).join('');
   const aliases = [...emoticonAliasMap.keys()].sort((a, b) => b.length - a.length).map(escapeAlias).join('|');
-  const autoTextPattern = new RegExp('\\\\[bbm:(0x[0-9a-f]{2})\\\\]|(' + aliases + ')', 'gi');
+  const autoTextPattern = new RegExp('\\[bbm:(0x[0-9a-f]{2})\\]|(' + aliases + ')', 'gi');
   for (const [code, , values] of emoticonRows) {
     for (const value of values || []) {
       autoTextPattern.lastIndex = 0;
