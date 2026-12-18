@@ -203,7 +203,7 @@ function createChatShell() {
         <span class="bbm-footer-actionbar-icon" aria-hidden="true">＋</span><span>Invite More</span>
       </button>
       <button class="bbm-footer-actionbar-item" id="footerAttachAction" type="button" aria-label="Attach">
-        <span class="bbm-footer-actionbar-icon" aria-hidden="true">⌁</span><span>Attach</span>
+        <span class="bbm-footer-actionbar-icon" aria-hidden="true">📎</span><span>Attach</span>
       </button>
       <button class="bbm-footer-actionbar-item" id="footerSendAction" type="button" aria-label="Send">
         <span class="bbm-footer-actionbar-icon" aria-hidden="true">➤</span><span>Send</span>
