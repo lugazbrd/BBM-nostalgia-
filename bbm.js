@@ -30,7 +30,7 @@ let contactLayout = (() => {
 })();
 
 const settingsStorageKey = 'bbmate-app-settings';
-const defaultAppSettings = { notifications: true, vibration: true, ringtone: 'default', doNotDisturbUntil: 0 };
+const defaultAppSettings = { notifications: true, vibration: true, actionBarWithKeyboard: false, ringtone: 'default', doNotDisturbUntil: 0 };
 function loadAppSettings() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(settingsStorageKey) || '{}');
@@ -38,6 +38,7 @@ function loadAppSettings() {
       ...defaultAppSettings, ...saved,
       notifications: saved.notifications !== false,
       vibration: saved.vibration !== false,
+      actionBarWithKeyboard: saved.actionBarWithKeyboard === true,
       ringtone: ['default', 'ping', 'silent'].includes(saved.ringtone) ? saved.ringtone : 'default',
       doNotDisturbUntil: Number.isFinite(Number(saved.doNotDisturbUntil)) ? Number(saved.doNotDisturbUntil) : 0
     };
@@ -882,6 +883,14 @@ function createChatShell() {
     if (!panel.hidden) renderEmojiPicker();
   });
   document.getElementById('messageInput').addEventListener('input', handleComposerInput);
+  document.getElementById('messageInput').addEventListener('focus', () => {
+    const footer = document.getElementById('conversationFooter');
+    if (footer && !appSettings.actionBarWithKeyboard) footer.hidden = true;
+  });
+  document.getElementById('messageInput').addEventListener('blur', () => {
+    const footer = document.getElementById('conversationFooter');
+    if (footer && activeChatId) footer.hidden = false;
+  });
   document.getElementById('messageInput').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
@@ -1738,7 +1747,7 @@ async function showSettings() {
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Bar Tindakan Dengan Keyboard</span><span class="bbm-settings-unavailable">Belum didukung web</span></div>
+    <div class="bbm-settings-switch"><span>Tampilkan Bar Tindakan Dengan Keyboard</span><button class="bbm-settings-switch-toggle${appSettings.actionBarWithKeyboard ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.actionBarWithKeyboard}" data-setting-toggle="actionBarWithKeyboard" aria-label="Tampilkan Bar Tindakan Dengan Keyboard"></button></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Kontak</div>
     <label class="bbm-settings-spinner bbm-settings-contact-layout"><span>Tata Letak Kontak</span><select id="contactLayoutSetting"><option value="grid">Kotak</option><option value="list">Daftar</option></select></label>
@@ -1787,7 +1796,7 @@ async function showSettings() {
   list.querySelectorAll('[data-setting-toggle]').forEach((control) => {
     control.addEventListener('click', () => {
       const key = control.dataset.settingToggle;
-      if (!['notifications', 'vibration'].includes(key)) return;
+      if (!['notifications', 'vibration', 'actionBarWithKeyboard'].includes(key)) return;
       appSettings[key] = !appSettings[key];
       saveAppSettings();
       control.classList.toggle('on', appSettings[key]);
