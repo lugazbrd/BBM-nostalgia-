@@ -155,6 +155,7 @@ Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin
 - [x] Group Chat hanya placeholder: tab Grup menampilkan empty state; form buat grup, buka obrolan grup, pengiriman pesan grup, render pesan grup, realtime/history handler, dan query tabel grup dihapus dari runtime.
 - [x] Pengaturan Notifikasi dipindahkan dari layar Pengaturan utama ke layar drill-down tersendiri. Toggle, nada dering, Jangan Ganggu, dan permintaan izin browser tetap dipertahankan.
 - [x] Static checker diperbarui untuk mencegah recorder Voice Note dan handler/database Group Chat kembali masuk.
+- [x] Perbaiki cascade CSS pada row Updates: warna putih kini memakai `background-color`, sehingga drawable divider APK tidak tertimpa shorthand `background`.
 - [x] GitHub Actions static checks untuk commit `278597a396ee5e177a40d3d09c412e9dca9962f2` berhasil: syntax, required assets, dan repository consistency lulus.
 - [ ] Uji visual/runtime pada Android nyata, screenshot perbandingan APK-vs-web, dan pengujian dua akun masih terbuka.
 - Batas tetap: branch preview saja; login/emotikon dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh; tidak ada rilis ZIP final.
