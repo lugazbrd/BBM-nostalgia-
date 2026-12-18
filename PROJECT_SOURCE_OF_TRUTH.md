@@ -239,3 +239,18 @@ The APK `InvitePinLabel` style specifies 16sp. The preview form label had been r
 ### Explicit limits of this recheck
 - No real browser session was connected; no Android-device test, screenshot comparison, visual parity test, end-to-end auth/chat/upload test, Supabase live-data/RLS test, or deployment test was performed.
 - No source code, workflow, config, Supabase schema/data/RLS, login, emoticon behavior, production branch, or deployment was changed during this audit. No paid service or billing was enabled.
+
+
+## Addendum implementasi fungsi — 18 Desember 2026
+
+Catatan runtime sebelumnya yang menyebut Voice Note sebagai placeholder, Send menu sebagai placeholder, atau inbox hanya untuk Ping sudah diperbarui oleh implementasi setelah catatan tersebut.
+
+- Inbox Realtime kini menangani pesan teks dan Ping masuk; daftar Obrolan diperbarui.
+- Status D/R memakai kolom `delivered_at` dan `read_at` yang telah ada. Audit read-only menemukan policy UPDATE `messages_recipient_receipt` untuk penerima. Tidak ada schema/RLS/database SQL yang diubah.
+- Menu Send mengirim pesan pribadi melalui fungsi pengiriman yang sama dengan composer.
+- Pengaturan notifikasi web (notifikasi, getar, nada, Jangan Ganggu) disimpan lokal per browser. Izin browser diminta hanya setelah tindakan pengguna. Notifikasi bukan Web Push dan tidak dijamin saat browser ditutup.
+- Voice Note memakai MediaRecorder setelah pengguna menekan baris Catatan Suara, maksimal 3 menit, dengan preview, Buang, dan Kirim melalui alur lampiran yang telah ada. Tidak ada perubahan schema.
+- Service worker cache v36.
+- Verifikasi saat ini baru berupa source/syntax assertions; uji browser, dua akun, izin mikrofon, upload audio, dan status D/R tetap BELUM DIVERIFIKASI.
+- Fitur Settings yang belum didukung tetap diberi keterangan nonaktif; tidak boleh dipresentasikan sebagai fitur aktif.
+- Semua perubahan tetap pada `preview/bbm-original-ui-fixes`. Tidak ada perubahan `main`, merge, deploy, database/schema/RLS/auth SQL, login, emotikon, atau fitur grup.
