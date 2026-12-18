@@ -848,8 +848,12 @@ async function markIncomingMessagesDelivered(messages, userId = activeUserId) {
       message.sender_id !== userId && !message.delivered_at)
     .map((message) => message.id))];
   if (!ids.length) return;
-  const { error } = await window.bbmSupabase.rpc('mark_message_delivered', { p_ids: ids });
-  if (error) console.error('Unable to mark private messages delivered:', error.message);
+  try {
+    const { error } = await window.bbmSupabase.rpc('mark_message_delivered', { p_ids: ids });
+    if (error) console.error('Unable to mark private messages delivered:', error.message);
+  } catch (error) {
+    console.error('Unable to mark private messages delivered:', error?.message || error);
+  }
 }
 
 async function markIncomingMessagesRead(messages, userId = activeUserId) {
@@ -860,11 +864,15 @@ async function markIncomingMessagesRead(messages, userId = activeUserId) {
   ));
   if (!unread.length) return;
   await markIncomingMessagesDelivered(unread, userId);
-  const results = await Promise.all(unread.map((message) =>
-    window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
-  ));
+  const results = await Promise.all(unread.map(async (message) => {
+    try {
+      return await window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id });
+    } catch (error) {
+      return { error };
+    }
+  }));
   results.forEach((result, index) => {
-    if (result.error) console.error('Unable to mark private message read:', unread[index].id, result.error.message);
+    if (result.error) console.error('Unable to mark private message read:', unread[index].id, result.error.message || result.error);
   });
 }
 
@@ -2401,7 +2409,9 @@ async function loadFriends(userId = activeUserId) {
   )).filter((id) => id && id !== userId))];
   if (!friendIds.length) {
     friends = [];
+    recentMessages = [];
     renderPeople();
+    renderChatRows(friends, recentMessages, userId);
     return;
   }
   const { data: profiles, error: profileError } = await window.bbmSupabase
