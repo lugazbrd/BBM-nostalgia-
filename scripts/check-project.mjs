@@ -23,6 +23,7 @@ const contactProfileCss = read('contact-profile.css');
 const statusFeedCss = read('status-feed.css');
 const actionBarCss = read('action-bar.css');
 const bottomNavCss = read('bottom-nav.css');
+const settingsCss = read('settings-screen.css');
 const composerJs = read('bbm.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
