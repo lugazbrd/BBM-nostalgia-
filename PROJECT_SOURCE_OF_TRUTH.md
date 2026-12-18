@@ -250,7 +250,7 @@ Catatan runtime sebelumnya yang menyebut Voice Note sebagai placeholder, Send me
 - Menu Send mengirim pesan pribadi melalui fungsi pengiriman yang sama dengan composer.
 - Pengaturan notifikasi web (notifikasi, getar, nada, Jangan Ganggu) disimpan lokal per browser. Izin browser diminta hanya setelah tindakan pengguna. Notifikasi bukan Web Push dan tidak dijamin saat browser ditutup.
 - Voice Note memakai MediaRecorder setelah pengguna menekan baris Catatan Suara, maksimal 3 menit, dengan preview, Buang, dan Kirim melalui alur lampiran yang telah ada. Tidak ada perubahan schema.
-- Service worker cache v40.
+- Service worker cache v41.
 - Verifikasi saat ini baru berupa source/syntax assertions; uji browser, dua akun, izin mikrofon, upload audio, dan status D/R tetap BELUM DIVERIFIKASI.
 - Fitur Settings yang belum didukung tetap diberi keterangan nonaktif; tidak boleh dipresentasikan sebagai fitur aktif.
 - Semua perubahan tetap pada `preview/bbm-original-ui-fixes`. Tidak ada perubahan `main`, merge, deploy, database/schema/RLS/auth SQL, login, emotikon, atau fitur grup.
@@ -263,3 +263,5 @@ Catatan runtime sebelumnya yang menyebut Voice Note sebagai placeholder, Send me
 - [ ] CI GitHub Actions untuk commit runtime terbaru belum membuat workflow run; pemeriksaan penuh scripts/check-project.mjs juga belum dapat dijalankan di container karena akses GitHub tidak tersedia. Source/syntax checks yang tersedia lulus, tetapi bukan pengganti CI.
 
 - [x] Preferensi nada dan status izin browser diperjelas; Ping mempertahankan bunyi beep khusus, sedangkan pilihan nada mengatur notifikasi pesan biasa. Cache service worker v40.
+
+- [x] Baris Pengaturan asli yang belum punya padanan backend/API tetap ditampilkan dengan status ketersediaan yang jelas, termasuk ikon koneksi, hapus riwayat, dan Hukum; tidak dibuat seolah-olah aktif. Cache service worker v41.
