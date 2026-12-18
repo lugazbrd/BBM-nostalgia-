@@ -369,8 +369,8 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 
 ## Re-audit UI vs APK — 18 Desember 2026
 
-- [x] Ping tetap berupa special row `message_type='ping'`, bukan body teks; beep memakai file yang hash-nya identik dengan raw APK.
-- [x] Perbaiki kondisi Ping: tetap memutar suara ketika penerima sedang berada di chat pengirim; tambahkan audio unlock via user gesture dan logging jika browser menolak playback.
+- [x] Ping tetap berupa special row `message_type='ping'`, bukan body teks; bunyi dibuat sintetis lewat Web Audio (bukan file suara APK).
+- [x] Perbaiki kondisi Ping: tetap memutar nada sintetis ketika penerima sedang berada di chat pengirim; tambahkan AudioContext unlock via user gesture dan logging jika browser menolak playback.
 - [x] Profil sendiri: avatar/nama editable berada di ActionBar, bukan header body; nama dapat disimpan lewat policy `profiles_update_self`; Detail/Pembaruan tetap tersedia.
 - [x] Profil kontak: header ActionBar avatar/nama/status, tab Detail/Pembaruan, status post kontak dimuat, dan kembali ke chat asal.
 - [x] CSS profile: spinner/mood/PIN row kembali ke skala dp/sp native yang terverifikasi dari binary XML.
