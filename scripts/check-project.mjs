@@ -24,6 +24,8 @@ const contactProfileCss = read('contact-profile.css');
 const statusFeedCss = read('status-feed.css');
 const actionBarCss = read('action-bar.css');
 const bottomNavCss = read('bottom-nav.css');
+const attachmentCss = read('attach-picker.css');
+const chatBubbleCss = read('chat-bubble.css');
 const settingsCss = read('settings-screen.css');
 const composerJs = read('bbm.js');
 const manifest = JSON.parse(read('manifest.webmanifest'));
@@ -215,7 +217,7 @@ if (!composerJs.includes("if (leaveChatAction) leaveChatAction.hidden = true;") 
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
 if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and xhdpi picture-icon density sizing without a non-native camera icon override');
-if (!/\.bbm-footer-actionbar-item img\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s.test(attachmentCss)) fail('FooterActionBar item icons must match the native 40dp drawable size');
+if (!/\.bbm-footer-actionbar-item \.bbm-footer-actionbar-icon\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s.test(attachmentCss)) fail('FooterActionBar glyphs must match the native 40dp icon slot size');
 if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('ic_overflow_send.png') || !composerJs.includes('ic_overflow_delete.png') || !composerJs.includes('ic_overflow_broadcast.png')) fail('Conversation and Broadcast menus must use the original APK overflow icon assets');
 if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png'))) fail('Original APK Send menu icon is missing');
 if (!composerJs.includes("document.getElementById('menuSendAction').addEventListener('click', () => {") || !composerJs.includes("if (activeChatId && !activeGroupId) void sendMsg();")) fail('Original Send menu row must invoke the private-message sender');
