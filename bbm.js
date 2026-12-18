@@ -2629,9 +2629,13 @@ async function openChat(friendId) {
           updateRecentMessage(message);
           if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId) {
             void markIncomingMessagesRead([message], activeUserId);
-            if (message.message_type === 'ping') playIncomingPingSound();
-            else playIncomingMessageSound();
-            notifyIncomingMessage(message);
+            const chatIsForeground = activeChatId === message.sender_id &&
+              document.visibilityState === 'visible' && document.hasFocus();
+            if (!chatIsForeground) {
+              if (message.message_type === 'ping') playIncomingPingSound();
+              else playIncomingMessageSound();
+              notifyIncomingMessage(message);
+            }
           }
         })
         .subscribe((status) => {
