@@ -813,7 +813,8 @@ function createChatShell() {
   });
   document.getElementById('menuSendAction').addEventListener('click', () => {
     closeConversationMenu();
-    showConversationNotice('Aksi Send di menu belum diaktifkan. Gunakan Enter untuk mengirim pesan.');
+    if (activeChatId && !activeGroupId) void sendMsg();
+    else showConversationNotice('Send hanya tersedia di percakapan pribadi.');
   });
   document.getElementById('menuAttachAction').addEventListener('click', () => {
     closeConversationMenu();
