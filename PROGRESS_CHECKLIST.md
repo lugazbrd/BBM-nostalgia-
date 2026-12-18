@@ -375,7 +375,7 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Profil kontak: header ActionBar avatar/nama/status, tab Detail/Pembaruan, status post kontak dimuat, dan kembali ke chat asal.
 - [x] CSS profile: spinner/mood/PIN row kembali ke skala dp/sp native yang terverifikasi dari binary XML.
 - [ ] Uji bunyi Ping pada Android/browser nyata dan dua akun.
-- [ ] FooterActionBar native masih belum cocok: APK Invite More/Attach/Send + overflow, web Back + overflow.
+- [x] FooterActionBar chat memakai Invite More/Attach/Send + overflow dengan aset APK dan tinggi 64dp; Attach/Send berfungsi. Invite More masih placeholder. Back percakapan menggunakan browser history.
 - [ ] Pengaturan web masih perlu dipisah/ditata ulang mengikuti activity_settings dan notification_settings APK. Status Musik di-skip sesuai instruksi owner.
 - [ ] Screenshot native-vs-web, uji akun dua sisi, dan uji end-to-end belum dilakukan.
 - [ ] Akun Auth uji baru belum dibuat karena tidak tersedia operasi Auth Admin create-user di konektor; tidak menggunakan direct SQL auth.users.
