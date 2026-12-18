@@ -1,5 +1,5 @@
 // BBM Nostalgia static app shell. Bump the version whenever shell assets change.
-const CACHE_NAME = 'bbmate-v56';
+const CACHE_NAME = 'bbmate-v57';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -32,6 +32,19 @@ const SHELL_ASSETS = [
   './assets/tabbar-original/actions_bar.png',
   './assets/actionbar/back.png',
   './assets/attach/ic_camera.png',
+  './assets/attach/ic_attach_picture.png',
+  './assets/attach/ic_attach_voicenote.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_mainmenu_chats.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_mainmenu_contacts.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_mainmenu_invite.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_mainmenu_updates.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png',
+  './assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png',
+  './assets/tabbar-original/main_tab_bar_tab_base_line.9.png',
+  './assets/tabbar-original/main_tab_bar_tab_high_line.9.png',
+  './assets/tabbar-original/main_tab_bar_tab_pressed.png',
+  './assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed_left.png',
   './assets/inputbar/edit_background_enabled.png',
   './assets/inputbar/edit_background_selected.png'
 ];
