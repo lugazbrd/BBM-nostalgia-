@@ -364,3 +364,20 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Preferensi nada dan status izin browser diperjelas; Ping mempertahankan bunyi beep khusus, sedangkan pilihan nada mengatur notifikasi pesan biasa. Cache service worker v40.
 
 - [x] Baris Pengaturan asli yang belum punya padanan backend/API tetap ditampilkan dengan status ketersediaan yang jelas, termasuk ikon koneksi, hapus riwayat, dan Hukum; tidak dibuat seolah-olah aktif. Cache service worker v41.
+
+
+
+## Re-audit UI vs APK — 18 Desember 2026
+
+- [x] Ping tetap berupa special row `message_type='ping'`, bukan body teks; beep memakai file yang hash-nya identik dengan raw APK.
+- [x] Perbaiki kondisi Ping: tetap memutar suara ketika penerima sedang berada di chat pengirim; tambahkan audio unlock via user gesture dan logging jika browser menolak playback.
+- [x] Profil sendiri: avatar/nama editable berada di ActionBar, bukan header body; nama dapat disimpan lewat policy `profiles_update_self`; Detail/Pembaruan tetap tersedia.
+- [x] Profil kontak: header ActionBar avatar/nama/status, tab Detail/Pembaruan, status post kontak dimuat, dan kembali ke chat asal.
+- [x] CSS profile: spinner/mood/PIN row kembali ke skala dp/sp native yang terverifikasi dari binary XML.
+- [ ] Uji bunyi Ping pada Android/browser nyata dan dua akun.
+- [ ] FooterActionBar native masih belum cocok: APK Invite More/Attach/Send + overflow, web Back + overflow.
+- [ ] Pengaturan web masih perlu dipisah/ditata ulang mengikuti activity_settings dan notification_settings APK. Status Musik di-skip sesuai instruksi owner.
+- [ ] Screenshot native-vs-web, uji akun dua sisi, dan uji end-to-end belum dilakukan.
+- [ ] Akun Auth uji baru belum dibuat karena tidak tersedia operasi Auth Admin create-user di konektor; tidak menggunakan direct SQL auth.users.
+- [x] Service worker cache v42; static checker diperbarui untuk Ping dan profil native.
+- [ ] Full static checker/CI belum sukses terverifikasi; source parse `bbm.js`, checker, dan `sw.js` lulus.
