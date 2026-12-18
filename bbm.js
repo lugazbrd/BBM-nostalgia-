@@ -676,6 +676,10 @@ function bindBbmHistory() {
       openContactProfile(state.bbmFriendId, { fromHistory: true });
       return;
     }
+    if (state?.bbmView === 'attachment' && state.bbmFriendId) {
+      openAttachmentActivity(state.bbmFriendId, { fromHistory: true });
+      return;
+    }
     if (activeChatId) {
       activeChatId = null;
       activeGroupId = null;
@@ -969,7 +973,7 @@ function createChatShell() {
   document.getElementById('footerBack').addEventListener('click', () => {
     closeConversationMenu();
     if (document.getElementById('attachmentActivity')) {
-      if (activeChatId) void openChat(activeChatId);
+      window.history.back();
       return;
     }
     if (!activeChatId) return;
@@ -2901,7 +2905,14 @@ async function openChat(friendId, options = {}) {
   if (leaveChatAction) leaveChatAction.hidden = false;
     const friend = friends.find((item) => item.id === friendId);
     if (!friend || friend.status !== 'accepted') return;
-    if (!options.fromHistory) pushBbmViewState('chat', friendId);
+    if (!options.fromHistory) {
+      const state = window.history.state;
+      if (state?.bbmView === 'attachment' && state.bbmFriendId === friendId) {
+        window.history.replaceState({ ...state, bbmView: 'chat' }, document.title, window.location.href);
+      } else {
+        pushBbmViewState('chat', friendId);
+      }
+    }
     cancelActiveVoiceRecording();
     activeChatId = friendId;
     const sequence = ++chatLoadSequence;
@@ -3204,8 +3215,9 @@ async function openChat(friendId, options = {}) {
     }
   }
 
-  function openAttachmentActivity(friendId) {
+  function openAttachmentActivity(friendId, options = {}) {
     if (!activeChatId || activeChatId !== friendId || activeGroupId) return;
+    if (!options.fromHistory) pushBbmViewState('attachment', friendId);
     const actionBar = document.getElementById('actionBar');
     const conversation = document.getElementById('conversation');
     const composer = document.getElementById('composer');
