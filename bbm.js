@@ -434,6 +434,8 @@ function createChatShell() {
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img src="assets/tabicons/ic_tab_invites.png" alt=""><span>Undangan</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-updates" type="button" data-tab="feeds"><img src="assets/tabicons/ic_tab_updates.png" alt=""><span>Pembaruan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img src="assets/tabicons/ic_tab_chats.png" alt=""><span>Obrolan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img src="assets/tabicons/ic_tab_contacts.png" alt=""><span>Kontak</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img src="assets/tabicons/ic_tab_groups.png" alt=""><span>Grup</span></button>
@@ -455,11 +457,6 @@ function createChatShell() {
         </div>
       </div>
       <div class="bbm-slidemenu-divider-top"></div>
-      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="chats"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon chats"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Obrolan</div></div></div>
-      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="contacts"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon contacts"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Kontak</div></div></div>
-      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="groups"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon groups"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Grup</div></div></div>
-      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="invites"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon invites"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Undangan</div></div></div>
-      <div class="bbm-slidemenu-item" role="button" tabindex="0" data-drawer-tab="feeds"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon updates"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pembaruan</div></div></div>
       <div class="bbm-slidemenu-divider-bottom"></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
       <div class="bbm-slidemenu-item" aria-disabled="true"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
