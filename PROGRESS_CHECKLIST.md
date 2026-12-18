@@ -392,6 +392,8 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [ ] Overflow profile/settings masih disabled; belum ada mapping isi menu native.
 - [ ] Struktur Settings belum identik; Status Musik di-skip.
 - [ ] Uji browser Android, akun dua sisi, dan playback Ping masih belum dilakukan.
-- [x] Service worker cache v50.
+- [x] Service worker cache v51.
 
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
+
+- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
