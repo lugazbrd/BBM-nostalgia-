@@ -933,7 +933,6 @@ function updateDrawerProfile() {
 
 function switchTab(tab) {
   if (!['chats', 'contacts', 'groups', 'feeds', 'invites'].includes(tab)) return;
-  cancelActiveVoiceRecording();
   currentTab = tab;
   activeChatId = null;
   activeGroupId = null;
