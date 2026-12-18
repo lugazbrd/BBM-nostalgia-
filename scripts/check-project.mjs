@@ -29,6 +29,59 @@ const attachmentCss = read('attach-picker.css');
 const chatBubbleCss = read('chat-bubble.css');
 const settingsCss = read('settings-screen.css');
 const composerJs = read('bbm.js');
+
+const emoticonSourcePrefix = 'const BBM_EMOTICON_SOURCE = ';
+const emoticonSourceStart = app.indexOf(emoticonSourcePrefix);
+const emoticonSourceEnd = emoticonSourceStart < 0 ? -1 : app.indexOf(';\\nconst BBM_EMOTICONS', emoticonSourceStart);
+let emoticonRows = [];
+if (emoticonSourceStart < 0 || emoticonSourceEnd < 0) {
+  fail('Original BBM emoticon source data is missing.');
+} else {
+  try {
+    emoticonRows = JSON.parse(app.slice(emoticonSourceStart + emoticonSourcePrefix.length, emoticonSourceEnd));
+  } catch {
+    fail('Original BBM emoticon source data is not valid JSON.');
+  }
+}
+if (emoticonRows.length !== 73) fail(`Expected 73 original BBM emoticons, found ${emoticonRows.length}`);
+const emoticonAliasCount = emoticonRows.reduce((total, row) => total + (Array.isArray(row[2]) ? row[2].length : 0), 0);
+if (emoticonAliasCount !== 255) fail(`Expected 255 original BBM AutoText aliases, found ${emoticonAliasCount}`);
+const emoticonAliasMap = new Map();
+for (const [code, , aliases] of emoticonRows) {
+  if (!/^0x[0-9a-f]{2}$/.test(code)) fail(`Invalid original emoticon code: ${code}`);
+  if (!fs.existsSync(path.join(root, 'assets/emoticons/emoticon_' + code + '.png'))) {
+    fail(`Missing original BBM emoticon bitmap: ${code}`);
+  }
+  for (const alias of aliases || []) {
+    const key = String(alias).toLowerCase();
+    if (emoticonAliasMap.has(key) && emoticonAliasMap.get(key) !== code) {
+      fail(`Conflicting original BBM AutoText alias: ${alias}`);
+    }
+    emoticonAliasMap.set(key, code);
+  }
+}
+if (!app.includes('const BBM_AUTOTEXT_PATTERN = new RegExp(') ||
+    !app.includes('const BBM_AUTOTEXT_ALIASES = new Map(') ||
+    !app.includes('function renderComposerTokens(') ||
+    !app.includes('function renderMessageBody(')) {
+  fail('Composer and message history must both use the original BBM AutoText renderer.');
+} else {
+  const escapeAlias = (value) => value.replace(/[-/\\^$*+?.()|[\\]{}]/g, '\\\\const composerJs = read('bbm.js');');
+  const aliases = [...emoticonAliasMap.keys()].sort((a, b) => b.length - a.length).map(escapeAlias).join('|');
+  const autoTextPattern = new RegExp('\\\\[bbm:(0x[0-9a-f]{2})\\\\]|(' + aliases + ')', 'gi');
+  for (const [code, , values] of emoticonRows) {
+    for (const value of values || []) {
+      autoTextPattern.lastIndex = 0;
+      const match = autoTextPattern.exec(value);
+      const resolved = match ? (match[1] || emoticonAliasMap.get(match[2].toLowerCase())) : null;
+      if (resolved !== code) fail(`AutoText alias does not resolve to ${code}: ${value}`);
+    }
+  }
+  autoTextPattern.lastIndex = 0;
+  const canonicalMatch = autoTextPattern.exec('[bbm:0x05]');
+  if (!canonicalMatch || canonicalMatch[1] !== '0x05') fail('Canonical [bbm:0x05] token must resolve to the original ROFL emoticon.');
+}
+
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
 
@@ -297,7 +350,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v54';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v55';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
