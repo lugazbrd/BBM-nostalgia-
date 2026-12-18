@@ -19,10 +19,8 @@
   padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
   min-height: 56px; /* 55dp avatar + 1dp bottom padding */
   height: auto;
-  border-bottom: 0;
-  background-image: url('assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png');
-  background-repeat: repeat-x;
-  background-position: left bottom; /* native list_item_default_divider drawable */
+  border-bottom: 1px solid #d4d4d4;
+  background-image: none;
   cursor: pointer;
 }
 
@@ -67,7 +65,9 @@
   left: 55px; /* ObservingImageView is placed immediately to the right of avatar */
   width: 14px;
   height: 14px; /* chats_busy_icon_size = 14dp */
-  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
+  background: #ef5350;
+  border: 1px solid #ffffff;
+  border-radius: 50%;
 }
 
 .bbm-chat-row-body {
