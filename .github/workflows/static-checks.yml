@@ -2,12 +2,14 @@ name: BBMate static checks
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - preview/bbm-original-ui-fixes
   pull_request:
     branches: [main]
   workflow_dispatch:
 
-# Preview branch checks are triggered through the PR only.
+# The preview branch runs the same checks directly; main remains protected.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
