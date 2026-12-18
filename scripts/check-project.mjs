@@ -97,6 +97,16 @@ if (app.includes('assets/sounds/beep.ogg') || app.includes('assets/sounds/notifi
     ownProfileCss.includes('profile_selector_background_test.9.png')) {
   fail('Runtime profile and notification tone must not add original BBM media assets while permission is pending');
 }
+if (!composerJs.includes('function bindBbmHistory()') ||
+    !composerJs.includes("state?.bbmView === 'chat'") ||
+    !composerJs.includes("state?.bbmView === 'contact-profile'") ||
+    !composerJs.includes("state?.bbmView === 'attachment'")) {
+  fail('Browser Back must restore chat, contact profile, and attachment navigation states');
+}
+if (!attachmentCss.includes('.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-back') ||
+    !attachmentCss.includes('.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back')) {
+  fail('Conversation footer actions and AttachActivity generic Back footer must be styled separately');
+}
 if (!app.includes('function bindNotificationAudioUnlock()') ||
     !app.includes("playNotificationTone('ping')") ||
     !app.includes("Ping is an attention action, including when its conversation is open.")) {
@@ -137,7 +147,7 @@ const bubbleCss = read('chat-bubble.css');
 if (!inputCss.includes('assets/inputbar/edit_background_enabled.png') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must use extracted BB10Edit background and APK input-bar dimensions');
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!bubbleCss.includes('font-size: 17px; /* ConversationSender = 17sp */') || !bubbleCss.includes('color: #262626; /* ConversationSender text color */') || !bubbleCss.includes('font-size: 13px; /* ConversationDate = 13sp */') || !bubbleCss.includes('color: #686868; /* ConversationDate text color */') || !bubbleCss.includes('color: #000000; /* conversation_chat_content = #ff000000 */')) fail('Conversation sender/date typography and message body color must match audit v2.');
-if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"') || composerJs.includes('id="inviteMoreAction"') || composerJs.includes('id="openAttachmentActivity"')) fail('Conversation footer must contain only Back and overflow; Attach/Invite More belong in the secondary menu.');
+if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"') || !composerJs.includes('id="footerInviteMoreAction"') || !composerJs.includes('id="footerAttachAction"') || !composerJs.includes('id="footerSendAction"')) fail('ConversationActivity must dynamically populate FooterActionBar with Invite More, Attach, Send, and overflow.');
 if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
 const attachmentRows = composerJs.match(/const items = \[([\s\S]*?)\n    \];/)?.[1] || '';
 if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
@@ -157,7 +167,7 @@ for (const asset of attachmentAssets) {
 }
 const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
-if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="inviteMoreAction"') || composerJs.includes('id="openAttachmentActivity"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"')) fail('Conversation footer must omit Send/Invite More/Attach buttons while retaining Invite More and Attach in the secondary menu');
+if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show Send; ConversationActivity footer and secondary menu keep their native action paths');
 if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || !composerJs.includes('void sendGroupMsg()')) fail('Composer must send on Enter for private and group keyboard flows while preserving Shift+Enter');
 const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
 const nativeTabOrder = ['leftTabMenuButton', 'data-tab="invites"', 'data-tab="feeds"', 'data-tab="chats"', 'data-tab="contacts"', 'data-tab="groups"', 'rightTabMenuButton'];
@@ -246,7 +256,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v45';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v46';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
