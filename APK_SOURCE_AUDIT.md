@@ -683,3 +683,11 @@ The 24px/28px web gesture zones are deliberate browser interaction thresholds, n
 ### Emoticon-picker alignment with secondary panel — 18 December 2026
 
 A follow-up layout review found that the open right-side panel shifted the conversation, composer, and footer, but the separately rendered emoticon picker was not included in that content shift. The picker now shares the same 200ms transform and reduced-motion rule, and moves left with the rest of the conversation content. This prevents it remaining visually detached when the secondary panel is open. Source-level checks confirm the selector is present; live rendering is still pending.
+
+
+## Rekonsiliasi FooterActionBar — 18 Desember 2026
+
+Audit resource-only v2 benar bahwa layout dasar `view_footer_actionbar.xml` mendefinisikan Kembali + overflow. Namun audit bytecode di bagian `initMessagingFooterActionBar()` menunjukkan `ConversationActivity` mengganti action item saat runtime menjadi Invite More, Attach, Send + overflow. Jadi kondisi layar berbeda:
+- ConversationActivity: tiga action item + overflow.
+- AttachActivity: footer dasar Kembali + overflow.
+- Composer tetap tanpa tombol Send; IME_ACTION_SEND mengirim pesan.
