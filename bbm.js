@@ -3680,7 +3680,7 @@ async function openChat(friendId, options = {}) {
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_attach_picture.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
-      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: () => openVoiceNoteRecorder(friendId, list) }
+      { label: 'Catatan Suara — Segera Hadir', icon: 'ic_attach_voicenote.png', disabled: true }
     ];
     const list = document.createElement('div');
     list.id = 'attachmentActivity';
@@ -3690,6 +3690,7 @@ async function openChat(friendId, options = {}) {
       const button = document.createElement('button');
       button.className = 'bbm-attach-item';
       button.type = 'button';
+      button.disabled = Boolean(item.disabled);
       button.dataset.attachIcon = item.icon;
       button.setAttribute('role', 'listitem');
       const image = document.createElement('img');
@@ -3700,7 +3701,9 @@ async function openChat(friendId, options = {}) {
       const label = document.createElement('span');
       label.textContent = item.label;
       button.append(image, label);
-      if (item.action) {
+      if (item.disabled) {
+        button.setAttribute('aria-disabled', 'true');
+      } else if (item.action) {
         button.addEventListener('click', () => {
           void item.action();
         });
