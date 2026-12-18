@@ -85,3 +85,20 @@ ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi 
 - [x] Temukan kembali `classes.dex` di arsip APK sumber Library dan identifikasi `AttachActivity.constructAttachListData()`.
 - [x] Buktikan empat lokasi konstruksi `AttachItem` adalah cabang alternatif: conference hanya Voice Note; chat pribadi Camera kondisional, Gallery, Voice Note.
 - [x] Resolve resource ID label/ikon dan handler: Camera, Gallery, Voice Note; daftar runtime web diselaraskan ke tiga row native chat pribadi.
+
+
+## Implementasi fungsi lanjutan — 18 Desember 2026
+
+**Catatan status terbaru:** bagian Tahap 3 di atas memuat catatan historis sebelum implementasi terbaru. Untuk kondisi runtime setelah commit berikut, gunakan catatan ini sebagai status yang lebih baru.
+
+- [x] Pesan masuk pribadi: inbox Realtime menerima semua pesan masuk, bukan hanya Ping; daftar Obrolan diperbarui.
+- [x] Status pesan pribadi: gunakan kolom yang sudah ada `delivered_at` dan `read_at`; penerima menandai D ketika pesan diterima dan R ketika ruang chat dibuka/aktif.
+- [x] Menu percakapan Send kini memanggil pengiriman pesan nyata; composer tetap mengirim dengan Enter dan Shift+Enter untuk baris baru.
+- [x] Pengaturan notifikasi web: aktif/nonaktif semua notifikasi, getar, pilihan nada Default/Ping/Senyap, dan Jangan Ganggu 30 menit/1 jam/8 jam. Preferensi disimpan lokal di browser.
+- [x] Permintaan izin Notification API hanya dilakukan setelah pengguna menekan tombol di Pengaturan. Notifikasi browser tampil ketika tab tidak aktif dan izin telah diberikan.
+- [x] Voice Note web: setelah pengguna memilih Catatan Suara, browser meminta izin mikrofon; MediaRecorder merekam maksimal 3 menit, menyediakan preview/pemutaran, Buang, dan Kirim melalui bucket/metadata lampiran yang sudah ada. Tidak ada perubahan schema.
+- [x] Service worker cache dinaikkan ke v36.
+- [ ] Uji langsung dua akun untuk pesan masuk, D/R, dan Voice Note; browser runtime belum diverifikasi.
+- [ ] Notifikasi tidak memakai Web Push: pesan hanya dapat diberi notifikasi saat halaman aplikasi masih terbuka/berjalan. Notifikasi ketika browser benar-benar ditutup memerlukan infrastruktur push yang belum disetujui.
+- [ ] Pengaturan yang bergantung pada API/platform atau model data belum tersedia tetap diberi label jelas, bukan switch palsu: negara/waktu perangkat, status musik, keyboard action bar, privasi status teman, tambah kontak satu ketukan, pertanyaan keamanan undangan, daftar blokir, hapus riwayat, dan laporan masalah.
+- [ ] Audit dan implementasi fungsi lain dilanjutkan bertahap; jangan mengubah login/emotikon yang dibekukan, grup placeholder, database/schema/RLS/auth SQL, atau production.
