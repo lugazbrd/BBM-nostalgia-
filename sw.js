@@ -1,5 +1,5 @@
 // BBM Nostalgia static app shell. Bump the version whenever shell assets change.
-const CACHE_NAME = 'bbmate-v58';
+const CACHE_NAME = 'bbmate-v59';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -46,7 +46,20 @@ const SHELL_ASSETS = [
   './assets/tabbar-original/main_tab_bar_tab_pressed.png',
   './assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed_left.png',
   './assets/inputbar/edit_background_enabled.png',
-  './assets/inputbar/edit_background_selected.png'
+  './assets/inputbar/edit_background_selected.png',
+  './assets/inputbar/emoticon_button.png',
+  './assets/inputbar/emoticon_button_selected.png',
+  './assets/tabicons/ic_tab_invites.png',
+  './assets/tabicons/ic_tab_updates.png',
+  './assets/tabicons/ic_tab_chats.png',
+  './assets/tabicons/ic_tab_contacts.png',
+  './assets/tabicons/ic_tab_groups.png',
+  './assets/original-apk/res/drawable-xhdpi/invite_more.png',
+  './assets/original-apk/res/drawable-xhdpi/attach.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png',
+  './assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png'
 ];
 const NETWORK_FIRST = new Set(SHELL_ASSETS);
 
