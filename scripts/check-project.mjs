@@ -204,8 +204,8 @@ if (!app.includes("void markIncomingMessagesRead(messages, activeUserId)") || !a
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
-const updateRowRule = statusFeedCss.match(/\.bbm-update-row\\s*\\{([^}]*)\\}/s)?.[1] || '';
-if (!updateRowRule.includes('background-image: url(') || !updateRowRule.includes('background-color: #ffffff') || /background\\s*:\\s*#ffffff/.test(updateRowRule)) {
+const updateRowRule = statusFeedCss.match(/\.bbm-update-row\s*\{([^}]*)\}/s)?.[1] || '';
+if (!updateRowRule.includes('background-image: url(') || !updateRowRule.includes('background-color: #ffffff') || /background\s*:\s*#ffffff/.test(updateRowRule)) {
   fail('Updates rows must preserve the native divider image while setting the white background color.');
 }
 if (['function groupDialog()', 'async function openGroup(', 'async function sendGroupMsg()', 'function drawGroup(', 'chat_groups', 'group_messages', 'group_members'].some((token) => app.includes(token))) {
@@ -400,7 +400,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v67';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v68';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
