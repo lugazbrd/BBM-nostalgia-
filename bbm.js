@@ -1598,7 +1598,7 @@ async function showSettings() {
     <div class="bbm-settings-switch"><span>Semua Notifikasi</span><button class="bbm-settings-switch-toggle${appSettings.notifications ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.notifications}" data-setting-toggle="notifications" aria-label="Semua Notifikasi"></button></div>
     <div class="bbm-settings-switch"><span>Getar</span><button class="bbm-settings-switch-toggle${appSettings.vibration ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.vibration}" data-setting-toggle="vibration" aria-label="Getar"></button></div>
     <div class="bbm-settings-spinner"><label for="ringtoneSetting">Nada Dering</label><select id="ringtoneSetting"><option value="default">Default</option><option value="ping">Ping BBM</option><option value="silent">Senyap</option></select></div>
-    <div class="bbm-settings-spinner"><label for="doNotDisturbSetting">Jangan Ganggu</label><select id="doNotDisturbSetting"><option value="0">Tidak Aktif</option><option value="1800000">30 menit</option><option value="3600000">1 jam</option><option value="28800000">8 jam</option></select></div>
+    <div class="bbm-settings-spinner"><label for="doNotDisturbSetting">Jangan Ganggu</label><select id="doNotDisturbSetting"><option value="0">Tidak Aktif</option><option value="active">Sedang aktif</option><option value="1800000">30 menit</option><option value="3600000">1 jam</option><option value="28800000">8 jam</option></select></div>
     <div class="bbm-settings-notification-permission">Izin notifikasi browser: <strong>${permissionText}</strong><button class="bbm-settings-button" id="requestNotificationPermission" type="button">Aktifkan Notifikasi Browser</button></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
@@ -1635,8 +1635,9 @@ async function showSettings() {
     saveAppSettings();
   });
   const dnd = document.getElementById('doNotDisturbSetting');
-  dnd.value = dndActive ? '3600000' : '0';
+  dnd.value = dndActive ? 'active' : '0';
   dnd.addEventListener('change', () => {
+    if (dnd.value === 'active') return;
     const duration = Number(dnd.value);
     appSettings.doNotDisturbUntil = duration > 0 ? Date.now() + duration : 0;
     saveAppSettings();
