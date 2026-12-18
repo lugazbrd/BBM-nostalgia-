@@ -876,7 +876,6 @@ let conversationChannel = null;
 let inboxChannel = null;
 let friendshipsChannel = null;
 let activeAttachmentUpload = null;
-let activeVoiceRecording = null;
 let activeProfileBackAction = null;
 let notificationAudioContext = null;
 let notificationAudioUnlockBound = false;
@@ -3352,7 +3351,6 @@ async function openChat(friendId, options = {}) {
         pushBbmViewState('chat', friendId);
       }
     }
-    cancelActiveVoiceRecording();
     activeChatId = friendId;
     const sequence = ++chatLoadSequence;
     removeConversationChannel();
@@ -3522,138 +3520,6 @@ async function openChat(friendId, options = {}) {
       await sendAttachmentNote(lines.join('\n'));
     } catch (error) {
       if (error?.name !== 'AbortError') showConversationError('Kontak tidak dapat dibagikan. Periksa izin browser lalu coba lagi.');
-    }
-  }
-
-  function cancelActiveVoiceRecording() {
-    const recording = activeVoiceRecording;
-    if (!recording) return;
-    activeVoiceRecording = null;
-    recording.cancelled = true;
-    window.clearInterval(recording.clock);
-    window.clearTimeout(recording.limit);
-    try {
-      if (recording.recorder.state !== 'inactive') recording.recorder.stop();
-    } catch (_) {}
-    recording.stream.getTracks().forEach((track) => track.stop());
-  }
-
-  async function openVoiceNoteRecorder(friendId, container) {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      showConversationError('Browser ini belum mendukung perekaman suara. Gunakan browser yang mendukung mikrofon.');
-      return;
-    }
-    let stream;
-    try {
-      // Microphone permission is requested only after the user taps Voice Note.
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (error) {
-      showConversationError(error?.name === 'NotAllowedError'
-        ? 'Izin mikrofon ditolak. Izinkan mikrofon melalui pengaturan browser.'
-        : `Mikrofon tidak dapat dibuka: ${error?.message || 'Periksa perangkat.'}`);
-      return;
-    }
-    if (activeChatId !== friendId || !container.isConnected) {
-      stream.getTracks().forEach((track) => track.stop());
-      return;
-    }
-    let mimeType = '';
-    for (const candidate of ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm', 'audio/ogg']) {
-      if (MediaRecorder.isTypeSupported?.(candidate)) { mimeType = candidate; break; }
-    }
-    let recorder;
-    try {
-      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    } catch (error) {
-      stream.getTracks().forEach((track) => track.stop());
-      showConversationError(`Perekam suara gagal dimulai: ${error?.message || 'Format audio tidak didukung.'}`);
-      return;
-    }
-    const chunks = [];
-    const status = document.createElement('p');
-    status.className = 'bbm-voice-note-status';
-    status.textContent = 'Merekam… 00:00';
-    const stopButton = document.createElement('button');
-    stopButton.type = 'button';
-    stopButton.className = 'bbm-voice-note-stop';
-    stopButton.textContent = 'Selesai';
-    const cancelButton = document.createElement('button');
-    cancelButton.type = 'button';
-    cancelButton.className = 'bbm-voice-note-cancel';
-    cancelButton.textContent = 'Batal';
-    container.replaceChildren(status, stopButton, cancelButton);
-    const startedAt = Date.now();
-    const recording = { recorder, stream, cancelled: false, clock: null, limit: null };
-    activeVoiceRecording = recording;
-    recorder.addEventListener('dataavailable', (event) => {
-      if (event.data?.size) chunks.push(event.data);
-    });
-    recorder.addEventListener('stop', () => {
-      window.clearInterval(recording.clock);
-      window.clearTimeout(recording.limit);
-      stream.getTracks().forEach((track) => track.stop());
-      if (activeVoiceRecording === recording) activeVoiceRecording = null;
-      if (recording.cancelled || !container.isConnected) return;
-      const type = recorder.mimeType || mimeType || 'audio/webm';
-      const blob = new Blob(chunks, { type });
-      if (!blob.size) {
-        showConversationError('Rekaman kosong. Coba rekam kembali.');
-        return;
-      }
-      const extension = type.includes('ogg') ? 'ogg' : 'webm';
-      const file = new File([blob], `BBM-Voice-${Date.now()}.${extension}`, { type });
-      const preview = document.createElement('div');
-      preview.className = 'bbm-voice-note-preview';
-      const ready = document.createElement('p');
-      ready.textContent = 'Rekaman siap dikirim';
-      const player = document.createElement('audio');
-      player.controls = true;
-      player.preload = 'metadata';
-      const objectUrl = URL.createObjectURL(blob);
-      player.src = objectUrl;
-      const send = document.createElement('button');
-      send.type = 'button';
-      send.className = 'bbm-voice-note-send';
-      send.textContent = 'Kirim rekaman';
-      const discard = document.createElement('button');
-      discard.type = 'button';
-      discard.className = 'bbm-voice-note-cancel';
-      discard.textContent = 'Buang';
-      send.addEventListener('click', async () => {
-        send.disabled = true;
-        URL.revokeObjectURL(objectUrl);
-        await openChat(friendId);
-        await uploadAttachment(file);
-      });
-      discard.addEventListener('click', async () => {
-        URL.revokeObjectURL(objectUrl);
-        await openChat(friendId);
-      });
-      preview.append(ready, player, send, discard);
-      container.replaceChildren(preview);
-    }, { once: true });
-    recorder.addEventListener('error', () => {
-      cancelActiveVoiceRecording();
-      showConversationError('Terjadi kesalahan saat merekam suara.');
-    }, { once: true });
-    stopButton.addEventListener('click', () => {
-      if (recorder.state !== 'inactive') recorder.stop();
-    });
-    cancelButton.addEventListener('click', async () => {
-      cancelActiveVoiceRecording();
-      await openChat(friendId);
-    });
-    recording.clock = window.setInterval(() => {
-      const seconds = Math.floor((Date.now() - startedAt) / 1000);
-      status.textContent = `Merekam… ${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-    }, 1000);
-    recording.limit = window.setTimeout(() => {
-      if (recorder.state !== 'inactive') recorder.stop();
-    }, 180000);
-    try { recorder.start(); }
-    catch (error) {
-      cancelActiveVoiceRecording();
-      showConversationError(`Perekaman gagal dimulai: ${error?.message || 'Coba lagi.'}`);
     }
   }
 
