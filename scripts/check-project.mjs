@@ -315,6 +315,7 @@ if (!composerJs.includes('function syncConversationSecondaryMenuContext()') ||
 if (!composerJs.includes('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.')) fail('Akhiri Obrolan must remain a visible, non-destructive placeholder until its behavior is explicitly implemented');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
+if (!attachmentCss.includes('.bbm-conversation-menu button[hidden]') || !attachmentCss.includes('display: none;')) fail('Conditional native Leave Chat row must be hidden in group conversations');
 if (!attachmentCss.includes('border-bottom: 1px solid #c4c4c4') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must recreate its divider in CSS and preserve xhdpi picture-icon density sizing');
 if (attachmentCss.includes('.bbm-footer-actionbar-item .bbm-footer-actionbar-icon')) fail('Conversation footer must not style Invite More, Attach, or Send action items.');
 if (!attachmentCss.includes('.bbm-conversation-overflow-menu button') || !attachmentCss.includes('.bbm-footer-actionbar-tools')) fail('Main overflow popup and separate extra-actions control must be styled.');
@@ -379,7 +380,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v59';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v60';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
