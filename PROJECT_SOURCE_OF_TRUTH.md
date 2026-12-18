@@ -272,10 +272,10 @@ Catatan runtime sebelumnya yang menyebut Voice Note sebagai placeholder, Send me
 
 Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan ini memperbarui snapshot lama yang menyebut profile header, Ping audio, dan cache service worker.
 
-- [x] Ping: handler penerima sekarang memutar beep walau chat pengirim sedang terbuka; browser audio context di-unlock setelah interaksi pengguna. File `assets/sounds/beep.ogg` cocok byte-identik dengan resource APK. Ini tetap Ping web berbasis `message_type='ping'`, bukan protocol `PingMessage` native. Belum diuji di perangkat/browser.
+- [x] Ping: handler penerima sekarang memutar nada sintetis Web Audio walau chat pengirim sedang terbuka; AudioContext di-unlock setelah interaksi pengguna. Tidak memakai `beep.ogg`/`notification_bbm.wav` asli. Ini tetap Ping web berbasis `message_type='ping'`, bukan protocol `PingMessage` native. Belum diuji di perangkat/browser.
 - [x] Profil sendiri: avatar + nama editable dipindah ke ActionBar sesuai `view_actionbar_profile.xml`; header duplikat dan row status ekstra di body dibuang; nama disimpan lewat policy update diri sendiri yang sudah ada.
 - [x] Profil kontak: ActionBar memuat avatar/nama/status; body memiliki tab Detail/Pembaruan; tab Pembaruan memakai `status_posts` dan policy `status_read_contacts`; kembali dari profil mengembalikan percakapan sebelumnya.
-- [x] Geometri own-profile spinner, mood, dan PIN row dikoreksi ke skala dp/sp sumber APK. Screenshot pixel parity tetap belum diverifikasi.
+- [x] Geometri own-profile spinner, mood, dan PIN row dikoreksi ke skala dp/sp sumber APK. Ikon edit dan tab selector direka ulang dengan CSS/glyph generik; tidak menambah aset media APK. Screenshot pixel parity tetap belum diverifikasi.
 - [x] FooterActionBar percakapan mengikuti runtime DEX: `ConversationActivity.initMessagingFooterActionBar()` mengisi Invite More, Attach, Send + overflow. Composer tetap hanya EditText + emoticon; Send tidak masuk composer. Attach membuka Activity terpisah.
 - [x] AttachActivity memakai footer generik Kembali + overflow dari layout XML.
 - [ ] Footer di layar profil sendiri, profil kontak, dan Pengaturan masih perlu disamakan dengan include footer native; saat ini beberapa layar memakai Back di ActionBar dan menyembunyikan footer.
