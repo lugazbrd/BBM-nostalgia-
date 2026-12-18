@@ -38,7 +38,7 @@ let activeAttachmentUpload = null;
 let inboxChannel = null;
 let friendshipsChannel = null;
 let profileStatusTimer = null;
-let profileStatusRefreshInFlight = false;
+const profileStatusRefreshInFlight = new Set();
 let privateOffset = 0;
 let groupOffset = 0;
 let groupNames = {};
@@ -230,13 +230,13 @@ function stopProfileStatusRefresh() {
 }
 
 async function refreshFriendStatuses(userId = activeUserId) {
-  if (!userId || userId !== activeUserId || document.visibilityState === 'hidden' || profileStatusRefreshInFlight) return;
+  if (!userId || userId !== activeUserId || document.visibilityState === 'hidden' || profileStatusRefreshInFlight.has(userId)) return;
   const acceptedIds = friends
     .filter((friend) => friend.status === 'accepted')
     .map((friend) => friend.id);
   if (!acceptedIds.length || !window.bbmSupabase) return;
 
-  profileStatusRefreshInFlight = true;
+  profileStatusRefreshInFlight.add(userId);
   try {
     const { data, error } = await window.bbmSupabase
       .from('profiles')
@@ -272,7 +272,7 @@ async function refreshFriendStatuses(userId = activeUserId) {
   } catch (error) {
     console.warn('Friend profile status refresh unavailable:', error?.message || error);
   } finally {
-    profileStatusRefreshInFlight = false;
+    profileStatusRefreshInFlight.delete(userId);
   }
 }
 
@@ -1626,19 +1626,23 @@ async function showChats(user) {
   }
 }
 
-async function loadFriends() {
+async function loadFriends(userId = activeUserId) {
+  if (!userId || userId !== activeUserId) return;
+  const sequence = loadSequence;
+  const isCurrentRequest = () => activeUserId === userId && loadSequence === sequence;
   const { data: relationships, error: relationshipError } = await window.bbmSupabase
     .from('friendships')
     .select('id,user_id,friend_id,status')
-    .or(`user_id.eq.${activeUserId},friend_id.eq.${activeUserId}`);
+    .or(`user_id.eq.${userId},friend_id.eq.${userId}`);
+  if (!isCurrentRequest()) return;
   if (relationshipError) {
     showChatError(`Daftar kontak gagal dimuat: ${relationshipError.message}`);
     return;
   }
   const links = relationships || [];
   const friendIds = [...new Set(links.map((link) => (
-    link.user_id === activeUserId ? link.friend_id : link.user_id
-  )).filter((id) => id && id !== activeUserId))];
+    link.user_id === userId ? link.friend_id : link.user_id
+  )).filter((id) => id && id !== userId))];
   if (!friendIds.length) {
     friends = [];
     renderPeople();
@@ -1648,11 +1652,12 @@ async function loadFriends() {
     .from('profiles')
     .select('id,display_name,avatar_url,status,status_text')
     .in('id', friendIds);
+  if (!isCurrentRequest()) return;
   if (profileError) {
     showChatError(`Profil kontak gagal dimuat: ${profileError.message}`);
     return;
   }
-  friends = await Promise.all((profiles || []).map(async (person) => {
+  const nextFriends = await Promise.all((profiles || []).map(async (person) => {
     const relationship = links.find((link) => link.user_id === person.id || link.friend_id === person.id);
     const image = person.avatar_url
       ? await window.bbmSupabase.storage.from('profile-avatars').createSignedUrl(person.avatar_url, 3600)
@@ -1663,10 +1668,12 @@ async function loadFriends() {
       presence: person.status,
       status: relationship?.status || 'pending',
       request_id: relationship?.id,
-      incoming: relationship?.friend_id === activeUserId,
+      incoming: relationship?.friend_id === userId,
       avatar_signed_url: image.data?.signedUrl || ''
     };
   }));
+  if (!isCurrentRequest()) return;
+  friends = nextFriends;
   renderPeople();
 }
 
