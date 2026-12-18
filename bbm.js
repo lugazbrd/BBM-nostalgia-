@@ -701,6 +701,26 @@ const BBM_AUTOTEXT_ALIASES = new Map(BBM_EMOTICON_SOURCE.flatMap(([code, , texts
 const escapeBbmRegExp = (value) => value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 const BBM_AUTOTEXT_PATTERN = new RegExp('\\[bbm:(0x[0-9a-f]{2})\\]|(' + [...BBM_AUTOTEXT_ALIASES.keys()].sort((a, b) => b.length - a.length).map(escapeBbmRegExp).join('|') + ')', 'gi');
 
+function renderBbmEmoticonText(element, value, imageClass = 'bbm-message-emoticon') {
+  const source = String(value || '');
+  const supported = new Set(BBM_EMOTICONS.map(([code]) => code));
+  let offset = 0;
+  for (const match of source.matchAll(BBM_AUTOTEXT_PATTERN)) {
+    const code = (match[1] || BBM_AUTOTEXT_ALIASES.get(match[2].toLowerCase())).toLowerCase();
+    if (!supported.has(code)) continue;
+    if (match.index > offset) element.append(document.createTextNode(source.slice(offset, match.index)));
+    const image = document.createElement('img');
+    image.className = imageClass;
+    image.src = 'assets/emoticons/emoticon_' + code + '.png';
+    image.alt = BBM_EMOTICONS.find(([itemCode]) => itemCode === code)?.[1] || 'Emotikon BBM';
+    image.draggable = false;
+    element.append(image);
+    offset = match.index + match[0].length;
+  }
+  if (offset < source.length) element.append(document.createTextNode(source.slice(offset)));
+}
+
+
 const app = document.getElementById('app');
 
 // Register the app shell worker on HTTPS/localhost. Registration failure must
@@ -1573,13 +1593,17 @@ function renderChatRows(friends, messages, userId) {
 
     const preview = document.createElement('div');
     preview.className = 'bbm-chat-subtitle';
-    preview.textContent = latest
-      ? (latest.message_type === 'ping'
-        ? 'PING'
-        : (latest.attachment_name
-          ? (String(latest.attachment_type || '').startsWith('audio/') ? 'Catatan suara' : `Lampiran: ${latest.attachment_name}`)
-          : (latest.body || 'Lampiran')))
-      : '';
+    if (latest?.message_type === 'ping') {
+      preview.textContent = 'PING';
+    } else if (latest?.attachment_name) {
+      preview.textContent = String(latest.attachment_type || '').startsWith('audio/')
+        ? 'Catatan suara'
+        : `Lampiran: ${latest.attachment_name}`;
+    } else if (latest) {
+      renderBbmEmoticonText(preview, latest.body || 'Lampiran', 'bbm-chat-preview-emoticon');
+    } else {
+      preview.textContent = '';
+    }
     body.append(topLine, preview);
     row.append(avatar, busy, body);
     row.addEventListener('click', () => void openChat(friend.id));
@@ -3904,21 +3928,7 @@ async function openChat(friendId, options = {}) {
   }
 
   function renderMessageBody(element, value) {
-    const source = String(value || '');
-    const supported = new Set(BBM_EMOTICONS.map(([code]) => code));
-    let offset = 0;
-    for (const match of source.matchAll(BBM_AUTOTEXT_PATTERN)) {
-      const code = match[1]?.toLowerCase() || BBM_AUTOTEXT_ALIASES.get(match[2].toLowerCase());
-      if (!supported.has(code)) continue;
-      if (match.index > offset) element.append(document.createTextNode(source.slice(offset, match.index)));
-      const image = document.createElement('img');
-      image.className = 'bbm-message-emoticon';
-      image.src = `assets/emoticons/emoticon_${code}.png`;
-      image.alt = BBM_EMOTICONS.find(([itemCode]) => itemCode === code)?.[1] || 'Emotikon BBM';
-      element.append(image);
-      offset = match.index + match[0].length;
-    }
-    if (offset < source.length) element.append(document.createTextNode(source.slice(offset)));
+    renderBbmEmoticonText(element, value, 'bbm-message-emoticon');
   }
 
   async function loadOlderMessages(kind, id, button) {
