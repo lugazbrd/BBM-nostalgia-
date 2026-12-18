@@ -1134,7 +1134,6 @@ function createChatShell() {
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
         <button type="button" role="menuitem" id="menuBroadcast"><span class="bbm-menu-action-icon" aria-hidden="true">↗</span><span>Broadcast</span></button>
-        <button type="button" role="menuitem" id="menuCreateGroup">Buat grup</button>
         <button type="button" role="menuitem" id="menuProfile">Profil</button>
         <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
       </div>
@@ -1211,7 +1210,6 @@ function createChatShell() {
   });
   document.getElementById('menuAddContact').addEventListener('click', () => { closeTabMenus(); addFriendDialog(); });
   document.getElementById('menuBroadcast').addEventListener('click', () => { closeTabMenus(); broadcastDialog(); });
-  document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); void switchTab('groups'); });
   document.getElementById('menuProfile').addEventListener('click', () => { closeTabMenus(); void editProfile(); });
   document.getElementById('menuSignOut').addEventListener('click', () => void signOutCurrentDevice());
   document.addEventListener('click', (event) => {
