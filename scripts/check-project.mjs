@@ -92,8 +92,13 @@ const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be v33 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
+if (app.includes('assets/sounds/beep.ogg') || app.includes('assets/sounds/notification_bbm.wav') ||
+    app.includes('assets/original-apk/res/drawable-xhdpi/edit.png') ||
+    ownProfileCss.includes('profile_selector_background_test.9.png')) {
+  fail('Runtime profile and notification tone must not add original BBM media assets while permission is pending');
+}
 if (!app.includes('function bindNotificationAudioUnlock()') ||
-    !app.includes("playNotificationAudio('assets/sounds/beep.ogg')") ||
+    !app.includes("playNotificationTone('ping')") ||
     !app.includes("Ping is an attention action, including when its conversation is open.")) {
   fail('Incoming Ping must unlock browser audio after a user gesture and play even while the conversation is foregrounded');
 }
@@ -241,7 +246,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v44';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v45';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
