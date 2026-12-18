@@ -1195,6 +1195,7 @@ async function showBlockedContacts() {
   activeChatId = null;
   activeGroupId = null;
   removeConversationChannel();
+  actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Kontak Terblokir</div></div>`;
   const blockedFooter = document.getElementById('conversationFooter');
@@ -1334,6 +1335,7 @@ async function showSettings() {
   if (composer) composer.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
   if (nav) nav.hidden = true;
+  actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Pengaturan</div></div>`;
   const settingsFooter = document.getElementById('conversationFooter');
