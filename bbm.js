@@ -86,7 +86,6 @@ let conversationChannel = null;
 let activeAttachmentUpload = null;
 let activeVoiceRecording = null;
 let notificationAudioContext = null;
-const notificationAudioBuffers = new Map();
 let notificationAudioUnlockBound = false;
 
 function unlockNotificationAudio() {
@@ -109,552 +108,31 @@ function bindNotificationAudioUnlock() {
   document.addEventListener('keydown', unlock, true);
 }
 
-async function playNotificationAudio(assetPath) {
+function playNotificationTone(kind = 'message') {
   unlockNotificationAudio();
   const context = notificationAudioContext;
-  if (context && context.state === 'running') {
-    try {
-      let buffer = notificationAudioBuffers.get(assetPath);
-      if (!buffer) {
-        const response = await fetch(assetPath, { cache: 'force-cache' });
-        if (!response.ok) throw new Error('Audio HTTP ' + response.status);
-        buffer = await context.decodeAudioData(await response.arrayBuffer());
-        notificationAudioBuffers.set(assetPath, buffer);
-      }
-      if (context.state !== 'running') throw new Error('AudioContext suspended');
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.connect(context.destination);
-      source.start(0);
-      return true;
-    } catch (error) { console.warn('BBM audio buffer playback failed:', error); }
-  }
-  try {
-    const audio = new Audio(assetPath);
-    audio.preload = 'auto';
-    audio.volume = 1;
-    await audio.play();
-    return true;
-  } catch (error) {
-    console.warn('BBM audio playback was blocked:', error);
+  if (!context || context.state !== 'running') {
+    console.warn('BBM notification tone waits for a user gesture to unlock audio.');
     return false;
   }
-}
-let inboxChannel = null;
-let friendshipsChannel = null;
-let profileStatusTimer = null;
-const profileStatusRefreshInFlight = new Set();
-let privateOffset = 0;
-let groupOffset = 0;
-let groupNames = {};
-const privatePageSize = 50;
-
-function getSessionStorage() {
-  return rememberSession ? window.localStorage : window.sessionStorage;
-}
-
-const authStorage = {
-  getItem: async (key) => getSessionStorage().getItem(key),
-  setItem: async (key, value) => {
-    getSessionStorage().setItem(key, value);
-    (rememberSession ? window.sessionStorage : window.localStorage).removeItem(key);
-  },
-  removeItem: async (key) => {
-    window.localStorage.removeItem(key);
-    window.sessionStorage.removeItem(key);
-  }
-};
-
-const BBM_EMOTICONS = [
-  ['0x01', ':)', ':-)', '=)', '=-)'],
-  ['0x02', ';)', ';-)'],
-  ['0x03', ':D', ':d', ':-D', ':-d', '=-D', '=-d'],
-  ['0x04', '=D', '=d'],
-  ['0x05', '=))'],
-  ['0x06', '({})'],
-  ['0x07', '\\=D/', '\\=d/'],
-  ['0x08', '<=-P', '<=-p', '*PARTY*', '*Party*', '*party*'],
-  ['0x09', ':P', ':p', ':-P', ':-p', '=P', '=p', '=-P', '=-p'],
-  ['0x0a', ';;)'],
-  ['0x0b', '<3<3'],
-  ['0x0c', ':*', ':-*', '=*', '=-*'],
-  ['0x0d', ':|', '=|'],
-  ['0x0e', '/:)', '/=)'],
-  ['0x0f', ':>', ':->', '=>', '=->'],
-  ['0x10', '3-|', ':]X', ':]x', '=]X', '=]x'],
-  ['0x12', '>:/', '>=/'],
-  ['0x13', '*EYESROLLING*', '*Eyesrolling*', '*eyesrolling*'],
-  ['0x14', ':]Y', ':]y', '=]Y', '=]y'],
-  ['0x15', ':S', ':s', ':-S', ':-s', '=S', '=s', '=-S', '=-s'],
-  ['0x16', ':&', ':-&', '=&', '=-&', '*SICK*', '*Sick*', '*sick*'],
-  ['0x17', ':]XX', ':]xx', '=]XX', '=]xx'],
-  ['0x18', ':(', ':-(', '=(', '=-('],
-  ['0x19', ":'(", "='("],
-  ['0x1a', '>:O', '>:o', '>:-O', '>:-o', '>=O', '>=o', '>=-O', '>=-o'],
-  ['0x1b', ':$', ':-$', '=$', '=-$'],
-  ['0x1c', '#:-S', '#:-s', '#=-S', '#=-s'],
-  ['0x1d', ':/', ':-/', '=/', '=-/'],
-  ['0x1e', ':O', ':o', ':-O', ':-o', '=O', '=o', '=-O', '=-o'],
-  ['0x1f', 'X_X', 'x_x'],
-  ['0x20', '(=|', '*YAWN*', '*Yawn*', '*yawn*'],
-  ['0x21', ':X', ':x', ':-X', ':-x', '=X', '=x', '=-X', '=-x', ';-SHH', ';-shh', ';SHH', ';shh'],
-  ['0x22', 'O:)', 'o:)', 'O-:)', 'o-:)', 'O=)', 'o=)', 'O-=)', 'o-=)'],
-  ['0x23', '>=)'],
-  ['0x24', '*NERD*', '*Nerd*', '*nerd*'],
-  ['0x25', 'B-)', 'b-)'],
-  ['0x26', '=)]', '*ONTHEPHONE*', '*Onthephone*', '*onthephone*'],
-  ['0x27', '=]MIN', '=]Min', '=]min', '*BMIN*', '*Bmin*', '*bmin*'],
-  ['0x28', '=-C', '=-c', '*CALLME*', '*Callme*', '*CallMe*', '*callme*'],
-  ['0x29', '~O)', '~o)', '*COFFEE*', '*Coffee*', '*coffee*'],
-  ['0x2a', '*BEER*', '*Beer*', '*beer*'],
-  ['0x2b', '*WINE*', '*Wine*', '*wine*'],
-  ['0x2c', '*DINE*', '*Dine*', '*dine*'],
-  ['0x2d', '@>--', '(ROSE)', '(Rose)', '(rose)'],
-  ['0x2e', '*GIFT*', '*Gift*', '*gift*'],
-  ['0x2f', '*BDAY*', '*Bday*', '*bday*'],
-  ['0x30', '(*)'],
-  ['0x31', '*FLY*', '*Fly*', '*fly*'],
-  ['0x32', '=]()', '*BDRIVE*', '*BDrive*', '*Bdrive*', '*bdrive*'],
-  ['0x33', '*MUSIC*', '*Music*', '*music*'],
-  ['0x34', '=-?', '*THINKING*', '*Thinking*', '*thinking*'],
-  ['0x35', '*...*', '*WAITING*', '*Waiting*', '*waiting*'],
-  ['0x36', '(Y)', '(y)'],
-  ['0x37', '(N)', '(n)'],
-  ['0x38', '<3'],
-  ['0x39', '</3'],
-  ['0x3c', '|:O|', '|:o|'],
-  ['0x3d', '\\M/', '\\m/'],
-  ['0x41', '|-)'],
-  ['0x42', '!-)'],
-  ['0x43', '8-}'],
-  ['0x44', ':G', ':g'],
-  ['0x45', 'X-O', 'X-o', 'x-o'],
-  ['0x46', '~:-)'],
-  ['0x48', ':E>', ':e>'],
-  ['0x4c', '*SNOW*', '*Snow*', '*snow*'],
-  ['0x4d', '*SUN*', '*Sun*', '*sun*'],
-  ['0x4e', '*RAIN*', '*Rain*', '*rain*'],
-  ['0x4f', '*STORM*', '*Storm*', '*storm*'],
-  ['0x53', '*PIC*', '*Pic*', '*pic*'],
-  ['0x55', '*BULB*', '*Bulb*', '*bulb*', '*IDEA*', '*Idea*', '*idea*'],
-  ['0x58', '*GTG*', '*Gtg*', '*gtg*', '*RUN*', '*Run*', '*run*'],
-  ['0x5b', '*BLANK*', '*Blank*', '*blank*']
-];
-
-const BBM_AUTOTEXT_ALIASES = new Map(
-  BBM_EMOTICONS.flatMap(([code, ...shortcuts]) =>
-    shortcuts.map((shortcut) => [shortcut.toLowerCase(), code])
-  )
-);
-const BBM_AUTOTEXT_PATTERN = new RegExp(
-  `\\[bbm:(0x[0-9a-f]{2})\\]|(${[...BBM_AUTOTEXT_ALIASES.keys()]
-    .sort((a, b) => b.length - a.length)
-    .map((shortcut) => shortcut.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('|')})`,
-  'giu'
-);
-
-function removeConversationChannel() {
-  if (!conversationChannel || !window.bbmSupabase) {
-    conversationChannel = null;
-    return;
-  }
-  void window.bbmSupabase.removeChannel(conversationChannel);
-  conversationChannel = null;
-}
-
-function removeInboxChannel() {
-  if (!inboxChannel || !window.bbmSupabase) {
-    inboxChannel = null;
-    return;
-  }
-  void window.bbmSupabase.removeChannel(inboxChannel);
-  inboxChannel = null;
-}
-
-async function markMessagesDelivered(messages, userId = activeUserId) {
-  const ids = [...new Set((messages || [])
-    .filter((message) => message?.id && message.recipient_id === userId && message.sender_id !== userId && !message.delivered_at)
-    .map((message) => message.id))];
-  if (!userId || !ids.length || userId !== activeUserId) return;
-  const { error } = await window.bbmSupabase
-    .from('messages')
-    .update({ delivered_at: new Date().toISOString() })
-    .in('id', ids)
-    .eq('recipient_id', userId)
-    .is('delivered_at', null);
-  if (error) console.warn('Unable to mark incoming messages delivered:', error.message);
-}
-
-async function markMessagesRead(messages, userId = activeUserId) {
-  const ids = [...new Set((messages || [])
-    .filter((message) => message?.id && message.recipient_id === userId && message.sender_id !== userId && !message.read_at)
-    .map((message) => message.id))];
-  if (!userId || !ids.length || userId !== activeUserId) return;
-  const now = new Date().toISOString();
-  const { error } = await window.bbmSupabase
-    .from('messages')
-    .update({ read_at: now })
-    .in('id', ids)
-    .eq('recipient_id', userId)
-    .is('read_at', null);
-  if (error) console.warn('Unable to mark incoming messages read:', error.message);
-}
-
-async function markIncomingMessagesRead(messages, userId = activeUserId) {
-  await markMessagesDelivered(messages, userId);
-  await markMessagesRead(messages, userId);
-}
-
-function subscribeInbox(userId) {
-  removeInboxChannel();
-  if (!userId || !window.bbmSupabase) return;
-  inboxChannel = window.bbmSupabase
-    .channel(`inbox-messages-${userId}`)
-    .on('postgres_changes', {
-      event: 'INSERT',
-      schema: 'public',
-      table: 'messages',
-      filter: `recipient_id=eq.${userId}`
-    }, ({ new: message }) => {
-      if (!message || message.sender_id === userId) return;
-      const friend = friends.find((item) => item.id === message.sender_id && item.status === 'accepted');
-      if (!friend) return;
-      recentMessages = recentMessages.filter((item) => item.id !== message.id);
-      recentMessages.unshift(message);
-      if (activeChatId === message.sender_id) {
-        void markIncomingMessagesRead([message], userId);
-      } else {
-        void markMessagesDelivered([message], userId);
-      }
-      const list = document.getElementById('chatList');
-      if (currentTab === 'chats' && list && !list.hidden) {
-        renderChatRows(friends, recentMessages, userId);
-      }
-      if (activeChatId !== message.sender_id) {
-        if (message.message_type === 'ping') playIncomingPingSound();
-        else playIncomingMessageSound();
-        notifyIncomingMessage(message);
-      }
-    })
-    .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('Incoming message channel unavailable:', status);
-      }
-    });
-}
-
-function removeFriendshipsChannel() {
-  if (!friendshipsChannel || !window.bbmSupabase) {
-    friendshipsChannel = null;
-    return;
-  }
-  void window.bbmSupabase.removeChannel(friendshipsChannel);
-  friendshipsChannel = null;
-}
-
-function subscribeFriendships(userId) {
-  removeFriendshipsChannel();
-  if (!userId || !window.bbmSupabase) return;
-  friendshipsChannel = window.bbmSupabase
-    .channel('friendships-' + userId)
-    .on('postgres_changes', {
-      event: '*',
-      schema: 'public',
-      table: 'friendships'
-    }, () => {
-      if (activeUserId !== userId) return;
-      void loadFriends().then(() => {
-        if (activeUserId !== userId) return;
-        if (currentTab === 'chats') {
-          const list = document.getElementById('chatList');
-          if (list && !list.hidden) renderChatRows(friends, recentMessages, userId);
-        }
-      });
-    })
-    .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('Friendship updates channel unavailable:', status);
-      }
-    });
-}
-
-function stopProfileStatusRefresh() {
-  if (profileStatusTimer !== null) {
-    window.clearInterval(profileStatusTimer);
-    profileStatusTimer = null;
-  }
-}
-
-async function refreshFriendStatuses(userId = activeUserId) {
-  if (!userId || userId !== activeUserId || document.visibilityState === 'hidden' || profileStatusRefreshInFlight.has(userId)) return;
-  const acceptedIds = friends
-    .filter((friend) => friend.status === 'accepted')
-    .map((friend) => friend.id);
-  if (!acceptedIds.length || !window.bbmSupabase) return;
-
-  profileStatusRefreshInFlight.add(userId);
-  try {
-    const { data, error } = await window.bbmSupabase
-      .from('profiles')
-      .select('id,status,status_text')
-      .in('id', acceptedIds);
-    if (error) throw error;
-    if (activeUserId !== userId) return;
-
-    const statusById = new Map((data || []).map((item) => [item.id, item]));
-    let changed = false;
-    friends = friends.map((friend) => {
-      const latest = statusById.get(friend.id);
-      if (!latest || (friend.presence === latest.status && friend.status_text === latest.status_text)) return friend;
-      changed = true;
-      return { ...friend, presence: latest.status, status_text: latest.status_text };
-    });
-    if (!changed) return;
-
-    const list = document.getElementById('chatList');
-    if (!list || list.hidden) return;
-    if (currentTab === 'chats') {
-      renderChatRows(friends, recentMessages, userId);
-    } else if (currentTab === 'contacts') {
-      const search = list.querySelector('.bbm-search-input');
-      const query = search?.value || '';
-      renderPeople();
-      const nextSearch = document.querySelector('#chatList .bbm-search-input');
-      if (nextSearch) {
-        nextSearch.value = query;
-        nextSearch.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    }
-  } catch (error) {
-    console.warn('Friend profile status refresh unavailable:', error?.message || error);
-  } finally {
-    profileStatusRefreshInFlight.delete(userId);
-  }
-}
-
-function startProfileStatusRefresh(userId) {
-  stopProfileStatusRefresh();
-  if (!userId || userId !== activeUserId) return;
-  void refreshFriendStatuses(userId);
-  profileStatusTimer = window.setInterval(() => void refreshFriendStatuses(userId), 30000);
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && activeUserId) {
-    void refreshFriendStatuses(activeUserId);
-  }
-});
-
-function showLogin(message = '') {
-  stopProfileStatusRefresh();
-  activeUserId = null;
-  profile = {};
-  activeChatId = null;
-  activeGroupId = null;
-  removeConversationChannel();
-  removeInboxChannel();
-  removeFriendshipsChannel();
-  loadSequence += 1;
-  app.innerHTML = `
-    <main class="bbm-setup-screen">
-      <form class="bbm-setup-body app-login-form" id="loginForm">
-        <div class="login-spacer" aria-hidden="true"></div>
-        <div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>
-        <h1 class="bbm-setup-title">Masuk ke BBM Nostalgia</h1>
-        <p class="bbm-setup-text">Masuk menggunakan email dan password untuk melanjutkan.</p>
-        <label class="login-label" for="email">Email</label>
-        <input class="bbm-setup-name-input login-input" id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
-        <label class="login-label" for="password">Password</label>
-        <input class="bbm-setup-name-input login-input" id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
-        <label class="remember-option" for="rememberSession">
-          <input id="rememberSession" name="rememberSession" type="checkbox">
-          <span>Ingat saya</span>
-        </label>
-        <p class="login-note" id="authNote" role="status" aria-live="polite"></p>
-        <div class="login-spacer" aria-hidden="true"></div>
-        <button class="bbm-setup-btn login-submit" id="signInBtn" type="submit">Masuk</button>
-        <button class="bbm-setup-btn login-submit" id="signUpBtn" type="button">Daftar akun baru</button>
-        <button class="bbm-setup-link" id="forgotPasswordBtn" type="button">Lupa password?</button>
-      </form>
-      <footer class="bbm-setup-footer login-footer">
-        <span>BBM Nostalgia</span>
-      </footer>
-    </main>`;
-
-  const form = document.getElementById('loginForm');
-  const rememberCheckbox = document.getElementById('rememberSession');
-  const note = document.getElementById('authNote');
-  const submitButton = document.getElementById('signInBtn');
-  rememberCheckbox.checked = rememberSession;
-  note.textContent = message || (rememberSession
-    ? 'Sesi login akan disimpan di browser ini.'
-    : 'Sesi login hanya disimpan sementara di tab ini.');
-
-  rememberCheckbox.addEventListener('change', () => {
-    const nextPreference = rememberCheckbox.checked;
-    try {
-      const source = nextPreference ? window.sessionStorage : window.localStorage;
-      const target = nextPreference ? window.localStorage : window.sessionStorage;
-      const authKeys = Object.keys(source).filter((key) => key.startsWith('sb-') && key.endsWith('-auth-token'));
-      for (const key of authKeys) {
-        const value = source.getItem(key);
-        if (value !== null) target.setItem(key, value);
-      }
-      window.localStorage.setItem(rememberKey, String(nextPreference));
-      rememberSession = nextPreference;
-      for (const key of authKeys) source.removeItem(key);
-      note.textContent = rememberSession
-        ? 'Sesi login akan disimpan di browser ini.'
-        : 'Sesi login hanya disimpan sementara di tab ini.';
-    } catch {
-      rememberCheckbox.checked = rememberSession;
-      note.textContent = 'Pengaturan penyimpanan sesi tidak dapat diperbarui di browser ini.';
-    }
+  const frequencies = kind === 'ping' ? [880, 660] : [740];
+  const startAt = context.currentTime + 0.015;
+  frequencies.forEach((frequency, index) => {
+    const start = startAt + index * 0.16;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.055, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.14);
   });
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    void authenticate('signin');
-  });
-  document.getElementById('signUpBtn').addEventListener('click', () => void authenticate('signup'));
-  document.getElementById('forgotPasswordBtn').addEventListener('click', () => void requestPasswordReset());
+  return true;
 }
-
-function authErrorText(error, mode) {
-  const message = String(error?.message || '').toLowerCase();
-  if (mode === 'signin') {
-    if (message.includes('invalid login credentials') || message.includes('invalid email or password') || message.includes('invalid credentials')) {
-      return 'Email atau password salah. Periksa kembali, lalu coba lagi.';
-    }
-    if (message.includes('email not confirmed')) return 'Email belum dikonfirmasi. Periksa kotak masuk untuk tautan konfirmasi.';
-    if (message.includes('too many requests') || message.includes('rate limit')) return 'Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi.';
-    if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) return 'Koneksi bermasalah. Periksa internet, lalu coba masuk lagi.';
-    return 'Login belum berhasil. Periksa email dan password, lalu coba lagi.';
-  }
-  if (message.includes('already registered') || message.includes('already been registered')) {
-    return 'Email ini sudah terdaftar. Silakan masuk atau gunakan fitur lupa password.';
-  }
-  if (message.includes('password should be at least') || message.includes('weak password')) {
-    return 'Password terlalu lemah. Gunakan password yang lebih kuat.';
-  }
-  if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) {
-    return 'Koneksi bermasalah. Periksa internet, lalu coba daftar lagi.';
-  }
-  return 'Pendaftaran belum berhasil. Periksa data dan coba lagi.';
-}
-
-async function authenticate(mode) {
-  const email = document.getElementById('email')?.value.trim() || '';
-  const password = document.getElementById('password')?.value || '';
-  const note = document.getElementById('authNote');
-  if (!email || password.length < 6) {
-    if (note) note.textContent = 'Masukkan email dan password minimal 6 karakter.';
-    return;
-  }
-  const button = document.getElementById(mode === 'signup' ? 'signUpBtn' : 'signInBtn');
-  if (!button || !note) return;
-  button.disabled = true;
-  button.textContent = mode === 'signup' ? 'Mendaftarkan…' : 'Memasuki…';
-  note.textContent = mode === 'signup' ? 'Membuat akun…' : 'Memeriksa akun…';
-  try {
-    const result = mode === 'signup'
-      ? await window.bbmSupabase.auth.signUp({ email, password })
-      : await window.bbmSupabase.auth.signInWithPassword({ email, password });
-    if (result.error) throw result.error;
-    if (mode === 'signup' && !result.data.session) {
-      note.textContent = 'Akun berhasil dibuat. Periksa email untuk konfirmasi, lalu masuk.';
-      return;
-    }
-    await showChats(result.data.user);
-  } catch (error) {
-    if (note.isConnected) note.textContent = authErrorText(error, mode);
-  } finally {
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = mode === 'signup' ? 'Daftar akun baru' : 'Masuk';
-    }
-  }
-}
-
-async function requestPasswordReset() {
-  const email = document.getElementById('email')?.value.trim() || '';
-  const note = document.getElementById('authNote');
-  const button = document.getElementById('forgotPasswordBtn');
-  if (!email || !email.includes('@')) {
-    if (note) note.textContent = 'Masukkan email akun terlebih dahulu.';
-    return;
-  }
-  button.disabled = true;
-  button.textContent = 'Mengirim tautan…';
-  try {
-    const { error } = await window.bbmSupabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}${window.location.pathname}?reset=1`
-    });
-    if (error) throw error;
-    if (note?.isConnected) note.textContent = 'Jika email terdaftar, tautan reset password akan dikirim. Periksa Inbox dan Spam.';
-  } catch (error) {
-    if (note?.isConnected) note.textContent = `Gagal mengirim tautan reset: ${error?.message || 'Coba lagi.'}`;
-  } finally {
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = 'Lupa password?';
-    }
-  }
-}
-
-function isPasswordRecoveryRoute() {
-  const query = new URLSearchParams(window.location.search);
-  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-  return query.get('reset') === '1' || hash.get('type') === 'recovery';
-}
-
-function renderPasswordReset() {
-  app.innerHTML = `
-    <main class="bbm-setup-screen">
-      <form class="bbm-setup-body app-login-form" id="resetPasswordForm">
-        <div class="login-spacer" aria-hidden="true"></div>
-        <div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>
-        <h1 class="bbm-setup-title">Atur password baru</h1>
-        <p class="bbm-setup-text">Buat password baru untuk akun BBM Nostalgia.</p>
-        <label class="login-label" for="newPassword">Password baru</label>
-        <input class="bbm-setup-name-input login-input" id="newPassword" type="password" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
-        <label class="login-label" for="confirmPassword">Ulangi password baru</label>
-        <input class="bbm-setup-name-input login-input" id="confirmPassword" type="password" placeholder="Ulangi password baru" minlength="6" autocomplete="new-password" required>
-        <p class="login-note" id="resetNote" role="status" aria-live="polite">Gunakan password yang tidak dipakai di akun lain.</p>
-        <div class="login-spacer" aria-hidden="true"></div>
-        <button class="bbm-setup-btn login-submit" id="saveNewPassword" type="submit">Simpan password</button>
-      </form>
-      <footer class="bbm-setup-footer login-footer"><span>BBM Nostalgia</span></footer>
-    </main>`;
-  const form = document.getElementById('resetPasswordForm');
-  const note = document.getElementById('resetNote');
-  const button = document.getElementById('saveNewPassword');
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const password = document.getElementById('newPassword').value;
-    if (password !== document.getElementById('confirmPassword').value) {
-      note.textContent = 'Kedua password belum sama.';
-      return;
-    }
-    button.disabled = true;
-    button.textContent = 'Menyimpan…';
-    try {
-      const { data, error } = await window.bbmSupabase.auth.updateUser({ password });
-      if (error) throw error;
-      passwordRecoveryMode = false;
-      history.replaceState({}, document.title, window.location.pathname);
-      note.textContent = 'Password berhasil diperbarui.';
-      await showChats(data.user);
-    } catch (error) {
-      note.textContent = `Gagal memperbarui password: ${error?.message || 'Tautan mungkin kedaluwarsa. Minta tautan reset baru.'}`;
-      button.disabled = false;
-      button.textContent = 'Simpan password';
-    }
-  });
-}
-
 function createChatShell() {
   bindNotificationAudioUnlock();
   app.innerHTML = `
@@ -2755,7 +2233,7 @@ function openContactProfile(friendId) {
   const availability = friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia';
   const avatar = friend.avatar_signed_url
     ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">`
-    : `<img src="assets/original-apk/res/drawable-xhdpi/default_avatar.png" alt="">`;
+    : `<span>${escapeHtml(initials(name))}</span>`;
 
   actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
@@ -3739,7 +3217,7 @@ function escapeHtml(value) {
 
 function playIncomingPingSound() {
   if (notificationsAreMuted()) return;
-  if (appSettings.ringtone !== 'silent') void playNotificationAudio('assets/sounds/beep.ogg');
+  if (appSettings.ringtone !== 'silent') playNotificationTone('ping');
   if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
     try { navigator.vibrate([90, 45, 90]); } catch (error) { console.warn('Ping vibration unavailable:', error); }
   }
@@ -3747,8 +3225,7 @@ function playIncomingPingSound() {
 function playIncomingMessageSound() {
   if (notificationsAreMuted()) return;
   if (appSettings.ringtone !== 'silent') {
-    const source = appSettings.ringtone === 'ping' ? 'assets/sounds/beep.ogg' : 'assets/sounds/notification_bbm.wav';
-    void playNotificationAudio(source);
+    playNotificationTone(appSettings.ringtone === 'ping' ? 'ping' : 'message');
   }
   if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
     try { navigator.vibrate([90]); } catch (error) { console.warn('Message vibration unavailable:', error); }
