@@ -292,6 +292,8 @@ Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan
 - [x] Audio unlock listener dipasang sebelum `start()`, sehingga gesture login pertama dapat membuka AudioContext sebelum Ping pertama datang. Nada Ping tetap sintetis Web Audio.
 - [ ] Overflow menu khusus non-chat masih disabled sampai isi menu native dipetakan.
 - [ ] Isi Settings masih belum identik dengan `activity_settings.xml`/Notification Settings; Status Musik di-skip sesuai owner.
-- Service worker cache terbaru: `bbmate-v50`.
+- Service worker cache terbaru: `bbmate-v51`.
 
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
+
+- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
