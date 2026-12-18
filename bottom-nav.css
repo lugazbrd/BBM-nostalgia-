@@ -42,19 +42,46 @@
 
 .bbm-tab-main,
 .bbm-tab-overflow-left {
-  background: linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_base_line.9.png"),
+    linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, 0 0;
+  background-size: 0.5px 4.5px, 100% 100%;
   border-top: 1px solid #3b3b3b;
 }
 
 .bbm-tab-main.active,
 .bbm-tab-overflow-left.active {
-  background: linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_high_line.9.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, 0 0;
+  background-size: 0.5px 4.5px, 100% 100%;
   border-top-color: #565656;
+}
+
+.bbm-tab-main:active {
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_pressed.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, 0 0;
+  background-size: 62.5px 62.5px, 100% 100%;
+}
+.bbm-tab-overflow-left:active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed_left.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, 0 0;
+  background-size: 62.5px 62.5px, 100% 100%;
 }
 
 .bbm-tab-icon {
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 50%;
   display: flex;
   align-items: center;
@@ -69,6 +96,25 @@
 }
 
 .bbm-tab-icon-image { object-fit: contain; }
+
+.bbm-tab-invites .bbm-tab-icon-image,
+.bbm-tab-updates .bbm-tab-icon-image {
+  width: 28.5px;
+  height: 28.5px;
+}
+.bbm-tab-groups .bbm-tab-icon-image {
+  width: 31.5px;
+  height: 26px;
+}
+.bbm-tab-chats .bbm-tab-icon-image {
+  width: 28.5px;
+  height: 26px;
+}
+.bbm-tab-contacts .bbm-tab-icon-image {
+  width: 27.5px;
+  height: 27.5px;
+}
+
 .bbm-tab-groups .bbm-tab-icon-image { object-fit: contain; }
 
 .bbm-tab-main > .bbm-tab-label {
