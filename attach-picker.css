@@ -31,6 +31,16 @@
 .bbm-footer-actionbar-back {
   flex-grow: 1.05;
 }
+.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-back {
+  display: none;
+}
+.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-item {
+  display: flex;
+}
+.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-overflow {
+  flex: 0 0 44px;
+  width: 44px;
+}
 
 .bbm-footer-actionbar-back img {
   display: block;
@@ -75,6 +85,9 @@
 }
 
 /* AttachActivity shares the original footer shell, but not conversation-only actions. */
+.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back {
+  display: flex;
+}
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-item,
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-overflow {
   display: none;
