@@ -212,16 +212,14 @@ if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('N
 if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
-if (!composerJs.includes("label: 'Catatan Suara'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'")) fail('Private AttachActivity must retain the native Camera, Gallery, and Voice Note rows');
+if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'") || !composerJs.includes("disabled: true")) fail('Private AttachActivity must retain Camera/Gallery and a disabled Voice Note placeholder');
 if (["label: 'Lokasi'", "label: 'Kontak'", "label: 'File'"].some((row) => composerJs.includes(row))) fail('Non-native Location, Contact, and File rows must not be inserted into the private AttachActivity list');
-if (!composerJs.includes('async function openVoiceNoteRecorder(friendId, container)') ||
-    !composerJs.includes('navigator.mediaDevices.getUserMedia({ audio: true })') ||
-    !composerJs.includes('new MediaRecorder(stream') ||
-    !composerJs.includes('new File([blob]') ||
-    !composerJs.includes('await uploadAttachment(file)') ||
-    !composerJs.includes('cancelActiveVoiceRecording')) {
-  fail('Voice Note must request microphone access only after user action, record audio, allow cancellation, and use the existing attachment upload flow');
+if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") ||
+    !composerJs.includes('button.disabled = Boolean(item.disabled);') ||
+    !composerJs.includes("button.setAttribute('aria-disabled', 'true');")) {
+  fail('Voice Note must remain a disabled placeholder and must not start microphone capture from the UI');
 }
+
 const inputCss = read('input-bar.css');
 const bubbleCss = read('chat-bubble.css');
 if (!inputCss.includes('border: 1px solid #a6a6a6') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must recreate the native input field border and APK input-bar dimensions in CSS');
@@ -389,7 +387,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v63';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v64';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
@@ -438,4 +436,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows plus Voice Note recording/upload, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows plus disabled Voice Note placeholder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
