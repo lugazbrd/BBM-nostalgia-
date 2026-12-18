@@ -2283,7 +2283,6 @@ async function showSettings() {
     <div class="bbm-settings-divider"></div>
     <button class="bbm-settings-navigation-row" id="openNotificationSettings" type="button"><span>Notifikasi</span><span>Pengaturan notifikasi browser</span><b aria-hidden="true">›</b></button>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
     <button class="bbm-settings-button bbm-settings-wide-button" type="button" disabled title="Kebijakan database saat ini tidak menyediakan penghapusan riwayat pesan.">Hapus Riwayat Obrolan</button>
@@ -2383,6 +2382,7 @@ async function showNotificationSettings() {
   const dnd = document.getElementById('doNotDisturbSetting');
   dnd.value = isDoNotDisturbActive() ? 'active' : '0';
   dnd.addEventListener('change', () => {
+    if (dnd.value === 'active') return;
     const duration = Number(dnd.value);
     appSettings.doNotDisturbUntil = duration > 0 ? Date.now() + duration : 0;
     saveAppSettings();
