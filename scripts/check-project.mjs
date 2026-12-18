@@ -112,8 +112,14 @@ if (composerJs.includes('id="conversationAttach"') || composerJs.includes('asset
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
 if (!composerJs.includes("label: 'Catatan Suara'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'")) fail('Private AttachActivity must retain the native Camera, Gallery, and Voice Note rows');
 if (["label: 'Lokasi'", "label: 'Kontak'", "label: 'File'"].some((row) => composerJs.includes(row))) fail('Non-native Location, Contact, and File rows must not be inserted into the private AttachActivity list');
-if (['shareCurrentLocation', 'recordVoiceNote', 'navigator.geolocation', 'getCurrentPosition', 'getUserMedia', 'MediaRecorder', 'navigator.mediaDevices'].some((api) => composerJs.includes(api))) fail('Voice Note must remain a visual-only placeholder without microphone APIs');
-if (!composerJs.includes('Catatan suara belum diaktifkan.')) fail('Tapping the inactive Voice Note row must show a clear not-active notice');
+if (!composerJs.includes('async function openVoiceNoteRecorder(friendId, container)') ||
+    !composerJs.includes('navigator.mediaDevices.getUserMedia({ audio: true })') ||
+    !composerJs.includes('new MediaRecorder(stream') ||
+    !composerJs.includes('new File([blob]') ||
+    !composerJs.includes('await uploadAttachment(file)') ||
+    !composerJs.includes('cancelActiveVoiceRecording')) {
+  fail('Voice Note must request microphone access only after user action, record audio, allow cancellation, and use the existing attachment upload flow');
+}
 const inputCss = read('input-bar.css');
 const attachmentCss = read('attach-picker.css');
 const bubbleCss = read('chat-bubble.css');
@@ -218,7 +224,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v35';")) fail('Service worker cache must be bumped when settings runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v36';")) fail('Service worker cache must be bumped when settings runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
@@ -254,4 +260,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, seven-slot navigation, Broadcast, six-row conversation overflow with active Send action, native Camera/Gallery rows plus a Voice Note visual placeholder, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, seven-slot navigation, Broadcast, six-row conversation overflow with active Send action, native Camera/Gallery rows plus a functional Voice Note recording/upload, original Attachment assets, upload preview/cancel, manifest, and security headers.');
