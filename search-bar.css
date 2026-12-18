@@ -11,7 +11,7 @@
   background: #e8e8e8; /* com.bbm.ui.SearchEditText adalah custom View — background internalnya didefinisikan di kode Java, bukan di resource XML, jadi TETAP belum bisa diverifikasi literal walau sudah dicek ulang. Dibiarkan abu-abu generik */
   box-sizing: border-box;
   padding: 10px; /* view_search_edit_text_margin = 10dp */
-  gap: 2px; /* verified native spacing = 2dp */
+  gap: 2px; /* contacts_grid_spacing = 2dp */
 }
 
 .bbm-search-input-wrap {
