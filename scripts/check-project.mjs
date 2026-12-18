@@ -60,6 +60,10 @@ for (const [code, , aliases] of emoticonRows) {
     emoticonAliasMap.set(key, code);
   }
 }
+if (!app.includes("renderBbmEmoticonText(preview, latest.body || 'Lampiran', 'bbm-chat-preview-emoticon')") ||
+    !chatListCss.includes('.bbm-chat-preview-emoticon')) {
+  fail('Chat-list previews must render original BBM AutoText as emoticon bitmaps.');
+}
 if (!app.includes('const BBM_AUTOTEXT_PATTERN = new RegExp(') ||
     !app.includes('const BBM_AUTOTEXT_ALIASES = new Map(') ||
     !app.includes('function renderComposerTokens(') ||
@@ -350,7 +354,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v55';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v56';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
