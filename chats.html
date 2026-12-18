@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0788c4">
+  <meta name="description" content="Daftar obrolan BBM Nostalgia.">
+  <title>Chats — BBM Nostalgia</title>
+  <link rel="stylesheet" href="./chats.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./bbm-nostalgia-ui/assets/settings/bbm_logo.png" alt="" class="brand-logo">
+        <div><strong>BBM Nostalgia</strong><span>Chats</span></div>
+      </div>
+      <div class="top-actions">
+        <button id="refresh-button" class="icon-button" type="button" aria-label="Muat ulang" title="Muat ulang">↻</button>
+        <button id="sign-out-button" class="icon-button" type="button" aria-label="Keluar" title="Keluar">⇥</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="profile-strip" aria-label="Profil kamu">
+        <div id="my-avatar" class="avatar avatar-large">?</div>
+        <div class="profile-copy">
+          <strong id="my-name">Memuat profil…</strong>
+          <span id="my-status">Menghubungkan ke Supabase</span>
+        </div>
+        <span class="connection" id="connection-state"><i></i> Online</span>
+      </section>
+
+      <section class="chats-section">
+        <div class="section-heading">
+          <div><h1>Obrolan</h1><p id="chat-count">Mengambil daftar obrolan…</p></div>
+        </div>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="chat-search" type="search" placeholder="Cari nama atau pesan…" autocomplete="off">
+        </label>
+        <div id="chat-list" class="chat-list" aria-live="polite">
+          <div class="loading-state"><span class="spinner"></span><span>Mengambil obrolan dari Supabase…</span></div>
+        </div>
+        <p id="page-note" class="page-note" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="bottom-tab active"><span>▤</span><b>Chats</b></div>
+      <div class="bottom-tab muted"><span>♙</span><b>Contacts</b></div>
+      <div class="bottom-tab muted"><span>◉</span><b>Updates</b></div>
+      <div class="bottom-tab muted"><span>⚙</span><b>More</b></div>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./chats.js"></script>
+</body>
+</html>

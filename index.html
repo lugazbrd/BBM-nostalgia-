@@ -1,9 +1,70 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087fae"><meta name="description" content="BBMate — ruang obrolan klasik yang hidup kembali.">
-<title>BBMate — Obrolan Klasik</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui-modes.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0788c4">
+  <meta name="description" content="BBM Nostalgia — ruang obrolan independen bernuansa BBM klasik.">
+  <title>BBM Nostalgia</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body><div id="app"><div class="boot"><div class="brand-mark"><img class="bm-mark bbm-original-logo" src="./icons/bbmate.svg" alt="Logo BBMate"></div><span>BBMate</span></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js"></script><script src="app.js"></script></body></html>
+<body>
+  <main class="page">
+    <section class="login-card" aria-labelledby="page-title">
+      <div class="brand">
+        <img src="./bbm-nostalgia-ui/assets/settings/bbm_logo.png" alt="Logo BBM" class="brand-logo">
+        <h1 id="page-title">BBM Nostalgia</h1>
+      </div>
+
+      <div class="welcome-message">
+        <p>Buat kamu yang pernah hadir di masa itu, entah sebagai teman, sahabat, atau seseorang yang pernah dicintai... apa kabar? Semoga hidup memperlakukanmu dengan baik.</p>
+        <span>— Lugas Firdaus, Garut 🇮🇩</span>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="Email kamu" required>
+
+        <label for="password">Kata sandi</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="Kata sandi" required>
+
+        <button id="sign-in" class="primary-button" type="submit">Masuk</button>
+        <div class="auth-actions">
+          <button id="forgot-password" class="text-button" type="button">Lupa kata sandi?</button>
+          <button id="sign-up" class="text-button" type="button">Buat akun</button>
+        </div>
+      </form>
+
+      <form id="reset-form" class="auth-form hidden" hidden>
+        <label for="new-password">Kata sandi baru</label>
+        <input id="new-password" type="password" autocomplete="new-password" minlength="6" required>
+        <label for="confirm-password">Ulangi kata sandi</label>
+        <input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required>
+        <button class="primary-button" type="submit">Simpan kata sandi</button>
+      </form>
+
+      <div id="auth-note" class="auth-note" role="status" aria-live="polite">Masuk menggunakan akun BBM Nostalgia kamu.</div>
+      <div id="signed-in" class="signed-in hidden" hidden>
+        <strong>Kamu sudah masuk.</strong>
+        <p>Membuka daftar obrolan BBM Nostalgia…</p>
+        <a class="preview-button" href="./chats.html">Buka Chats</a>
+        <button id="sign-out" class="text-button" type="button">Keluar</button>
+      </div>
+
+      <nav class="legal-links" aria-label="Informasi">
+        <button type="button" data-legal="about">Tentang</button>
+        <button type="button" data-legal="terms">Syarat &amp; Ketentuan</button>
+        <button type="button" data-legal="privacy">Kebijakan Privasi</button>
+      </nav>
+
+      <p class="independent-note">Proyek independen, tidak berafiliasi dengan BlackBerry.</p>
+      <footer>BBM Nostalgia by Lugas Firdaus</footer>
+    </section>
+    <a class="screen-preview-link" href="./preview.html">Referensi desain BBM Nostalgia</a>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
