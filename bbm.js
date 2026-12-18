@@ -189,7 +189,7 @@ async function markMessagesRead(messages, userId = activeUserId) {
   const now = new Date().toISOString();
   const { error } = await window.bbmSupabase
     .from('messages')
-    .update({ delivered_at: now, read_at: now })
+    .update({ read_at: now })
     .in('id', ids)
     .eq('recipient_id', userId)
     .is('read_at', null);
@@ -220,8 +220,10 @@ function subscribeInbox(userId) {
       if (currentTab === 'chats' && list && !list.hidden) {
         renderChatRows(friends, recentMessages, userId);
       }
-      if (message.message_type === 'ping') playIncomingPingSound();
-      else playIncomingMessageSound();
+      if (activeChatId !== message.sender_id) {
+        if (message.message_type === 'ping') playIncomingPingSound();
+        else playIncomingMessageSound();
+      }
     })
     .subscribe((status) => {
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
