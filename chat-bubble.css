@@ -98,7 +98,7 @@
 */
 
 
-/* Ping uses the original APK message-status drawable, not an emoji/text sentinel. */
+/* Ping is represented by a small, original web glyph; no APK icon is reused. */
 .bbm-ping-content {
   display: inline-flex;
   align-items: center;
@@ -106,25 +106,27 @@
   gap: 6px;
   min-width: 54px;
 }
-.bbm-ping-content img {
-  display: block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  object-fit: contain;
+.bbm-ping-symbol,
+.bbm-ping-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 50%;
+  background: #0D8DC6;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 16px;
 }
-.bbm-ping-content span {
+.bbm-ping-content span:not(.bbm-ping-symbol) {
   font: inherit;
 }
 .bbm-conversation-menu .bbm-ping-action {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.bbm-conversation-menu .bbm-ping-action img {
-  width: 14px;
-  height: 14px;
-  object-fit: contain;
 }
 
 .bbm-message-audio {
@@ -134,7 +136,7 @@
   margin: 5px 0;
 }
 
-.bbm-ping-content img {
+.bbm-ping-symbol {
   animation: bbm-ping-pulse 1.15s ease-in-out 2;
 }
 
@@ -145,7 +147,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bbm-ping-content img { animation: none; }
+  .bbm-ping-symbol { animation: none; }
 }
 
 /* Message state labels reflect the database-backed BBM D/R states. */
