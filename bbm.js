@@ -1196,8 +1196,15 @@ async function showBlockedContacts() {
   activeGroupId = null;
   removeConversationChannel();
   actionBar.innerHTML = `
-    <button class="bbm-actionbar-back" id="blockedContactsBack" type="button" aria-label="Kembali"></button>
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Kontak Terblokir</div></div>`;
+  const blockedFooter = document.getElementById('conversationFooter');
+  if (blockedFooter) {
+    blockedFooter.hidden = false;
+    blockedFooter.classList.add('is-profile-activity');
+  }
+  const blockedMore = document.getElementById('conversationMore');
+  if (blockedMore) blockedMore.disabled = true;
+  activeProfileBackAction = () => { if (activeUserId === userId) void showSettings(); };
   list.className = 'bbm-screen-body bbm-settings-screen';
   list.removeAttribute('role');
   list.replaceChildren();
@@ -1205,9 +1212,6 @@ async function showBlockedContacts() {
   loading.className = 'bbm-settings-empty';
   loading.textContent = 'Memuat kontak terblokir…';
   list.append(loading);
-  document.getElementById('blockedContactsBack').addEventListener('click', () => {
-    if (activeUserId === userId) void showSettings();
-  });
   try {
     const { data: blocks, error } = await window.bbmSupabase
       .from('blocks').select('blocked_id,created_at').eq('blocker_id', userId).order('created_at', { ascending: false });
@@ -1331,8 +1335,17 @@ async function showSettings() {
   if (emojiPanel) emojiPanel.hidden = true;
   if (nav) nav.hidden = true;
   actionBar.innerHTML = `
-    <button class="bbm-actionbar-back" id="settingsBack" type="button" aria-label="Kembali"></button>
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Pengaturan</div></div>`;
+  const settingsFooter = document.getElementById('conversationFooter');
+  if (settingsFooter) {
+    settingsFooter.hidden = false;
+    settingsFooter.classList.add('is-profile-activity');
+  }
+  const settingsMore = document.getElementById('conversationMore');
+  if (settingsMore) settingsMore.disabled = true;
+  activeProfileBackAction = () => {
+    if (activeUserId === settingsUserId) switchTab(currentTab);
+  };
   list.className = 'bbm-screen-body bbm-settings-screen';
   list.removeAttribute('role');
   list.setAttribute('aria-live', 'polite');
@@ -1377,9 +1390,6 @@ async function showSettings() {
     <div class="bbm-settings-about-row"><span>Platform</span><span>BBM Nostalgia Web</span></div>
     <button class="bbm-settings-button bbm-settings-wide-button" type="button" disabled title="Informasi hukum belum disiapkan.">Hukum</button>
     <button class="bbm-settings-button bbm-settings-wide-button" id="settingsReportProblem" type="button">Laporkan Masalah</button>`;
-  document.getElementById('settingsBack').addEventListener('click', () => {
-    if (activeUserId === settingsUserId) switchTab(currentTab);
-  });
   document.getElementById('settingsCopyPin').addEventListener('click', async (event) => {
     if (!profile.pin) return;
     try {
