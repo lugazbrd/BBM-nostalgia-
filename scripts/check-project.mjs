@@ -92,6 +92,11 @@ const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be v33 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
+if (!app.includes('function bindNotificationAudioUnlock()') ||
+    !app.includes("playNotificationAudio('assets/sounds/beep.ogg')") ||
+    !app.includes("Ping is an attention action, including when its conversation is open.")) {
+  fail('Incoming Ping must unlock browser audio after a user gesture and play even while the conversation is foregrounded');
+}
 if (!app.includes("assets/ping/ic_item_message_ping.png") || !app.includes("assets/sounds/beep.ogg")) fail('Ping must use extracted APK drawable and original beep audio');
 if (!app.includes('function markMessagesDelivered') || !app.includes('function markMessagesRead') || !app.includes('bbm-message-status') || !app.includes('message.read_at') || !app.includes('message.delivered_at')) fail('Private chat must persist and render BBM Delivered/Read receipts');
 for (const receiptIcon of ['ic_item_message_sent.png', 'ic_item_message_delivered.png', 'ic_item_message_read.png']) {
@@ -236,7 +241,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v41';")) fail('Service worker cache must be bumped when settings runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v42';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
@@ -260,7 +265,14 @@ if (!contactProfileCss.includes('padding: 7px 10px; /* native profile details pa
 if (!app.includes('list.hidden = false;') || !app.includes('conversation.hidden = true;')) fail('Contact profile must reveal its content after leaving the conversation.');
 if (!app.includes("const mood = String(friend.status_text || '').trim() || 'Tidak Ada Pesan Status';")) fail('Contact profile mood must use the personal message without duplication.');
 if (!app.includes("const availability = friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia';")) fail('Contact profile availability must be separate from the personal message.');
-if (!index.includes('href="contact-profile.css"') || !app.includes('function openContactProfile(friendId)') || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactProfileChat\"")) fail('Contact profile detail screen must be linked, reachable from the conversation header, and provide a return-to-chat action');
+if (!app.includes('bbm-actionbar-own-profile') ||
+    !app.includes('ownProfileActionAvatar') ||
+    !app.includes('saveDisplayName') ||
+    app.includes('id="ownProfileAvatar"') ||
+    app.includes('id="profileCurrentStatus"')) {
+  fail('Own profile must use the native ActionBar avatar/name editor and avoid duplicate non-native body header rows');
+}
+if (!index.includes('href="contact-profile.css"') || !app.includes('function openContactProfile(friendId)') || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactDetailTab\"") || !app.includes("id=\"contactUpdatesTab\"") || !app.includes("if (returnToConversation) void openChat(friendId);")) fail('Contact profile must use the native ActionBar header, Detail/Updates tabs, and return to the previous conversation');
 if (!contactProfileCss.includes('.bbm-contact-profile-header') || !contactProfileCss.includes('width: 55px;') || !contactProfileCss.includes('height: 55px;')) fail('Contact profile screen must render the native-sized 55dp avatar header');
 
 for (const asset of ['ic_mainmenu_chats.png', 'ic_mainmenu_contacts.png', 'ic_mainmenu_groups.png', 'ic_mainmenu_invite.png', 'ic_mainmenu_updates.png']) {
