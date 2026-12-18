@@ -199,15 +199,6 @@ function createChatShell() {
         <span class="bbm-footer-actionbar-back-glyph" aria-hidden="true">‹</span>
         <span>Kembali</span>
       </button>
-      <button class="bbm-footer-actionbar-item" id="footerInviteMoreAction" type="button" aria-label="Invite More">
-        <span class="bbm-footer-actionbar-icon" aria-hidden="true">＋</span><span>Invite More</span>
-      </button>
-      <button class="bbm-footer-actionbar-item" id="footerAttachAction" type="button" aria-label="Attach">
-        <span class="bbm-footer-actionbar-icon" aria-hidden="true">📎</span><span>Attach</span>
-      </button>
-      <button class="bbm-footer-actionbar-item" id="footerSendAction" type="button" aria-label="Send">
-        <span class="bbm-footer-actionbar-icon" aria-hidden="true">➤</span><span>Send</span>
-      </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
         <span class="bbm-footer-actionbar-overflow-glyph" aria-hidden="true">⋮</span>
       </button>
@@ -406,16 +397,6 @@ function createChatShell() {
   document.getElementById('menuAttachAction').addEventListener('click', () => {
     closeConversationMenu();
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
-  });
-  document.getElementById('footerInviteMoreAction').addEventListener('click', () => {
-    if (activeChatId && !activeGroupId) showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
-  });
-  document.getElementById('footerAttachAction').addEventListener('click', () => {
-    if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
-  });
-  document.getElementById('footerSendAction').addEventListener('click', () => {
-    if (activeChatId && !activeGroupId) void sendMsg();
-    else showConversationNotice('Send hanya tersedia di percakapan pribadi.');
   });
   document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
     closeConversationMenu();
