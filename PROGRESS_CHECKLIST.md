@@ -383,3 +383,13 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [ ] Akun Auth uji baru belum dibuat karena tidak tersedia operasi Auth Admin create-user di konektor; tidak menggunakan direct SQL auth.users.
 - [x] Service worker cache v42; static checker diperbarui untuk Ping dan profil native.
 - [ ] Full static checker/CI belum sukses terverifikasi; source parse `bbm.js`, checker, dan `sw.js` lulus.
+
+
+### Pass navigasi profile/settings + Ping — 18 Desember 2026
+- [x] Footer Back+overflow generik aktif pada own profile, contact profile, Settings, dan daftar blokir.
+- [x] Tombol Back memakai callback layar aktif untuk kembali ke chat/Settings/tab utama.
+- [x] Web Audio unlock dipasang sebelum `start()`, sehingga login gesture pertama bisa mengaktifkan suara Ping sintetis.
+- [ ] Overflow profile/settings masih disabled; belum ada mapping isi menu native.
+- [ ] Struktur Settings belum identik; Status Musik di-skip.
+- [ ] Uji browser Android, akun dua sisi, dan playback Ping masih belum dilakukan.
+- [x] Service worker cache v48.
