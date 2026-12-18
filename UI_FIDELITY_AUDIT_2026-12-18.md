@@ -10,9 +10,9 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 ### Ping
 - APK asli membuat `BbmdsModel$Msg.pingMessage(...)` dan mengirim protocol message `PingMessage`; Ping bukan pesan teks biasa.
 - Web saat ini memakai row `messages.message_type = 'ping'`, merender ikon APK `ic_item_message_ping.png` dan label PING. Ini adaptasi Ping antar-akun web, **bukan** implementasi protokol BBM DS.
-- `assets/sounds/beep.ogg` memiliki Git blob SHA identik dengan `assets/original-apk/res/raw/beep.ogg` (6,401 byte). Jadi file bunyi yang dipakai memang aset beep asli APK.
+- APK memiliki `beep.ogg` sebagai resource asli, tetapi arahan proyek melarang pemakaian aset audio asli tanpa izin. Runtime web sekarang membuat nada Ping sintetis dua frekuensi melalui Web Audio; tidak memutar `beep.ogg` atau `notification_bbm.wav`.
 - Bug yang ditemukan: ketika penerima sedang berada di chat pengirim, handler conversation menahan suara. Penolakan `audio.play()` juga sebelumnya ditelan tanpa log.
-- Perbaikan source: Ping sekarang memanggil beep meskipun percakapan sedang terbuka; audio context di-unlock setelah interaksi pengguna dan kegagalan playback dicatat ke console. **Belum diuji pada browser/perangkat nyata.**
+- Perbaikan source: Ping sekarang memanggil nada sintetis meskipun percakapan sedang terbuka; AudioContext di-unlock setelah interaksi pengguna dan kegagalan unlock dicatat ke console. **Belum diuji pada browser/perangkat nyata.**
 
 ### Profil sendiri
 - `view_actionbar_profile.xml`: avatar 55dp, nama editable (`InlineImageEditText`) 16sp, dan ikon edit di ActionBar.
@@ -45,6 +45,10 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 | Grup | Fitur native lebih luas | Tetap placeholder sesuai keputusan owner; jangan aktifkan tanpa persetujuan baru |
 | Login | Flow login/signup/reset dari referensi UI | Tetap dibekukan; audit ini tidak mengubah autentikasi |
 | Emotikon | Asset dan picker APK | Tetap dibekukan; source parity belum sama dengan pengujian visual |
+
+## Kebijakan aset
+- Arahan proyek yang tersimpan di Library melarang penggunaan aset media BBM asli sampai izin eksplisit diperoleh. Perubahan pada pass ini memakai nada sintetis dan glyph/CSS generik.
+- Repo masih memiliki referensi legacy ke aset APK asli (ikon/emotikon/suara/gambar) di bagian lain. Ini harus diaudit dan diganti dengan aset buatan sendiri sebelum distribusi publik; audit ini tidak menghapus massal agar tidak merusak layar yang sudah ada.
 
 ## Backend dan keamanan
 - Query read-only mengonfirmasi `profiles_update_self` memperbolehkan user memperbarui profil sendiri; perubahan nama tidak memerlukan perubahan RLS.
