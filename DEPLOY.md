@@ -3,7 +3,7 @@
 
 # Deploy BBM Nostalgia (Cloudflare Pages)
 
-BBM Nostalgia is a static site. The Cloudflare Pages project `bbm-nostalgia-preview` is connected to the private GitHub repository `lugazbrd/BBM-nostalgia-`. The preview branch is `preview/bbm-original-ui-fixes`; pushes to that branch are deployed automatically as Pages preview deployments.
+BBM Nostalgia is a static site. The Cloudflare Pages project `bbm-nostalgia-preview` is connected to the **public** GitHub repository `lugazbrd/BBM-nostalgia-`. The repository is public by deliberate owner decision dated 18 December 2026, primarily to use the free GitHub Actions allowance for public repositories rather than the monthly included-minutes quota that applied while the repository was private. This is an intentional visibility decision, not an accidental exposure. The preview branch is `preview/bbm-original-ui-fixes`; pushes to that branch are deployed automatically as Pages preview deployments.
 
 The site has no build step:
 
@@ -11,7 +11,7 @@ The site has no build step:
 - Build command: leave empty
 - Build output directory: `.` (repository root containing `index.html`)
 
-Cloudflare applies the root `_headers` file when serving the deployment. Keep the GitHub repository private and do not add a Supabase `service_role` key to the frontend.
+Cloudflare applies the root `_headers` file when serving the deployment. The GitHub repository is intentionally public (owner decision, 18 December 2026); do not reverse this decision based on older notes. Never add a Supabase secret or `service_role` key to the frontend.
 
 The deployment for commit `ede084bf9079851a749a8549699b3e71e943fd80` was reported successful by the Cloudflare Pages check:
 
