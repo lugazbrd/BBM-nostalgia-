@@ -113,3 +113,20 @@ ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi 
 - [x] Preferensi nada dan status izin browser diperjelas; Ping mempertahankan bunyi beep khusus, sedangkan pilihan nada mengatur notifikasi pesan biasa. Cache service worker v40.
 
 - [x] Baris Pengaturan asli yang belum punya padanan backend/API tetap ditampilkan dengan status ketersediaan yang jelas, termasuk ikon koneksi, hapus riwayat, dan Hukum; tidak dibuat seolah-olah aktif. Cache service worker v41.
+
+
+
+## Re-audit fidelity setelah umpan balik owner — 18 Desember 2026
+
+Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk matriks bukti APK vs runtime web.
+
+- [x] Re-audit binary XML dan DEX untuk Ping, profil sendiri, profil kontak, ActionBar, dan Settings.
+- [x] Perbaiki Ping agar berbunyi saat chat penerima sedang terbuka; unlock audio dilakukan setelah interaksi pengguna. Masih perlu uji browser/Android nyata.
+- [x] Susun ulang profil sendiri: avatar/nama editable di ActionBar; body hanya Detail/Pembaruan dan isi native.
+- [x] Susun ulang profil kontak: avatar/nama/status di ActionBar; Detail/Pembaruan; tab update memakai status_posts; kembali ke chat sebelumnya.
+- [ ] Kembalikan FooterActionBar ke struktur APK: Invite More, Attach, Send, overflow, tinggi 64dp. Footer Back+overflow saat ini adalah simplifikasi web terdahulu dan bukan struktur APK.
+- [ ] Pisahkan dan tata ulang Pengaturan agar mengikuti `activity_settings.xml` dan Notification Settings asli. **Status Musik tetap di-skip** sesuai permintaan owner.
+- [ ] Siapkan uji akun dua sisi dan bandingkan screenshot native/browser pada viewport yang sama. Akun Auth uji baru belum dapat dibuat melalui operasi Supabase Auth Admin yang tersedia.
+- [ ] Jangan klaim visual/function parity sampai uji perangkat/browser selesai.
+
+Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin; tidak mengubah database/schema/RLS/Auth SQL; grup, login, dan emotikon tetap pada batas freeze yang sudah disetujui; biaya Rp0.
