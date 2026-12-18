@@ -26,7 +26,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 2. Jangan merge, rebase, force-push, atau menyamakan branch dengan `main` tanpa izin eksplisit.
 3. Jangan deploy preview/production tanpa izin eksplisit.
 4. Jangan mengubah Supabase, migrasi, data, RLS, fungsi database, `config.js`, `_headers`, workflow CI, atau secret saat tugas audit/dokumentasi.
-5. Jangan mengubah login yang sudah disetujui pemilik. Login dibekukan.
+5. Jangan mengubah login yang sudah disetujui pemilik tanpa izin eksplisit. Pada 18 Desember 2026 pemilik memberi izin terbatas untuk memperbaiki alur login yang rusak; jangan melakukan redesign atau mengubah backend Auth.
 6. Jangan mengubah emotikon/picker yang sudah disetujui pemilik. Emotikon dibekukan.
 7. **Grup hanya placeholder.** Jangan membuat CRUD grup, chat grup, undangan, detail/info grup, atau mengaktifkan fitur grup.
 8. Jangan mengubah fitur atau UI di luar ruang lingkup yang secara eksplisit diminta.
@@ -38,7 +38,7 @@ Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setia
 
 ## 3. Keputusan pemilik yang tidak boleh dibuka ulang
 
-- Login: sudah disetujui pemilik; freeze.
+- Login: UI/flow yang disetujui tetap dipertahankan. Pengecualian terbatas: pemilik secara eksplisit mengizinkan pemulihan handler login, storage sesi, dan alur pemulihan password pada 18 Desember 2026. Tidak ada izin mengubah konfigurasi/backend Auth, database, atau RLS.
 - Emotikon: sudah disetujui pemilik; freeze.
 - Grup: placeholder saja; jangan diaktifkan.
 - Branch kerja: `preview/bbm-original-ui-fixes`.
@@ -297,3 +297,16 @@ Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
 
 - [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
+
+
+## Addendum perbaikan login — 18 Desember 2026
+
+Atas izin eksplisit pemilik, branch preview/bbm-original-ui-fixes memperbaiki alur login yang sebelumnya tidak dapat berjalan:
+- Menambahkan adapter penyimpanan sesi Supabase yang mengikuti pilihan Ingat Saya (localStorage atau sessionStorage), termasuk pemindahan token antar-storage saat preferensi berubah.
+- Menghubungkan form login ke auth.signInWithPassword() dan menampilkan pesan kesalahan yang mudah dipahami.
+- Memulihkan layar pemulihan password melalui auth.updateUser().
+- Menambahkan styling form login dan menaikkan cache service worker ke v61.
+- Menambahkan static guard agar handler login dan pemulihan password tidak hilang lagi.
+- File yang diubah: bbm.js, setup-wizard.css, sw.js, scripts/check-project.mjs, dan dokumen instruksi.
+- Tidak mengubah main, Supabase schema/data/RLS, konfigurasi proyek, secret, atau deployment production.
+- Uji browser langsung dan autentikasi dengan akun pengguna masih perlu dilakukan; keberhasilan source/CI tidak membuktikan akun dapat masuk.
