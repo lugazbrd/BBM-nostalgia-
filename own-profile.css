@@ -29,8 +29,7 @@
   cursor: pointer;
 }
 .bbm-ownprofile-segmented button.active {
-  background-image: url('assets/original-apk/res/drawable-mdpi/profile_selector_background_test.9.png');
-  background-size: 100% 100%;
+  background: #e6e6e6; /* CSS recreation; no original 9-patch image */
   color: #000000;
 }
 .bbm-ownprofile-divider {
