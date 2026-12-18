@@ -804,6 +804,10 @@ let friends = [];
 let recentMessages = [];
 let activeChatId = null;
 let activeGroupId = null;
+function syncConversationSecondaryMenuContext() {
+  const leaveAction = document.getElementById('menuLeaveChatSecondaryAction');
+  if (leaveAction) leaveAction.hidden = Boolean(activeGroupId);
+}
 let chatLoadSequence = 0;
 let conversationChannel = null;
 let inboxChannel = null;
@@ -1049,10 +1053,12 @@ function createChatShell() {
       <button type="button" role="menuitem" id="menuLeaveChatAction">Akhiri Obrolan</button>
     </div>
     <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Aksi tambahan" hidden>
-      <button type="button" role="menuitem" id="menuAttachAction"><span class="bbm-menu-action-icon" aria-hidden="true">📎</span><span>Attach</span></button>
-      <button type="button" role="menuitem" id="menuSendAction"><span class="bbm-menu-action-icon" aria-hidden="true">➤</span><span>Send</span></button>
-      <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><span class="bbm-ping-action-icon" aria-hidden="true">⚡</span><span>Ping</span></button>
-      <button type="button" role="menuitem" id="copyChatAction"><span class="bbm-menu-action-icon" aria-hidden="true">⧉</span><span>Copy Chat</span></button>
+      <button type="button" role="menuitem" id="menuInviteMoreSecondaryAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Undang Lainnya</span></button>
+      <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
+      <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
+      <button type="button" role="menuitem" id="sendPingAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
+      <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
+      <button type="button" role="menuitem" id="menuLeaveChatSecondaryAction" hidden><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Akhiri Obrolan</span></button>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><span class="bbm-tab-icon" aria-hidden="true">⋯</span></button>
@@ -1261,6 +1267,14 @@ function createChatShell() {
   document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
     closeConversationOverflowMenu();
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
+  });
+  document.getElementById('menuInviteMoreSecondaryAction').addEventListener('click', () => {
+    closeConversationMenu();
+    showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
+  });
+  document.getElementById('menuLeaveChatSecondaryAction').addEventListener('click', () => {
+    closeConversationMenu();
+    showConversationNotice('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.');
   });
   document.getElementById('menuLeaveChatAction').addEventListener('click', () => {
     closeConversationOverflowMenu();
@@ -2948,7 +2962,8 @@ function groupDialog() {
 async function openGroup(groupId) {
   activeGroupId = groupId;
   activeChatId = null;
-  // The approved web overflow keeps both text-only rows visible in every conversation type.
+  syncConversationSecondaryMenuContext();
+  // The text-only ActionBar overflow is separate from the native secondary slide-menu.
   const sequence = ++chatLoadSequence;
   removeConversationChannel();
   const actionBar = document.getElementById('actionBar');
@@ -3265,6 +3280,7 @@ function openContactProfile(friendId, options = {}) {
 }
 async function openChat(friendId, options = {}) {
   activeGroupId = null;
+  syncConversationSecondaryMenuContext();
     const friend = friends.find((item) => item.id === friendId);
     if (!friend || friend.status !== 'accepted') return;
     if (!options.fromHistory) {
