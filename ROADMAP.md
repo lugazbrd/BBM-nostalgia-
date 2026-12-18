@@ -144,3 +144,5 @@ Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin
 - Cache service worker: v48.
 
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
+
+- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
