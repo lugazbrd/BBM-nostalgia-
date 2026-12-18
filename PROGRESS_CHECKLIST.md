@@ -328,3 +328,11 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [ ] Live browser screenshot comparison is still blocked: the connected browser context is unavailable, web page fetch is inaccessible, and local Chromium navigation returns `ERR_BLOCKED_BY_ADMINISTRATOR`. Do not mark visual parity as verified.
 - [ ] GitHub Actions `BBMate static checks` for commit `77d0f2946c2aba28c01b0496217244a6027ac821` failed (run `50218738438`, job `154880821392`). GitHub reports `runner_id: 0`, `runner_name` empty, and `steps: []`; the job failed before any workflow step ran, so the repository checker/syntax commands were not executed. Combined commit statuses are empty. Root cause is not exposed by the available run/job response; do not infer a source-code failure.
 - **Safety scope:** branch `preview/bbm-original-ui-fixes` only. No `main` changes, production deployment, database/auth modifications, or paid usage.
+
+### Repository visibility and latest CI status — 18 December 2026
+- [x] Verify GitHub API reports repository visibility `public` (`private: false`); owner decision is intentional and supersedes historical private-repository guidance.
+- [x] Update `DEPLOY.md` and `PROJECT_SOURCE_OF_TRUTH.md` to record the public-repository decision and its date/reason.
+- [x] Search the current branch's Markdown documentation for explicit instructions to keep the GitHub repository private or not make it public; no other such active instruction was found in the files searched. Older policy is explicitly superseded in the source-of-truth document.
+- [x] Check the workflow run for current preview HEAD `3a202a6f98bd37bcee46b8da4c2ba4aae26a31fd`: run `50218813534` (#1889, `pull_request`) is **failure**; `syntax` job has `runner_id: 0`, empty runner name, and no steps.
+- [ ] Root cause of the latest Actions failure remains unverified. `cancel-in-progress: true` exists, but no evidence currently proves that this HEAD run was canceled by a newer run; do not attribute the failure to concurrency without evidence.
+- **Safety scope:** docs only on `preview/bbm-original-ui-fixes`; no workflow changes, `main` changes, merge/rebase, database/auth changes, deployment, or paid usage.
