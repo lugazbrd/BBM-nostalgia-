@@ -218,8 +218,10 @@ if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.inclu
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
 if (!attachmentCss.includes('drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the APK divider and xhdpi picture-icon density sizing without a non-native camera icon override');
 if (!/\.bbm-footer-actionbar-item \.bbm-footer-actionbar-icon\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s.test(attachmentCss)) fail('FooterActionBar glyphs must match the native 40dp icon slot size');
-if (!composerJs.includes('ic_overflow_copy_chat.png') || !composerJs.includes('ic_overflow_send.png') || !composerJs.includes('ic_overflow_delete.png') || !composerJs.includes('ic_overflow_broadcast.png')) fail('Conversation and Broadcast menus must use the original APK overflow icon assets');
-if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png'))) fail('Original APK Send menu icon is missing');
+if (!composerJs.includes('bbm-menu-action-icon') ||
+    ['ic_overflow_copy_chat.png','ic_overflow_send.png','ic_overflow_delete.png','ic_overflow_broadcast.png','invite_more.png','attach.png'].some((asset) => composerJs.includes(asset))) {
+  fail('Conversation and Broadcast menu actions must use generic web glyphs instead of original APK icons');
+}
 if (!composerJs.includes("document.getElementById('menuSendAction').addEventListener('click', () => {") || !composerJs.includes("if (activeChatId && !activeGroupId) void sendMsg();")) fail('Original Send menu row must invoke the private-message sender');
 if (!composerJs.includes("Memulihkan sesi akun…") || composerJs.includes("  showLogin();\\n\\n  window.bbmSupabase.auth.onAuthStateChange") || !composerJs.includes("initialSessionResolved = true;")) fail('Startup must restore an existing session before rendering the login screen.');
 if (!composerJs.includes("auth.signOut({ scope: 'local' })") || !composerJs.includes('id="drawerSignOut"') || !composerJs.includes("document.getElementById('menuSignOut').addEventListener")) fail('Logout must be accessible from both utility drawer and action overflow, and must end only the current device session.');
@@ -278,7 +280,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v52';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v53';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
