@@ -196,7 +196,7 @@ function createChatShell() {
     </div>
     <div class="bbm-footer-actionbar" id="conversationFooter" hidden>
       <button class="bbm-footer-actionbar-back" id="footerBack" type="button">
-        <img src="assets/actionbar/back.png" alt="">
+        <span class="bbm-footer-actionbar-back-glyph" aria-hidden="true">‹</span>
         <span>Kembali</span>
       </button>
       <button class="bbm-footer-actionbar-item" id="footerInviteMoreAction" type="button" aria-label="Invite More">
@@ -209,7 +209,7 @@ function createChatShell() {
         <span class="bbm-footer-actionbar-icon" aria-hidden="true">➤</span><span>Send</span>
       </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
-        <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
+        <span class="bbm-footer-actionbar-overflow-glyph" aria-hidden="true">⋮</span>
       </button>
     </div>
     <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Menu percakapan" hidden>
