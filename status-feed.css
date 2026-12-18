@@ -24,7 +24,7 @@
   background-size: 1px 1px;
   background-position: left bottom;
   box-sizing: border-box;
-  background: #ffffff;
+  background-color: #ffffff;
 }
 
 /* Catatan: layout asli pakai @drawable/ic_launcher sebagai avatar placeholder statis
