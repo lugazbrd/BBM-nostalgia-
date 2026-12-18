@@ -167,31 +167,65 @@ function removeInboxChannel() {
   inboxChannel = null;
 }
 
+async function markMessagesDelivered(messages, userId = activeUserId) {
+  const ids = [...new Set((messages || [])
+    .filter((message) => message?.id && message.recipient_id === userId && message.sender_id !== userId && !message.delivered_at)
+    .map((message) => message.id))];
+  if (!userId || !ids.length || userId !== activeUserId) return;
+  const { error } = await window.bbmSupabase
+    .from('messages')
+    .update({ delivered_at: new Date().toISOString() })
+    .in('id', ids)
+    .eq('recipient_id', userId)
+    .is('delivered_at', null);
+  if (error) console.warn('Unable to mark incoming messages delivered:', error.message);
+}
+
+async function markMessagesRead(messages, userId = activeUserId) {
+  const ids = [...new Set((messages || [])
+    .filter((message) => message?.id && message.recipient_id === userId && message.sender_id !== userId && !message.read_at)
+    .map((message) => message.id))];
+  if (!userId || !ids.length || userId !== activeUserId) return;
+  const now = new Date().toISOString();
+  const { error } = await window.bbmSupabase
+    .from('messages')
+    .update({ delivered_at: now, read_at: now })
+    .in('id', ids)
+    .eq('recipient_id', userId)
+    .is('read_at', null);
+  if (error) console.warn('Unable to mark incoming messages read:', error.message);
+}
+
 function subscribeInbox(userId) {
   removeInboxChannel();
   if (!userId || !window.bbmSupabase) return;
   inboxChannel = window.bbmSupabase
-    .channel(`inbox-pings-${userId}`)
+    .channel(`inbox-messages-${userId}`)
     .on('postgres_changes', {
       event: 'INSERT',
       schema: 'public',
       table: 'messages',
       filter: `recipient_id=eq.${userId}`
     }, ({ new: message }) => {
-      if (!message || message.sender_id === userId || message.message_type !== 'ping') return;
+      if (!message || message.sender_id === userId) return;
       const friend = friends.find((item) => item.id === message.sender_id && item.status === 'accepted');
       if (!friend) return;
       recentMessages = recentMessages.filter((item) => item.id !== message.id);
       recentMessages.unshift(message);
+      void markMessagesDelivered([message], userId);
+      if (activeChatId === message.sender_id) {
+        void markMessagesRead([message], userId);
+      }
       const list = document.getElementById('chatList');
       if (currentTab === 'chats' && list && !list.hidden) {
         renderChatRows(friends, recentMessages, userId);
       }
-      playIncomingPingSound();
+      if (message.message_type === 'ping') playIncomingPingSound();
+      else playIncomingMessageSound();
     })
     .subscribe((status) => {
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.error('Incoming Ping channel unavailable:', status);
+        console.error('Incoming message channel unavailable:', status);
       }
     });
 }
@@ -2508,8 +2542,11 @@ async function openChat(friendId) {
           if (message.id) liveMessagesDuringLoad.set(message.id, message);
           if (privateHistoryLoaded) draw(message);
           updateRecentMessage(message);
-          if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId && message.message_type !== 'ping') {
-            playIncomingMessageSound();
+          if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId) {
+            void markMessagesDelivered([message], activeUserId);
+            void markMessagesRead([message], activeUserId);
+            if (message.message_type === 'ping') playIncomingPingSound();
+            else playIncomingMessageSound();
           }
         })
         .subscribe((status) => {
@@ -2530,6 +2567,8 @@ async function openChat(friendId) {
       const messages = data || [];
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       for (const message of [...messages].reverse()) draw(message);
+      // Opening this conversation means incoming messages are both delivered and read.
+      void markMessagesRead(messages, activeUserId);
       // Replay events received while the initial history query was in flight.
       // draw() de-duplicates rows already present in the fetched history.
       privateHistoryLoaded = true;
@@ -3204,6 +3243,18 @@ function renderMessageTimestamp(container, message) {
     time.className = 'bbm-message-time';
     time.textContent = formatChatTime(message.created_at);
     container.append(time);
+    if (message.sender_id === activeUserId) {
+      const status = document.createElement('img');
+      status.className = 'bbm-message-status';
+      status.alt = message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent');
+      status.title = message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent');
+      status.src = message.read_at
+        ? 'assets/original-apk/res/drawable-xhdpi/ic_item_message_read.png'
+        : (message.delivered_at
+          ? 'assets/original-apk/res/drawable-xhdpi/ic_item_message_delivered.png'
+          : 'assets/original-apk/res/drawable-xhdpi/ic_item_message_sent.png');
+      container.append(status);
+    }
   }
 
 function draw(message) {
