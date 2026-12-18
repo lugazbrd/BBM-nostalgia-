@@ -75,3 +75,5 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 Arahan BBMate yang tersimpan di Library melarang penggunaan logo, ikon, emotikon, suara, atau gambar BBM asli sebelum ada izin tertulis. Pass ini memakai Web Audio sintetis untuk Ping dan CSS/glyph generik untuk edit profil/tab. Repo masih memiliki referensi legacy ke aset APK asli pada beberapa layar; referensi itu harus diaudit dan diganti dengan aset buatan sendiri sebelum distribusi publik. Tidak dilakukan penghapusan massal pada pass ini agar tidak merusak layar yang telah berjalan.
 
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
+
+- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
