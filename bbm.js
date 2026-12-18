@@ -2271,9 +2271,6 @@ async function showSettings() {
   list.className = 'bbm-screen-body bbm-settings-screen';
   list.removeAttribute('role');
   list.setAttribute('aria-live', 'polite');
-  const dndActive = isDoNotDisturbActive();
-  const permissionText = !('Notification' in window) ? 'Tidak didukung browser' :
-    (Notification.permission === 'granted' ? 'Diizinkan' : (Notification.permission === 'denied' ? 'Diblokir browser' : 'Belum diizinkan'));
   list.innerHTML = `
     <div class="bbm-settings-blackberryid"><div class="bbm-settings-blackberryid-row"><div>
       <div class="bbm-settings-blackberryid-label">PIN BBM Anda</div>
@@ -2284,14 +2281,8 @@ async function showSettings() {
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Pembaruan Status Musik</span><span class="bbm-settings-unavailable">Tidak tersedia di web</span></div>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-header">Notifikasi</div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Ikon Terhubung ke BBM</span><span class="bbm-settings-unavailable">Tidak tersedia di browser</span></div>
+    <button class="bbm-settings-navigation-row" id="openNotificationSettings" type="button"><span>Notifikasi</span><span>Pengaturan notifikasi browser</span><b aria-hidden="true">›</b></button>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-switch"><span>Semua Notifikasi</span><button class="bbm-settings-switch-toggle${appSettings.notifications ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.notifications}" data-setting-toggle="notifications" aria-label="Semua Notifikasi"></button></div>
-    <div class="bbm-settings-switch"><span>Getar</span><button class="bbm-settings-switch-toggle${appSettings.vibration ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.vibration}" data-setting-toggle="vibration" aria-label="Getar"></button></div>
-    <div class="bbm-settings-spinner"><label for="ringtoneSetting">Nada Dering</label><select id="ringtoneSetting"><option value="default">Default</option><option value="ping">Ping BBM</option><option value="silent">Senyap</option></select></div>
-    <div class="bbm-settings-spinner"><label for="doNotDisturbSetting">Jangan Ganggu</label><select id="doNotDisturbSetting"><option value="0">Tidak Aktif</option><option value="active">Sedang aktif</option><option value="1800000">30 menit</option><option value="3600000">1 jam</option><option value="28800000">8 jam</option></select></div>
-    <div class="bbm-settings-notification-permission">Izin notifikasi browser: <strong id="notificationPermissionStatus">${permissionText}</strong><button class="bbm-settings-button" id="requestNotificationPermission" type="button">Aktifkan Notifikasi Browser</button></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
@@ -2320,20 +2311,6 @@ async function showSettings() {
       event.currentTarget.title = 'PIN berhasil disalin';
     } catch (error) { showChatError(`PIN belum dapat disalin: ${error.message}`); }
   });
-  const ringtone = document.getElementById('ringtoneSetting');
-  ringtone.value = appSettings.ringtone;
-  ringtone.addEventListener('change', () => {
-    appSettings.ringtone = ['default', 'ping', 'silent'].includes(ringtone.value) ? ringtone.value : 'default';
-    saveAppSettings();
-  });
-  const dnd = document.getElementById('doNotDisturbSetting');
-  dnd.value = dndActive ? 'active' : '0';
-  dnd.addEventListener('change', () => {
-    if (dnd.value === 'active') return;
-    const duration = Number(dnd.value);
-    appSettings.doNotDisturbUntil = duration > 0 ? Date.now() + duration : 0;
-    saveAppSettings();
-  });
   const layout = document.getElementById('contactLayoutSetting');
   layout.value = contactLayout;
   layout.addEventListener('change', () => {
@@ -2343,7 +2320,7 @@ async function showSettings() {
   list.querySelectorAll('[data-setting-toggle]').forEach((control) => {
     control.addEventListener('click', () => {
       const key = control.dataset.settingToggle;
-      if (!['notifications', 'vibration', 'actionBarWithKeyboard'].includes(key)) return;
+      if (key !== 'actionBarWithKeyboard') return;
       appSettings[key] = !appSettings[key];
       saveAppSettings();
       control.classList.toggle('on', appSettings[key]);
@@ -2352,6 +2329,74 @@ async function showSettings() {
   });
   document.getElementById('editBlockedContacts').addEventListener('click', () => { void showBlockedContacts(); });
   document.getElementById('settingsReportProblem').addEventListener('click', reportProblemDialog);
+  document.getElementById('openNotificationSettings').addEventListener('click', () => { void showNotificationSettings(); });
+}
+
+async function showNotificationSettings() {
+  const settingsUserId = activeUserId;
+  if (!settingsUserId) return;
+  const list = document.getElementById('chatList');
+  const actionBar = document.getElementById('actionBar');
+  const nav = document.querySelector('.bbm-tab-bar');
+  const conversation = document.getElementById('conversation');
+  const composer = document.getElementById('composer');
+  const emojiPanel = document.getElementById('emojiPanel');
+  if (!list || !actionBar) return;
+  activeChatId = null;
+  activeGroupId = null;
+  chatLoadSequence += 1;
+  removeConversationChannel();
+  if (conversation) conversation.hidden = true;
+  if (composer) composer.hidden = true;
+  if (emojiPanel) emojiPanel.hidden = true;
+  if (nav) nav.hidden = true;
+  actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
+  actionBar.innerHTML = '<div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Notifikasi</div></div>';
+  const footer = document.getElementById('conversationFooter');
+  if (footer) {
+    footer.hidden = false;
+    footer.classList.add('is-profile-activity');
+  }
+  const more = document.getElementById('conversationMore');
+  if (more) more.disabled = true;
+  activeProfileBackAction = () => {
+    if (activeUserId === settingsUserId) void showSettings();
+  };
+  list.className = 'bbm-screen-body bbm-settings-screen bbm-settings-notification-screen';
+  list.removeAttribute('role');
+  list.setAttribute('aria-live', 'polite');
+  const permissionText = !('Notification' in window) ? 'Tidak didukung browser' :
+    (Notification.permission === 'granted' ? 'Diizinkan' : (Notification.permission === 'denied' ? 'Diblokir browser' : 'Belum diizinkan'));
+  list.innerHTML = `
+    <div class="bbm-settings-header">Notifikasi BBM</div>
+    <div class="bbm-settings-switch"><span>Semua Notifikasi</span><button class="bbm-settings-switch-toggle${appSettings.notifications ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.notifications}" data-setting-toggle="notifications" aria-label="Semua Notifikasi"></button></div>
+    <div class="bbm-settings-switch"><span>Getar</span><button class="bbm-settings-switch-toggle${appSettings.vibration ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.vibration}" data-setting-toggle="vibration" aria-label="Getar"></button></div>
+    <div class="bbm-settings-spinner"><label for="ringtoneSetting">Nada Dering</label><select id="ringtoneSetting"><option value="default">Default</option><option value="ping">Ping BBM</option><option value="silent">Senyap</option></select></div>
+    <div class="bbm-settings-spinner"><label for="doNotDisturbSetting">Jangan Ganggu</label><select id="doNotDisturbSetting"><option value="0">Tidak Aktif</option><option value="active">Sedang aktif</option><option value="1800000">30 menit</option><option value="3600000">1 jam</option><option value="28800000">8 jam</option></select></div>
+    <div class="bbm-settings-notification-permission">Izin notifikasi browser: <strong id="notificationPermissionStatus">${permissionText}</strong><button class="bbm-settings-button" id="requestNotificationPermission" type="button">Aktifkan Notifikasi Browser</button></div>`;
+  const ringtone = document.getElementById('ringtoneSetting');
+  ringtone.value = appSettings.ringtone;
+  ringtone.addEventListener('change', () => {
+    appSettings.ringtone = ['default', 'ping', 'silent'].includes(ringtone.value) ? ringtone.value : 'default';
+    saveAppSettings();
+  });
+  const dnd = document.getElementById('doNotDisturbSetting');
+  dnd.value = isDoNotDisturbActive() ? 'active' : '0';
+  dnd.addEventListener('change', () => {
+    const duration = Number(dnd.value);
+    appSettings.doNotDisturbUntil = duration > 0 ? Date.now() + duration : 0;
+    saveAppSettings();
+  });
+  list.querySelectorAll('[data-setting-toggle]').forEach((control) => {
+    control.addEventListener('click', () => {
+      const key = control.dataset.settingToggle;
+      if (!['notifications', 'vibration'].includes(key)) return;
+      appSettings[key] = !appSettings[key];
+      saveAppSettings();
+      control.classList.toggle('on', appSettings[key]);
+      control.setAttribute('aria-checked', String(appSettings[key]));
+    });
+  });
   document.getElementById('requestNotificationPermission').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     if (!('Notification' in window)) {
@@ -2363,14 +2408,15 @@ async function showSettings() {
     if (Notification.permission === 'denied') { button.textContent = 'Izinkan melalui pengaturan browser'; return; }
     try {
       const permission = await Notification.requestPermission();
-      const permissionStatus = document.getElementById('notificationPermissionStatus');
-      if (permissionStatus) permissionStatus.textContent = permission === 'granted' ? 'Diizinkan' :
+      const status = document.getElementById('notificationPermissionStatus');
+      if (status) status.textContent = permission === 'granted' ? 'Diizinkan' :
         (permission === 'denied' ? 'Diblokir browser' : 'Belum diizinkan');
       button.textContent = permission === 'granted' ? 'Notifikasi diizinkan' :
-        (permission === 'denied' ? 'Izin ditolak browser' : 'Izin belum diberikan');
+        (permission === 'denied' ? 'Izin ditolak browser' : 'Belum diizinkan');
     } catch { button.textContent = 'Tidak dapat meminta izin browser'; }
   });
 }
+
 async function showChats(user) {
   if (!user) {
     removeInboxChannel();
