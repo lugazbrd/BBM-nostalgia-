@@ -457,7 +457,6 @@ function createChatShell() {
         </div>
       </div>
       <div class="bbm-slidemenu-divider-top"></div>
-      <div class="bbm-slidemenu-divider-bottom"></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
       <div class="bbm-slidemenu-item" aria-disabled="true"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
     </aside>`;
