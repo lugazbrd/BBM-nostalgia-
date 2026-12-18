@@ -1397,8 +1397,7 @@ function createChatShell() {
   document.getElementById('messageInput').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      if (activeGroupId) void sendGroupMsg();
-      else void sendMsg();
+      void sendMsg();
     }
   });
 
@@ -2994,258 +2993,6 @@ async function loadGroups() {
   list.replaceChildren(panel);
 }
 
-function groupDialog() {
-  const list = document.getElementById('chatList');
-  if (!list) return;
-  const formShell = document.createElement('div');
-  formShell.className = 'bbm-setup-screen';
-  const form = document.createElement('form');
-  form.className = 'bbm-setup-body app-login-form';
-  const title = document.createElement('h2');
-  title.className = 'bbm-setup-title';
-  title.textContent = 'Buat grup baru';
-  const name = document.createElement('input');
-  name.className = 'bbm-setup-name-input login-input';
-  name.id = 'groupName';
-  name.placeholder = 'Nama grup';
-  name.maxLength = 60;
-  name.required = true;
-  const description = document.createElement('input');
-  description.className = 'bbm-setup-name-input login-input';
-  description.id = 'groupDescription';
-  description.placeholder = 'Deskripsi (opsional)';
-  description.maxLength = 160;
-  const status = document.createElement('p');
-  status.className = 'login-note';
-  status.id = 'groupCreateStatus';
-  status.setAttribute('role', 'status');
-  status.setAttribute('aria-live', 'polite');
-  const submit = document.createElement('button');
-  submit.className = 'bbm-setup-btn';
-  submit.type = 'submit';
-  submit.textContent = 'Buat grup';
-  const cancel = document.createElement('button');
-  cancel.className = 'bbm-setup-btn';
-  cancel.type = 'button';
-  cancel.textContent = 'Batal';
-  cancel.addEventListener('click', () => void loadGroups());
-  form.append(title, name, description, status, submit, cancel);
-  formShell.append(form);
-  list.replaceChildren(formShell);
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const groupName = name.value.trim();
-    if (!groupName) return;
-    submit.disabled = true;
-    status.textContent = 'Membuat grup…';
-    try {
-      const { data: group, error: createError } = await window.bbmSupabase
-        .from('chat_groups')
-        .insert({ name: groupName, description: description.value.trim(), owner_id: activeUserId })
-        .select('id,name')
-        .single();
-      if (createError) throw createError;
-      const { error: joinError } = await window.bbmSupabase
-        .from('group_members')
-        .insert({ group_id: group.id, user_id: activeUserId });
-      if (joinError) {
-        const { error: rollbackError } = await window.bbmSupabase
-          .from('chat_groups')
-          .delete()
-          .eq('id', group.id);
-        const rollbackDetail = rollbackError ? ` Cleanup gagal: ${rollbackError.message}` : '';
-        throw new Error(`Grup dibuat, tetapi akun tidak dapat bergabung: ${joinError.message}.${rollbackDetail}`);
-      }
-      await loadGroups();
-    } catch (error) {
-      status.textContent = `Grup gagal dibuat: ${error?.message || 'Coba lagi.'}`;
-      submit.disabled = false;
-    }
-  });
-  name.focus();
-}
-
-async function openGroup(groupId) {
-  activeGroupId = groupId;
-  activeChatId = null;
-  syncConversationSecondaryMenuContext();
-  // The text-only ActionBar overflow is separate from the native secondary slide-menu.
-  const sequence = ++chatLoadSequence;
-  removeConversationChannel();
-  const actionBar = document.getElementById('actionBar');
-  const list = document.getElementById('chatList');
-  const conversation = document.getElementById('conversation');
-  const composer = document.getElementById('composer');
-  const nav = document.querySelector('.bbm-tab-bar');
-  if (!actionBar || !list || !conversation || !composer) return;
-  const { data: membership, error: membershipError } = await window.bbmSupabase
-    .from('group_members')
-    .select('role,chat_groups(id,name,description,owner_id)')
-    .eq('group_id', groupId)
-    .eq('user_id', activeUserId)
-    .maybeSingle();
-  if (sequence !== chatLoadSequence || activeGroupId !== groupId) return;
-  const group = Array.isArray(membership?.chat_groups) ? membership.chat_groups[0] : membership?.chat_groups;
-  if (membershipError || !group) {
-    activeGroupId = null;
-    showChatError(`Grup tidak dapat dibuka: ${membershipError?.message || 'Keanggotaan tidak ditemukan.'}`);
-    return;
-  }
-  groupNames = {};
-  actionBar.innerHTML = `
-    <button class="bbm-actionbar-back" id="backToGroups" type="button" aria-label="Kembali ke Grup"></button>
-    <div class="bbm-actionbar-contact">
-      <div class="bbm-actionbar-contact-avatar-wrap"><div class="bbm-actionbar-contact-avatar">♧</div></div>
-      <div class="bbm-actionbar-contact-text">
-        <div class="bbm-actionbar-contact-name">${escapeHtml(group.name)}</div>
-        <div class="bbm-actionbar-contact-status">Grup BBM</div>
-      </div>
-    </div>
-`;
-  document.getElementById('backToGroups').addEventListener('click', () => {
-    activeGroupId = null;
-    chatLoadSequence += 1;
-    list.hidden = false;
-    conversation.hidden = true;
-    composer.hidden = true;
-    if (nav) nav.hidden = false;
-    switchTab('groups');
-  });
-
-  list.hidden = true;
-  conversation.hidden = false;
-  composer.hidden = false;
-  composer.querySelector('#messageInput').placeholder = 'Pesan ke grup…';
-  if (nav) nav.hidden = true;
-  conversation.replaceChildren();
-  const loading = document.createElement('p');
-  loading.className = 'bbm-chat-empty';
-  loading.textContent = 'Memuat pesan grup…';
-  conversation.append(loading);
-  const realtimeMessages = new Map();
-
-  conversationChannel = window.bbmSupabase
-    .channel(`group-${groupId}`)
-    .on('postgres_changes', {
-      event: 'INSERT',
-      schema: 'public',
-      table: 'group_messages',
-      filter: `group_id=eq.${groupId}`
-    }, async ({ new: message }) => {
-      if (activeGroupId !== groupId || !message) return;
-      if (message.id) realtimeMessages.set(message.id, message);
-      if (message.sender_id !== activeUserId && !groupNames[message.sender_id]) {
-        const { data: sender, error } = await window.bbmSupabase
-          .from('profiles')
-          .select('display_name')
-          .eq('id', message.sender_id)
-          .maybeSingle();
-        if (error) console.error('Unable to load group sender profile:', error.message);
-        groupNames[message.sender_id] = sender?.display_name || 'Anggota';
-      }
-      if (activeGroupId !== groupId) return;
-      drawGroup(message);
-    })
-    .subscribe((status) => {
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        showConversationError('Koneksi real-time grup terputus. Pesan baru mungkin terlambat muncul.');
-      }
-    });
-
-  const { data: messages, error } = await window.bbmSupabase
-    .from('group_messages')
-    .select('*')
-    .eq('group_id', groupId)
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
-    .range(0, privatePageSize - 1);
-  if (sequence !== chatLoadSequence || activeGroupId !== groupId) return;
-  if (error) {
-    showConversationError(`Pesan grup gagal dimuat: ${error.message}`);
-    return;
-  }
-  const history = messages || [];
-  const senderIds = [...new Set(history.map((message) => message.sender_id))];
-  if (senderIds.length) {
-    const { data: senders, error: senderError } = await window.bbmSupabase
-      .from('profiles')
-      .select('id,display_name')
-      .in('id', senderIds);
-    if (senderError) console.error('Unable to load group sender profiles:', senderError.message);
-    for (const sender of senders || []) groupNames[sender.id] = sender.display_name || 'Anggota';
-  }
-  conversation.replaceChildren();
-  for (const message of [...history].reverse()) drawGroup(message);
-  for (const message of realtimeMessages.values()) drawGroup(message);
-  groupOffset = history.length;
-  if (groupOffset === privatePageSize) addOlderMessagesButton('group', groupId);
-  if (!history.length) {
-    const empty = document.createElement('p');
-    empty.className = 'bbm-chat-empty';
-    empty.textContent = 'Belum ada pesan di grup ini.';
-    conversation.append(empty);
-  }
-}
-
-async function sendGroupMsg() {
-  const input = document.getElementById('messageInput');
-  const body = composerToCanonical(input).trim();
-  if (!body || !activeGroupId) return;
-  try {
-    const { data, error } = await window.bbmSupabase
-      .from('group_messages')
-      .insert({ group_id: activeGroupId, sender_id: activeUserId, body })
-      .select('*')
-      .single();
-    if (error) throw error;
-    groupNames[activeUserId] = 'You';
-    drawGroup(data);
-    input.replaceChildren();
-    input.focus();
-  } catch (error) {
-    showConversationError(`Pesan grup gagal dikirim: ${error?.message || 'Coba lagi.'}`);
-  }
-}
-
-function drawGroup(message) {
-  const conversation = document.getElementById('conversation');
-  if (!conversation || !activeGroupId) return;
-  const existing = message.id
-    ? conversation.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`)
-    : null;
-  if (existing) return;
-  const outgoing = message.sender_id === activeUserId;
-  const row = document.createElement('div');
-  row.className = `bbm-message-row ${outgoing ? 'outgoing' : 'incoming'}`;
-  if (message.id) row.dataset.messageId = message.id;
-  if (!outgoing) {
-    const avatar = document.createElement('div');
-    avatar.className = 'bbm-avatar';
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = initials(groupNames[message.sender_id] || 'Anggota');
-    row.append(avatar);
-  }
-  const bubble = document.createElement('div');
-  bubble.className = `bbm-bubble ${outgoing ? 'outgoing' : 'incoming'}`;
-  if (!outgoing) {
-    const sender = document.createElement('div');
-    sender.className = 'bbm-sender-name';
-    sender.textContent = groupNames[message.sender_id] || 'Anggota';
-    bubble.append(sender);
-  }
-  const body = document.createElement('div');
-  body.className = 'bbm-message-body';
-  renderMessageBody(body, message.body || '');
-  bubble.append(body);
-  const timestamp = document.createElement('div');
-  timestamp.className = 'bbm-timestamp';
-  timestamp.textContent = formatChatTime(message.created_at);
-  bubble.append(timestamp);
-  row.append(bubble);
-  conversation.append(row);
-  conversation.scrollTop = conversation.scrollHeight;
-}
-
 function openContactProfile(friendId, options = {}) {
   const friend = friends.find((item) => item.id === friendId);
   if (!friend || friend.status !== 'accepted') return;
@@ -3490,7 +3237,7 @@ async function openChat(friendId, options = {}) {
       privateHistoryLoaded = true;
       for (const message of liveMessagesDuringLoad.values()) draw(message);
       privateOffset = messages.length;
-      if (messages.length === privatePageSize) addOlderMessagesButton('private', friendId);
+      if (messages.length === privatePageSize) addOlderMessagesButton(friendId);
       if (!messages.length) {
         const empty = document.createElement('p');
         empty.className = 'bbm-chat-empty';
@@ -3918,7 +3665,7 @@ async function openChat(friendId, options = {}) {
       if (input) input.value = '';
     }
   }
-  function addOlderMessagesButton(kind, id) {
+  function addOlderMessagesButton(id) {
     const conversation = document.getElementById('conversation');
     if (!conversation || conversation.querySelector('#loadOlderMessages')) return;
     const button = document.createElement('button');
@@ -3926,7 +3673,7 @@ async function openChat(friendId, options = {}) {
     button.className = 'bbm-setup-btn';
     button.type = 'button';
     button.textContent = 'Muat pesan sebelumnya';
-    button.addEventListener('click', () => void loadOlderMessages(kind, id, button));
+    button.addEventListener('click', () => void loadOlderMessages(id, button));
     conversation.prepend(button);
   }
 
@@ -4048,8 +3795,8 @@ async function openChat(friendId, options = {}) {
     renderBbmEmoticonText(element, value, 'bbm-message-emoticon');
   }
 
-  async function loadOlderMessages(kind, id, button) {
-    const isOpen = () => kind === 'group' ? activeGroupId === id : activeChatId === id;
+  async function loadOlderMessages(id, button) {
+    const isOpen = () => activeChatId === id;
     if (button.disabled || !isOpen()) return;
     button.disabled = true;
     button.textContent = 'Memuat…';
@@ -4057,37 +3804,18 @@ async function openChat(friendId, options = {}) {
     const beforeHeight = conversation.scrollHeight;
     const beforeTop = conversation.scrollTop;
     try {
-      let query = window.bbmSupabase.from(kind === 'group' ? 'group_messages' : 'messages').select('*');
-      if (kind === 'group') {
-        query = query.eq('group_id', id).range(groupOffset, groupOffset + privatePageSize - 1);
-      } else {
-        query = query
-          .or(`and(sender_id.eq.${activeUserId},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${activeUserId})`)
-          .range(privateOffset, privateOffset + privatePageSize - 1);
-      }
-      const { data, error } = await query
+      const { data, error } = await window.bbmSupabase.from('messages').select('*')
+        .or(`and(sender_id.eq.${activeUserId},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${activeUserId})`)
+        .range(privateOffset, privateOffset + privatePageSize - 1)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false });
       if (error) throw error;
-      if (!isOpen()) return;
-      if (kind === 'group') {
-        const senderIds = [...new Set((data || []).map((message) => message.sender_id))];
-        if (senderIds.length) {
-          const { data: senders, error: senderError } = await window.bbmSupabase
-            .from('profiles')
-            .select('id,display_name')
-            .in('id', senderIds);
-          if (senderError) console.error('Unable to load group sender profiles:', senderError.message);
-          for (const sender of senders || []) groupNames[sender.id] = sender.display_name || 'Anggota';
-        }
-      }
       if (!isOpen()) return;
       const oldIds = new Set([...conversation.querySelectorAll('[data-message-id]')].map((node) => node.dataset.messageId));
       const temporary = [];
       for (const message of [...(data || [])].reverse()) {
         if (message.id && oldIds.has(message.id)) continue;
-        if (kind === 'group') drawGroup(message);
-        else draw(message);
+        draw(message);
         const rendered = message.id && conversation.querySelector(`[data-message-id="${CSS.escape(message.id)}"]`);
         if (rendered) temporary.push(rendered);
       }
@@ -4096,8 +3824,7 @@ async function openChat(friendId, options = {}) {
       const firstMessage = conversation.querySelector('.bbm-message-row, .bbm-system-notice');
       conversation.insertBefore(fragment, firstMessage || button.nextSibling);
       conversation.scrollTop = beforeTop + (conversation.scrollHeight - beforeHeight);
-      if (kind === 'group') groupOffset += (data || []).length;
-      else privateOffset += (data || []).length;
+      privateOffset += (data || []).length;
       if ((data || []).length < privatePageSize) button.remove();
       else {
         button.disabled = false;
