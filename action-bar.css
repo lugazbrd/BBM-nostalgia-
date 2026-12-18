@@ -2,10 +2,8 @@
  * BBMate — Top Action Bar (judul layar + tombol kembali)
  * Sumber: res/layout/view_actionbar_title.xml, view_actionbar_contact_status.xml,
  *         res/layout/view_back_button.xml
- * KOREKSI (13 Des 2026): background action bar ASLI ketemu —
- * res/drawable-xhdpi/actionbar_background.png, gradasi biru khas BBM
- * (sampled pixel: atas #0074BC, tengah #0D8DC6). Sebelumnya dipakai hitam
- * solid (approximation, SALAH) — sekarang diganti aset asli.
+ * Background gradient CSS memakai warna hasil pixel-sampling dari APK:
+ * atas #0074BC, tengah #0D8DC6. Tidak memakai file gambar background asli.
  */
 
 .bbm-actionbar {
@@ -196,15 +194,17 @@
   text-overflow: ellipsis;
 }
 .bbm-actionbar.bbm-actionbar-home .bbm-actionbar-quickchat {
-  display: block;
+  display: flex;
   flex: 0 0 40px;
   width: 40px;
   height: 40px;
   margin: 0 7px 0 10px; /* native quick-chat margins: right 7dp, left 10dp */
   padding: 0;
   border: 0;
-  background-color: transparent;
-  background-size: contain;
+  background-color: rgba(255, 255, 255, .14);
+  background-image: none;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 .bbm-home-profile:focus-visible,
