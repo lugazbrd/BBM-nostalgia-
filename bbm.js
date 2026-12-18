@@ -28,6 +28,54 @@ let contactLayout = (() => {
   try { return window.localStorage.getItem('bbmate-contact-layout') === 'list' ? 'list' : 'grid'; }
   catch { return 'grid'; }
 })();
+
+const settingsStorageKey = 'bbmate-app-settings';
+const defaultAppSettings = { notifications: true, vibration: true, ringtone: 'default', doNotDisturbUntil: 0 };
+function loadAppSettings() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(settingsStorageKey) || '{}');
+    return {
+      ...defaultAppSettings, ...saved,
+      notifications: saved.notifications !== false,
+      vibration: saved.vibration !== false,
+      ringtone: ['default', 'ping', 'silent'].includes(saved.ringtone) ? saved.ringtone : 'default',
+      doNotDisturbUntil: Number.isFinite(Number(saved.doNotDisturbUntil)) ? Number(saved.doNotDisturbUntil) : 0
+    };
+  } catch { return { ...defaultAppSettings }; }
+}
+let appSettings = loadAppSettings();
+function saveAppSettings() {
+  try { window.localStorage.setItem(settingsStorageKey, JSON.stringify(appSettings)); }
+  catch (error) { console.warn('Unable to save BBM settings:', error); }
+}
+function isDoNotDisturbActive() {
+  if (!appSettings.doNotDisturbUntil) return false;
+  if (appSettings.doNotDisturbUntil <= Date.now()) {
+    appSettings.doNotDisturbUntil = 0;
+    saveAppSettings();
+    return false;
+  }
+  return true;
+}
+function notificationsAreMuted() {
+  return !appSettings.notifications || isDoNotDisturbActive();
+}
+function notifyIncomingMessage(message) {
+  if (notificationsAreMuted() || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (document.visibilityState === 'visible' && document.hasFocus()) return;
+  const friend = friends.find((item) => item.id === message?.sender_id);
+  const title = friend?.display_name || 'Pesan BBM baru';
+  const body = message?.message_type === 'ping' ? 'Mengirim Ping kepada Anda' :
+    (message?.body || (message?.attachment_path ? 'Mengirim lampiran' : 'Pesan baru'));
+  try {
+    const notification = new Notification(title, {
+      body: String(body).slice(0, 180),
+      icon: './assets/settings/bbm_logo.png',
+      tag: message?.id ? `bbm-message-${message.id}` : 'bbm-incoming-message'
+    });
+    notification.onclick = () => { window.focus(); notification.close(); };
+  } catch (error) { console.warn('Browser notification could not be shown:', error); }
+}
 let friends = [];
 let recentMessages = [];
 let activeChatId = null;
@@ -229,6 +277,7 @@ function subscribeInbox(userId) {
       if (activeChatId !== message.sender_id) {
         if (message.message_type === 'ping') playIncomingPingSound();
         else playIncomingMessageSound();
+        notifyIncomingMessage(message);
       }
     })
     .subscribe((status) => {
@@ -1518,7 +1567,6 @@ async function showSettings() {
   const composer = document.getElementById('composer');
   const emojiPanel = document.getElementById('emojiPanel');
   if (!list || !actionBar) return;
-
   activeChatId = null;
   activeGroupId = null;
   chatLoadSequence += 1;
@@ -1527,77 +1575,104 @@ async function showSettings() {
   if (composer) composer.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
   if (nav) nav.hidden = true;
-
   actionBar.innerHTML = `
-    <div class="bbm-actionbar-back" id="settingsBack" role="button" tabindex="0" aria-label="Kembali"></div>
+    <button class="bbm-actionbar-back" id="settingsBack" type="button" aria-label="Kembali"></button>
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Pengaturan</div></div>`;
   list.className = 'bbm-screen-body bbm-settings-screen';
   list.removeAttribute('role');
   list.setAttribute('aria-live', 'polite');
+  const dndActive = isDoNotDisturbActive();
+  const permissionText = !('Notification' in window) ? 'Tidak didukung browser' :
+    (Notification.permission === 'granted' ? 'Diizinkan' : (Notification.permission === 'denied' ? 'Diblokir browser' : 'Belum diizinkan'));
   list.innerHTML = `
-    <div class="bbm-settings-blackberryid">
-      <div class="bbm-settings-blackberryid-row">
-        <div>
-          <div class="bbm-settings-blackberryid-label">Nama pengguna BlackBerry ID</div>
-          <div class="bbm-settings-blackberryid-value">Tidak tersedia di akun web</div>
-        </div>
-        <button class="bbm-settings-drilldown" type="button" disabled aria-label="BlackBerry ID tidak tersedia di versi web"></button>
-      </div>
-    </div>
+    <div class="bbm-settings-blackberryid"><div class="bbm-settings-blackberryid-row"><div>
+      <div class="bbm-settings-blackberryid-label">PIN BBM Anda</div>
+      <div class="bbm-settings-blackberryid-value">${escapeHtml(profile.pin || 'Tidak tersedia')}</div>
+    </div><button class="bbm-settings-drilldown" id="settingsCopyPin" type="button" aria-label="Salin PIN BBM"></button></div></div>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Negara dan Waktu Saya</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Fitur lokasi/waktu perangkat belum tersedia di web"></div></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Negara dan Waktu Saya</span><span class="bbm-settings-unavailable">Tidak tersedia di web</span></div>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Pembaruan Status Musik</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Integrasi pemutar musik belum tersedia di web"></div></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Pembaruan Status Musik</span><span class="bbm-settings-unavailable">Tidak tersedia di web</span></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Notifikasi</div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Ikon Terhubung ke BBM</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Ikon status sistem Android tidak tersedia di web"></div></div>
-    <div class="bbm-settings-warning">Ketika Anda mematikan ikon Terhubung ke BBM, pesan-pesan BBM mungkin tidak bisa dikirimkan atau pengiriman mungkin akan tertunda jika memori perangkat Anda tinggal sedikit.</div>
-    <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Semua Notifikasi</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Pengaturan notifikasi web belum dipetakan"></div></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Getar</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Pengaturan getar belum dipetakan ke peristiwa pesan web"></div></div>
-    <div class="bbm-settings-spinner" aria-disabled="true"><span>Nada Dering</span><span>Default &#9662;</span></div>
-    <div class="bbm-settings-spinner" aria-disabled="true"><span>Jangan Ganggu</span><span>Tidak Aktif &#9662;</span></div>
+    <div class="bbm-settings-switch"><span>Semua Notifikasi</span><button class="bbm-settings-switch-toggle${appSettings.notifications ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.notifications}" data-setting-toggle="notifications" aria-label="Semua Notifikasi"></button></div>
+    <div class="bbm-settings-switch"><span>Getar</span><button class="bbm-settings-switch-toggle${appSettings.vibration ? ' on' : ''}" type="button" role="switch" aria-checked="${appSettings.vibration}" data-setting-toggle="vibration" aria-label="Getar"></button></div>
+    <div class="bbm-settings-spinner"><label for="ringtoneSetting">Nada Dering</label><select id="ringtoneSetting"><option value="default">Default</option><option value="ping">Ping BBM</option><option value="silent">Senyap</option></select></div>
+    <div class="bbm-settings-spinner"><label for="doNotDisturbSetting">Jangan Ganggu</label><select id="doNotDisturbSetting"><option value="0">Tidak Aktif</option><option value="1800000">30 menit</option><option value="3600000">1 jam</option><option value="28800000">8 jam</option></select></div>
+    <div class="bbm-settings-notification-permission">Izin notifikasi browser: <strong>${permissionText}</strong><button class="bbm-settings-button" id="requestNotificationPermission" type="button">Aktifkan Notifikasi Browser</button></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Riwayat pesan saat ini disimpan di database akun; perilaku toggle APK belum dipetakan"></div></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Bar Tindakan Dengan Keyboard</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Belum ada padanan action bar keyboard di web"></div></div>
-    <button class="bbm-settings-button" type="button" disabled title="Penghapusan riwayat memerlukan pemetaan dan konfirmasi backend">Hapus Riwayat Obrolan</button>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Bar Tindakan Dengan Keyboard</span><span class="bbm-settings-unavailable">Belum didukung web</span></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Kontak</div>
-    <label class="bbm-settings-spinner bbm-settings-contact-layout"><span>Tata Letak Kontak</span><select id="contactLayoutSetting" aria-label="Tata Letak Kontak"><option value="grid">Kotak</option><option value="list">Daftar</option></select></label>
+    <label class="bbm-settings-spinner bbm-settings-contact-layout"><span>Tata Letak Kontak</span><select id="contactLayoutSetting"><option value="grid">Kotak</option><option value="list">Daftar</option></select></label>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-spinner" aria-disabled="true"><span>Privasi Status Teman</span><span>Semua Kontak &#9662;</span></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Privasi Status Teman</span><span class="bbm-settings-unavailable">Semua Kontak</span></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Tambah Kontak Saat Ketukan</span><span class="bbm-settings-unavailable">Belum didukung web</span></div>
+    <div class="bbm-settings-switch" aria-disabled="true"><span>Pertanyaan Keamanan dalam Undangan</span><span class="bbm-settings-unavailable">Belum didukung web</span></div>
     <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Tambah Kontak Saat Ketukan</span><div class="bbm-settings-switch-toggle" aria-disabled="true" title="Interaksi tambah kontak satu ketukan belum tersedia"></div></div>
-    <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-switch" aria-disabled="true"><span>Pertanyaan Keamanan dalam Undangan</span><div class="bbm-settings-switch-toggle on" aria-disabled="true" title="Fitur pertanyaan keamanan belum tersedia"></div></div>
-    <div class="bbm-settings-divider"></div>
-    <div class="bbm-settings-about-row"><span>Edit Kontak Terblokir</span><button class="bbm-settings-drilldown" type="button" disabled aria-label="Daftar kontak terblokir belum tersedia"></button></div>
+    <div class="bbm-settings-about-row"><span>Edit Kontak Terblokir</span><span class="bbm-settings-unavailable">Belum tersedia</span></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Tentang</div>
     <div class="bbm-settings-about-row"><span>Versi</span><span>1.0.0.72</span></div>
-    <button class="bbm-settings-button" type="button" disabled>Hukum</button>
-    <button class="bbm-settings-button" type="button" disabled>Laporkan Masalah</button>`;
-
-  const back = document.getElementById('settingsBack');
-  const returnToTab = () => {
-    if (activeUserId !== settingsUserId) return;
-    switchTab(currentTab);
-  };
-  const contactLayoutSelect = document.getElementById('contactLayoutSetting');
-  if (contactLayoutSelect) {
-    contactLayoutSelect.value = contactLayout;
-    contactLayoutSelect.addEventListener('change', () => {
-      contactLayout = contactLayoutSelect.value === 'list' ? 'list' : 'grid';
-      try { window.localStorage.setItem('bbmate-contact-layout', contactLayout); } catch {}
+    <div class="bbm-settings-about-row"><span>Platform</span><span>BBM Nostalgia Web</span></div>`;
+  document.getElementById('settingsBack').addEventListener('click', () => {
+    if (activeUserId === settingsUserId) switchTab(currentTab);
+  });
+  document.getElementById('settingsCopyPin').addEventListener('click', async (event) => {
+    if (!profile.pin) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard tidak tersedia.');
+      await navigator.clipboard.writeText(profile.pin);
+      event.currentTarget.title = 'PIN berhasil disalin';
+    } catch (error) { showChatError(`PIN belum dapat disalin: ${error.message}`); }
+  });
+  const ringtone = document.getElementById('ringtoneSetting');
+  ringtone.value = appSettings.ringtone;
+  ringtone.addEventListener('change', () => {
+    appSettings.ringtone = ['default', 'ping', 'silent'].includes(ringtone.value) ? ringtone.value : 'default';
+    saveAppSettings();
+  });
+  const dnd = document.getElementById('doNotDisturbSetting');
+  dnd.value = dndActive ? '3600000' : '0';
+  dnd.addEventListener('change', () => {
+    const duration = Number(dnd.value);
+    appSettings.doNotDisturbUntil = duration > 0 ? Date.now() + duration : 0;
+    saveAppSettings();
+  });
+  const layout = document.getElementById('contactLayoutSetting');
+  layout.value = contactLayout;
+  layout.addEventListener('change', () => {
+    contactLayout = layout.value === 'list' ? 'list' : 'grid';
+    try { window.localStorage.setItem('bbmate-contact-layout', contactLayout); } catch {}
+  });
+  list.querySelectorAll('[data-setting-toggle]').forEach((control) => {
+    control.addEventListener('click', () => {
+      const key = control.dataset.settingToggle;
+      if (!['notifications', 'vibration'].includes(key)) return;
+      appSettings[key] = !appSettings[key];
+      saveAppSettings();
+      control.classList.toggle('on', appSettings[key]);
+      control.setAttribute('aria-checked', String(appSettings[key]));
     });
-  }
-  back.addEventListener('click', returnToTab);
-  back.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); returnToTab(); }
+  });
+  document.getElementById('requestNotificationPermission').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    if (!('Notification' in window)) {
+      button.textContent = 'Browser tidak mendukung';
+      button.disabled = true;
+      return;
+    }
+    if (Notification.permission === 'granted') { button.textContent = 'Notifikasi sudah diizinkan'; return; }
+    if (Notification.permission === 'denied') { button.textContent = 'Izinkan melalui pengaturan browser'; return; }
+    try {
+      const permission = await Notification.requestPermission();
+      button.textContent = permission === 'granted' ? 'Notifikasi diizinkan' :
+        (permission === 'denied' ? 'Izin ditolak browser' : 'Izin belum diberikan');
+    } catch { button.textContent = 'Tidak dapat meminta izin browser'; }
   });
 }
-
 async function showChats(user) {
   if (!user) {
     showLogin();
@@ -2554,6 +2629,7 @@ async function openChat(friendId) {
             void markIncomingMessagesRead([message], activeUserId);
             if (message.message_type === 'ping') playIncomingPingSound();
             else playIncomingMessageSound();
+            notifyIncomingMessage(message);
           }
         })
         .subscribe((status) => {
@@ -3222,26 +3298,24 @@ function escapeHtml(value) {
   }
 
 function playIncomingPingSound() {
-  try {
-    const sound = new Audio('assets/sounds/beep.ogg');
-    sound.preload = 'auto';
-    sound.volume = 1;
-    void sound.play().catch(() => {});
-  } catch (_) {}
-  try {
-    if (document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate([90, 45, 90]);
-    }
-  } catch (_) {}
+  if (notificationsAreMuted()) return;
+  if (appSettings.ringtone !== 'silent') {
+    const source = appSettings.ringtone === 'default' ? 'assets/sounds/beep.ogg' : 'assets/sounds/notification_bbm.wav';
+    try { const sound = new Audio(source); sound.preload = 'auto'; sound.volume = 1; void sound.play().catch(() => {}); } catch (_) {}
+  }
+  if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate([90, 45, 90]); } catch (_) {}
+  }
 }
-
 function playIncomingMessageSound() {
-  try {
-    const sound = new Audio('assets/sounds/notification_bbm.wav');
-    sound.preload = 'auto';
-    sound.volume = 1;
-    void sound.play().catch(() => {});
-  } catch (_) {}
+  if (notificationsAreMuted()) return;
+  if (appSettings.ringtone !== 'silent') {
+    const source = appSettings.ringtone === 'ping' ? 'assets/sounds/beep.ogg' : 'assets/sounds/notification_bbm.wav';
+    try { const sound = new Audio(source); sound.preload = 'auto'; sound.volume = 1; void sound.play().catch(() => {}); } catch (_) {}
+  }
+  if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate([90]); } catch (_) {}
+  }
 }
 
 function renderMessageTimestamp(container, message) {
