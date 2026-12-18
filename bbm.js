@@ -1428,27 +1428,23 @@ async function editProfile() {
   let saveQueue = Promise.resolve();
 
   actionBar.classList.remove('bbm-actionbar-home');
+  actionBar.classList.add('bbm-actionbar-own-profile');
   actionBar.innerHTML = `
     <div class="bbm-actionbar-back" id="profileBack" role="button" tabindex="0" aria-label="Kembali"></div>
-    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil Saya</div></div>`;
+    <div class="bbm-ownprofile-actionbar-avatar" id="ownProfileActionAvatar" aria-hidden="true"></div>
+    <input class="bbm-ownprofile-actionbar-name" id="ownProfileName" type="text" aria-label="Nama profil" autocomplete="off">
+    <img class="bbm-ownprofile-actionbar-edit" src="assets/original-apk/res/drawable-xhdpi/edit.png" alt="">`;
 
   list.className = 'bbm-screen-body';
   list.removeAttribute('role');
   list.setAttribute('aria-live', 'polite');
   list.innerHTML = `
-    <div class="bbm-profile-header">
-      <div class="bbm-profile-avatar" id="ownProfileAvatar" aria-hidden="true"></div>
-      <div class="bbm-profile-name" id="ownProfileName"></div>
-    </div>
     <div class="bbm-ownprofile-segmented" role="tablist" aria-label="Bagian profil">
       <button class="active" type="button" id="profileDetailTab" role="tab" aria-selected="true" aria-controls="profileDetailPanel">Detail</button>
       <button type="button" id="profileUpdatesTab" role="tab" aria-selected="false" aria-controls="profileUpdatesPanel">Pembaruan</button>
     </div>
     <div class="bbm-ownprofile-divider"></div>
     <section class="tab-panel active" id="profileDetailPanel" role="tabpanel" aria-labelledby="profileDetailTab">
-      <div class="bbm-change-status-row">
-        <input class="bbm-change-status-input" id="profileCurrentStatus" type="text" readonly aria-label="Status saat ini">
-      </div>
       <div class="bbm-ownprofile-details">
         <textarea class="bbm-ownprofile-mood" id="profileMood" rows="1" maxlength="80" placeholder="Apa yang Anda pikirkan?" aria-label="Pesan pribadi"></textarea>
         <select class="bbm-ownprofile-spinner" id="profilePresence" aria-label="Ketersediaan">
@@ -1464,11 +1460,10 @@ async function editProfile() {
     </section>
     <section class="tab-panel" id="profileUpdatesPanel" role="tabpanel" aria-labelledby="profileUpdatesTab" hidden></section>`;
 
-  const avatar = list.querySelector('#ownProfileAvatar');
-  const name = list.querySelector('#ownProfileName');
+  const avatar = actionBar.querySelector('#ownProfileActionAvatar');
+  const name = actionBar.querySelector('#ownProfileName');
   const mood = list.querySelector('#profileMood');
   const presence = list.querySelector('#profilePresence');
-  const currentStatus = list.querySelector('#profileCurrentStatus');
   const pinLabel = list.querySelector('#profilePinLabel');
   const copyPin = list.querySelector('#copyProfilePin');
   const detailTab = list.querySelector('#profileDetailTab');
@@ -1476,10 +1471,9 @@ async function editProfile() {
   const detailPanel = list.querySelector('#profileDetailPanel');
   const updatesPanel = list.querySelector('#profileUpdatesPanel');
 
-  name.textContent = ownProfile.display_name || '';
+  name.value = ownProfile.display_name || '';
   mood.value = ownProfile.status_text || '';
   presence.value = ownProfile.status === 'Busy' ? 'Busy' : 'Available';
-  currentStatus.value = presence.value === 'Busy' ? 'Sibuk' : 'Tersedia';
   pinLabel.textContent = ownPin ? `PIN: ${ownPin}` : 'PIN: belum tersedia';
   copyPin.disabled = !ownPin;
 
@@ -1498,16 +1492,11 @@ async function editProfile() {
     if (!profileViewOpen) return;
     profileViewOpen = false;
     if (nav) nav.hidden = false;
+    actionBar.classList.remove('bbm-actionbar-own-profile');
     list.className = 'bbm-screen-body bbm-chat-list';
     list.setAttribute('role', 'list');
     list.setAttribute('aria-live', 'polite');
-    actionBar.innerHTML = `<div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">${({
-      chats: 'BBM',
-      contacts: 'Kontak',
-      groups: 'Grup',
-      feeds: 'Pembaruan',
-      invites: 'Undangan'
-    })[currentTab] || 'BBM'}</div></div>`;
+    renderMainActionBar();
     renderTabContent();
   };
 
@@ -1612,10 +1601,38 @@ async function editProfile() {
     return saveQueue;
   };
 
-  presence.addEventListener('change', () => {
-    currentStatus.value = presence.value === 'Busy' ? 'Sibuk' : 'Tersedia';
-    void saveDetails();
-  });
+  const saveDisplayName = () => {
+    const nextName = name.value.trim();
+    const previousName = String(ownProfile.display_name || '');
+    if (!nextName) { name.value = previousName; return Promise.resolve(); }
+    if (nextName === previousName) return Promise.resolve();
+    saveQueue = saveQueue.then(async () => {
+      if (!profileViewOpen || activeUserId !== profileUserId) return;
+      const { data, error } = await window.bbmSupabase
+        .from('profiles').update({ display_name: nextName }).eq('id', profileUserId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Profil tidak ditemukan atau tidak dapat diperbarui.');
+      ownProfile.display_name = nextName;
+      profile = { ...profile, display_name: nextName };
+      updateDrawerProfile();
+    }).catch((error) => {
+      if (!profileViewOpen || activeUserId !== profileUserId) return;
+      let failure = list.querySelector('#profileSaveError');
+      if (!failure) {
+        failure = document.createElement('p');
+        failure.id = 'profileSaveError';
+        failure.className = 'bbm-chat-error';
+        failure.setAttribute('role', 'alert');
+        list.querySelector('.bbm-ownprofile-details').append(failure);
+      }
+      failure.textContent = `Nama profil gagal disimpan: ${error?.message || 'Coba lagi.'}`;
+      name.value = previousName;
+    });
+    return saveQueue;
+  };
+  name.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); name.blur(); } });
+  name.addEventListener('blur', () => void saveDisplayName());
+  presence.addEventListener('change', () => void saveDetails());
   mood.addEventListener('blur', () => void saveDetails());
   const pinFeedback = list.querySelector('#profilePinFeedback');
   copyPin.addEventListener('click', async () => {
