@@ -3504,4 +3504,5 @@ async function start() {
   }
 }
 
+bindNotificationAudioUnlock();
 start();
