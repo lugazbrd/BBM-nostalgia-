@@ -204,6 +204,9 @@ if (!app.includes("void markIncomingMessagesRead(messages, activeUserId)") || !a
 if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
   fail('Empty states for Groups and Updates are missing');
 }
+if (!app.includes('async function showNotificationSettings()') || !app.includes("id=\"openNotificationSettings\"") || !app.includes('id="requestNotificationPermission"')) {
+  fail('Notification preferences must remain a separate drill-down screen with explicit browser permission control.');
+}
 if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat history must be paged');
 if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
 if (!/\.bbm-actionbar\s*\{[^}]*height:\s*48px/s.test(actionBarCss) || !/\.bbm-actionbar-contact-avatar-wrap\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(actionBarCss) || !/\.bbm-actionbar:has\(\.bbm-actionbar-contact\)\s*\{[^}]*height:\s*64px;[^}]*min-height:\s*64px/s.test(actionBarCss)) fail('Home/title ActionBar must use 48dp; conversation contact ActionBar must use 64dp and 55dp avatar');
