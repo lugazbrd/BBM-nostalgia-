@@ -155,7 +155,7 @@
   white-space: nowrap;
 }
 
-/* Exact Android BBM 2013 message-state drawables (28px xhdpi = 14 CSS px). */
+/* Compact text-based Sent / Delivered / Read markers; no original APK bitmap assets. */
 .bbm-timestamp {
   display: flex;
   align-items: center;
@@ -167,9 +167,20 @@
 }
 .bbm-message-status {
   display: inline-block;
-  width: 14px;
+  min-width: 14px;
   height: 14px;
-  flex: 0 0 14px;
-  object-fit: contain;
+  flex: 0 0 auto;
+  color: #777777;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: -2px;
+  text-align: center;
   vertical-align: middle;
+}
+.bbm-message-status.is-read {
+  color: #00A8DF;
+}
+.bbm-message-status.is-delivered {
+  color: #777777;
 }
