@@ -149,6 +149,15 @@ const BBM_AUTOTEXT_PATTERN = new RegExp(
   'giu'
 );
 
+function removeConversationChannel() {
+  if (!conversationChannel || !window.bbmSupabase) {
+    conversationChannel = null;
+    return;
+  }
+  void window.bbmSupabase.removeChannel(conversationChannel);
+  conversationChannel = null;
+}
+
 function removeInboxChannel() {
   if (!inboxChannel || !window.bbmSupabase) {
     inboxChannel = null;
@@ -2531,12 +2540,6 @@ async function openChat(friendId) {
         conversation.replaceChildren(failure);
       }
     }
-  }
-
-  function removeConversationChannel() {
-    if (!conversationChannel) return;
-    void window.bbmSupabase.removeChannel(conversationChannel);
-    conversationChannel = null;
   }
 
   function showConversationError(message) {
