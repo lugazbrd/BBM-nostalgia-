@@ -68,3 +68,8 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 - `main` tidak disentuh. GitHub push ke branch preview memicu auto-deploy Cloudflare Pages (bukan deploy manual). Deployment preview terbaru untuk commit `597d836ce0a30beb31a9ca1d1bd69c63fc1aeaa9` berstatus success: `https://f4d7e7d8.bbm-nostalgia-preview.pages.dev` (alias branch `https://preview-bbm-original-ui-fixe.bbm-nostalgia-preview.pages.dev`). `production_deployments_enabled=false`; tidak ada deployment production.
 - Tidak ada layanan berbayar atau biaya baru.
 - ZIP final tidak dibuat sampai gap utama dan pengujian selesai.
+
+
+## Kebijakan aset proyek
+
+Arahan BBMate yang tersimpan di Library melarang penggunaan logo, ikon, emotikon, suara, atau gambar BBM asli sebelum ada izin tertulis. Pass ini memakai Web Audio sintetis untuk Ping dan CSS/glyph generik untuk edit profil/tab. Repo masih memiliki referensi legacy ke aset APK asli pada beberapa layar; referensi itu harus diaudit dan diganti dengan aset buatan sendiri sebelum distribusi publik. Tidak dilakukan penghapusan massal pada pass ini agar tidak merusak layar yang telah berjalan.
