@@ -90,16 +90,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  font-size: 24px;
-  line-height: 1;
-  background: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
 }
-.bbm-slidemenu-item-icon.chats::before    { content: '▤'; }
-.bbm-slidemenu-item-icon.contacts::before { content: '◉'; }
-.bbm-slidemenu-item-icon.groups::before   { content: '♧'; }
-.bbm-slidemenu-item-icon.invites::before  { content: '✉'; }
-.bbm-slidemenu-item-icon.updates::before  { content: '◌'; }
+.bbm-slidemenu-item-icon.chats {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_chats.png");
+}
+.bbm-slidemenu-item-icon.contacts {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_contacts.png");
+}
+.bbm-slidemenu-item-icon.groups {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png");
+}
+.bbm-slidemenu-item-icon.invites {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_invite.png");
+}
+.bbm-slidemenu-item-icon.updates {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_updates.png");
+}
+.bbm-slidemenu-item-icon::before { content: none; }
 /* APK xhdpi intrinsic drawable sizes mapped to dp for ImageView fitCenter. */
 .bbm-slidemenu-item-icon.chats    { background-size: 27.5px 26px; }
 .bbm-slidemenu-item-icon.contacts { background-size: 27.5px 27.5px; }
