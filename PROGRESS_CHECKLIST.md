@@ -317,3 +317,14 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 
 - [x] Update static project checks to require seven slots, exact left-to-right order, initially active Obrolan, and no drawer tab destinations.
 - [ ] Verify the updated static checker and the latest GitHub Actions run; no successful result is claimed yet.
+
+
+### Owner-final seven-slot navigation — 18 December 2026
+- [x] Seven tab buttons are present in `bbm.js` in the exact owner-approved order: left overflow → Undangan → Pembaruan → Obrolan (initially active) → Kontak → Grup → right overflow.
+- [x] Uses the original APK tab icons, shared equal-width tab button layout, 62.5dp bar height, 10sp white labels, 12dp icon top offset, and 8dp label bottom offset.
+- [x] Undangan and Pembaruan no longer appear as drawer destinations; the left drawer retains profile/settings utilities only.
+- [x] Static source-level assertions checked the seven button count, order, initial active Chats state, no drawer tab destinations, icon paths/sizes, CSS height/flex/offset/font/color values. These are source checks only, not a browser visual test.
+- [x] Cloudflare Pages preview deployment for app commit `77d0f2946c2aba28c01b0496217244a6027ac821` completed successfully: `https://a344baaf.bbm-nostalgia-preview.pages.dev`.
+- [ ] Live browser screenshot comparison is still blocked: the connected browser context is unavailable, web page fetch is inaccessible, and local Chromium navigation returns `ERR_BLOCKED_BY_ADMINISTRATOR`. Do not mark visual parity as verified.
+- [ ] GitHub Actions `BBMate static checks` for commit `77d0f2946c2aba28c01b0496217244a6027ac821` failed (run `50218738438`, job `154880821392`). GitHub reports `runner_id: 0`, `runner_name` empty, and `steps: []`; the job failed before any workflow step ran, so the repository checker/syntax commands were not executed. Combined commit statuses are empty. Root cause is not exposed by the available run/job response; do not infer a source-code failure.
+- **Safety scope:** branch `preview/bbm-original-ui-fixes` only. No `main` changes, production deployment, database/auth modifications, or paid usage.
