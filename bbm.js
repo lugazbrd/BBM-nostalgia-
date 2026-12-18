@@ -3589,9 +3589,9 @@ async function openChat(friendId, options = {}) {
     // equivalent permission-free hardware check, so keep the Camera row visible.
     // Camera and Gallery share the APK picture icon.
     const items = [
-      { label: 'Mengambil Gambar', icon: '▧', accept: 'image/*', capture: 'environment' },
-      { label: 'Pilih dari Galeri', icon: '▧', accept: 'image/*' },
-      { label: 'Catatan Suara', icon: '🎙', action: () => openVoiceNoteRecorder(friendId, list) }
+      { label: 'Mengambil Gambar', icon: 'ic_attach_picture.png', accept: 'image/*', capture: 'environment' },
+      { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
+      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: () => openVoiceNoteRecorder(friendId, list) }
     ];
     const list = document.createElement('div');
     list.id = 'attachmentActivity';
@@ -3603,10 +3603,11 @@ async function openChat(friendId, options = {}) {
       button.type = 'button';
       button.dataset.attachIcon = item.icon;
       button.setAttribute('role', 'listitem');
-      const image = document.createElement('span');
+      const image = document.createElement('img');
       image.className = 'bbm-attach-item-icon';
-      image.textContent = item.icon;
-      image.setAttribute('aria-hidden', 'true');
+      image.src = 'assets/attach/' + item.icon;
+      image.alt = '';
+      image.draggable = false;
       const label = document.createElement('span');
       label.textContent = item.label;
       button.append(image, label);
