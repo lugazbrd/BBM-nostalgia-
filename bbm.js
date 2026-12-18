@@ -196,6 +196,11 @@ async function markMessagesRead(messages, userId = activeUserId) {
   if (error) console.warn('Unable to mark incoming messages read:', error.message);
 }
 
+async function markIncomingMessagesRead(messages, userId = activeUserId) {
+  await markMessagesDelivered(messages, userId);
+  await markMessagesRead(messages, userId);
+}
+
 function subscribeInbox(userId) {
   removeInboxChannel();
   if (!userId || !window.bbmSupabase) return;
@@ -212,9 +217,10 @@ function subscribeInbox(userId) {
       if (!friend) return;
       recentMessages = recentMessages.filter((item) => item.id !== message.id);
       recentMessages.unshift(message);
-      void markMessagesDelivered([message], userId);
       if (activeChatId === message.sender_id) {
-        void markMessagesRead([message], userId);
+        void markIncomingMessagesRead([message], userId);
+      } else {
+        void markMessagesDelivered([message], userId);
       }
       const list = document.getElementById('chatList');
       if (currentTab === 'chats' && list && !list.hidden) {
@@ -2545,8 +2551,7 @@ async function openChat(friendId) {
           if (privateHistoryLoaded) draw(message);
           updateRecentMessage(message);
           if (payload.eventType === 'INSERT' && message.sender_id !== activeUserId) {
-            void markMessagesDelivered([message], activeUserId);
-            void markMessagesRead([message], activeUserId);
+            void markIncomingMessagesRead([message], activeUserId);
             if (message.message_type === 'ping') playIncomingPingSound();
             else playIncomingMessageSound();
           }
@@ -2570,7 +2575,7 @@ async function openChat(friendId) {
       if (sequence !== chatLoadSequence || activeChatId !== friendId) return;
       for (const message of [...messages].reverse()) draw(message);
       // Opening this conversation means incoming messages are both delivered and read.
-      void markMessagesRead(messages, activeUserId);
+      void markIncomingMessagesRead(messages, activeUserId);
       // Replay events received while the initial history query was in flight.
       // draw() de-duplicates rows already present in the fetched history.
       privateHistoryLoaded = true;
