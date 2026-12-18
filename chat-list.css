@@ -105,6 +105,14 @@
   text-overflow: ellipsis;
 }
 
+.bbm-chat-preview-emoticon {
+  display: inline-block;
+  width: 18px;
+  height: 14.25px;
+  object-fit: contain;
+  vertical-align: -2px;
+}
+
 .bbm-chat-date {
   font-size: 12px; /* contact_list_date_text_size = 12sp */
   color: #7c7e81; /* color/listItemDate */
