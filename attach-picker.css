@@ -223,6 +223,11 @@
   box-sizing: border-box;
   object-fit: contain;
 }
+
+/* The native Leave Chat row is conditionally absent for group conversations. */
+.bbm-conversation-menu button[hidden] {
+  display: none;
+}
 .bbm-conversation-menu .bbm-menu-action-icon {
   display: inline-flex;
   flex: 0 0 55px;
