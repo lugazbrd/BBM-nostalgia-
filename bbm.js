@@ -741,6 +741,69 @@ function readRememberPreference() {
 }
 
 let rememberSession = readRememberPreference();
+function setRememberSessionPreference(enabled) {
+  rememberSession = Boolean(enabled);
+  try {
+    window.localStorage.setItem(rememberKey, String(rememberSession));
+    const persistent = window.localStorage;
+    const temporary = window.sessionStorage;
+    const source = rememberSession ? temporary : persistent;
+    const target = rememberSession ? persistent : temporary;
+    const keys = [];
+    for (let index = 0; index < source.length; index += 1) {
+      const key = source.key(index);
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) keys.push(key);
+    }
+    for (const key of keys) {
+      const value = source.getItem(key);
+      if (value !== null) target.setItem(key, value);
+      source.removeItem(key);
+    }
+  } catch (error) {
+    console.warn('Unable to update BBM session storage preference:', error);
+  }
+}
+
+const authStorage = {
+  async getItem(key) {
+    let preferred;
+    let fallback;
+    try {
+      preferred = rememberSession ? window.localStorage : window.sessionStorage;
+      fallback = rememberSession ? window.sessionStorage : window.localStorage;
+      let value = preferred.getItem(key);
+      if (value !== null) return value;
+      value = fallback.getItem(key);
+      if (value !== null) {
+        try { preferred.setItem(key, value); fallback.removeItem(key); } catch { /* Use the readable copy. */ }
+      }
+      return value;
+    } catch (error) {
+      console.warn('Unable to read BBM auth session storage:', error);
+      return null;
+    }
+  },
+  async setItem(key, value) {
+    try {
+      const preferred = rememberSession ? window.localStorage : window.sessionStorage;
+      const fallback = rememberSession ? window.sessionStorage : window.localStorage;
+      preferred.setItem(key, value);
+      fallback.removeItem(key);
+    } catch (error) {
+      try {
+        const fallback = rememberSession ? window.sessionStorage : window.localStorage;
+        fallback.setItem(key, value);
+      } catch (fallbackError) {
+        console.error('Unable to persist BBM auth session:', fallbackError || error);
+      }
+    }
+  },
+  async removeItem(key) {
+    try { window.localStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
+    try { window.sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
+  }
+};
+
 let activeUserId = null;
 let profile = {};
 let loadSequence = 0;
@@ -4284,6 +4347,138 @@ function draw(message) {
     conversation.scrollTop = conversation.scrollHeight;
 }
 
+function loginErrorMessage(error) {
+  const message = String(error?.message || '').toLowerCase();
+  if (message.includes('invalid login credentials') || message.includes('invalid email or password') || message.includes('invalid credentials')) {
+    return 'Email atau password salah. Periksa kembali lalu coba lagi.';
+  }
+  if (message.includes('email not confirmed')) {
+    return 'Email belum dikonfirmasi. Periksa email untuk tautan konfirmasi.';
+  }
+  if (message.includes('too many requests') || message.includes('rate limit')) {
+    return 'Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi.';
+  }
+  if (message.includes('fetch') || message.includes('network') || message.includes('timeout')) {
+    return 'Koneksi bermasalah. Periksa internet lalu coba lagi.';
+  }
+  return 'Login belum berhasil. Periksa data akun dan coba lagi.';
+}
+
+function showLogin(message = '') {
+  passwordRecoveryMode = false;
+  app.innerHTML = '<main class="bbm-setup-screen"><form class="bbm-setup-body app-login-form" id="loginForm">' +
+    '<div class="login-spacer" aria-hidden="true"></div>' +
+    '<div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>' +
+    '<h1 class="bbm-setup-title">Masuk ke BBM Nostalgia</h1>' +
+    '<p class="bbm-setup-text">Masuk menggunakan email dan password untuk melanjutkan.</p>' +
+    '<label class="login-label" for="email">Email</label>' +
+    '<input class="bbm-setup-name-input login-input" id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>' +
+    '<label class="login-label" for="password">Password</label>' +
+    '<input class="bbm-setup-name-input login-input" id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>' +
+    '<label class="remember-option" for="rememberSession"><input id="rememberSession" name="rememberSession" type="checkbox"><span>Ingat saya</span></label>' +
+    '<p class="login-note" id="authNote" role="status" aria-live="polite"></p>' +
+    '<div class="login-spacer" aria-hidden="true"></div>' +
+    '<button class="bbm-setup-btn login-submit" id="signInBtn" type="submit">Masuk</button>' +
+    '</form><footer class="bbm-setup-footer login-footer"><span>BBM Nostalgia</span></footer></main>';
+
+  const form = document.getElementById('loginForm');
+  const rememberInput = document.getElementById('rememberSession');
+  const note = document.getElementById('authNote');
+  const button = document.getElementById('signInBtn');
+  rememberInput.checked = rememberSession;
+  note.textContent = message || (rememberSession
+    ? 'Sesi login akan disimpan di browser ini.'
+    : 'Sesi login hanya berlaku selama sesi browser ini.');
+  rememberInput.addEventListener('change', () => setRememberSessionPreference(rememberInput.checked));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    if (!email || password.length < 6) {
+      note.textContent = 'Masukkan email yang valid dan password minimal 6 karakter.';
+      return;
+    }
+    setRememberSessionPreference(rememberInput.checked);
+    button.disabled = true;
+    button.textContent = 'Memasuki…';
+    note.textContent = 'Memeriksa akun…';
+    try {
+      const { data, error } = await window.bbmSupabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!data?.session?.user) {
+        note.textContent = 'Sesi belum tersedia. Periksa status akun lalu coba lagi.';
+        return;
+      }
+      note.textContent = 'Berhasil masuk. Membuka BBM…';
+      await showChats(data.session.user);
+    } catch (error) {
+      note.textContent = loginErrorMessage(error);
+    } finally {
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = 'Masuk';
+      }
+    }
+  });
+}
+
+function isPasswordRecoveryRoute() {
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const query = new URLSearchParams(window.location.search);
+  return hash.get('type') === 'recovery' || query.get('type') === 'recovery';
+}
+
+function renderPasswordReset() {
+  app.innerHTML = '<main class="bbm-setup-screen"><form class="bbm-setup-body app-login-form" id="passwordResetForm">' +
+    '<div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>' +
+    '<h1 class="bbm-setup-title">Buat password baru</h1>' +
+    '<p class="bbm-setup-text">Masukkan password baru untuk akun BBM Nostalgia.</p>' +
+    '<label class="login-label" for="newPassword">Password baru</label>' +
+    '<input class="bbm-setup-name-input login-input" id="newPassword" type="password" minlength="6" autocomplete="new-password" required>' +
+    '<label class="login-label" for="confirmPassword">Ulangi password</label>' +
+    '<input class="bbm-setup-name-input login-input" id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>' +
+    '<p class="login-note" id="authNote" role="status" aria-live="polite">Gunakan minimal 6 karakter.</p>' +
+    '<button class="bbm-setup-btn login-submit" id="savePasswordBtn" type="submit">Simpan password</button>' +
+    '<button class="bbm-setup-btn" id="cancelPasswordReset" type="button">Kembali</button>' +
+    '</form><footer class="bbm-setup-footer login-footer"><span>BBM Nostalgia</span></footer></main>';
+
+  const form = document.getElementById('passwordResetForm');
+  const note = document.getElementById('authNote');
+  const button = document.getElementById('savePasswordBtn');
+  document.getElementById('cancelPasswordReset').addEventListener('click', () => showLogin());
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = document.getElementById('newPassword').value;
+    const confirmation = document.getElementById('confirmPassword').value;
+    if (password.length < 6) {
+      note.textContent = 'Password minimal 6 karakter.';
+      return;
+    }
+    if (password !== confirmation) {
+      note.textContent = 'Konfirmasi password belum sama.';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      const { data, error } = await window.bbmSupabase.auth.updateUser({ password });
+      if (error) throw error;
+      if (!data?.user) throw new Error('Sesi pemulihan tidak tersedia.');
+      passwordRecoveryMode = false;
+      window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      note.textContent = 'Password berhasil diperbarui. Membuka BBM…';
+      await showChats(data.user);
+    } catch (error) {
+      note.textContent = 'Password belum berhasil diperbarui. Tautan mungkin kedaluwarsa; minta tautan reset baru.';
+      console.warn('BBM password recovery failed:', error);
+      button.disabled = false;
+      button.textContent = 'Simpan password';
+    }
+  });
+}
+
 async function start() {
   let initialSessionResolved = false;
   if (!window.supabase?.createClient) {
@@ -4330,7 +4525,9 @@ async function start() {
       passwordRecoveryMode = true;
       renderPasswordReset();
     } else if (event === 'SIGNED_IN' && session?.user && initialSessionResolved) {
-      if (!passwordRecoveryMode) window.setTimeout(() => showChats(session.user), 0);
+      if (!passwordRecoveryMode) window.setTimeout(() => {
+        if (activeUserId !== session.user.id || !document.getElementById('chatList')) void showChats(session.user);
+      }, 0);
     }
   });
 
