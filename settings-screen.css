@@ -225,3 +225,43 @@
   outline: 2px solid #00A8DF;
   outline-offset: 2px;
 }
+
+
+.bbm-settings-wide-button {
+  width: calc(100% - 20px);
+  text-align: left;
+}
+.bbm-settings-empty {
+  padding: 18px 12px;
+  color: #676767;
+  font-size: 14px;
+}
+.bbm-blocked-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border-bottom: 1px solid #b9b9b9;
+}
+.bbm-blocked-contact-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.bbm-blocked-contact-row strong {
+  overflow-wrap: anywhere;
+  color: #222222;
+  font-size: 16px;
+}
+.bbm-blocked-contact-row span {
+  color: #777777;
+  font-size: 12px;
+}
+.bbm-blocked-contact-row .bbm-settings-button {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 36px;
+}
