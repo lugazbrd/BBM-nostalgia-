@@ -102,12 +102,8 @@ Tahap ini menelusuri `classes.dex` sampai level method reference dan resource ID
 
 - Layout `view_merge_footer_actionbar_dropshadow.xml` menyertakan `com.bbm.ui.FooterActionBar` ID `0x7f0a001a` di bagian bawah layar.
 - Layout `view_footer_actionbar.xml` dan `view_footer_actionbar_item.xml` mendefinisikan komponen action bar bawah dan itemnya.
-- Bytecode `ConversationActivity.initMessagingFooterActionBar()` menghapus action lama lalu menambahkan tiga `ActionBarItem`:
-  1. drawable `0x7f020284` = `invite_more`, label resource `0x7f0b025d` = `invitemore`.
-  2. drawable `0x7f020012` = `attach`, label resource `0x7f0b025e` = `attach`.
-  3. drawable `0x7f0202dc` = `selector_send_action`, label resource `0x7f0b025f` = `send`.
-- Method tersebut juga memanggil `FooterActionBar.setOverflowEnabled(true)` dan memasang `FooterActionBarListener`.
-- Method `ConversationActivity.onAttach()` membuat Intent untuk `AttachActivity`, membawa extra `extra_is_conference`, lalu menjalankan `startActivityForResult`. Ini mengonfirmasi layar attachment terpisah dibuka melalui jalur action bar, bukan tombol composer.
+- **KOREKSI BUKTI:** klaim lama bahwa bytecode `ConversationActivity.initMessagingFooterActionBar()` menghapus action lama lalu menambahkan Invite More/Attach/Send + overflow berstatus **TIDAK TERVERIFIKASI / DITARIK**. Catatan audit sebelumnya tidak menyertakan potongan method body smali/DEX yang dapat diperiksa untuk membuktikan klaim tersebut; nama method dan ringkasan tanpa disassembly tidak cukup.
+- `ConversationActivity.onAttach()` dilaporkan membuat Intent untuk `AttachActivity`, membawa extra `extra_is_conference`, lalu menjalankan `startActivityForResult`. Ini mendukung bahwa Attachment adalah Activity terpisah, tetapi **tidak membuktikan posisi tombol pemanggilnya pada FooterActionBar**.
 
 ### PING: lokasi dan status aktif
 
