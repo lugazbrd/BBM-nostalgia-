@@ -19,6 +19,7 @@ const contactsCss = read('search-bar.css');
 const chatListCss = read('chat-list.css');
 const inviteCss = read('invite-list.css');
 const profileCss = read('profile.css');
+const ownProfileCss = read('own-profile.css');
 const contactProfileCss = read('contact-profile.css');
 const statusFeedCss = read('status-feed.css');
 const actionBarCss = read('action-bar.css');
@@ -260,7 +261,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v48';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v49';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
