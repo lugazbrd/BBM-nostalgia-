@@ -43,13 +43,20 @@
   color: #000000;  /* style/Common.Label color (verified) */
 }
 .bbm-settings-drilldown {
-  width: 20px; height: 20px;
-  background-image: url('assets/settings/drill_down_button.png'); /* style/SettingsDrillDown src, verified */
-  background-size: contain;
-  background-repeat: no-repeat;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
   border: none;
-  background-color: transparent;
+  background: transparent;
+  color: #777777;
+  font-size: 22px;
+  line-height: 1;
   flex-shrink: 0;
+}
+.bbm-settings-drilldown::after {
+  content: '›';
 }
 
 .bbm-settings-divider {
