@@ -39,12 +39,18 @@
   right: 6px;
   width: 16px;
   height: 16px;
-  background-image: url('assets/contacts/contact_search_cancel_mark.png');
-  background-size: contain;
-  background-repeat: no-repeat;
+  background: transparent;
   border: none;
   cursor: pointer;
   display: none; /* tampil hanya saat ada teks di input */
+}
+.bbm-search-clear::before {
+  content: '×';
+  display: block;
+  color: #777777;
+  font-size: 20px;
+  line-height: 16px;
+  text-align: center;
 }
 .bbm-search-bar.has-text .bbm-search-clear {
   display: block;
@@ -208,7 +214,7 @@
   left: 0;
   width: 14px;
   height: 14px; /* chats_busy_icon_size = 14dp */
-  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
+  background: #ef5350; border: 1px solid #ffffff; border-radius: 50%;
 }
 .bbm-contact-grid-cell:focus-visible {
   outline: 2px solid #00a8df;
@@ -288,7 +294,7 @@
   left: 0;
   width: 14px;
   height: 14px;
-  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
+  background: #ef5350; border: 1px solid #ffffff; border-radius: 50%;
 }
 .bbm-contacts-items.is-list {
   display: flex;
@@ -337,7 +343,7 @@
   height: 14px;
   align-self: flex-start;
   margin-top: 10px; /* contact_list_busy_icon_margin_top */
-  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') center / contain no-repeat;
+  background: #ef5350; border: 1px solid #ffffff; border-radius: 50%;
 }
 .bbm-contact-list-text {
   display: flex;
