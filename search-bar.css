@@ -10,8 +10,8 @@
   height: 56px; /* contacts_search_area_height = 56sp */
   background: #e8e8e8; /* com.bbm.ui.SearchEditText adalah custom View — background internalnya didefinisikan di kode Java, bukan di resource XML, jadi TETAP belum bisa diverifikasi literal walau sudah dicek ulang. Dibiarkan abu-abu generik */
   box-sizing: border-box;
-  padding: 5px; /* view_search_edit_text_margin = 10dip (xhdpi) / 2, dipakai di semua sisi */
-  gap: 5px;
+  padding: 10px; /* view_search_edit_text_margin = 10dp */
+  gap: 2px; /* verified native spacing = 2dp */
 }
 
 .bbm-search-input-wrap {
@@ -214,7 +214,7 @@
   left: 0;
   width: 14px;
   height: 14px; /* chats_busy_icon_size = 14dp */
-  background: #ef5350; border: 1px solid #ffffff; border-radius: 50%;
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat; border: 0; border-radius: 0;
 }
 .bbm-contact-grid-cell:focus-visible {
   outline: 2px solid #00a8df;
@@ -294,7 +294,7 @@
   left: 0;
   width: 14px;
   height: 14px;
-  background: #ef5350; border: 1px solid #ffffff; border-radius: 50%;
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat; border: 0; border-radius: 0;
 }
 .bbm-contacts-items.is-list {
   display: flex;
@@ -343,7 +343,7 @@
   height: 14px;
   align-self: flex-start;
   margin-top: 10px; /* contact_list_busy_icon_margin_top */
-  background: #ef5350; border: 1px solid #ffffff; border-radius: 50%;
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat; border: 0; border-radius: 0;
 }
 .bbm-contact-list-text {
   display: flex;
