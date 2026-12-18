@@ -284,3 +284,12 @@ Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan
 - [ ] Belum ada screenshot native/browser berdampingan, uji dua akun, uji suara Ping, atau uji upload/mikrofon. Source/syntax parse lulus bukan bukti runtime.
 - Service worker cache terbaru: `bbmate-v44`.
 - Perubahan hanya pada `preview/bbm-original-ui-fixes`; PR #14 tetap draft/open/unmerged; `main`, database, schema, RLS, Auth SQL, dan deployment tidak disentuh.
+
+
+### Final pass for profile/settings navigation and Ping unlock — 18 Desember 2026
+- [x] Footer Back+overflow generik ditampilkan di own profile, contact profile, Settings, dan daftar blokir. Conversation tetap memakai dynamic Invite More/Attach/Send + overflow sesuai DEX; AttachActivity memakai Back+overflow.
+- [x] FooterBack diarahkan ke aksi layar aktif: tutup own profile, kembali dari contact profile ke chat, kembali dari Settings ke tab utama, dan kembali dari daftar blokir ke Settings.
+- [x] Audio unlock listener dipasang sebelum `start()`, sehingga gesture login pertama dapat membuka AudioContext sebelum Ping pertama datang. Nada Ping tetap sintetis Web Audio.
+- [ ] Overflow menu khusus non-chat masih disabled sampai isi menu native dipetakan.
+- [ ] Isi Settings masih belum identik dengan `activity_settings.xml`/Notification Settings; Status Musik di-skip sesuai owner.
+- Service worker cache terbaru: `bbmate-v48`.
