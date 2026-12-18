@@ -48,15 +48,14 @@
   padding: 0;
 }
 
-.bbm-input-emoticon-glyph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.bbm-input-emoticon-image {
+  display: block;
   width: 24px;
   height: 24px;
-  color: #ffffff;
-  font-size: 22px;
-  line-height: 1;
+  object-fit: contain;
+}
+.bbm-input-emoticon-btn[aria-expanded="true"] .bbm-input-emoticon-image {
+  content: url("assets/inputbar/emoticon_button_selected.png");
 }
 .bbm-emoticon-footer {
   display: flex;

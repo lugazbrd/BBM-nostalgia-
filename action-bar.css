@@ -23,18 +23,15 @@
   justify-content: center;
   width: 35px; /* literal 70dip(xhdpi)/2 */
   height: 100%;
-  background-image: none;
+  background-image: url("assets/actionbar/back.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 35px 35px;
   position: relative;
   flex-shrink: 0;
   cursor: pointer;
 }
-.bbm-actionbar-back::before {
-  content: '‹';
-  display: block;
-  color: #ffffff;
-  font-size: 26px;
-  line-height: 24px;
-}
+.bbm-actionbar-back::before { content: none; }
 .bbm-actionbar-back-label {
   font-size: 7px; /* literal 10sp */
   color: #ffffff;

@@ -687,7 +687,10 @@ A follow-up layout review found that the open right-side panel shifted the conve
 
 ## Rekonsiliasi FooterActionBar — 18 Desember 2026
 
-Audit resource-only v2 benar bahwa layout dasar `view_footer_actionbar.xml` mendefinisikan Kembali + overflow. Namun audit bytecode di bagian `initMessagingFooterActionBar()` menunjukkan `ConversationActivity` mengganti action item saat runtime menjadi Invite More, Attach, Send + overflow. Jadi kondisi layar berbeda:
-- ConversationActivity: tiga action item + overflow.
-- AttachActivity: footer dasar Kembali + overflow.
-- Composer tetap tanpa tombol Send; IME_ACTION_SEND mengirim pesan.
+**KOREKSI STATUS BUKTI — `ConversationActivity.initMessagingFooterActionBar()`: TIDAK TERVERIFIKASI / DITOLAK.**
+
+Klaim bahwa method tersebut mengganti footer menjadi Invite More, Attach, Send + overflow tidak boleh diperlakukan sebagai fakta. Audit yang tersedia belum menyertakan potongan smali/Java asli yang dapat diperiksa untuk membuktikan isi method itu. Nama method, resource ID, atau ringkasan audit sebelumnya tidak cukup sebagai bukti implementasi runtime. Klaim lama tersebut ditarik sampai disertai disassembly/smali/Java asli beserta konteks class dan method.
+
+Resource menu yang sudah didekode menunjukkan dua item teks tanpa ikon: **Undang Lainnya** dan **Akhiri Obrolan**. Layout footer dasar memiliki kontrol Kembali dan overflow. Penempatan Attach, Send, Ping, dan Copy Chat di UI web dipisahkan ke kelompok aksi tambahan untuk menjaga fungsinya; posisi kelompok ini adalah keputusan implementasi web, **bukan klaim bahwa tampilannya identik dengan APK**.
+
+Send melalui keyboard/IME tetap dipertahankan sebagai jalur pengiriman composer. Tidak ada klaim bahwa footer ConversationActivity asli memiliki tiga tombol aksi sampai bukti method aslinya tersedia.

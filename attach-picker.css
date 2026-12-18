@@ -12,7 +12,8 @@
 
 .bbm-footer-actionbar-back,
 .bbm-footer-actionbar-item,
-.bbm-footer-actionbar-overflow {
+.bbm-footer-actionbar-overflow,
+.bbm-footer-actionbar-tools {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -46,6 +47,19 @@
 .bbm-footer-actionbar.is-profile-activity .bbm-footer-actionbar-overflow {
   display: flex;
 }
+.bbm-footer-actionbar-tools {
+  flex: 0 0 52px;
+  width: 52px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+}
+.bbm-footer-actionbar-tools:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
 .bbm-footer-actionbar .bbm-footer-actionbar-overflow:disabled {
   opacity: .45;
   cursor: default;
@@ -65,15 +79,11 @@
   font-weight: 400;
 }
 
-.bbm-footer-actionbar-back .bbm-footer-actionbar-back-glyph {
+.bbm-footer-actionbar-back-image {
   display: block;
   width: 40px;
   height: 40px;
-  line-height: 38px;
-  text-align: center;
-  color: #ffffff;
-  font-size: 34px;
-  font-weight: 300;
+  object-fit: contain;
 }
 
 .bbm-footer-actionbar-back span,
@@ -119,6 +129,7 @@
   display: flex;
 }
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-item,
+.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-tools,
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-overflow {
   display: none;
 }
@@ -128,6 +139,32 @@
   position: relative;
 }
 
+.bbm-conversation-overflow-menu {
+  position: absolute;
+  z-index: 50;
+  right: 6px;
+  bottom: 70px;
+  width: min(240px, 82vw);
+  padding: 4px 0;
+  background: #f4f4f4;
+  border: 1px solid #9a9a9a;
+  box-shadow: 0 3px 10px rgba(0,0,0,.35);
+}
+.bbm-conversation-overflow-menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: #202020;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+}
+.bbm-conversation-overflow-menu button + button { border-top: 1px solid #d1d1d1; }
+.bbm-conversation-overflow-menu button:active,
+.bbm-conversation-overflow-menu button:focus-visible { background: #dceef6; outline: none; }
 .bbm-conversation-menu {
   position: absolute;
   z-index: 40;

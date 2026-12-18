@@ -23,6 +23,7 @@ const ownProfileCss = read('own-profile.css');
 const contactProfileCss = read('contact-profile.css');
 const statusFeedCss = read('status-feed.css');
 const actionBarCss = read('action-bar.css');
+const emoticonCss = read('input-bar.css');
 const bottomNavCss = read('bottom-nav.css');
 const attachmentCss = read('attach-picker.css');
 const chatBubbleCss = read('chat-bubble.css');
@@ -158,11 +159,29 @@ if (!inputCss.includes('border: 1px solid #a6a6a6') || !inputCss.includes('paddi
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!bubbleCss.includes('font-size: 17px; /* ConversationSender = 17sp */') || !bubbleCss.includes('color: #262626; /* ConversationSender text color */') || !bubbleCss.includes('font-size: 13px; /* ConversationDate = 13sp */') || !bubbleCss.includes('color: #686868; /* ConversationDate text color */') || !bubbleCss.includes('color: #000000; /* conversation_chat_content = #ff000000 */')) fail('Conversation sender/date typography and message body color must match audit v2.');
 if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="footerBack"') || !composerJs.includes('id="conversationMore"') || ['footerInviteMoreAction','footerAttachAction','footerSendAction'].some((id) => composerJs.includes(id))) fail('Conversation footer must contain Back and overflow only; Invite More, Attach, and Send must not appear as footer actions.');
-if (!composerJs.includes('bbm-footer-actionbar-back-glyph') ||
-    !composerJs.includes('bbm-footer-actionbar-overflow-glyph') ||
+if (!composerJs.includes('assets/actionbar/back.png') ||
+    !composerJs.includes('id="conversationTools"') ||
+    !composerJs.includes('id="conversationOverflowMenu"') ||
     !attachmentCss.includes('linear-gradient(180deg, #3c3c3c 0%, #222222 100%)')) {
-  fail('Footer icons and background must be CSS/glyph recreations rather than newly referenced original BBM media');
+  fail('Conversation footer must use the original Back bitmap and expose separate overflow and extra-action controls');
 }
+const mainOverflow = composerJs.match(/<div class="bbm-conversation-overflow-menu" id="conversationOverflowMenu"[\s\S]*?<\/div>/)?.[0] || '';
+if (!mainOverflow.includes('Undang Lainnya') || !mainOverflow.includes('Akhiri Obrolan') ||
+    /<span|<img/.test(mainOverflow) || (mainOverflow.match(/role="menuitem"/g) || []).length !== 2) {
+  fail('Main conversation overflow must contain exactly two text-only items: Undang Lainnya and Akhiri Obrolan');
+}
+const extraActions = composerJs.match(/<div class="bbm-conversation-menu" id="conversationMenu"[\s\S]*?<\/div>/)?.[0] || '';
+const extraActionIds = ['menuAttachAction','menuSendAction','sendPingAction','copyChatAction'];
+if (extraActionIds.some((id) => !extraActions.includes(`id="${id}"`)) || extraActionIds.some((id) => mainOverflow.includes(`id="${id}"`))) {
+  fail('Attach, Send, Ping, and Copy Chat must remain in the separate extra-actions panel, not the main overflow');
+}
+if (!composerJs.includes('assets/tabicons/ic_tab_chats.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_contacts.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_groups.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_invites.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_updates.png')) fail('Bottom navigation must reference original APK tab bitmap assets');
+if (!composerJs.includes('assets/inputbar/emoticon_button.png') ||
+    !emoticonCss.includes('assets/inputbar/emoticon_button_selected.png')) fail('Composer emoticon toggle must use original normal and selected APK bitmap assets');
 if (!actionBarCss.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') ||
     actionBarCss.includes('assets/settings/actionbar_background.png') ||
     actionBarCss.includes('assets/actionbar/ic_top_new_chat.png') ||
@@ -208,15 +227,15 @@ if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
-if (!composerJs.includes('id="copyChatAction"') || !composerJs.includes('id="menuSendAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuLeaveChatAction"')) fail('Conversation secondary menu must retain the native Invite More, Attach, Send, Ping, Copy Chat, and Leave Chat rows');
-const nativeActionOrder = ['menuInviteMoreAction', 'menuAttachAction', 'menuSendAction', 'sendPingAction', 'copyChatAction', 'menuLeaveChatAction'].map((id) => composerJs.indexOf(`id="${id}"`));
-if (nativeActionOrder.some((index) => index < 0) || nativeActionOrder.some((index, i) => i > 0 && index <= nativeActionOrder[i - 1])) fail('Conversation secondary menu rows must preserve the native APK item order');
+if (!composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuLeaveChatAction"')) fail('Main overflow must retain its two approved text-only actions');
+if (!composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"') || !composerJs.includes('id="sendPingAction"') || !composerJs.includes('id="copyChatAction"')) fail('Separate extra-actions panel must retain Attach, Send, Ping, and Copy Chat');
 if (!composerJs.includes('Aksi Leave Chat belum diaktifkan di versi web ini.')) fail('Leave Chat must remain a visible placeholder, not perform an unapproved destructive action');
 if (!composerJs.includes("if (leaveChatAction) leaveChatAction.hidden = true;") || !composerJs.includes("if (leaveChatAction) leaveChatAction.hidden = false;")) fail('Leave Chat must only appear in direct one-to-one conversations, matching the native ConversationActivity menu condition');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
 if (!attachmentCss.includes('border-bottom: 1px solid #c4c4c4') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must recreate its divider in CSS and preserve xhdpi picture-icon density sizing');
 if (attachmentCss.includes('.bbm-footer-actionbar-item .bbm-footer-actionbar-icon')) fail('Conversation footer must not style Invite More, Attach, or Send action items.');
+if (!attachmentCss.includes('.bbm-conversation-overflow-menu button') || !attachmentCss.includes('.bbm-footer-actionbar-tools')) fail('Main overflow popup and separate extra-actions control must be styled.');
 if (!composerJs.includes('bbm-menu-action-icon') ||
     ['ic_overflow_copy_chat.png','ic_overflow_send.png','ic_overflow_delete.png','ic_overflow_broadcast.png','invite_more.png','attach.png'].some((asset) => composerJs.includes(asset))) {
   fail('Conversation and Broadcast menu actions must use generic web glyphs instead of original APK icons');
@@ -328,4 +347,4 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, seven-slot navigation, Broadcast, six-row conversation overflow with active Send action, native Camera/Gallery rows plus a functional Voice Note recording/upload, blocked-contact management, and problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows plus Voice Note recording/upload, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');

@@ -190,34 +190,37 @@ function createChatShell() {
     <div class="bbm-input-bar" id="composer" hidden>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Masukkan pesan" aria-multiline="false" data-placeholder="Masukkan pesan"></div>
-      <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
-        <span class="bbm-input-emoticon-glyph" aria-hidden="true">☺</span>
+      <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon" aria-expanded="false">
+        <img class="bbm-input-emoticon-image" src="assets/inputbar/emoticon_button.png" alt="" width="24" height="24">
       </button>
     </div>
     <div class="bbm-footer-actionbar" id="conversationFooter" hidden>
       <button class="bbm-footer-actionbar-back" id="footerBack" type="button">
-        <span class="bbm-footer-actionbar-back-glyph" aria-hidden="true">‹</span>
+        <img class="bbm-footer-actionbar-back-image" src="assets/actionbar/back.png" alt="" width="40" height="40">
         <span>Kembali</span>
       </button>
-      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
+      <button class="bbm-footer-actionbar-tools" id="conversationTools" type="button" aria-label="Aksi tambahan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">Aksi</button>
+      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationOverflowMenu" aria-expanded="false">
         <span class="bbm-footer-actionbar-overflow-glyph" aria-hidden="true">⋮</span>
       </button>
     </div>
-    <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Menu percakapan" hidden>
-      <button type="button" role="menuitem" id="menuInviteMoreAction"><span class="bbm-menu-action-icon" aria-hidden="true">＋</span><span>Invite More</span></button>
+    <div class="bbm-conversation-overflow-menu" id="conversationOverflowMenu" role="menu" aria-label="Menu percakapan" hidden>
+      <button type="button" role="menuitem" id="menuInviteMoreAction">Undang Lainnya</button>
+      <button type="button" role="menuitem" id="menuLeaveChatAction">Akhiri Obrolan</button>
+    </div>
+    <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Aksi tambahan" hidden>
       <button type="button" role="menuitem" id="menuAttachAction"><span class="bbm-menu-action-icon" aria-hidden="true">📎</span><span>Attach</span></button>
       <button type="button" role="menuitem" id="menuSendAction"><span class="bbm-menu-action-icon" aria-hidden="true">➤</span><span>Send</span></button>
       <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><span class="bbm-ping-action-icon" aria-hidden="true">⚡</span><span>Ping</span></button>
       <button type="button" role="menuitem" id="copyChatAction"><span class="bbm-menu-action-icon" aria-hidden="true">⧉</span><span>Copy Chat</span></button>
-      <button type="button" role="menuitem" id="menuLeaveChatAction"><span class="bbm-menu-action-icon" aria-hidden="true">×</span><span>Leave Chat</span></button>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><span class="bbm-tab-icon" aria-hidden="true">⋯</span></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><span class="bbm-tab-icon" aria-hidden="true">✉</span><span class="bbm-tab-label">Undangan</span></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-updates" type="button" data-tab="feeds"><span class="bbm-tab-icon" aria-hidden="true">◌</span><span class="bbm-tab-label">Pembaruan</span></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><span class="bbm-tab-icon" aria-hidden="true">▤</span><span class="bbm-tab-label">Obrolan</span></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><span class="bbm-tab-icon" aria-hidden="true">◉</span><span class="bbm-tab-label">Kontak</span></button>
-      <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><span class="bbm-tab-icon" aria-hidden="true">♧</span><span class="bbm-tab-label">Grup</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_invites.png" alt=""><span class="bbm-tab-label">Undangan</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-updates" type="button" data-tab="feeds"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_updates.png" alt=""><span class="bbm-tab-label">Pembaruan</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_chats.png" alt=""><span class="bbm-tab-label">Obrolan</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_contacts.png" alt=""><span class="bbm-tab-label">Kontak</span></button>
+      <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_groups.png" alt=""><span class="bbm-tab-label">Grup</span></button>
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><span class="bbm-tab-icon" aria-hidden="true">⋮</span></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
@@ -313,6 +316,8 @@ function createChatShell() {
   const conversationFooter = document.getElementById('conversationFooter');
   const conversationMenu = document.getElementById('conversationMenu');
   const conversationMore = document.getElementById('conversationMore');
+  const conversationTools = document.getElementById('conversationTools');
+  const conversationOverflowMenu = document.getElementById('conversationOverflowMenu');
   let conversationMenuFrame = 0;
   let conversationMenuCloseTimer = 0;
   const openConversationMenu = () => {
@@ -321,12 +326,12 @@ function createChatShell() {
     conversationMenuFrame = window.requestAnimationFrame(() => {
       app.classList.add('bbm-secondary-menu-open');
     });
-    conversationMore.setAttribute('aria-expanded', 'true');
+    conversationTools.setAttribute('aria-expanded', 'true');
   };
   const closeConversationMenu = () => {
     window.cancelAnimationFrame(conversationMenuFrame);
     app.classList.remove('bbm-secondary-menu-open');
-    conversationMore.setAttribute('aria-expanded', 'false');
+    conversationTools.setAttribute('aria-expanded', 'false');
     window.clearTimeout(conversationMenuCloseTimer);
     if (!conversationMenu.hidden) {
       conversationMenuCloseTimer = window.setTimeout(() => {
@@ -334,7 +339,18 @@ function createChatShell() {
       }, 220);
     }
   };
+  const closeConversationOverflowMenu = () => {
+    conversationOverflowMenu.hidden = true;
+    conversationMore.setAttribute('aria-expanded', 'false');
+  };
   conversationMore.addEventListener('click', () => {
+    closeConversationMenu();
+    const opening = conversationOverflowMenu.hidden;
+    conversationOverflowMenu.hidden = !opening;
+    conversationMore.setAttribute('aria-expanded', String(opening));
+  });
+  conversationTools.addEventListener('click', () => {
+    closeConversationOverflowMenu();
     if (conversationMenu.hidden) openConversationMenu();
     else closeConversationMenu();
   });
@@ -380,10 +396,14 @@ function createChatShell() {
 
   document.addEventListener('click', (event) => {
     if (Date.now() - secondaryMenuGestureAt < 400) return;
-    if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationMore')) closeConversationMenu();
+    if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationTools')) closeConversationMenu();
+    if (!event.target.closest('#conversationOverflowMenu') && !event.target.closest('#conversationMore')) closeConversationOverflowMenu();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeConversationMenu();
+    if (event.key === 'Escape') {
+      closeConversationMenu();
+      closeConversationOverflowMenu();
+    }
   });
   document.getElementById('sendPingAction').addEventListener('click', () => {
     closeConversationMenu();
@@ -399,12 +419,12 @@ function createChatShell() {
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
   });
   document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
-    closeConversationMenu();
+    closeConversationOverflowMenu();
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
   });
   document.getElementById('menuLeaveChatAction').addEventListener('click', () => {
-    closeConversationMenu();
-    showConversationNotice('Aksi Leave Chat belum diaktifkan di versi web ini.');
+    closeConversationOverflowMenu();
+    showConversationNotice('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.');
   });
   document.getElementById('copyChatAction').addEventListener('click', async () => {
     closeConversationMenu();
@@ -448,6 +468,7 @@ function createChatShell() {
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
     panel.hidden = !panel.hidden;
+    document.getElementById('emojiToggle').setAttribute('aria-expanded', String(!panel.hidden));
     if (!panel.hidden) renderEmojiPicker();
   });
   document.getElementById('messageInput').addEventListener('input', handleComposerInput);

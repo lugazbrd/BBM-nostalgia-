@@ -1,7 +1,6 @@
 /*
- * BBM-style seven-slot navigation, recreated in CSS/glyphs.
- * Geometry and color bands are mapped from the APK layout/resources;
- * original bitmap/9-patch media are intentionally not reused.
+ * BBM-style seven-slot navigation. Tab artwork reuses original APK PNGs;
+ * bar geometry and background colors remain CSS recreations.
  */
 .bbm-tab-bar {
   display: flex;
@@ -69,9 +68,8 @@
   transform: translateX(-50%);
 }
 
-.bbm-tab-groups .bbm-tab-icon {
-  font-size: 27px;
-}
+.bbm-tab-icon-image { object-fit: contain; }
+.bbm-tab-groups .bbm-tab-icon-image { object-fit: contain; }
 
 .bbm-tab-main > .bbm-tab-label {
   position: absolute;
