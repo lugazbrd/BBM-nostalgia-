@@ -43,3 +43,7 @@ Runtime preview kini juga memiliki inbox pesan masuk (bukan Ping saja), indikato
 - [x] Preferensi nada dan status izin browser diperjelas; Ping mempertahankan bunyi beep khusus, sedangkan pilihan nada mengatur notifikasi pesan biasa. Cache service worker v40.
 
 - [x] Baris Pengaturan asli yang belum punya padanan backend/API tetap ditampilkan dengan status ketersediaan yang jelas, termasuk ikon koneksi, hapus riwayat, dan Hukum; tidak dibuat seolah-olah aktif. Cache service worker v41.
+
+
+### Latest APK UI re-audit — 18 December 2026
+Read `UI_FIDELITY_AUDIT_2026-12-18.md` before making UI changes. Latest code now aligns own/contact profile header placement and Detail/Updates structure, and Ping plays beep in an open conversation after browser audio unlock. Ping remains a web-specific `message_type='ping'`, not native BBM DS PingMessage. Status Musik is explicitly skipped by owner. Remaining major visual gaps: FooterActionBar (native Invite More/Attach/Send + overflow vs web Back + overflow) and Settings page structure. Do not claim pixel parity; no paired screenshots/browser test exist. No test Auth account has been created: available Supabase connector has no Auth Admin create-user operation, and direct SQL writes to auth.users are not acceptable. Keep all work in preview branch, no deploy, no database/auth changes, no merge/main.
