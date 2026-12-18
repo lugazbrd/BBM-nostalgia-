@@ -328,16 +328,12 @@
 }
 
 .bbm-attach-item-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 37.5px;
   height: 37.5px;
   flex: 0 0 37.5px;
   margin: 1px 7px 0 1px;
-  color: #5b6d78;
-  font-size: 24px;
-  line-height: 1;
+  object-fit: contain;
 }
 
 
