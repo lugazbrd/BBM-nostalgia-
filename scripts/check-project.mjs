@@ -219,6 +219,9 @@ if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") ||
     !composerJs.includes("button.setAttribute('aria-disabled', 'true');")) {
   fail('Voice Note must remain a disabled placeholder and must not start microphone capture from the UI');
 }
+if (/getUserMedia|MediaRecorder|activeVoiceRecording|openVoiceNoteRecorder|cancelActiveVoiceRecording/.test(composerJs)) {
+  fail('Voice Note placeholder must not include microphone capture or recording code.');
+}
 
 const inputCss = read('input-bar.css');
 const bubbleCss = read('chat-bubble.css');
