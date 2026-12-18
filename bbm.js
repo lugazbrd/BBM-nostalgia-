@@ -71,7 +71,7 @@ function notifyIncomingMessage(message) {
   try {
     const notification = new Notification(title, {
       body: String(body).slice(0, 180),
-      icon: './assets/settings/bbm_logo.png',
+      icon: './assets/brand/bbmate-notification.svg',
       tag: message?.id ? `bbm-message-${message.id}` : 'bbm-incoming-message'
     });
     notification.onclick = () => { window.focus(); notification.close(); };
@@ -182,16 +182,16 @@ function createChatShell() {
     <div id="emojiPanel" hidden>
       <div class="bbm-emoticon-picker" id="emojiGrid"></div>
       <div class="bbm-emoticon-footer" aria-hidden="true">
-        <img src="assets/inputbar/emoticon_page_selected.png" alt="">
-        <img src="assets/inputbar/emoticon_page_unselected.png" alt="">
-        <img src="assets/inputbar/emoticon_page_unselected.png" alt="">
+        <span class="bbm-emoticon-page active"></span>
+        <span class="bbm-emoticon-page"></span>
+        <span class="bbm-emoticon-page"></span>
       </div>
     </div>
     <div class="bbm-input-bar" id="composer" hidden>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Masukkan pesan" aria-multiline="false" data-placeholder="Masukkan pesan"></div>
       <button class="bbm-input-emoticon-btn" id="emojiToggle" type="button" aria-label="Buka emotikon">
-        <img src="assets/inputbar/emoticon_button.png" alt="">
+        <span class="bbm-input-emoticon-glyph" aria-hidden="true">☺</span>
       </button>
     </div>
     <div class="bbm-footer-actionbar" id="conversationFooter" hidden>
@@ -495,7 +495,7 @@ function renderMainActionBar() {
   const status = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
   const avatar = profile.avatar_signed_url
     ? `<img src="${escapeHtml(profile.avatar_signed_url)}" alt="">`
-    : '<img src="assets/original-apk/res/drawable-xhdpi/default_avatar.png" alt="">';
+    : `<span class="bbm-home-avatar-initials">${escapeHtml(initials(name))}</span>`;
   actionBar.classList.add('bbm-actionbar-home');
   actionBar.innerHTML = `
     <button class="bbm-home-profile" id="homeProfileButton" type="button" aria-label="Buka profil saya">
@@ -2751,9 +2751,9 @@ async function openChat(friendId, options = {}) {
     // equivalent permission-free hardware check, so keep the Camera row visible.
     // Camera and Gallery share the APK picture icon.
     const items = [
-      { label: 'Mengambil Gambar', icon: 'ic_attach_picture.png', accept: 'image/*', capture: 'environment' },
-      { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
-      { label: 'Catatan Suara', icon: 'ic_attach_voicenote.png', action: () => openVoiceNoteRecorder(friendId, list) }
+      { label: 'Mengambil Gambar', icon: '▧', accept: 'image/*', capture: 'environment' },
+      { label: 'Pilih dari Galeri', icon: '▧', accept: 'image/*' },
+      { label: 'Catatan Suara', icon: '🎙', action: () => openVoiceNoteRecorder(friendId, list) }
     ];
     const list = document.createElement('div');
     list.id = 'attachmentActivity';
@@ -2765,11 +2765,10 @@ async function openChat(friendId, options = {}) {
       button.type = 'button';
       button.dataset.attachIcon = item.icon;
       button.setAttribute('role', 'listitem');
-      const image = document.createElement('img');
-      image.src = `assets/attach/${item.icon}`;
-      image.alt = '';
-      image.width = 20;
-      image.height = 20;
+      const image = document.createElement('span');
+      image.className = 'bbm-attach-item-icon';
+      image.textContent = item.icon;
+      image.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       label.textContent = item.label;
       button.append(image, label);
@@ -2870,7 +2869,7 @@ async function openChat(friendId, options = {}) {
   }
 
   function attachmentPreviewIcon() {
-    return 'assets/original-apk/res/drawable/filetype_generic_81x81.png';
+    return 'assets/brand/attachment-file.svg';
   }
 
   function formatAttachmentSize(bytes) {
@@ -3318,15 +3317,13 @@ function renderMessageTimestamp(container, message) {
     time.textContent = formatChatTime(message.created_at);
     container.append(time);
     if (message.sender_id === activeUserId) {
-      const status = document.createElement('img');
+      const status = document.createElement('span');
       status.className = 'bbm-message-status';
-      status.alt = message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent');
+      status.textContent = message.read_at ? '✓✓' : (message.delivered_at ? '✓✓' : '✓');
+      status.classList.toggle('is-read', Boolean(message.read_at));
+      status.classList.toggle('is-delivered', Boolean(message.delivered_at) && !message.read_at);
+      status.setAttribute('aria-label', message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent'));
       status.title = message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent');
-      status.src = message.read_at
-        ? 'assets/original-apk/res/drawable-xhdpi/ic_item_message_read.png'
-        : (message.delivered_at
-          ? 'assets/original-apk/res/drawable-xhdpi/ic_item_message_delivered.png'
-          : 'assets/original-apk/res/drawable-xhdpi/ic_item_message_sent.png');
       container.append(status);
     }
   }
