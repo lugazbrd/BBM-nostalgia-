@@ -31,6 +31,8 @@ const SHELL_ASSETS = [
   './assets/sounds/notification_bbm.wav',
   './assets/tabbar-original/actions_bar.png',
   './assets/actionbar/back.png',
+  './assets/settings/actionbar_background.png',
+  './assets/actionbar/ic_top_new_chat.png',
   './assets/attach/ic_camera.png',
   './assets/attach/ic_attach_picture.png',
   './assets/attach/ic_attach_voicenote.png',
