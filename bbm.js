@@ -36,6 +36,7 @@ let chatLoadSequence = 0;
 let conversationChannel = null;
 let activeAttachmentUpload = null;
 let inboxChannel = null;
+let friendshipsChannel = null;
 let privateOffset = 0;
 let groupOffset = 0;
 let groupNames = {};
@@ -184,6 +185,41 @@ function subscribeInbox(userId) {
     });
 }
 
+function removeFriendshipsChannel() {
+  if (!friendshipsChannel || !window.bbmSupabase) {
+    friendshipsChannel = null;
+    return;
+  }
+  void window.bbmSupabase.removeChannel(friendshipsChannel);
+  friendshipsChannel = null;
+}
+
+function subscribeFriendships(userId) {
+  removeFriendshipsChannel();
+  if (!userId || !window.bbmSupabase) return;
+  friendshipsChannel = window.bbmSupabase
+    .channel('friendships-' + userId)
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'friendships'
+    }, () => {
+      if (activeUserId !== userId) return;
+      void loadFriends().then(() => {
+        if (activeUserId !== userId) return;
+        if (currentTab === 'chats') {
+          const list = document.getElementById('chatList');
+          if (list && !list.hidden) renderChatRows(friends, recentMessages, userId);
+        }
+      });
+    })
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.error('Friendship updates channel unavailable:', status);
+      }
+    });
+}
+
 function showLogin(message = '') {
   activeUserId = null;
   profile = {};
@@ -191,6 +227,7 @@ function showLogin(message = '') {
   activeGroupId = null;
   removeConversationChannel();
   removeInboxChannel();
+  removeFriendshipsChannel();
   loadSequence += 1;
   app.innerHTML = `
     <main class="bbm-setup-screen">
@@ -1436,8 +1473,12 @@ async function showChats(user) {
     return;
   }
   const changedUser = activeUserId !== user.id;
-  if (changedUser) removeInboxChannel();
+  if (changedUser) {
+    removeInboxChannel();
+    removeFriendshipsChannel();
+  }
   activeUserId = user.id;
+  subscribeFriendships(user.id);
   const sequence = ++loadSequence;
   if (changedUser || !document.getElementById('chatList')) createChatShell();
 
