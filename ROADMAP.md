@@ -126,7 +126,7 @@ Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk matriks bukti APK vs runtime web.
 - [x] Susun ulang profil kontak: avatar/nama/status di ActionBar; Detail/Pembaruan; tab update memakai status_posts; kembali ke chat sebelumnya.
 - [x] FooterActionBar chat mengikuti bytecode runtime: Invite More, Attach, Send + overflow; composer tetap tanpa tombol Send. Attach membuka Activity terpisah.
 - [x] Footer Activity Attachment memakai Kembali + overflow dari layout generik.
-- [ ] Samakan footer native pada layar profil sendiri, profil kontak, dan Pengaturan; hapus Back ekstra di ActionBar bila tidak ada pada layout native.
+- [x] Footer generik Back+overflow ditampilkan pada profil sendiri, profil kontak, Pengaturan, dan daftar kontak terblokir; Back ekstra di ActionBar dihapus. Menu overflow khusus non-chat masih perlu dipetakan.
 - [ ] Pisahkan dan tata ulang Pengaturan agar mengikuti `activity_settings.xml` dan Notification Settings asli. **Status Musik tetap di-skip** sesuai permintaan owner.
 - [ ] Siapkan uji akun dua sisi dan bandingkan screenshot native/browser pada viewport yang sama. Akun Auth uji baru belum dapat dibuat melalui operasi Supabase Auth Admin yang tersedia.
 - [ ] Jangan klaim visual/function parity sampai uji perangkat/browser selesai.
