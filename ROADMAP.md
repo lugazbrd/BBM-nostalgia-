@@ -142,3 +142,5 @@ Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin
 - [ ] Struktur isi Settings masih perlu disamakan; Status Musik tetap di-skip.
 - [ ] Uji perangkat/browser nyata dan dua akun belum dilakukan.
 - Cache service worker: v48.
+
+- [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
