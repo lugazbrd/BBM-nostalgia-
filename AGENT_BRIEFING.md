@@ -31,3 +31,7 @@ Dokumen `bbmate-ui-README.md` dan `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` adalah 
 
 ### Update audit Attachment — 17 Desember 2026
 DEX APK membuktikan AttachActivity percakapan pribadi memiliki Camera (kondisional pada fitur perangkat), Gallery, dan Voice Note. Mode conference hanya Voice Note. Camera dan Gallery memakai `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. Runtime preview telah diselaraskan. Location, Contacts, dan File bukan row AttachActivity native; asetnya tetap di arsip APK.
+
+
+### Update implementasi fungsi — 18 Desember 2026
+Runtime preview kini juga memiliki inbox pesan masuk (bukan Ping saja), indikator Sent/D/R dengan kolom yang sudah ada, aksi Send aktif pada menu percakapan, pengaturan notifikasi/getar/nada/Jangan Ganggu yang tersimpan lokal, serta Voice Note berbasis MediaRecorder dan upload lampiran. Lihat addendum terbaru di `PROJECT_SOURCE_OF_TRUTH.md`, `ROADMAP.md`, dan `PROGRESS_CHECKLIST.md`. Uji browser nyata dan dua akun tetap belum diverifikasi. Notifikasi browser tidak memakai Web Push; fitur yang tidak didukung Settings tetap ditandai, bukan disimulasikan.
