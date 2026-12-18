@@ -230,7 +230,7 @@ function createChatShell() {
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
-        <button type="button" role="menuitem" id="menuBroadcast"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_broadcast.png" alt=""><span>Broadcast</span></button>
+        <button type="button" role="menuitem" id="menuBroadcast"><span class="bbm-menu-action-icon" aria-hidden="true">↗</span><span>Broadcast</span></button>
         <button type="button" role="menuitem" id="menuCreateGroup">Buat grup</button>
         <button type="button" role="menuitem" id="menuProfile">Profil</button>
         <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
