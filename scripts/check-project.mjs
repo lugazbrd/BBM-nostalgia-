@@ -152,6 +152,14 @@ else {
 const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be v33 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
+if (!app.includes('const authStorage = {') ||
+    !app.includes('function showLogin(message = \'\')') ||
+    !app.includes("window.bbmSupabase.auth.signInWithPassword({ email, password })") ||
+    !app.includes("document.getElementById('loginForm')") ||
+    !app.includes('function isPasswordRecoveryRoute()') ||
+    !app.includes('function renderPasswordReset()')) {
+  fail('Login must define session storage, bind the login form to Supabase Auth, and handle password recovery.');
+}
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
 if (app.includes('assets/sounds/beep.ogg') || app.includes('assets/sounds/notification_bbm.wav') ||
     app.includes('assets/original-apk/res/drawable-xhdpi/edit.png') ||
