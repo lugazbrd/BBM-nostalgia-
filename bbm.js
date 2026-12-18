@@ -213,12 +213,12 @@ function createChatShell() {
       </button>
     </div>
     <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Menu percakapan" hidden>
-      <button type="button" role="menuitem" id="menuInviteMoreAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Invite More</span></button>
-      <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
-      <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
+      <button type="button" role="menuitem" id="menuInviteMoreAction"><span class="bbm-menu-action-icon" aria-hidden="true">＋</span><span>Invite More</span></button>
+      <button type="button" role="menuitem" id="menuAttachAction"><span class="bbm-menu-action-icon" aria-hidden="true">📎</span><span>Attach</span></button>
+      <button type="button" role="menuitem" id="menuSendAction"><span class="bbm-menu-action-icon" aria-hidden="true">➤</span><span>Send</span></button>
       <button type="button" role="menuitem" id="sendPingAction" class="bbm-ping-action"><span class="bbm-ping-action-icon" aria-hidden="true">⚡</span><span>Ping</span></button>
-      <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
-      <button type="button" role="menuitem" id="menuLeaveChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Leave Chat</span></button>
+      <button type="button" role="menuitem" id="copyChatAction"><span class="bbm-menu-action-icon" aria-hidden="true">⧉</span><span>Copy Chat</span></button>
+      <button type="button" role="menuitem" id="menuLeaveChatAction"><span class="bbm-menu-action-icon" aria-hidden="true">×</span><span>Leave Chat</span></button>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
