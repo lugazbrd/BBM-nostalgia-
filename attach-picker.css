@@ -6,7 +6,7 @@
   height: 64px;
   width: 100%;
   align-items: stretch;
-  background: #333 url('assets/tabbar-original/actions_bar.png') center / 100% 100% no-repeat;
+  background: linear-gradient(180deg, #3c3c3c 0%, #222222 100%);
   color: #fff;
 }
 
@@ -65,11 +65,15 @@
   font-weight: 400;
 }
 
-.bbm-footer-actionbar-back img {
+.bbm-footer-actionbar-back-glyph {
   display: block;
   width: 40px;
   height: 40px;
-  object-fit: contain;
+  line-height: 38px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: 300;
 }
 
 .bbm-footer-actionbar-back span,
@@ -100,11 +104,14 @@
   outline-offset: -3px;
 }
 
-.bbm-footer-actionbar-overflow img {
+.bbm-footer-actionbar-overflow-glyph {
   display: block;
-  width: 4px;
-  height: 17px;
-  object-fit: contain;
+  width: 44px;
+  height: 40px;
+  line-height: 34px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 26px;
 }
 
 /* AttachActivity shares the original footer shell, but not conversation-only actions. */
