@@ -806,11 +806,120 @@ let activeChatId = null;
 let activeGroupId = null;
 let chatLoadSequence = 0;
 let conversationChannel = null;
+let inboxChannel = null;
+let friendshipsChannel = null;
 let activeAttachmentUpload = null;
 let activeVoiceRecording = null;
 let activeProfileBackAction = null;
 let notificationAudioContext = null;
 let notificationAudioUnlockBound = false;
+
+function removeConversationChannel() {
+  if (!conversationChannel || !window.bbmSupabase) return;
+  const channel = conversationChannel;
+  conversationChannel = null;
+  void window.bbmSupabase.removeChannel(channel).catch((error) => {
+    console.warn('Unable to remove conversation realtime channel:', error);
+  });
+}
+
+function removeInboxChannel() {
+  if (!inboxChannel || !window.bbmSupabase) return;
+  const channel = inboxChannel;
+  inboxChannel = null;
+  void window.bbmSupabase.removeChannel(channel).catch((error) => {
+    console.warn('Unable to remove inbox realtime channel:', error);
+  });
+}
+
+function removeFriendshipsChannel() {
+  if (!friendshipsChannel || !window.bbmSupabase) return;
+  const channel = friendshipsChannel;
+  friendshipsChannel = null;
+  void window.bbmSupabase.removeChannel(channel).catch((error) => {
+    console.warn('Unable to remove friendships realtime channel:', error);
+  });
+}
+
+async function markIncomingMessagesDelivered(messages, userId = activeUserId) {
+  if (!userId || userId !== activeUserId || !window.bbmSupabase) return;
+  const ids = [...new Set((messages || [])
+    .filter((message) => message?.id && message.recipient_id === userId &&
+      message.sender_id !== userId && !message.delivered_at)
+    .map((message) => message.id))];
+  if (!ids.length) return;
+  const { error } = await window.bbmSupabase.rpc('mark_message_delivered', { p_ids: ids });
+  if (error) console.error('Unable to mark private messages delivered:', error.message);
+}
+
+async function markIncomingMessagesRead(messages, userId = activeUserId) {
+  if (!userId || userId !== activeUserId || !window.bbmSupabase) return;
+  const unread = (messages || []).filter((message) => (
+    message?.id && message.recipient_id === userId &&
+    message.sender_id !== userId && !message.read_at
+  ));
+  if (!unread.length) return;
+  await markIncomingMessagesDelivered(unread, userId);
+  const results = await Promise.all(unread.map((message) =>
+    window.bbmSupabase.rpc('mark_message_read', { p_message_id: message.id })
+  ));
+  results.forEach((result, index) => {
+    if (result.error) console.error('Unable to mark private message read:', unread[index].id, result.error.message);
+  });
+}
+
+function subscribeFriendships(userId) {
+  if (!userId || !window.bbmSupabase) return;
+  removeFriendshipsChannel();
+  const refresh = () => {
+    if (activeUserId === userId) void loadFriends(userId);
+  };
+  friendshipsChannel = window.bbmSupabase
+    .channel('friendships-' + userId)
+    .on('postgres_changes', {
+      event: '*', schema: 'public', table: 'friendships', filter: 'user_id=eq.' + userId
+    }, refresh)
+    .on('postgres_changes', {
+      event: '*', schema: 'public', table: 'friendships', filter: 'friend_id=eq.' + userId
+    }, refresh)
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.warn('Friendship realtime connection unavailable:', status);
+      }
+    });
+}
+
+function subscribeInbox(userId) {
+  if (!userId || !window.bbmSupabase) return;
+  removeInboxChannel();
+  inboxChannel = window.bbmSupabase
+    .channel('inbox-messages-' + userId)
+    .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'messages', filter: 'recipient_id=eq.' + userId
+    }, ({ new: message }) => {
+      if (!message || message.recipient_id !== userId || activeUserId !== userId) return;
+      void markIncomingMessagesDelivered([message], userId);
+      updateRecentMessage(message);
+      // The active conversation channel handles foreground messages to avoid duplicate alerts.
+      if (activeChatId === message.sender_id) return;
+      if (message.message_type === 'ping') playIncomingPingSound();
+      else playIncomingMessageSound();
+      notifyIncomingMessage(message);
+    })
+    .on('postgres_changes', {
+      event: 'UPDATE', schema: 'public', table: 'messages', filter: 'sender_id=eq.' + userId
+    }, ({ new: message }) => {
+      if (!message || message.sender_id !== userId || activeUserId !== userId) return;
+      updateRecentMessage(message);
+      if (activeChatId === message.recipient_id) draw(message);
+    })
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.warn('Inbox realtime connection unavailable:', status);
+      }
+    });
+}
+
 
 function unlockNotificationAudio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -2182,6 +2291,10 @@ async function showSettings() {
 }
 async function showChats(user) {
   if (!user) {
+    removeInboxChannel();
+    removeFriendshipsChannel();
+    removeConversationChannel();
+    activeUserId = null;
     showLogin();
     return;
   }
@@ -2318,6 +2431,7 @@ async function loadFriends(userId = activeUserId) {
   if (!isCurrentRequest()) return;
   friends = nextFriends;
   renderPeople();
+  renderChatRows(friends, recentMessages, userId);
 }
 
 function broadcastDialog() {
@@ -4179,6 +4293,10 @@ async function start() {
     if (event === 'SIGNED_OUT') {
       initialSessionResolved = true;
       passwordRecoveryMode = false;
+      removeInboxChannel();
+      removeFriendshipsChannel();
+      removeConversationChannel();
+      activeUserId = null;
       showLogin();
     } else if (event === 'PASSWORD_RECOVERY') {
       initialSessionResolved = true;
