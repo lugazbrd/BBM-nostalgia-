@@ -103,12 +103,7 @@ function unlockNotificationAudio() {
 function bindNotificationAudioUnlock() {
   if (notificationAudioUnlockBound) return;
   notificationAudioUnlockBound = true;
-  const unlock = () => {
-    unlockNotificationAudio();
-    document.removeEventListener('pointerdown', unlock, true);
-    document.removeEventListener('touchstart', unlock, true);
-    document.removeEventListener('keydown', unlock, true);
-  };
+  const unlock = () => { unlockNotificationAudio(); };
   document.addEventListener('pointerdown', unlock, true);
   document.addEventListener('touchstart', unlock, true);
   document.addEventListener('keydown', unlock, true);
@@ -2765,7 +2760,7 @@ function openContactProfile(friendId) {
   actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
     <button class="bbm-actionbar-back" id="contactProfileBack" type="button" aria-label="Kembali"></button>
-    <div class="bbm-actionbar-contact">
+    <div class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}">
       <span class="bbm-actionbar-contact-avatar-wrap"><span class="bbm-actionbar-contact-avatar">${avatar}</span></span>
       <span class="bbm-actionbar-contact-text">
         <span class="bbm-actionbar-contact-name">${escapeHtml(name)}</span>
