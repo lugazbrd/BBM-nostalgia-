@@ -157,7 +157,7 @@ const bubbleCss = read('chat-bubble.css');
 if (!inputCss.includes('border: 1px solid #a6a6a6') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must recreate the native input field border and APK input-bar dimensions in CSS');
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!bubbleCss.includes('font-size: 17px; /* ConversationSender = 17sp */') || !bubbleCss.includes('color: #262626; /* ConversationSender text color */') || !bubbleCss.includes('font-size: 13px; /* ConversationDate = 13sp */') || !bubbleCss.includes('color: #686868; /* ConversationDate text color */') || !bubbleCss.includes('color: #000000; /* conversation_chat_content = #ff000000 */')) fail('Conversation sender/date typography and message body color must match audit v2.');
-if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="conversationMore"') || !composerJs.includes('id="footerInviteMoreAction"') || !composerJs.includes('id="footerAttachAction"') || !composerJs.includes('id="footerSendAction"')) fail('ConversationActivity must dynamically populate FooterActionBar with Invite More, Attach, Send, and overflow.');
+if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="footerBack"') || !composerJs.includes('id="conversationMore"') || ['footerInviteMoreAction','footerAttachAction','footerSendAction'].some((id) => composerJs.includes(id))) fail('Conversation footer must contain Back and overflow only; Invite More, Attach, and Send must not appear as footer actions.');
 if (!composerJs.includes('bbm-footer-actionbar-back-glyph') ||
     !composerJs.includes('bbm-footer-actionbar-overflow-glyph') ||
     !attachmentCss.includes('linear-gradient(180deg, #3c3c3c 0%, #222222 100%)')) {
@@ -187,8 +187,8 @@ for (const asset of attachmentAssets) {
   if (!fs.existsSync(path.join(root, asset))) fail(`Missing original Attachment visual asset: ${asset}`);
 }
 const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
-if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate send button; the original Send action belongs in the footer bar');
-if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show Send; ConversationActivity footer and secondary menu keep their native action paths');
+if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate Send button; message sending uses the keyboard IME action.');
+if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show a Send button; secondary menu actions remain available separately.');
 if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || !composerJs.includes('void sendGroupMsg()')) fail('Composer must send on Enter for private and group keyboard flows while preserving Shift+Enter');
 const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
 const nativeTabOrder = ['leftTabMenuButton', 'data-tab="invites"', 'data-tab="feeds"', 'data-tab="chats"', 'data-tab="contacts"', 'data-tab="groups"', 'rightTabMenuButton'];
@@ -216,7 +216,7 @@ if (!composerJs.includes("if (leaveChatAction) leaveChatAction.hidden = true;") 
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
 if (!attachmentCss.includes('border-bottom: 1px solid #c4c4c4') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must recreate its divider in CSS and preserve xhdpi picture-icon density sizing');
-if (!/\.bbm-footer-actionbar-item \.bbm-footer-actionbar-icon\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;/s.test(attachmentCss)) fail('FooterActionBar glyphs must match the native 40dp icon slot size');
+if (attachmentCss.includes('.bbm-footer-actionbar-item .bbm-footer-actionbar-icon')) fail('Conversation footer must not style Invite More, Attach, or Send action items.');
 if (!composerJs.includes('bbm-menu-action-icon') ||
     ['ic_overflow_copy_chat.png','ic_overflow_send.png','ic_overflow_delete.png','ic_overflow_broadcast.png','invite_more.png','attach.png'].some((asset) => composerJs.includes(asset))) {
   fail('Conversation and Broadcast menu actions must use generic web glyphs instead of original APK icons');
