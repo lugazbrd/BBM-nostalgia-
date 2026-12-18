@@ -407,5 +407,6 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Static checker memiliki guard agar kode recorder Voice Note dan handler/database Group Chat tidak kembali.
 - [x] GitHub Actions static checks pada commit `278597a396ee5e177a40d3d09c412e9dca9962f2` sukses (syntax, required assets, repository consistency).
 - [ ] Uji visual/runtime Android, screenshot native-vs-web, dan uji dua akun masih belum dilakukan.
-- Cache service worker: v67.
+- [x] Perbaiki cascade `.bbm-update-row`: `background-color` tidak lagi menghapus `background-image` divider APK.
+- Cache service worker: v69.
 - Batas: hanya branch preview; login/emotikon tetap dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh.
