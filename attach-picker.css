@@ -195,6 +195,19 @@
   box-sizing: border-box;
   object-fit: contain;
 }
+.bbm-conversation-menu .bbm-menu-action-icon {
+  display: inline-flex;
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px;
+  padding: 10px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bbm-conversation-menu,
