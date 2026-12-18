@@ -133,8 +133,43 @@ function playNotificationTone(kind = 'message') {
   });
   return true;
 }
+let bbmHistoryBound = false;
+
+function pushBbmViewState(view, friendId) {
+  const current = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
+  if (current.bbmView === view && current.bbmFriendId === friendId) return;
+  window.history.pushState({ ...current, bbmView: view, bbmFriendId: friendId }, document.title, window.location.href);
+}
+
+function bindBbmHistory() {
+  if (bbmHistoryBound) return;
+  bbmHistoryBound = true;
+  window.addEventListener('popstate', (event) => {
+    const state = event.state;
+    if (state?.bbmView === 'chat' && state.bbmFriendId) {
+      void openChat(state.bbmFriendId, { fromHistory: true });
+      return;
+    }
+    if (state?.bbmView === 'contact-profile' && state.bbmFriendId) {
+      openContactProfile(state.bbmFriendId, { fromHistory: true });
+      return;
+    }
+    if (state?.bbmView === 'attachment' && state.bbmFriendId) {
+      openAttachmentActivity(state.bbmFriendId, { fromHistory: true });
+      return;
+    }
+    if (activeChatId) {
+      activeChatId = null;
+      activeGroupId = null;
+      chatLoadSequence += 1;
+      removeConversationChannel();
+      switchTab(currentTab);
+    }
+  });
+}
 function createChatShell() {
   bindNotificationAudioUnlock();
+  bindBbmHistory();
   app.innerHTML = `
     <header class="bbm-actionbar" id="actionBar">
       <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title" id="screenTitle">BBM</div></div>
@@ -162,6 +197,15 @@ function createChatShell() {
       <button class="bbm-footer-actionbar-back" id="footerBack" type="button">
         <img src="assets/actionbar/back.png" alt="">
         <span>Kembali</span>
+      </button>
+      <button class="bbm-footer-actionbar-item" id="footerInviteMoreAction" type="button" aria-label="Invite More">
+        <span class="bbm-footer-actionbar-icon" aria-hidden="true">＋</span><span>Invite More</span>
+      </button>
+      <button class="bbm-footer-actionbar-item" id="footerAttachAction" type="button" aria-label="Attach">
+        <span class="bbm-footer-actionbar-icon" aria-hidden="true">⌁</span><span>Attach</span>
+      </button>
+      <button class="bbm-footer-actionbar-item" id="footerSendAction" type="button" aria-label="Send">
+        <span class="bbm-footer-actionbar-icon" aria-hidden="true">➤</span><span>Send</span>
       </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
         <img src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt="">
@@ -362,6 +406,16 @@ function createChatShell() {
     closeConversationMenu();
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
   });
+  document.getElementById('footerInviteMoreAction').addEventListener('click', () => {
+    if (activeChatId && !activeGroupId) showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
+  });
+  document.getElementById('footerAttachAction').addEventListener('click', () => {
+    if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
+  });
+  document.getElementById('footerSendAction').addEventListener('click', () => {
+    if (activeChatId && !activeGroupId) void sendMsg();
+    else showConversationNotice('Send hanya tersedia di percakapan pribadi.');
+  });
   document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
     closeConversationMenu();
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
@@ -397,19 +451,11 @@ function createChatShell() {
   document.getElementById('footerBack').addEventListener('click', () => {
     closeConversationMenu();
     if (document.getElementById('attachmentActivity')) {
-      if (activeChatId) void openChat(activeChatId);
+      window.history.back();
       return;
     }
     if (!activeChatId) return;
-    activeChatId = null;
-    chatLoadSequence += 1;
-    document.getElementById('chatList').hidden = false;
-    document.getElementById('conversation').hidden = true;
-    document.getElementById('composer').hidden = true;
-    conversationFooter.hidden = true;
-    const nav = document.querySelector('.bbm-tab-bar');
-    if (nav) nav.hidden = false;
-    switchTab(currentTab);
+    window.history.back();
   });
   document.getElementById('emojiToggle').addEventListener('click', () => {
     const panel = document.getElementById('emojiPanel');
@@ -2203,11 +2249,11 @@ function drawGroup(message) {
   conversation.scrollTop = conversation.scrollHeight;
 }
 
-function openContactProfile(friendId) {
+function openContactProfile(friendId, options = {}) {
   const friend = friends.find((item) => item.id === friendId);
   if (!friend || friend.status !== 'accepted') return;
-  const returnToConversation = activeChatId === friendId;
   const profileUserIdForContact = activeUserId;
+  if (!options.fromHistory) pushBbmViewState('contact-profile', friendId);
 
   activeChatId = null;
   activeGroupId = null;
@@ -2237,7 +2283,6 @@ function openContactProfile(friendId) {
 
   actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
-    <button class="bbm-actionbar-back" id="contactProfileBack" type="button" aria-label="Kembali"></button>
     <div class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}">
       <span class="bbm-actionbar-contact-avatar-wrap"><span class="bbm-actionbar-contact-avatar">${avatar}</span></span>
       <span class="bbm-actionbar-contact-text">
@@ -2330,17 +2375,22 @@ function openContactProfile(friendId) {
   };
   detailTab.addEventListener('click', () => showContactTab('detail'));
   updatesTab.addEventListener('click', () => showContactTab('updates'));
-  document.getElementById('contactProfileBack')?.addEventListener('click', () => {
-    if (returnToConversation) void openChat(friendId);
-    else switchTab(currentTab);
-  });
+
 }
-async function openChat(friendId) {
+async function openChat(friendId, options = {}) {
   activeGroupId = null;
   const leaveChatAction = document.getElementById('menuLeaveChatAction');
   if (leaveChatAction) leaveChatAction.hidden = false;
     const friend = friends.find((item) => item.id === friendId);
     if (!friend || friend.status !== 'accepted') return;
+    if (!options.fromHistory) {
+      const state = window.history.state;
+      if (state?.bbmView === 'attachment' && state.bbmFriendId === friendId) {
+        window.history.replaceState({ ...state, bbmView: 'chat' }, document.title, window.location.href);
+      } else {
+        pushBbmViewState('chat', friendId);
+      }
+    }
     cancelActiveVoiceRecording();
     activeChatId = friendId;
     const sequence = ++chatLoadSequence;
@@ -2352,9 +2402,8 @@ async function openChat(friendId) {
     const nav = document.querySelector('.bbm-tab-bar');
     if (!actionBar || !list || !conversation || !composer) return;
 
-    actionBar.classList.remove('bbm-actionbar-home');
+    actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
     actionBar.innerHTML = `
-      <button class="bbm-actionbar-back" id="backToChats" type="button" aria-label="Kembali ke Obrolan"></button>
       <button class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}" id="openContactProfile" type="button" aria-label="Lihat profil ${escapeHtml(friend.display_name || 'kontak')}">
         <span class="bbm-actionbar-contact-avatar-wrap"><span class="bbm-actionbar-contact-avatar">${friend.avatar_signed_url ? `<img src="${escapeHtml(friend.avatar_signed_url)}" alt="">` : escapeHtml(initials(friend.display_name))}</span><span class="bbm-actionbar-contact-busy" aria-label="Sibuk"></span></span>
         <span class="bbm-actionbar-contact-text">
@@ -2363,17 +2412,7 @@ async function openChat(friendId) {
         </span>
       </button>`;
     document.getElementById('openContactProfile')?.addEventListener('click', () => openContactProfile(friendId));
-    document.getElementById('backToChats').addEventListener('click', () => {
-      activeChatId = null;
-      chatLoadSequence += 1;
-      list.hidden = false;
-      conversation.hidden = true;
-      composer.hidden = true;
-      const footer = document.getElementById('conversationFooter');
-      if (footer) footer.hidden = true;
-      if (nav) nav.hidden = false;
-      switchTab(currentTab);
-    });
+
     list.hidden = true;
     conversation.hidden = false;
     composer.hidden = false;
@@ -2654,8 +2693,9 @@ async function openChat(friendId) {
     }
   }
 
-  function openAttachmentActivity(friendId) {
+  function openAttachmentActivity(friendId, options = {}) {
     if (!activeChatId || activeChatId !== friendId || activeGroupId) return;
+    if (!options.fromHistory) pushBbmViewState('attachment', friendId);
     const actionBar = document.getElementById('actionBar');
     const conversation = document.getElementById('conversation');
     const composer = document.getElementById('composer');
