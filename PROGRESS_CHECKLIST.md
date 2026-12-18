@@ -347,7 +347,7 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Menu Send pada overflow percakapan mengirim pesan nyata melalui fungsi pengiriman yang sama dengan composer.
 - [x] Pengaturan notifikasi, getar, nada dering, dan Jangan Ganggu berfungsi serta tersimpan lokal di browser.
 - [x] Izin notifikasi browser diminta hanya setelah tindakan pengguna; notifikasi hanya ketika tab tidak aktif dan Notification API telah diizinkan.
-- [x] Voice Note memakai MediaRecorder setelah ketukan pengguna, maksimum 3 menit, preview audio, Buang, dan upload lewat alur lampiran yang sudah ada.
+- [x] (HISTORIS — SUDAH DICABUT) Voice Note pernah memakai MediaRecorder; keputusan owner terbaru menetapkan placeholder saja dan kode perekam telah dihapus.
 - [x] Service worker cache v38.
 - [ ] Uji browser nyata, dua akun, permission mikrofon, upload audio, dan D/R belum dilakukan.
 - [ ] Push notification ketika browser ditutup belum tersedia; memerlukan subscription/push server dan perubahan backend yang belum diizinkan.
@@ -397,3 +397,15 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
 
 - [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
+
+
+## Koreksi keputusan owner dan cleanup runtime — 19 Desember 2026
+
+- [x] Voice Note: hanya placeholder nonaktif; tidak ada `getUserMedia`, `MediaRecorder`, permintaan izin mikrofon, preview, atau upload suara.
+- [x] Group Chat: hanya placeholder; form pembuatan grup, pembukaan grup, pengiriman pesan grup, render pesan grup, realtime/history handler, dan query tabel grup dihapus dari `bbm.js`.
+- [x] Pengaturan Notifikasi dipisahkan ke layar drill-down tersendiri; kontrol notifikasi, getar, nada dering, Jangan Ganggu, dan permintaan izin browser tetap tersedia.
+- [x] Static checker memiliki guard agar kode recorder Voice Note dan handler/database Group Chat tidak kembali.
+- [x] GitHub Actions static checks pada commit `278597a396ee5e177a40d3d09c412e9dca9962f2` sukses (syntax, required assets, repository consistency).
+- [ ] Uji visual/runtime Android, screenshot native-vs-web, dan uji dua akun masih belum dilakukan.
+- Cache service worker: v67.
+- Batas: hanya branch preview; login/emotikon tetap dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh.
