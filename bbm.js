@@ -574,6 +574,7 @@ function createChatShell() {
       </div>
       <div class="bbm-slidemenu-divider-top"></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSignOut"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Keluar</div></div></div>
       <div class="bbm-slidemenu-item" aria-disabled="true"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
     </aside>`;
 
@@ -613,16 +614,25 @@ function createChatShell() {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openOwnProfile(); }
   });
   document.getElementById('drawerSettings').addEventListener('click', () => { closeTabMenus(); void showSettings(); });
+  const signOutCurrentDevice = async () => {
+    closeTabMenus();
+    const { error } = await window.bbmSupabase.auth.signOut({ scope: 'local' });
+    if (error) showChatError(`Gagal keluar: ${error.message}`);
+    else showLogin();
+  };
+  const drawerSignOut = document.getElementById('drawerSignOut');
+  drawerSignOut.addEventListener('click', () => void signOutCurrentDevice());
+  drawerSignOut.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      void signOutCurrentDevice();
+    }
+  });
   document.getElementById('menuAddContact').addEventListener('click', () => { closeTabMenus(); addFriendDialog(); });
   document.getElementById('menuBroadcast').addEventListener('click', () => { closeTabMenus(); broadcastDialog(); });
   document.getElementById('menuCreateGroup').addEventListener('click', () => { closeTabMenus(); void switchTab('groups'); });
   document.getElementById('menuProfile').addEventListener('click', () => { closeTabMenus(); void editProfile(); });
-  document.getElementById('menuSignOut').addEventListener('click', async () => {
-    closeTabMenus();
-    const { error } = await window.bbmSupabase.auth.signOut();
-    if (error) showChatError(`Gagal keluar: ${error.message}`);
-    else showLogin();
-  });
+  document.getElementById('menuSignOut').addEventListener('click', () => void signOutCurrentDevice());
   document.addEventListener('click', (event) => {
     if (!event.target.closest('.bbm-tab-bar') && !event.target.closest('.bbm-slidemenu')) closeTabMenus();
   });
