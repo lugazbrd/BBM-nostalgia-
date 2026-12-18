@@ -158,6 +158,12 @@ if (!composerJs.includes('bbm-footer-actionbar-back-glyph') ||
     !attachmentCss.includes('linear-gradient(180deg, #3c3c3c 0%, #222222 100%)')) {
   fail('Footer icons and background must be CSS/glyph recreations rather than newly referenced original BBM media');
 }
+if (!actionBarCss.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') ||
+    actionBarCss.includes('assets/settings/actionbar_background.png') ||
+    actionBarCss.includes('assets/actionbar/ic_top_new_chat.png') ||
+    actionBarCss.includes('assets/contacts/ic_busy_tiny.png')) {
+  fail('ActionBar gradient and controls must be recreated with CSS, not original BBM media');
+}
 if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
 const attachmentRows = composerJs.match(/const items = \[([\s\S]*?)\n    \];/)?.[1] || '';
 if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
@@ -266,7 +272,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v50';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v51';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
