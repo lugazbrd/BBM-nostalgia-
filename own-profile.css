@@ -18,17 +18,20 @@
 }
 .bbm-ownprofile-segmented button {
   flex: 1;
-  padding: 8px 0;
-  font-size: 12px;
-  font-weight: 600;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: #ffffff; /* android:background="#FFFFFFFF" literal di activity_own_profile.xml (verified) */
-  color: #666666; /* belum diverifikasi presisi untuk tab non-aktif */
+  min-height: 40px;
+  padding: 5px 2px;
+  font-size: 15px; /* view_profile_fragment_selector textSize = 15sp */
+  font-weight: 400;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000; /* native selector textColor literal black */
+  cursor: pointer;
 }
 .bbm-ownprofile-segmented button.active {
-  color: #00a8df; /* reuse aksen cyan BBM yang sudah diverifikasi di komponen lain */
-  border-bottom-color: #00a8df;
+  background-image: url('assets/original-apk/res/drawable-mdpi/profile_selector_background_test.9.png');
+  background-size: 100% 100%;
+  color: #000000;
 }
 .bbm-ownprofile-divider {
   height: 1px;
@@ -37,15 +40,14 @@
 
 /* --- Tab "Detail" (fragment_own_profile_details.xml) --- */
 .bbm-ownprofile-details {
-  padding: 2px 10px 0; /* own_profile_root_padding_left/right 10dip (verified) */
+  padding: 0 10px; /* fragment_own_profile_details root paddingLeft/paddingRight = 10dp */
 }
 .bbm-ownprofile-mood {
   width: 100%;
   box-sizing: border-box;
   border: none;
   outline: none;
-  font-size: 11px; /* own_profile_mood_text_size 16sp, dikecilkan proporsional spt komponen lain */
-  font-size: 15px;
+  font-size: 16px; /* native mood EditText textSize = 16sp */
   margin-top: 4px; /* own_profile_mood_margin_top 4dip (verified) */
   padding: 4px 0;
 }
@@ -54,8 +56,8 @@
 .bbm-ownprofile-spinner {
   width: 100%;
   box-sizing: border-box;
-  height: 20px; /* own_profile_location_container_height 40dip/2, reused krn spinner height sama ordernya */
-  margin-top: 2.5px; /* own_profile_spinner_padding_top 5dip/2 */
+  height: 40px; /* native spinner height is a 40dp control */
+  margin-top: 5px; /* native spinner top margin = 5dp */
   background: #ebebeb; /* own_profile_status_current_background_normal.9.png, pixel asli (verified) */
   border: none;
   border-radius: 2px;
@@ -68,28 +70,29 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 25px; /* literal 50dip/2 */
-  padding: 2.5px 0; /* literal padding top/bottom 5dip/2 */
+  height: 50px; /* native layout_height literal 50dp */
+  padding: 5px 0; /* native top/bottom padding = 5dp */
   box-sizing: border-box;
 }
 .bbm-ownprofile-pin-label {
-  font-size: 12px;
-  color: #000000; /* tidak ada textColor eksplisit di XML -> default hitam */
+  font-size: 14px;
+  color: #000000; /* native TextView default black */
 }
 .bbm-ownprofile-pin-copy {
-  width: 60px; /* style/SettingsButton width 120dip/2 */
-  padding: 4px 0;
-  font-size: 10px;
-  font-weight: 600;
-  border: 1px solid #00a8df;
-  background: #ffffff;
-  color: #00a8df;
+  width: 120px; /* style/SettingsButton width = 120dp */
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  border: 1px solid #cccccc;
+  background: #ebebeb;
+  color: #000000;
   border-radius: 3px;
 }
 
 .bbm-ownprofile-location {
   border-top: 0.5px solid #cccccc; /* drawable/profile_list_background.xml, literal #FFCCCCCC (verified) */
-  padding: 2.5px 0; /* literal 5dip/2 top & bottom */
+  padding: 5px 0; /* native top/bottom padding = 5dp */
   font-size: 11px;
   color: #555555;
 }
@@ -119,4 +122,74 @@
   margin: 0;
   color: #1684a8;
   font-size: 10px;
+}
+
+
+/* Native view_actionbar_profile: avatar and editable name live in the blue ActionBar,
+   not as a duplicate header inside the Detail/Pembaruan content. */
+.bbm-actionbar.bbm-actionbar-own-profile {
+  min-height: 64px;
+  height: 64px;
+  overflow: visible;
+}
+.bbm-ownprofile-actionbar-avatar {
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px;
+  margin-right: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #333333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.bbm-ownprofile-actionbar-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-ownprofile-actionbar-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 1px;
+  margin: 0 8px 0 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.45);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+}
+.bbm-ownprofile-actionbar-name:focus {
+  border-bottom-color: #ffffff;
+}
+.bbm-ownprofile-actionbar-edit {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  margin: 0 10px 0 0;
+}
+.bbm-profile-update-row {
+  padding: 0 10px 8px;
+  border-bottom: 1px solid #dedede;
+  background: #ffffff;
+}
+.bbm-profile-update-text {
+  margin-top: 4px;
+  color: #000000;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.bbm-profile-update-date {
+  margin-top: 4px;
+  color: #7c7e81;
+  font-size: 12px;
 }
