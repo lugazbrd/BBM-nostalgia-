@@ -276,9 +276,9 @@ Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan
 - [x] Profil sendiri: avatar + nama editable dipindah ke ActionBar sesuai `view_actionbar_profile.xml`; header duplikat dan row status ekstra di body dibuang; nama disimpan lewat policy update diri sendiri yang sudah ada.
 - [x] Profil kontak: ActionBar memuat avatar/nama/status; body memiliki tab Detail/Pembaruan; tab Pembaruan memakai `status_posts` dan policy `status_read_contacts`; kembali dari profil mengembalikan percakapan sebelumnya.
 - [x] Geometri own-profile spinner, mood, dan PIN row dikoreksi ke skala dp/sp sumber APK. Screenshot pixel parity tetap belum diverifikasi.
-- [ ] FooterActionBar masih mismatch: APK berisi Invite More, Attach, Send, overflow pada tinggi 64dp; web masih Back + overflow. Permintaan terbaru owner untuk mencocokkan aplikasi menjadi prioritas atas simplifikasi footer terdahulu. Jangan tandai fidelity selesai sebelum diperbaiki.
+- [x] FooterActionBar kini mengikuti struktur APK 64dp: Invite More, Attach, Send, overflow; Attach/Send aktif. Invite More masih placeholder karena undang peserta tambahan belum didukung. Navigasi Back chat/profil/lampiran memakai browser history; Back khusus tetap tampil pada layar Attachment.
 - [ ] Halaman Pengaturan web belum identik dengan struktur `activity_settings.xml` dan Notification Settings asli. Status Musik **di-skip** sesuai instruksi owner.
 - [ ] Akun Auth uji baru belum dibuat. Koneksi Supabase yang tersedia tidak menyediakan Auth Admin create-user; jangan insert langsung ke `auth.users` via SQL. Browser context juga belum tersedia.
 - [ ] Belum ada screenshot native/browser berdampingan, uji dua akun, uji suara Ping, atau uji upload/mikrofon. Source/syntax parse lulus bukan bukti runtime.
-- Service worker cache terbaru: `bbmate-v42`.
+- Service worker cache terbaru: `bbmate-v43`.
 - Perubahan hanya pada `preview/bbm-original-ui-fixes`; PR #14 tetap draft/open/unmerged; `main`, database, schema, RLS, Auth SQL, dan deployment tidak disentuh.
