@@ -132,3 +132,13 @@ Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk matriks bukti APK vs runtime web.
 - [ ] Jangan klaim visual/function parity sampai uji perangkat/browser selesai.
 
 Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin; tidak mengubah database/schema/RLS/Auth SQL; grup, login, dan emotikon tetap pada batas freeze yang sudah disetujui; biaya Rp0.
+
+
+### Penyelesaian navigasi profile/settings dan Ping — 18 Desember 2026
+- [x] Footer Back+overflow ditampilkan pada own profile, contact profile, Settings, dan daftar blokir.
+- [x] Aksi Back menutup/menavigasi sesuai layar; percakapan tetap menggunakan dynamic footer DEX dan AttachActivity generic Back+overflow.
+- [x] Ping audio unlock dipasang sejak page load sebelum proses auth, sehingga gesture login pertama dapat mengaktifkan Web Audio.
+- [ ] Menu overflow khusus profile/settings masih disabled; perlu mapping menu native.
+- [ ] Struktur isi Settings masih perlu disamakan; Status Musik tetap di-skip.
+- [ ] Uji perangkat/browser nyata dan dua akun belum dilakukan.
+- Cache service worker: v48.
