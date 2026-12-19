@@ -29,6 +29,12 @@ const attachmentCss = read('attach-picker.css');
 const chatBubbleCss = read('chat-bubble.css');
 const settingsCss = read('settings-screen.css');
 const composerJs = read('bbm.js');
+if (!contactProfileCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
+    !settingsCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
+    /font-family:\s*Arial/.test(contactProfileCss) ||
+    /font-family:\s*Arial/.test(settingsCss)) {
+  fail('Contact profile and Settings must inherit the APK Android sans-serif (Roboto) font, not override it with Arial');
+}
 
 const emoticonSourcePrefix = 'const BBM_EMOTICON_SOURCE = ';
 const emoticonSourceStart = app.indexOf(emoticonSourcePrefix);
