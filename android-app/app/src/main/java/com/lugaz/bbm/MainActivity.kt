@@ -207,7 +207,7 @@ class MainActivity : Activity() {
                 if (e != null || groups !is JSONArray) { toast(e ?: "Gagal membaca grup"); return@api }
                 for (i in 0 until groups.length()) {
                     val g = groups.optJSONObject(i) ?: continue
-                    body.addView(label("▣  " + g.optString("name"), 14f, 0xff25343b.toInt(), true).apply { setPadding(14, 13, 10, 13); setOnClickListener { toast("Ruang grup tersimpan; chat grup menyusul.") } })
+                    body.addView(label("▣  " + g.optString("name"), 14f, 0xff25343b.toInt(), true).apply { setPadding(14, 13, 10, 13); setOnClickListener { openGroupChat(g.optString("id"), g.optString("name")) } })
                 }
             }
         }
@@ -228,6 +228,44 @@ class MainActivity : Activity() {
                         toast(if (e == null) "Profil diperbarui." else "Gagal menyimpan profil: $e")
                     }
                 }.show()
+        }
+    }
+
+    private fun openGroupChat(groupId: String, groupName: String) {
+        body.removeAllViews()
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
+        head.addView(label(groupName, 16f, Color.WHITE, true))
+        body.addView(head)
+        val scroll = ScrollView(this)
+        val messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 10, 10, 10); setBackgroundColor(0xffdfe3e5.toInt()) }
+        scroll.addView(messages); body.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val input = EditText(this).apply {
+            hint = "Pesan grup"; singleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_SEND) {
+                    val value = text.toString().trim()
+                    if (value.isNotEmpty()) {
+                        api("POST", "/rest/v1/group_messages", JSONObject().put("group_id", groupId).put("sender_id", userId).put("body", value), prefer = "return=minimal") { _, e ->
+                            if (e != null) toast("Pesan grup gagal dikirim: $e") else openGroupChat(groupId, groupName)
+                        }
+                        text.clear()
+                    }
+                    true
+                } else false
+            }
+        }
+        body.addView(input)
+        api("GET", "/rest/v1/group_messages?select=sender_id,body,created_at&group_id=eq.$groupId&order=created_at.asc&limit=100") { rows, err ->
+            if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat pesan grup"); return@api }
+            for (i in 0 until rows.length()) {
+                val m = rows.optJSONObject(i) ?: continue
+                val mine = m.optString("sender_id") == userId
+                val bubble = label(m.optString("body"), 14f, 0xff25343b.toInt()).apply {
+                    setPadding(11, 8, 11, 8); background = panel(if (mine) 0xffd9f0fa.toInt() else Color.WHITE, 5f)
+                }
+                messages.addView(LinearLayout(this).apply { gravity = if (mine) Gravity.END else Gravity.START; setPadding(0, 3, 0, 3); addView(bubble) })
+            }
+            scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
         }
     }
 
