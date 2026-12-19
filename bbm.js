@@ -1123,13 +1123,13 @@ function createChatShell() {
       <button type="button" role="menuitem" id="menuLeaveChatSecondaryAction" hidden><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Akhiri Obrolan</span></button>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
-      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><span class="bbm-tab-icon" aria-hidden="true">⋯</span></button>
+      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-invites" type="button" data-tab="invites"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_invites.png" alt=""><span class="bbm-tab-label">Undangan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-updates" type="button" data-tab="feeds"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_updates.png" alt=""><span class="bbm-tab-label">Pembaruan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-chats active" type="button" data-tab="chats" aria-current="page"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_chats.png" alt=""><span class="bbm-tab-label">Obrolan</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-contacts" type="button" data-tab="contacts"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_contacts.png" alt=""><span class="bbm-tab-label">Kontak</span></button>
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_groups.png" alt=""><span class="bbm-tab-label">Grup</span></button>
-      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><span class="bbm-tab-icon" aria-hidden="true">⋮</span></button>
+      <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
         <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
         <button type="button" role="menuitem" id="menuBroadcast"><span class="bbm-menu-action-icon" aria-hidden="true">↗</span><span>Broadcast</span></button>
