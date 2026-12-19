@@ -301,7 +301,13 @@ if (!attachmentCss.includes('assets/original-apk/res/drawable-mdpi/divider_attac
     attachmentCss.includes('border-bottom: 1px solid #c4c4c4')) {
   fail('AttachActivity rows must use the original 2dp APK ListView divider, not a synthetic 1px CSS border');
 }
-if (!/\\.bbm-attach-item::before\\s*\\{[^}]*inset:\\s*0 0 1px;[^}]*border:\\s*2px solid #00a8df;[^}]*background:\\s*#33b5e5/s.test(attachmentCss) ||
+const attachPressedRule = attachmentCss.slice(
+  attachmentCss.indexOf('.bbm-attach-item::before {'),
+  attachmentCss.indexOf('.bbm-attach-item:active::before')
+);
+if (!attachPressedRule.includes('inset: 0 0 1px;') ||
+    !attachPressedRule.includes('border: 2px solid #00a8df;') ||
+    !attachPressedRule.includes('background: #33b5e5;') ||
     !attachmentCss.includes('.bbm-attach-item:active::before')) {
   fail('AttachActivity pressed state must reproduce the APK selector fill, stroke, and bottom inset');
 }
