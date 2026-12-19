@@ -161,10 +161,10 @@ if (!app.includes('const authStorage = {') ||
   fail('Login must define session storage, bind the login form to Supabase Auth, and handle password recovery.');
 }
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
-if (app.includes('assets/sounds/beep.ogg') || app.includes('assets/sounds/notification_bbm.wav') ||
+if (app.includes('assets/sounds/notification_bbm.wav') ||
     app.includes('assets/original-apk/res/drawable-xhdpi/edit.png') ||
     ownProfileCss.includes('profile_selector_background_test.9.png')) {
-  fail('Runtime profile and notification tone must not add original BBM media assets while permission is pending');
+  fail('Runtime profile must not reference unapproved or unverified APK media assets');
 }
 if (!composerJs.includes('function bindBbmHistory()') ||
     !composerJs.includes("state?.bbmView === 'chat'") ||
@@ -177,20 +177,25 @@ if (!attachmentCss.includes('.bbm-footer-actionbar:not(.is-attachment-activity):
   fail('Conversation footer actions and AttachActivity generic Back footer must be styled separately');
 }
 if (!app.includes('bindNotificationAudioUnlock();\nstart();') ||
-    !app.includes('function playNotificationTone(kind = \'message\')')) {
-  fail('Web Audio must be unlocked from the first login gesture and use a synthetic Ping tone');
+    !app.includes('function playNotificationTone(kind = \'message\')') ||
+    !app.includes('function unlockPingAudio()')) {
+  fail('Notification audio and original Ping audio must unlock from the first user gesture');
 }
-if (app.includes('ic_item_message_ping.png') ||
+if (!app.includes("icon.src = 'assets/ping/ic_item_message_ping.png'") ||
     !app.includes('assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png') ||
-    !app.includes('bbm-ping-symbol') || !chatBubbleCss.includes('.bbm-ping-action-icon')) {
-  fail('Ping message/status rendering must keep its separate synthetic glyph while the native secondary menu uses the original APK Ping bitmap');
+    !app.includes('bbm-ping-symbol') || !chatBubbleCss.includes('.bbm-ping-symbol') ||
+    !chatBubbleCss.includes('width: 24px;')) {
+  fail('Ping message must render the original APK Ping drawable and the native secondary menu must retain its original Ping bitmap');
 }
 if (!app.includes('function bindNotificationAudioUnlock()') ||
-    !app.includes("playNotificationTone('ping')") ||
     !app.includes("Ping is an attention action, including when its conversation is open.")) {
   fail('Incoming Ping must unlock browser audio after a user gesture and play even while the conversation is foregrounded');
 }
-if (!app.includes('function playIncomingPingSound()') || !app.includes("playNotificationTone('ping')") || app.includes('assets/sounds/beep.ogg') || app.includes('assets/sounds/notification_bbm.wav')) fail('Ping must use the approved synthetic Web Audio tone, not bundled original audio');
+if (!app.includes('function playIncomingPingSound()') ||
+    !app.includes("new Audio('./assets/sounds/beep.ogg')") ||
+    !app.includes('audio.play()') || !app.includes('audio.currentTime = 0')) {
+  fail('Incoming Ping must play the original APK beep.ogg asset');
+}
 if (!app.includes('async function markIncomingMessagesDelivered') || !app.includes('async function markIncomingMessagesRead') || !app.includes("rpc('mark_message_delivered'") || !app.includes("rpc('mark_message_read'") || !app.includes('bbm-message-status') || !app.includes('message.read_at') || !app.includes('message.delivered_at')) fail('Private chat must persist and render BBM Delivered/Read receipts');
 for (const receiptIcon of ['ic_item_message_sent.png', 'ic_item_message_delivered.png', 'ic_item_message_read.png']) {
   if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi', receiptIcon))) fail(`Missing original BBM message receipt drawable: ${receiptIcon}`);
