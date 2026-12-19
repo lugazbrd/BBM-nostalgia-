@@ -298,19 +298,34 @@ class MainActivity : Activity() {
             }
         }
         body.addView(input)
+        activeChatId = "group:$groupId"
+        refreshGroupMessages(messages, scroll, groupId)
+        val refresh = object : Runnable {
+            override fun run() {
+                if (activeChatId != "group:$groupId") return
+                refreshGroupMessages(messages, scroll, groupId)
+                uiHandler.postDelayed(this, 5000)
+            }
+        }
+        refreshRunnable = refresh
+        uiHandler.postDelayed(refresh, 5000)
+    }
+
+    private fun refreshGroupMessages(messages: LinearLayout, scroll: ScrollView, groupId: String) {
         api("GET", "/rest/v1/group_messages?select=sender_id,body,created_at&group_id=eq.$groupId&order=created_at.asc&limit=100") { rows, err ->
-            if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat pesan grup"); return@api }
+            if (err != null || rows !is JSONArray || activeChatId != "group:$groupId") return@api
+            messages.removeAllViews()
             for (i in 0 until rows.length()) {
                 val m = rows.optJSONObject(i) ?: continue
                 val mine = m.optString("sender_id") == userId
-                if (!mine && m.isNull("read_at")) {
-                    api("POST", "/rest/v1/rpc/mark_message_read", JSONObject().put("p_message_id", m.optString("id"))) { _, _ -> }
+                val bubble = label(m.optString("body"), 14f, 0xff25343b.toInt()).apply {
+                    setPadding(14, 10, 14, 10)
+                    setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
                 }
-                val visibleBody = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body")
-                val bubble = label(visibleBody, 14f, 0xff25343b.toInt()).apply {
-                    setPadding(14, 10, 14, 10); setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
-                }
-                messages.addView(LinearLayout(this).apply { gravity = if (mine) Gravity.END else Gravity.START; setPadding(0, 3, 0, 3); addView(bubble) })
+                messages.addView(LinearLayout(this).apply {
+                    gravity = if (mine) Gravity.END else Gravity.START
+                    setPadding(0, 3, 0, 3); addView(bubble)
+                })
             }
             scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
         }
