@@ -50,8 +50,8 @@ class MainActivity : Activity() {
         banner.addView(label("BlackBerry Messenger nostalgia", 12f, Color.WHITE))
         page.addView(banner)
         val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(16, 18, 16, 16); background = panel(0xfff7f9fa.toInt()); elevation = 3f }
-        val mail = EditText(this).apply { hint = "Email"; inputType = 33; singleLine = true }
-        val pass = EditText(this).apply { hint = "Kata sandi"; inputType = 129; singleLine = true }
+        val mail = EditText(this).apply { hint = "Email"; inputType = 33; isSingleLine = true }
+        val pass = EditText(this).apply { hint = "Kata sandi"; inputType = 129; isSingleLine = true }
         card.addView(label(if (register) "Buat akun BBM" else "Masuk ke BBM", 18f, 0xff05658f.toInt(), true))
         card.addView(mail); card.addView(pass)
         card.addView(action(if (register) "DAFTAR" else "MASUK") {
@@ -200,7 +200,7 @@ class MainActivity : Activity() {
 
     private fun showGroups() {
         body.addView(action("+ Buat Grup") {
-            val name = EditText(this).apply { hint = "Nama grup"; singleLine = true }
+            val name = EditText(this).apply { hint = "Nama grup"; isSingleLine = true }
             AlertDialog.Builder(this).setTitle("Grup Baru").setView(name).setNegativeButton("Batal", null)
                 .setPositiveButton("Buat") { _, _ ->
                     val value = name.text.toString().trim()
@@ -230,8 +230,8 @@ class MainActivity : Activity() {
     }
 
     private fun profileScreen() {
-        val name = EditText(this).apply { hint = "Nama tampilan"; singleLine = true }
-        val status = EditText(this).apply { hint = "Status BBM"; singleLine = true }
+        val name = EditText(this).apply { hint = "Nama tampilan"; isSingleLine = true }
+        val status = EditText(this).apply { hint = "Status BBM"; isSingleLine = true }
         api("GET", "/rest/v1/profiles?select=display_name,status,pin&id=eq.$userId") { rows, err ->
             if (err != null || rows !is JSONArray || rows.length() == 0) { toast(err ?: "Profil tidak ditemukan"); return@api }
             val p = rows.optJSONObject(0)!!
@@ -270,7 +270,7 @@ class MainActivity : Activity() {
         val messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 10, 10, 10); setBackgroundColor(0xffdfe3e5.toInt()) }
         scroll.addView(messages); body.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val input = EditText(this).apply {
-            hint = "Pesan grup"; singleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
+            hint = "Pesan grup"; isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_SEND) {
                     val value = text.toString().trim()
@@ -316,7 +316,7 @@ class MainActivity : Activity() {
         val messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 10, 10, 10); setBackgroundColor(0xffdfe3e5.toInt()) }
         scroll.addView(messages); body.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val input = EditText(this).apply {
-            hint = "Masukkan pesan"; singleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
+            hint = "Masukkan pesan"; isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
             setOnEditorActionListener { _, idAction, _ -> if (idAction == EditorInfo.IME_ACTION_SEND) { send(text.toString()); text.clear(); true } else false }
         }
         body.addView(input)
