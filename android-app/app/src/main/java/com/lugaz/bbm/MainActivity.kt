@@ -234,7 +234,21 @@ class MainActivity : Activity() {
     private fun openGroupChat(groupId: String, groupName: String) {
         body.removeAllViews()
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
-        head.addView(label(groupName, 16f, Color.WHITE, true))
+        head.addView(label(groupName, 16f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(label("+", 22f, Color.WHITE, true).apply {
+            setPadding(12, 0, 12, 0)
+            setOnClickListener {
+                val email = EditText(this@MainActivity).apply { hint = "Email anggota"; inputType = 33 }
+                AlertDialog.Builder(this@MainActivity).setTitle("Undang ke Grup").setView(email)
+                    .setNegativeButton("Batal", null).setPositiveButton("Undang") { _, _ ->
+                        val value = email.text.toString().trim()
+                        if (value.isBlank()) { toast("Email belum diisi."); return@setPositiveButton }
+                        api("POST", "/rest/v1/rpc/add_group_member", JSONObject().put("p_group_id", groupId).put("p_email", value)) { _, e ->
+                            toast(if (e == null) "Anggota grup ditambahkan." else "Undangan gagal: $e")
+                        }
+                    }.show()
+            }
+        })
         body.addView(head)
         val scroll = ScrollView(this)
         val messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 10, 10, 10); setBackgroundColor(0xffdfe3e5.toInt()) }
