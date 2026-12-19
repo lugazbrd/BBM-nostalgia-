@@ -45,6 +45,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); authScreen() }
 
+    override fun onDestroy() {
+        stopChatRefresh()
+        worker.shutdown()
+        super.onDestroy()
+    }
+
     private fun authScreen(register: Boolean = false) {
         page = base()
         val banner = LinearLayout(this).apply {
