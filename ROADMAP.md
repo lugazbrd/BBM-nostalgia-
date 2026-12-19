@@ -171,3 +171,13 @@ Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin
 - [x] Pemeriksaan GitHub Actions pada commit `c32d205c857c687f40fa258328bec8daafde8d2d` lulus: JavaScript syntax, required assets, repository consistency, dan SQL transaction envelope.
 - [ ] Playback Ping dan tampilan ikon masih perlu diuji di Android/browser nyata dengan dua akun.
 - Catatan: perubahan hanya branch preview; tidak mengubah Supabase, database, RLS, Auth, atau `main`.
+
+
+## Verifikasi pressed-state overflow kanan — 19 Desember 2026
+
+- [x] Tombol overflow kanan mengikuti selector APK `main_tab_bar_tab_right_background`: `actionbar_highlight.png` di atas dua lapisan `main_tab_bar_tab_overflow_shadow.png`; tidak memakai outline CSS sebagai pengganti.
+- [x] Static checker memeriksa aset APK tersebut dan memastikan selector `:active` memakai susunan tiga lapisan serta tidak memakai outline.
+- [x] GitHub Actions pada commit `26745ffcb266905c38eb06d9b8ca67a30a0ad9e5` lulus seluruh langkah: JavaScript syntax, required app assets, repository consistency, dan SQL transaction envelope.
+- [x] Cloudflare Pages preview deployment berhasil: `https://911dd8d9.bbm-nostalgia-preview.pages.dev`.
+- [ ] Sentuhan/visual runtime tetap perlu dikonfirmasi di perangkat Android nyata; CI dan deployment tidak membuktikan pixel-identik.
+- Batas tetap: hanya branch preview; `main`, login, emotikon, Supabase/database/schema/RLS/Auth, dan placeholder Voice Note/Group Chat tidak diubah.
