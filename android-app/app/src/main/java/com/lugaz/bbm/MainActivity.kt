@@ -35,6 +35,7 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER; setPadding(14, 11, 14, 11); background = panel(0xff087eaa.toInt()); setOnClickListener { click() }
     }
     private fun base() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
 
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); authScreen() }
@@ -79,9 +80,24 @@ class MainActivity : Activity() {
         page.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
-        val nav = LinearLayout(this).apply { background = panel(0xff075d83.toInt()) }
-        listOf("Undangan", "Pembaruan", "Obrolan", "Kontak", "Grup").forEach { name ->
-            nav.addView(label(name, 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(2, 15, 2, 15); setOnClickListener { showTab(name) } }, LinearLayout.LayoutParams(0, -2, 1f))
+        val nav = LinearLayout(this).apply { background = panel(0xff075d83.toInt()); gravity = Gravity.CENTER }
+        val tabs = listOf(
+            Triple("Undangan", R.drawable.ic_tab_contacts, "Undangan"),
+            Triple("Pembaruan", R.drawable.ic_tab_updates, "Pembaruan"),
+            Triple("Obrolan", R.drawable.ic_tab_chats, "Obrolan"),
+            Triple("Kontak", R.drawable.ic_tab_contacts, "Kontak"),
+            Triple("Grup", R.drawable.ic_tab_groups, "Grup")
+        )
+        tabs.forEach { (name, icon, caption) ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(2, 7, 2, 7)
+                setOnClickListener { showTab(name) }
+            }
+            item.addView(ImageView(this).apply {
+                setImageResource(icon); scaleType = ImageView.ScaleType.FIT_CENTER
+            }, LinearLayout.LayoutParams(dp(24), dp(24)))
+            item.addView(label(caption, 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+            nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
         }
         page.addView(nav); setContentView(page); showTab("Kontak")
     }
@@ -287,7 +303,10 @@ class MainActivity : Activity() {
         peerId = id; peerName = name; body.removeAllViews()
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
         head.addView(label(name, 16f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(label("PING", 12f, Color.WHITE, true).apply { setOnClickListener { send("[PING]") } })
+        val ping = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(8, 2, 4, 2); setOnClickListener { send("[PING]") } }
+        ping.addView(ImageView(this).apply { setImageResource(R.drawable.ic_item_message_ping) }, LinearLayout.LayoutParams(dp(20), dp(20)))
+        ping.addView(label("Ping", 12f, Color.WHITE, true).apply { setPadding(4, 0, 0, 0) })
+        head.addView(ping)
         body.addView(head)
         val scroll = ScrollView(this)
         val messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 10, 10, 10); setBackgroundColor(0xffdfe3e5.toInt()) }
