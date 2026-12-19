@@ -295,7 +295,7 @@ class MainActivity : Activity() {
                 }
                 val visibleBody = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body")
                 val bubble = label(visibleBody, 14f, 0xff25343b.toInt()).apply {
-                    setPadding(11, 8, 11, 8); background = panel(if (mine) 0xffd9f0fa.toInt() else Color.WHITE, 5f)
+                    setPadding(14, 10, 14, 10); setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
                 }
                 messages.addView(LinearLayout(this).apply { gravity = if (mine) Gravity.END else Gravity.START; setPadding(0, 3, 0, 3); addView(bubble) })
             }
@@ -327,7 +327,7 @@ class MainActivity : Activity() {
                 val m = data.optJSONObject(i) ?: continue
                 val mine = m.optString("sender_id") == userId
                 val bubble = label(m.optString("body"), 14f, 0xff25343b.toInt()).apply {
-                    setPadding(11, 8, 11, 8); background = panel(if (mine) 0xffd9f0fa.toInt() else Color.WHITE, 5f)
+                    setPadding(14, 10, 14, 10); setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
                 }
                 messages.addView(LinearLayout(this).apply { gravity = if (mine) Gravity.END else Gravity.START; setPadding(0, 3, 0, 3); addView(bubble) })
             }
