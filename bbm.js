@@ -3895,9 +3895,13 @@ function playIncomingPingSound() {
     if (audio) {
       audio.muted = false;
       audio.currentTime = 0;
-      const playback = audio.play();
-      if (playback && typeof playback.catch === 'function') {
-        playback.catch((error) => console.warn('BBM Ping sound playback unavailable:', error));
+      try {
+        const playback = audio.play();
+        if (playback && typeof playback.catch === 'function') {
+          playback.catch((error) => console.warn('BBM Ping sound playback unavailable:', error));
+        }
+      } catch (error) {
+        console.warn('BBM Ping sound playback unavailable:', error);
       }
     }
   }
