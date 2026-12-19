@@ -259,7 +259,11 @@ if (!composerJs.includes('assets/tabicons/ic_tab_chats.png') ||
     !composerJs.includes('assets/tabicons/ic_tab_contacts.png') ||
     !composerJs.includes('assets/tabicons/ic_tab_groups.png') ||
     !composerJs.includes('assets/tabicons/ic_tab_invites.png') ||
-    !composerJs.includes('assets/tabicons/ic_tab_updates.png')) fail('Bottom navigation must reference original APK tab bitmap assets');
+    !composerJs.includes('assets/tabicons/ic_tab_updates.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_taboverflow.png') ||
+    !composerJs.includes('assets/tabbar-original/ic_tab_actionoverflow_centered.png')) {
+  fail('All seven navigation slots must use their original APK bitmap assets');
+}
 if (!composerJs.includes('assets/inputbar/emoticon_button.png') ||
     !emoticonCss.includes('assets/inputbar/emoticon_button_selected.png')) fail('Composer emoticon toggle must use original normal and selected APK bitmap assets');
 if (!actionBarCss.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') ||
@@ -400,7 +404,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v69';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v70';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
 if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
 if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
