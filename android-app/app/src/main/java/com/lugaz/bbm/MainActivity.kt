@@ -73,7 +73,7 @@ class MainActivity : Activity() {
 
     private fun home() {
         page = base()
-        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 9, 12, 9); background = panel(0xff087eaa.toInt()) }
+        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 9, 12, 9); background = resources.getDrawable(R.drawable.actionbar_background, theme) }
         bar.addView(label("BBM", 21f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
         bar.addView(label("+", 25f, Color.WHITE, true).apply { setPadding(14, 0, 14, 0); setOnClickListener { addContact() } })
         bar.addView(label("⋮", 24f, Color.WHITE, true).apply { setOnClickListener { profileScreen() } })
