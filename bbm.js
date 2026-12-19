@@ -878,6 +878,8 @@ let friendshipsChannel = null;
 let activeAttachmentUpload = null;
 let activeProfileBackAction = null;
 let notificationAudioContext = null;
+let pingAudioElement = null;
+let pingAudioUnlockStarted = false;
 let notificationAudioUnlockBound = false;
 
 function removeConversationChannel() {
@@ -995,15 +997,54 @@ function subscribeInbox(userId) {
 }
 
 
+function getPingAudioElement() {
+  if (!pingAudioElement && typeof Audio !== 'undefined') {
+    pingAudioElement = new Audio('./assets/sounds/beep.ogg');
+    pingAudioElement.preload = 'auto';
+  }
+  return pingAudioElement;
+}
+
+function unlockPingAudio() {
+  const audio = getPingAudioElement();
+  if (!audio || pingAudioUnlockStarted) return;
+  pingAudioUnlockStarted = true;
+  audio.muted = true;
+  try {
+    const playback = audio.play();
+    if (playback && typeof playback.then === 'function') {
+      playback.then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = false;
+      }).catch((error) => {
+        audio.muted = false;
+        pingAudioUnlockStarted = false;
+        console.warn('BBM Ping audio unlock failed:', error);
+      });
+    } else {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+    }
+  } catch (error) {
+    audio.muted = false;
+    pingAudioUnlockStarted = false;
+    console.warn('BBM Ping audio unlock failed:', error);
+  }
+}
+
 function unlockNotificationAudio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  try {
-    if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
-    if (notificationAudioContext.state === 'suspended') {
-      void notificationAudioContext.resume().catch((error) => console.warn('BBM audio unlock failed:', error));
-    }
-  } catch (error) { console.warn('BBM audio is unavailable:', error); }
+  if (AudioContextClass) {
+    try {
+      if (!notificationAudioContext) notificationAudioContext = new AudioContextClass();
+      if (notificationAudioContext.state === 'suspended') {
+        void notificationAudioContext.resume().catch((error) => console.warn('BBM audio unlock failed:', error));
+      }
+    } catch (error) { console.warn('BBM audio is unavailable:', error); }
+  }
+  unlockPingAudio();
 }
 
 function bindNotificationAudioUnlock() {
@@ -3849,7 +3890,17 @@ function escapeHtml(value) {
 
 function playIncomingPingSound() {
   if (notificationsAreMuted()) return;
-  if (appSettings.ringtone !== 'silent') playNotificationTone('ping');
+  if (appSettings.ringtone !== 'silent') {
+    const audio = getPingAudioElement();
+    if (audio) {
+      audio.muted = false;
+      audio.currentTime = 0;
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') {
+        playback.catch((error) => console.warn('BBM Ping sound playback unavailable:', error));
+      }
+    }
+  }
   if (appSettings.vibration && document.visibilityState === 'visible' && typeof navigator.vibrate === 'function') {
     try { navigator.vibrate([90, 45, 90]); } catch (error) { console.warn('Ping vibration unavailable:', error); }
   }
@@ -3924,10 +3975,10 @@ function draw(message) {
     body.className = 'bbm-message-body';
     if (message.message_type === 'ping') {
       body.classList.add('bbm-ping-content');
-      const icon = document.createElement('span');
+      const icon = document.createElement('img');
       icon.className = 'bbm-ping-symbol';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = '⚡';
+      icon.src = 'assets/ping/ic_item_message_ping.png';
+      icon.alt = '';
       const label = document.createElement('span');
       label.textContent = 'PING';
       body.append(icon, label);
