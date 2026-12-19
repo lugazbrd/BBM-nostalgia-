@@ -145,6 +145,18 @@
   box-shadow: inset 1px 0 0 #171717;
 }
 
+/* APK main_tab_bar_tab_right_background.xml pressed selector:
+ * overflow shadow is layered twice, with actionbar_highlight at the top. */
+.bbm-tab-overflow-right:active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/actionbar_highlight.png"),
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png"),
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png");
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center top, center center, center center;
+  background-size: 50px 4.5px, 62.5px 62.5px, 62.5px 62.5px;
+}
+
 .bbm-tab-overflow-right .bbm-tab-icon {
   top: 50%;
   width: 24px;
@@ -154,8 +166,7 @@
 }
 
 .bbm-tab-main:not(.active):active,
-.bbm-tab-overflow-left:active,
-.bbm-tab-overflow-right:active {
+.bbm-tab-overflow-left:active {
   outline: 2px solid #00a8df;
   outline-offset: -2px;
 }
