@@ -159,3 +159,15 @@ Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin
 - [x] GitHub Actions static checks untuk commit `278597a396ee5e177a40d3d09c412e9dca9962f2` berhasil: syntax, required assets, dan repository consistency lulus.
 - [ ] Uji visual/runtime pada Android nyata, screenshot perbandingan APK-vs-web, dan pengujian dua akun masih terbuka.
 - Batas tetap: branch preview saja; login/emotikon dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh; tidak ada rilis ZIP final.
+
+
+## Koreksi Ping dan audit handoff — 19 Desember 2026
+
+- [x] Dua overflow tab bar yang sebelumnya masih glyph Unicode sekarang memakai PNG: `assets/tabicons/ic_tab_taboverflow.png` dan `assets/tabbar-original/ic_tab_actionoverflow_centered.png`. Lima ikon tab utama, emotikon composer, dan Back footer sudah memakai bitmap masing-masing.
+- [x] Ping bubble memakai `assets/ping/ic_item_message_ping.png`; file tersebut byte-identik dengan `assets/original-apk/res/drawable-xhdpi/ic_item_message_ping.png`.
+- [x] Ping masuk memakai `assets/sounds/beep.ogg`; file tersebut byte-identik dengan `assets/original-apk/res/raw/beep.ogg`. Audio element di-unlock pada gesture pengguna pertama. Nada pesan biasa tetap memakai jalur notifikasi web.
+- [x] Service worker sudah precache kedua aset Ping; cache versi v71.
+- [x] Static checker kini mengharuskan kedua aset Ping, pemakaian ikon di bubble, audio beep, dan cache v71.
+- [x] Pemeriksaan GitHub Actions pada commit `c32d205c857c687f40fa258328bec8daafde8d2d` lulus: JavaScript syntax, required assets, repository consistency, dan SQL transaction envelope.
+- [ ] Playback Ping dan tampilan ikon masih perlu diuji di Android/browser nyata dengan dua akun.
+- Catatan: perubahan hanya branch preview; tidak mengubah Supabase, database, RLS, Auth, atau `main`.
