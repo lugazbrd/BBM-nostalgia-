@@ -1,0 +1,200 @@
+/*
+ * BBM Nostalgia — Setup Wizard (3 layar: Welcome, Buat Profil/PIN, Undang Teman)
+ * Sumber (terverifikasi):
+ *  - res/layout/activity_setup.xml (welcome: sign in / create new)
+ *  - res/layout/activity_setup_complete.xml (avatar + nama + PIN besar)
+ *  - res/layout/activity_setup_invite.xml (undang kontak)
+ *  - res/layout/view_setup_footer.xml (footer tombol Batal/Lanjutkan)
+ *  - res/drawable/setup_button_background.xml (shape gradient, verified)
+ *  - res/drawable-xhdpi/setup_button.9.png, setup_footer_background.9.png (sampled)
+ * Catatan: logo BBM di layar welcome TIDAK ada di layout XML (ImageView
+ * tanpa android:src) — kemungkinan di-set di kode Java, jadi tidak
+ * direproduksi di sini (ditandai placeholder, bukan diklaim asli).
+ */
+
+.bbm-setup-screen {
+  background: #EDEDED; /* color/setup_background (verified) */
+  color: #000000;      /* color/setup_foreground (verified) */
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.bbm-setup-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px; /* dimen/setup_margin literal (verified) */
+  text-align: center;
+  overflow-y: auto;
+}
+
+.bbm-setup-logo-placeholder {
+  width: 72px; height: 72px;
+  margin: 20px 0 10px;
+  background-image: url('assets/settings/bbm_logo.png'); /* res/drawable-xxhdpi/ic_launcher.png — ASLI dari APK, tapi dipakai di sini sbg APPROXIMATION: ImageView di activity_setup.xml tidak punya android:src statis (di-set di kode Java), jadi tidak terbukti 100% logo persis ini yang tampil di posisi itu */
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.bbm-setup-title {
+  font-size: 16px; /* fontSizeMedium (verified) */
+  font-weight: bold;
+  margin: 10px 0;
+  white-space: pre-line;
+}
+
+.bbm-setup-text {
+  font-size: 14px; /* fontSizeSmall (verified) */
+  color: #404040;  /* color/setup_foreground_secondary (verified) */
+  margin: 8px 0;
+}
+
+.bbm-setup-link {
+  font-size: 14px;
+  color: #404040;
+  margin: 8px 0;
+  text-decoration: underline;
+}
+
+.bbm-setup-btn {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 8px 0;
+  padding: 12px;
+  border: none;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #DDDDDD, #FBFBFB); /* setup_button_background.xml item default (verified) */
+  box-shadow: inset 0 0 0 1px #BBBBBB; /* stroke (verified) */
+  color: #000000; /* color/setup_button_foreground (verified) */
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.bbm-setup-btn:active {
+  background: linear-gradient(to bottom, #CCCCCC, #EEEEEE); /* state_pressed (verified) */
+}
+
+/* Footer dua-tombol (Batal / Lanjutkan) di bawah layar setup */
+.bbm-setup-footer {
+  display: flex;
+  background: #161616; /* setup_footer_background.9.png sampled */
+  padding: 8px;
+  gap: 16px; /* 8dip margin kiri+kanan tiap tombol (verified) */
+}
+.bbm-setup-footer-btn {
+  flex: 1;
+  background: #4b4f56; /* setup_button.9.png sampled */
+  color: #ffffff;
+  border: none;
+  border-radius: 3px;
+  padding: 10px;
+  font-size: 20px; /* literal 20sp (verified) */
+  font-weight: bold;
+}
+
+/* Avatar bulat di layar "Buat Profil" / "Setup Complete" */
+.bbm-setup-avatar {
+  width: 100px; height: 100px; /* literal 100dip (verified) */
+  border-radius: 50%;
+  background: #cfcfcf;
+  margin: 20px auto;
+}
+.bbm-setup-name-input {
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto 8px;
+  padding: 8px;
+  font-size: 16px; /* profile_actionbar_name_text_size (verified) */
+  text-align: center;
+  border: none;
+  border-bottom: 2px solid #83888E; /* style/BB10Edit underline, reuse dari komponen PIN lain (verified) */
+  background: transparent;
+}
+.bbm-setup-pin-label {
+  font-size: 14px; color: #000000; margin-top: 20px;
+}
+.bbm-setup-pin-value {
+  font-size: 33px; /* literal 33sp (verified) */
+  font-weight: bold;
+  color: #000000;
+  letter-spacing: 1px;
+}
+.bbm-setup-pin-learnmore {
+  font-size: 14px;
+  color: #404040;
+  margin-top: 30px;
+  text-decoration: underline;
+}
+
+/* Layar "Undang Teman" — avatar kecil + beberapa tombol pilihan cara undang */
+.bbm-setup-invite-avatar {
+  width: 60px; height: 60px; /* literal 60dip (verified) */
+  border-radius: 50%;
+  background: #cfcfcf;
+  margin-top: 20px;
+}
+.bbm-setup-invite-name {
+  font-size: 16px; /* fontSizeMedium (verified) */
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+
+/* BBM Nostalgia login and password-recovery forms */
+.app-login-form {
+  width: 100%;
+  box-sizing: border-box;
+}
+.login-spacer {
+  flex: 1 1 12px;
+  min-height: 12px;
+}
+.login-label {
+  width: min(100%, 260px);
+  margin: 7px 0 0;
+  color: #404040;
+  font-size: 13px;
+  text-align: left;
+}
+.login-input {
+  box-sizing: border-box;
+  display: block;
+}
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 260px);
+  margin: 10px 0 4px;
+  color: #404040;
+  font-size: 13px;
+  text-align: left;
+}
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #087fae;
+}
+.login-note {
+  width: min(100%, 320px);
+  min-height: 18px;
+  margin: 8px 0;
+  color: #404040;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.login-submit {
+  margin-top: 12px;
+}
+.login-footer {
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 12px;
+}

@@ -1,0 +1,67 @@
+/*
+ * BBMate — Contact Picker Grid (dipakai saat pilih penerima broadcast / invite ke grup)
+ * Sumber: res/layout/list_contact_picker.xml (com.bbm, APK BBM_elqy_1.0.0.72)
+ * Dimensi header/divider literal; grid-nya sendiri pakai GridView 2 kolom
+ * seperti didefinisikan di activity_send_broadcast.xml (android:numColumns="2").
+ */
+
+.bbm-picker-header {
+  font-size: 9px;     /* literal 13sp di XML, disesuaikan skala CSS lain */
+  color: #000000;      /* literal #FF000000 */
+  padding: 4px 0 2px;
+}
+
+/* divider_blue_4_px.png — warna aksen biru BBM asli, bukan reka-reka (#00a2e2 sampled langsung dari pixel PNG) */
+.bbm-picker-section-divider {
+  height: 2px;
+  background: #00a2e8;
+  margin: 2px 0;
+}
+
+/* divider_one_px.png — garis pemisah antar baris, 1x1px, warna #b9b9b9 (sampled langsung) */
+.bbm-picker-divider {
+  height: 1px;
+  background: #b9b9b9;
+}
+
+.bbm-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: #b9b9b9;
+}
+
+.bbm-picker-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 7.5px 10px; /* avatar_size 55dip/2 -> cell height mengikuti avatar; paddingTop literal 15dip/2 */
+  cursor: pointer;
+}
+
+.bbm-picker-avatar {
+  position: relative;
+  width: 27.5px; /* avatar_size reused, verified */
+  height: 27.5px;
+  border-radius: 4px;
+  background: #cfcfcf;
+  flex-shrink: 0;
+  margin-right: 10px; /* layout_marginRight literal 20dip/2 */
+}
+
+.bbm-picker-name {
+  font-size: 9px; /* literal 18sp */
+  color: #000000; /* literal #FF000000 */
+}
+
+/* selection_border.9.png, 20x20 xhdpi — overlay kotak biru saat kontak dipilih.
+   Ditampilkan penuh di atas avatar (bukan di-stretch, krn ukurannya kecil & tetap). */
+.bbm-picker-cell.selected .bbm-picker-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/contacts/selection_border.9.png');
+  background-size: 100% 100%;
+  border-radius: 4px;
+}

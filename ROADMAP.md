@@ -1,165 +1,183 @@
-# BBMate — Roadmap dan status proyek
+# Roadmap BBM Nostalgia
 
-Dokumen ini menjadi catatan utama progres agar pekerjaan, file SQL, dan langkah setup tidak diulang tanpa alasan.
+Status dan aturan proyek yang mengikat berada di [PROJECT_SOURCE_OF_TRUTH.md](PROJECT_SOURCE_OF_TRUTH.md). Checklist status rinci berada di [PROGRESS_CHECKLIST.md](PROGRESS_CHECKLIST.md).
 
-## Posisi terakhir yang diketahui
+## Urutan kerja yang berlaku
 
-- Frontend dan skema backend untuk migrasi **0001–0016** sudah ada di repository. Database aktif dilaporkan sudah menjalankan migrasi 0001–0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026.
-- Database Supabase dilaporkan sudah menjalankan **0001–0016** pada 8 Desember 2026. Ini berdasarkan hasil Success yang dikirim pengguna; belum diverifikasi langsung melalui riwayat migrasi Supabase.
-- Migrasi **0009–0015 dilaporkan sukses**. Migrasi 0012 memulihkan kolom `group_members.role`; migrasi 0015 membatasi akses email profil.
-- Kode sudah diperiksa secara statis, tetapi belum lulus uji runtime dengan dua akun sungguhan.
-- Database aktif sudah dilaporkan sampai 0016. Jangan jalankan ulang migrasi mana pun atau file ALL_IN_ONE pada database ini.
+### Tahap 0 — Dokumentasi dan tata kelola
+**STATUS: SELESAI untuk cakupan dokumen yang tercantum di indeks sumber kebenaran.**
 
-## Fitur yang sudah tersedia di kode
+- Satu dokumen sumber kebenaran.
+- Instruksi agent disederhanakan.
+- README, roadmap, dan checklist diselaraskan.
+- Dokumen lama diberi label historis/legacy agar tidak membingungkan.
+- Pemeriksaan konsistensi akhir selesai; status checklist, roadmap, dan fokus briefing agent diselaraskan.
 
-| Fitur | Status kode | Catatan |
-|---|---|---|
-| Daftar akun dan login email/password | Ada | Belum diuji end-to-end |
-| Profil, nama tampilan, status, PIN pribadi | Ada di kode | Pengguna melaporkan migrasi 0013 sukses; perlu uji tampilan PIN di aplikasi |
-| Tambah kontak via email dan terima permintaan | Ada | Perlu uji dua akun |
-| Chat pribadi realtime | Ada | Perlu uji realtime dua akun |
-| Ping | Ada | Dikirim sebagai pesan khusus |
-| Tanda pesan dibaca | Ada | Membutuhkan migrasi 0006 |
-| Update/status 24 jam | Ada | Migrasi 0014 membatasi visibilitas ke pemilik dan kontak accepted; perlu uji RLS |
-| Buat grup dan chat grup | Ada | Migrasi 0010 dan kompatibilitas role 0012 dilaporkan sukses; perlu uji dua akun |
-| Undang anggota grup via email | Ada | Membutuhkan migrasi 0007 |
-| Lampiran privat maksimal 10 MB | Ada | Membutuhkan migrasi 0005; perlu uji akses storage |
-| Edit pesan sendiri (15 menit) dan tarik pesan | Ada | Membutuhkan migrasi 0008 |
-| Emoticon gambar orisinal dan Ping | Ada | Tidak membutuhkan migrasi tambahan |
-| Cari, salin, balas, teruskan pesan | Ada | Pencarian hanya pada pesan yang sudah dimuat |
-| Reaksi pesan | Ada | Migrasi 0009 dilaporkan sukses; perlu uji dua akun |
-| Tampilan responsif dan PWA | Ada | Belum diuji lintas perangkat/browser |
+### Tahap 1 — Audit provenance aset APK
+**STATUS: SEBAGIAN — pemetaan 130 alias dan pemeriksaan konversi selesai; re-hash independen 1.905 file masih terbuka.**
 
-## Migrasi database — jangan mengulang
+- [ ] Re-hash independen seluruh 1.905 file `assets/original-apk/` terhadap ZIP APK sumber.
+- [x] Petakan seluruh 130 alias web di luar folder arsip ke sumber APK atau konversi browser yang terdokumentasi.
+- [x] Verifikasi density/variant untuk alias inputbar yang sebelumnya belum pasti.
+- [x] Dokumentasikan konversi browser nine-patch ke PNG web beserta bukti pixel RGBA.
+- [x] Pertahankan audit provenance terpisah dari pemeriksaan pemakaian aset di UI runtime.
 
-| Migrasi | Fungsi | Status terakhir |
-|---|---|---|
-| 0001 | Skema akun, kontak, pesan | Sudah dijalankan |
-| 0002 | Badge pemilik | Sudah dijalankan |
-| 0003 | RLS dasar dan pencarian kontak | Sudah dijalankan |
-| 0004 | Grup dan status | Sudah dijalankan |
-| 0005 | Lampiran privat | Sudah dijalankan |
-| 0006 | Read receipt | Sudah dijalankan |
-| 0007 | Undangan anggota grup | Sudah dijalankan |
-| 0008 | Edit dan tarik pesan | Sudah dijalankan |
-| 0009 | Reaksi pesan | Sukses menurut laporan pengguna |
-| 0010 | Perbaikan validasi anggota saat mengirim pesan grup | Sukses menurut laporan pengguna |
-| 0011 | Pembatasan kolom profil/pesan dan perbaikan privasi | Sukses menurut laporan pengguna |
-| 0012 | Kompatibilitas kolom role anggota grup | Sukses menurut laporan pengguna |
-| 0013 | RPC untuk mengambil PIN milik akun sendiri saja | Sukses menurut laporan pengguna |
-| 0014 | Privasi status: hanya akun sendiri dan kontak accepted | Sukses menurut laporan pengguna |
-| 0015 | Privasi email profil: email tidak lagi terbaca lewat query profil biasa | Sukses menurut laporan pengguna (8 Desember 2026) |
-| 0016 | Akses lampiran penerima dibatasi ke file yang benar-benar terhubung ke pesan untuknya | Sukses menurut laporan pengguna (8 Desember 2026) |
+Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md).
 
-**Status database aktif:** migrasi 0001–0016 dilaporkan sudah sukses oleh pengguna pada 8 Desember 2026. Jangan jalankan ulang `NEXT_0016.sql`, migrasi 0001–0016, atau `ALL_IN_ONE` pada database aktif.
+### Tahap 2 — Pemetaan UI APK
+**STATUS: SEBAGIAN — struktur native dan snapshot runtime sudah dipetakan; fidelity visual dan beberapa state/event masih terbuka.**
 
-**Catatan keamanan:** migrasi 0011 sudah menghapus PIN dari hasil `find_profile_by_email` dan membatasi kolom profil yang dapat dibaca. Migrasi 0013 menyediakan RPC self-only untuk menampilkan PIN milik akun aktif. Tetap lakukan uji dua akun untuk memastikan pembatasan ini bekerja pada runtime.
+- [x] Petakan composer native (input + emoticon), FooterActionBar (Invite More/Attach/Send/overflow), secondary slide menu, PingMessage, dan AttachActivity.
+- [x] Audit ulang runtime HEAD: composer input+emoticon, footer web tanpa tombol Send (Enter mengirim), AttachActivity pribadi berisi Camera kondisional, Gallery, dan Voice Note placeholder sesuai DEX; overflow percakapan web berisi Ping/Send placeholder/Attach/Invite More/Copy Chat.
+- [x] Ekstrak `constructAttachListData`: percakapan pribadi memuat Camera kondisional, Gallery, Voice Note; mode conference hanya Voice Note. Label dan pasangan drawable dipetakan dari resource table.
+- [x] Verifikasi provenance ikon Attachment yang dipakai runtime: `ic_attach_picture` dan `ic_attach_voicenote` exact-byte APK xhdpi; aset lain tetap tersimpan di arsip APK.
+- [x] DEX/resource table membuktikan Camera/Gallery memakai `ic_attach_picture`, Voice Note memakai `ic_attach_voicenote`; `ic_camera`/Appointments bukan row Attachment yang teridentifikasi.
+- [x] Audit DEX Attachment: Camera (kondisional) dan Gallery memakai picker; Voice Note placeholder visual tanpa izin mikrofon. Location/Contacts/File bukan row AttachActivity native.
+- [x] Petakan resource native `divider_attach_list` untuk empat density dan pastikan Activity mereferensikannya; web kini memakai varian mdpi 1×2px sebagai divider.
+- [x] Resolve ukuran header ActionBar dari resource table/drawable APK dan selaraskan CSS (48dp background, avatar55dp, judul20sp, nama19sp, status13sp, Quick Chat40dp).
+- [ ] Bandingkan tampilan divider, header, dan avatar native/web melalui screenshot dengan density/viewport identik.
+- [x] Decode struktur binary XML Activity attachment, row attachment, FooterActionBar, dan item FooterActionBar.
+- [x] Decode varian `layout-v17/list_item_attach.xml`; terbukti memiliki atribut RTL start/end dan resource dimensi terpisah.
+- [ ] Resolve nilai resource dimensi/background layout v17; terblokir oleh `resources.arsc` dan `res/values*/` yang tidak tersedia.
+- [x] Verifikasi dimensi literal row attachment: padding 7dp; padding ikon 1/1/7dp; teks 17sp; margin atas 7dp.
+- [x] Resolve resource table FooterActionBar: tinggi 64dp, padding vertikal 5dp, label 10sp, warna enabled #FFFFFF/disabled #909090; cocokkan dengan CSS preview.
+- [ ] Verifikasi state pressed/disabled dan screenshot native/browser.
+- [ ] Bandingkan seluruh ikon, label, urutan, state, dan interaksi dengan APK.
+- [ ] Verifikasi screenshot APK dan browser pada viewport identik.
+- [ ] Tentukan gap PingMessage web tanpa mengubah schema/backend yang dilindungi.
+- Jangan menggunakan demo HTML lama sebagai bukti struktur native atau mengarang markup/CSS yang belum terbukti.
 
-Kebijakan kirim pesan grup pada 0004 juga memiliki referensi kolom yang ambigu. Migrasi 0010 memperjelas bahwa pengirim harus menjadi anggota grup tujuan yang tepat. Sampai perbaikan itu terpasang dan dites, jangan membuka penggunaan grup untuk publik.
+Rujukan teknis: [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md).
 
-## Pekerjaan yang masih harus diselesaikan
+### Tahap 3 — Implementasi terisolasi
+**STATUS: SEBAGIAN — owner meminta pengerjaan pada 17 Desember 2026.**
 
-### Tahap 1 — Audit dan rapikan kode
-- Audit statis alur grup, undangan anggota, dan reaksi telah dilanjutkan setelah migrasi 0012. Pembuatan grup menambahkan pemilik ke `group_members` tanpa mengirim kolom `role`; nilai default `member` dipakai, sementara hak pemilik tetap diverifikasi melalui `chat_groups.owner_id` pada fungsi undangan.
-- Selesaikan pemeriksaan alur login, kontak, pesan, grup, status, lampiran, dan logout.
-- Tambahkan penanganan error dan loading yang konsisten agar kegagalan tidak terlihat seperti pesan berhasil.
-- Implementasi RPC `get_my_bbm_pin()` selesai: hanya mengembalikan PIN akun yang sedang login; frontend menampilkan PIN pribadi setelah migrasi 0013 dijalankan. Jangan membuka PIN pengguna lain.
-- Reaksi aktif setelah pengguna melaporkan migrasi 0009 sukses.
-- Pastikan tampilan ponsel, keyboard, tombol kembali, dan perpindahan tab tidak saling merusak state.
+- Navigasi lima slot, overflow percakapan (Ping, Send placeholder, Attach, Invite More, Copy Chat), ikon APK, divider/ukuran Attachment, dan Broadcast web tanpa perubahan schema sudah diimplementasikan pada branch preview.
+- Broadcast mengirim satu pesan pribadi per penerima terpilih; ini adaptasi web, bukan klaim protokol Broadcast native.
+- Keputusan composer owner diterapkan: tidak ada tombol Send di layar; Enter mengirim dan Shift+Enter membuat baris baru.
+- Preview lampiran sebelum upload, progress XHR, pembatalan transfer, batas 10 MB, dan cleanup object saat insert metadata gagal sudah diimplementasikan.
+- Login/emotikon tetap dibekukan; grup tetap placeholder.
+- Static checker memuat guard untuk navigasi, Broadcast, overflow, Attachment, dan preview upload. Pemeriksaan sintaks lokal lulus.
+- Pengujian browser nyata, kegagalan parsial Broadcast, upload dua akun, screenshot, dan CI sukses masih terbuka.
 
-### Tahap 2 — Database dan keamanan
-- Migrasi 0001–0016 dilaporkan sukses. Jangan jalankan ulang migrasi lama. Lanjutkan pengujian RLS dan akses dari dua akun.
-- Uji RLS untuk profil, permintaan kontak, pesan pribadi, grup, status (termasuk privasi kontak di 0014), dan storage.
-- Pastikan pengguna tidak dapat membaca atau mengubah data milik pengguna lain.
-- Uji upload, unduh, dan penghapusan lampiran privat.
+### Tahap 4 — Verifikasi visual dan fungsi
+- Screenshot APK dan browser pada ukuran layar yang sama.
+- Periksa ukuran, warna, posisi, aset, state, dan interaksi.
+- Uji perilaku nyata; pemeriksaan statis/CI saja tidak cukup.
+- Catat semua perbedaan adaptasi web.
 
-### Tahap 3 — Uji fungsi nyata
-Uji menggunakan dua akun berbeda:
-1. Daftar, login, logout, dan login kembali.
-2. Cari kontak, kirim permintaan, terima permintaan.
-3. Kirim pesan dua arah, Ping, read receipt, edit, dan tarik pesan.
-4. Upload dan buka lampiran dari kedua akun; pastikan orang luar tidak bisa membukanya.
-5. Buat grup, undang anggota, kirim pesan, dan cek akses anggota.
-6. Buat status dan cek masa aktif 24 jam.
-7. Uji koneksi putus, refresh halaman, dan buka ulang dari ponsel.
+### Tahap 5 — Rilis
+ZIP final/deployment hanya setelah gerbang sebelumnya lulus dan pemilik memberi izin eksplisit.
 
-### Tahap 4 — Siap rilis
-- Review keamanan final dan aturan Supabase Auth.
-- Atur URL redirect, domain HTTPS, backup, serta batas penggunaan/anti-spam.
-- Uji deploy pada hosting statis.
-- Siapkan ZIP final yang berisi file siap upload dan panduan setup yang sesuai kondisi database; bukan ZIP setengah jadi.
+## Keputusan tetap
+- Branch kerja: `preview/bbm-original-ui-fixes`.
+- `main` tidak disentuh.
+- Login dan emotikon: freeze.
+- Grup: placeholder saja.
+- Tidak ada merge, rebase, deploy, atau perubahan database tanpa izin.
+- Target biaya Rp0.
 
-## Fitur setelah versi inti stabil
+- [x] Periksa recursive tree lengkap untuk resource Attachment tambahan: ditemukan layout quick-action grid dan item layout API 17+ yang terpisah dari Activity Attachment ListView.
+- [ ] Telusuri pemanggil, adapter, data, dan handler native untuk `view_quick_action_attachments`; belum dapat dipastikan dari layout saja.
+- [x] Periksa keberadaan resource table secara menyeluruh pada Git tree HEAD; `resources.arsc` dan seluruh `res/values*/` tidak tersedia.
+- [ ] Bandingkan screenshot native/browser dengan viewport, density, font scale, dan arah layout identik; screenshot sumber belum tersedia.
 
-Voice note, berbagi lokasi, sticker pack, moderasi lanjutan, badge donatur otomatis, dan fitur sosial tambahan. Tidak dikerjakan sebelum fitur inti dan keamanan lulus uji.
-
-## Catatan pekerjaan terbaru — 8 Desember 2026
-
-- Memperbaiki race condition saat berpindah kontak: hasil pemuatan riwayat chat lama tidak lagi boleh masuk ke percakapan yang baru dibuka.
-- Service worker dinaikkan ke cache **bbmate-v5**. File aplikasi utama kini memakai strategi network-first dengan cache fallback agar pembaruan app.js/style.css/config.js tidak tertahan oleh cache lama.
-- GitHub Actions berhasil pada commit `f6f31c1878e0bf0bdab38572a419e9ee6f9cfb06`: pemeriksaan sintaks JavaScript, aset, dan envelope SQL lulus.
-- Ini tetap pemeriksaan statis. Belum ada klaim bahwa Supabase, realtime, storage, atau alur dua akun sudah dites langsung.
-
-## Catatan audit lanjutan
-
-- Audit privasi menemukan email profil dapat dibaca akun yang terhubung. Migrasi 0015 mencabut SELECT kolom `profiles.email` dari authenticated, mempersempit hasil RPC pencarian email menjadi ID akun saja, serta frontend tidak lagi meminta email profil. Pengguna melaporkan migrasi 0015 sukses dijalankan.
-
-- Perapian lanjutan frontend: hasil pemuatan feed/grup tidak lagi menimpa tab yang sudah ditinggalkan; error pemuatan profil kontak/status ditampilkan; tombol undang anggota grup hanya muncul untuk pemilik/admin (otorisasi server tetap ditegakkan RPC). Refresh daftar kontak juga tidak lagi menimpa tampilan tab update/grup saat prosesnya selesai terlambat. Syntax check dan static checks lulus pada commit `f1bde0f3ccf11c9e7770314ca04262fe3581ba26` (run `48000033203`).
-
-- GitHub Actions berhasil pada commit `b8b7241bb61a18e5c663579c4b9292a0950557df` (run `48000711442`): JavaScript, aset, migrasi 0001–0015, paket All-in-One, dan sinkronisasi `NEXT_0015.sql` lulus pemeriksaan statis.
-
-## Perbaikan anti-pengulangan yang sudah ditambahkan
-
-- CI memeriksa bahwa SQL bundle benar-benar memuat isi migrasi 0001–0015.
-- CI memeriksa satu pasangan BEGIN/COMMIT pada SQL bundle, skrip upgrade 0009–0011, serta NEXT_0012, NEXT_0013, NEXT_0014, dan NEXT_0015; isi migrasi 0012–0015 dibandingkan dengan skrip upgrade masing-masing.
-- CI memeriksa urutan pemuatan Supabase SDK → config.js → app.js dan keberadaan aset utama.
-- Menu reaksi diaktifkan setelah pengguna melaporkan migrasi 0009 sukses.
-- Pengguna melaporkan migrasi 0012 sukses; kolom `group_members.role` kini diasumsikan tersedia pada database aktif.
-- Workflow GitHub static checks sukses pada commit `6faf6a713b67378c55125bdd13502009a15fb31a`.
-- Error SQL 0011 sempat menunjukkan `group_members.role` tidak tersedia; migrasi 0012 kemudian dilaporkan sukses dan memulihkan kolom tersebut.
-- Skrip `NEXT_0009_TO_0011.sql` disiapkan khusus untuk database yang sudah sampai 0008; tidak menyentuh migrasi 0001–0008.
-- Label identitas kini menampilkan PIN asli melalui RPC `get_my_bbm_pin()` yang hanya mengembalikan PIN akun aktif; PIN tidak dibaca dari potongan UUID.
-
-- GitHub Actions berhasil pada commit `f00904442295490a6ef91196e5a086a629f9ca04` setelah pembaruan status migrasi 0012.
-- GitHub Actions berhasil pada commit `b117127f5aecb7f49c24d1cd920f2eae4448876c` (run `47997657246`): pemeriksaan sintaks, aset, dan sinkronisasi migrasi 0012 lulus.
-- Migrasi 0013 dan tampilan PIN pribadi ditambahkan. GitHub Actions berhasil pada commit `41c2258ff580aa1afc0809273dc3099f6ebf38d7` (run `47998130724`); pengguna kemudian melaporkan migrasi 0013 sukses dijalankan.
-- Audit status menemukan bahwa feed sebelumnya bisa dibaca semua akun login. Migrasi 0014 membatasi status hanya untuk pemilik dan kontak dengan hubungan `accepted`. Pengguna melaporkan migrasi 0014 sukses dijalankan.
-
-- GitHub Actions berhasil setelah migrasi 0014 dicatat pada commit `b2db80cafe95f2ed5ea242d73072030e38d4f2b6` (run `47999203598`): pemeriksaan statis dan sinkronisasi paket SQL lulus.
+- [x] Temukan kembali `classes.dex` di arsip APK sumber Library dan identifikasi `AttachActivity.constructAttachListData()`.
+- [x] Buktikan empat lokasi konstruksi `AttachItem` adalah cabang alternatif: conference hanya Voice Note; chat pribadi Camera kondisional, Gallery, Voice Note.
+- [x] Resolve resource ID label/ikon dan handler: Camera, Gallery, Voice Note; daftar runtime web diselaraskan ke tiga row native chat pribadi.
 
 
-## Audit pra-deploy — 8 Desember 2026
+## Implementasi fungsi lanjutan — 18 Desember 2026
 
-- Repository tetap **private**. Konfigurasi deployment disiapkan untuk Cloudflare Pages: tanpa build command, output directory root, dan tanpa mengubah visibility repository.
-- Ditambahkan `_headers` untuk Content Security Policy dan header keamanan browser. Pemeriksaan proyek/CI kini memastikan file dan header penting tersebut tersedia.
-- Panduan `DEPLOY.md` diperbarui dengan langkah Cloudflare Pages serta pengaturan Supabase Auth URL. `README.md` diselaraskan dengan alur tersebut.
-- Pemeriksaan source-level mencocokkan tabel dan RPC yang dipanggil frontend dengan skema/migrasi yang tersedia. Review SQL juga memeriksa pembatasan kolom profil, pesan, status, grup, dan storage.
-- GitHub Actions pada commit deployment terakhir lulus pemeriksaan statis. Ini **belum** membuktikan runtime Supabase, realtime, upload privat, atau perilaku dua akun.
-- **Status: belum dinyatakan siap rilis publik.** Masih perlu deploy beta ke HTTPS, uji alur nyata dengan dua akun, dan cek ulang aturan Auth/RLS/storage dari browser.
+**Catatan status terbaru:** bagian Tahap 3 di atas memuat catatan historis sebelum implementasi terbaru. Untuk kondisi runtime setelah commit berikut, gunakan catatan ini sebagai status yang lebih baru.
+
+- [x] Pesan masuk pribadi: inbox Realtime menerima semua pesan masuk, bukan hanya Ping; daftar Obrolan diperbarui.
+- [x] Status pesan pribadi: gunakan kolom yang sudah ada `delivered_at` dan `read_at`; penerima menandai D ketika pesan diterima dan R ketika ruang chat dibuka/aktif.
+- [x] Menu percakapan Send kini memanggil pengiriman pesan nyata; composer tetap mengirim dengan Enter dan Shift+Enter untuk baris baru.
+- [x] Pengaturan notifikasi web: aktif/nonaktif semua notifikasi, getar, pilihan nada Default/Ping/Senyap, dan Jangan Ganggu 30 menit/1 jam/8 jam. Preferensi disimpan lokal di browser.
+- [x] Permintaan izin Notification API hanya dilakukan setelah pengguna menekan tombol di Pengaturan. Notifikasi browser tampil ketika tab tidak aktif dan izin telah diberikan.
+- [x] (HISTORIS — SUDAH DICABUT) Implementasi Voice Note berbasis MediaRecorder pernah ada; keputusan owner terbaru menetapkan Voice Note sebagai placeholder saja. Seluruh kode izin mikrofon, perekaman, preview, dan upload suara telah dihapus.
+- [x] Service worker cache dinaikkan ke v38.
+- [ ] Uji langsung dua akun untuk pesan masuk dan status D/R; Voice Note tidak termasuk fitur aktif karena ditetapkan sebagai placeholder.
+- [ ] Notifikasi tidak memakai Web Push: pesan hanya dapat diberi notifikasi saat halaman aplikasi masih terbuka/berjalan. Notifikasi ketika browser benar-benar ditutup memerlukan infrastruktur push yang belum disetujui.
+- [ ] Pengaturan yang bergantung pada API/platform atau model data belum tersedia tetap diberi label jelas, bukan switch palsu: negara/waktu perangkat, status musik, keyboard action bar, privasi status teman, tambah kontak satu ketukan, pertanyaan keamanan undangan, daftar blokir, hapus riwayat, dan laporan masalah.
+- [ ] Audit dan implementasi fungsi lain dilanjutkan bertahap; jangan mengubah login/emotikon yang dibekukan, grup placeholder, database/schema/RLS/auth SQL, atau production.
+
+- [x] Pengaturan menyediakan layar daftar kontak terblokir dan aksi Buka blokir memakai tabel/policy `blocks` yang sudah ada. Pembuatan blokir baru belum diaktifkan karena policy pengiriman pesan belum menegakkan daftar blokir; tidak akan ditampilkan seolah perlindungan penuh.
+- [x] Laporkan Masalah aktif dari drawer dan Pengaturan melalui tabel `reports` dan policy INSERT yang sudah ada.
+
+- [x] Preferensi Tampilkan Bar Tindakan Dengan Keyboard kini berfungsi: saat editor pesan fokus, footer action bar mengikuti pilihan pengguna. Default nonaktif; preferensi disimpan lokal.
+- [x] Cache service worker terbaru: v39.
+- [ ] CI GitHub Actions untuk commit runtime terbaru belum membuat workflow run; pemeriksaan penuh scripts/check-project.mjs juga belum dapat dijalankan di container karena akses GitHub tidak tersedia. Source/syntax checks yang tersedia lulus, tetapi bukan pengganti CI.
+
+- [x] Preferensi nada dan status izin browser diperjelas; Ping mempertahankan bunyi beep khusus, sedangkan pilihan nada mengatur notifikasi pesan biasa. Cache service worker v40.
+
+- [x] Baris Pengaturan asli yang belum punya padanan backend/API tetap ditampilkan dengan status ketersediaan yang jelas, termasuk ikon koneksi, hapus riwayat, dan Hukum; tidak dibuat seolah-olah aktif. Cache service worker v41.
 
 
-## Audit lanjutan — 8 Desember 2026
 
-- Audit akses storage menemukan bahwa aturan lama berbasis folder belum memastikan file yang dibaca penerima benar-benar terhubung ke pesan yang dikirim kepadanya.
-- Ditambahkan migration 0016 untuk mewajibkan kecocokan `attachment_path`, pengirim, dan penerima pada baris pesan sebelum penerima dapat membaca file. Akses pemilik file tetap tersedia.
-- Database aktif dilaporkan sudah menjalankan migration 0016 berdasarkan konfirmasi pengguna pada 8 Desember 2026. Jangan jalankan ulang migration 0016, migration sebelumnya, atau bundle All-in-One.
-- Pengguna mengonfirmasi migration 0016 sukses dijalankan. Langkah berikutnya adalah tes upload, buka file oleh pengirim dan penerima, serta pastikan akun lain tidak bisa membaca file tersebut.
+## Re-audit fidelity setelah umpan balik owner — 18 Desember 2026
+
+Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk matriks bukti APK vs runtime web.
+
+- [x] Re-audit binary XML dan DEX untuk Ping, profil sendiri, profil kontak, ActionBar, dan Settings.
+- [x] Perbaiki Ping agar berbunyi saat chat penerima sedang terbuka; unlock audio dilakukan setelah interaksi pengguna. Masih perlu uji browser/Android nyata.
+- [x] Susun ulang profil sendiri: avatar/nama editable di ActionBar; body hanya Detail/Pembaruan dan isi native.
+- [x] Susun ulang profil kontak: avatar/nama/status di ActionBar; Detail/Pembaruan; tab update memakai status_posts; kembali ke chat sebelumnya.
+- [x] FooterActionBar chat mengikuti bytecode runtime: Invite More, Attach, Send + overflow; composer tetap tanpa tombol Send. Attach membuka Activity terpisah.
+- [x] Footer Activity Attachment memakai Kembali + overflow dari layout generik.
+- [x] Footer generik Back+overflow ditampilkan pada profil sendiri, profil kontak, Pengaturan, dan daftar kontak terblokir; Back ekstra di ActionBar dihapus. Menu overflow khusus non-chat masih perlu dipetakan.
+- [x] Pisahkan Pengaturan Notifikasi menjadi layar drill-down tersendiri, mengikuti pemisahan Activity native; kontrol notifikasi browser tetap merupakan adaptasi web.
+- [ ] Tata ulang sisa layar Pengaturan agar semakin dekat dengan `activity_settings.xml`. **Status Musik tetap di-skip** sesuai permintaan owner.
+- [ ] Siapkan uji akun dua sisi dan bandingkan screenshot native/browser pada viewport yang sama. Akun Auth uji baru belum dapat dibuat melalui operasi Supabase Auth Admin yang tersedia.
+- [ ] Jangan klaim visual/function parity sampai uji perangkat/browser selesai.
+
+Batas tetap: branch preview saja; tidak merge/ubah main; tidak deploy tanpa izin; tidak mengubah database/schema/RLS/Auth SQL; grup, login, dan emotikon tetap pada batas freeze yang sudah disetujui; biaya Rp0.
 
 
-## Catatan audit terbaru — 9 Desember 2026
+### Penyelesaian navigasi profile/settings dan Ping — 18 Desember 2026
+- [x] Footer Back+overflow ditampilkan pada own profile, contact profile, Settings, dan daftar blokir.
+- [x] Aksi Back menutup/menavigasi sesuai layar; percakapan tetap menggunakan dynamic footer DEX dan AttachActivity generic Back+overflow.
+- [x] Ping audio unlock dipasang sejak page load sebelum proses auth, sehingga gesture login pertama dapat mengaktifkan Web Audio.
+- [ ] Menu overflow khusus profile/settings masih disabled; perlu mapping menu native.
+- [ ] Struktur isi Settings masih perlu disamakan; Status Musik tetap di-skip.
+- [ ] Uji perangkat/browser nyata dan dua akun belum dilakukan.
+- Cache service worker: v48.
 
-- Ditemukan izin kolom `profiles.status_text` belum diberikan, padahal frontend memakainya pada pemuatan profil/kontak dan penyimpanan profil. Kondisi ini dapat menggagalkan pemuatan daftar kontak serta penyimpanan perubahan profil (termasuk foto). Migrasi **0020_profile_status_text_permissions.sql** sudah diterapkan pada database aktif dan dicatat di branch pengembangan. Izin hanya diberikan untuk kolom `status_text`; kebijakan RLS profil tetap berlaku.
-- Bucket `profile-avatars` terverifikasi privat, batas 3 MB, dengan format JPEG/PNG/WebP/GIF. Kebijakan storage untuk pemilik dan kontak terhubung sudah ada di database aktif.
-- Audit fungsi menemukan delapan RPC `SECURITY DEFINER` yang memang dipakai frontend dan tetap memerlukan audit otorisasi per fungsi. Pemeriksaan body menunjukkan pemeriksaan identitas/pemilik pada fungsi edit/tarik pesan, penerima pada read receipt, dan anggota grup pada fungsi akses grup. Lookup PIN masih perlu ditinjau dari sisi pembatasan percobaan.
-- Supabase Security Advisor saat ini masih memperingatkan delapan RPC `SECURITY DEFINER` yang dapat dipanggil role authenticated dan fitur perlindungan kata sandi bocor yang belum aktif. Jangan mencabut akses RPC aplikasi secara membabi buta karena akan mematikan fitur.
-- Ini audit kode/database dan perbaikan backend; belum merupakan uji end-to-end dua akun dan belum berarti frontend branch sudah terpasang di situs produksi.
+- [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
+
+- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
 
 
-## Catatan pekerjaan — dua generasi UI BBM (9 Desember 2026)
+## Koreksi keputusan owner dan cleanup runtime — 19 Desember 2026
 
-- Riset membedakan BBM Original pada perangkat BlackBerry OS dari BBM Android lintas platform generasi awal (2013). BBM 10 / Hub tidak dijadikan pilihan ketiga agar lingkup tetap fokus.
-- Ditambahkan pilihan **BBM Original** dan **BBM Android** pada halaman masuk, serta tombol ganti tampilan setelah login.
-- Kedua mode memakai satu Supabase Auth session, satu PIN, tabel pesan/kontak/grup yang sama, dan channel Realtime yang sama. Preferensi tampilan disimpan lokal terpisah dari kredensial/login.
-- Skin Original memakai nuansa handheld BlackBerry klasik; skin Android mempertahankan antarmuka biru BBMate yang sudah ada sebagai basis BBM Android awal.
-- Tidak ada migrasi database dan tidak ada perubahan pada kebijakan RLS.
-- Status verifikasi: perubahan kode sudah ditulis ke branch pengembangan. Tetap perlu pemeriksaan sintaks/CI dan uji dua akun nyata untuk memastikan pesan lintas mode, pergantian mode saat chat aktif, serta tampilan ponsel. Belum di-merge dan belum di-deploy ke produksi.
+- [x] Voice Note hanya placeholder: row AttachActivity tetap tampil nonaktif; kode `getUserMedia`, `MediaRecorder`, preview, upload, dan style perekam dihapus.
+- [x] Group Chat hanya placeholder: tab Grup menampilkan empty state; form buat grup, buka obrolan grup, pengiriman pesan grup, render pesan grup, realtime/history handler, dan query tabel grup dihapus dari runtime.
+- [x] Pengaturan Notifikasi dipindahkan dari layar Pengaturan utama ke layar drill-down tersendiri. Toggle, nada dering, Jangan Ganggu, dan permintaan izin browser tetap dipertahankan.
+- [x] Static checker diperbarui untuk mencegah recorder Voice Note dan handler/database Group Chat kembali masuk.
+- [x] Perbaiki cascade CSS pada row Updates: warna putih kini memakai `background-color`, sehingga drawable divider APK tidak tertimpa shorthand `background`.
+- [x] GitHub Actions static checks untuk commit `278597a396ee5e177a40d3d09c412e9dca9962f2` berhasil: syntax, required assets, dan repository consistency lulus.
+- [ ] Uji visual/runtime pada Android nyata, screenshot perbandingan APK-vs-web, dan pengujian dua akun masih terbuka.
+- Batas tetap: branch preview saja; login/emotikon dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh; tidak ada rilis ZIP final.
+
+
+## Koreksi Ping dan audit handoff — 19 Desember 2026
+
+- [x] Dua overflow tab bar yang sebelumnya masih glyph Unicode sekarang memakai PNG: `assets/tabicons/ic_tab_taboverflow.png` dan `assets/tabbar-original/ic_tab_actionoverflow_centered.png`. Lima ikon tab utama, emotikon composer, dan Back footer sudah memakai bitmap masing-masing.
+- [x] Ping bubble memakai `assets/ping/ic_item_message_ping.png`; file tersebut byte-identik dengan `assets/original-apk/res/drawable-xhdpi/ic_item_message_ping.png`.
+- [x] Ping masuk memakai `assets/sounds/beep.ogg`; file tersebut byte-identik dengan `assets/original-apk/res/raw/beep.ogg`. Audio element di-unlock pada gesture pengguna pertama. Nada pesan biasa tetap memakai jalur notifikasi web.
+- [x] Service worker sudah precache kedua aset Ping; cache versi v71.
+- [x] Static checker kini mengharuskan kedua aset Ping, pemakaian ikon di bubble, audio beep, dan cache v71.
+- [x] Pemeriksaan GitHub Actions pada commit `c32d205c857c687f40fa258328bec8daafde8d2d` lulus: JavaScript syntax, required assets, repository consistency, dan SQL transaction envelope.
+- [ ] Playback Ping dan tampilan ikon masih perlu diuji di Android/browser nyata dengan dua akun.
+- Catatan: perubahan hanya branch preview; tidak mengubah Supabase, database, RLS, Auth, atau `main`.
+
+
+## Verifikasi pressed-state overflow kanan — 19 Desember 2026
+
+- [x] Tombol overflow kanan mengikuti selector APK `main_tab_bar_tab_right_background`: `actionbar_highlight.png` di atas dua lapisan `main_tab_bar_tab_overflow_shadow.png`; tidak memakai outline CSS sebagai pengganti.
+- [x] Static checker memeriksa aset APK tersebut dan memastikan selector `:active` memakai susunan tiga lapisan serta tidak memakai outline.
+- [x] GitHub Actions pada commit `26745ffcb266905c38eb06d9b8ca67a30a0ad9e5` lulus seluruh langkah: JavaScript syntax, required app assets, repository consistency, dan SQL transaction envelope.
+- [x] Cloudflare Pages preview deployment berhasil: `https://911dd8d9.bbm-nostalgia-preview.pages.dev`.
+- [ ] Sentuhan/visual runtime tetap perlu dikonfirmasi di perangkat Android nyata; CI dan deployment tidak membuktikan pixel-identik.
+- Batas tetap: hanya branch preview; `main`, login, emotikon, Supabase/database/schema/RLS/Auth, dan placeholder Voice Note/Group Chat tidak diubah.

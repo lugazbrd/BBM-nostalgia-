@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Message Types Demo</title>
+<link rel="stylesheet" href="message-types.css">
+<style>
+  body { margin:0; font-family: sans-serif; background:#f2f2f2; }
+  .section-label { font-size:11px; color:#999; padding:6px 10px 2px; background:#f2f2f2; }
+  .card { background:#fff; margin-bottom:1px; }
+</style>
+</head>
+<body>
+
+<div class="section-label">PESAN FOTO</div>
+<div class="card">
+  <div class="bbm-msg-file">
+    <div class="bbm-msg-file-header">
+      <span class="bbm-msg-file-sender">Sari Wulandari</span>
+      <span class="bbm-msg-file-time">14:22</span>
+    </div>
+    <div class="bbm-msg-file-caption">Nemu APK BBM jadul di HP lama 😄</div>
+    <div class="bbm-msg-file-divider"></div>
+    <div class="bbm-msg-file-thumb"></div>
+    <div class="bbm-msg-file-meta">
+      <div class="bbm-msg-file-filename">foto_bbm.jpg</div>
+      <div class="bbm-msg-file-filesize">240 KB</div>
+    </div>
+    <progress class="bbm-msg-file-progress" value="70" max="100"></progress>
+  </div>
+</div>
+
+<div class="section-label">PESAN LOKASI</div>
+<div class="card">
+  <div class="bbm-msg-file">
+    <div class="bbm-msg-file-header">
+      <span class="bbm-msg-file-sender">Budi Santoso</span>
+      <span class="bbm-msg-file-time">10:05</span>
+    </div>
+    <div class="bbm-msg-file-thumb"></div>
+    <div class="bbm-msg-file-meta">
+      <div class="bbm-msg-file-filename">Lokasi saya</div>
+      <div class="bbm-msg-file-filesize">Jl. Sudirman No. 1</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-label">EVENT PANGGILAN</div>
+<div class="card">
+  <div class="bbm-msg-call">Panggilan tak terjawab dari Rizky Ramadhan</div>
+</div>
+
+<div class="section-label">PERMINTAAN INVITE (dalam chat)</div>
+<div class="bbm-msg-invite-request">
+  <div class="bbm-msg-invite-request-row">
+    <div class="bbm-msg-invite-request-text">Dika Pratama mengundang Anda untuk terhubung di BBM</div>
+    <div class="bbm-msg-invite-request-time">09:15</div>
+  </div>
+  <div class="bbm-msg-invite-request-actions">
+    <button>Izinkan</button>
+    <button>Tolak</button>
+  </div>
+</div>
+
+<div class="section-label">PESAN TIDAK TERSEDIA</div>
+<div class="bbm-msg-not-available"></div>
+
+</body>
+</html>

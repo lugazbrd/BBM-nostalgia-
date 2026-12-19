@@ -1,0 +1,106 @@
+/*
+ * BBMate — Chat input bar
+ * Sumber: res/layout/activity_conversation.xml (bagian ChatEditText +
+ * ImageButton emoticon), warna & dimens dari resources.arsc,
+ * ikon asli res/drawable-xhdpi/emoticon_button*.png
+ *
+ * TEMUAN PENTING: di XML asli TIDAK ADA tombol kirim terpisah. Kolom
+ * input diset imeOptions="IME_ACTION_SEND" — artinya kirim pesan asli
+ * dilakukan lewat tombol "Kirim/Enter" di keyboard itu sendiri, BUKAN
+ * tombol kirim/ikon di dalam bar. Satu-satunya tombol yang ada di bar
+ * adalah toggle buka/tutup emoticon picker.
+ */
+
+.bbm-input-bar {
+  display: flex;
+  align-items: center;
+  background: #343434; /* res/values color/conversation_input_background = #ff343434 */
+  padding: 8px 5px 8px 8px; /* APK dimens: conversation_message_input_box_margin=8dp; keyboard button vertical padding=5dp */
+}
+
+.bbm-input-bar input,
+.bbm-input-bar .bbm-composer-editable {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid #a6a6a6;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 100%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, .08);
+  padding: 0 1px;
+  color: #000;
+  font-size: 16px; /* APK dimen conversation_message_input_box_text_size=16sp */
+  line-height: normal;
+  margin-right: 5px; /* APK dimen conversation_keyboard_button_vertical_padding=5dp */
+}
+
+.bbm-input-bar input:focus,
+.bbm-input-bar .bbm-composer-editable:focus {
+  border-color: #00A8DF;
+  outline: none;
+}
+
+.bbm-input-emoticon-btn {
+  background: none;
+  border: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.bbm-input-emoticon-image {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.bbm-input-emoticon-btn[aria-expanded="true"] .bbm-input-emoticon-image {
+  content: url("assets/inputbar/emoticon_button_selected.png");
+}
+.bbm-emoticon-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 4px 0;
+}
+.bbm-emoticon-page {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #888888;
+}
+.bbm-emoticon-page.active {
+  background: #00A8DF;
+}
+
+/* CATATAN JUJUR:
+   - Warna bar (#343434), padding, text size: DIVERIFIKASI dari resources.arsc.
+   - Ikon emoticon toggle: glyph Unicode/CSS, bukan aset gambar BBM asli.
+   - Tidak ada tombol kirim terpisah — ini sesuai temuan dari XML asli, BUKAN
+     sekadar belum dikerjakan. Kalau BBMate versi web tetap mau ada tombol
+     kirim eksplisit (karena di web gak selalu ada "tombol kirim" di
+     keyboard virtual), itu keputusan desain tambahan di luar replikasi
+     literal — bukan bagian dari tampilan asli BBM.
+*/
+
+.bbm-input-bar .bbm-composer-editable {
+  max-height: 5em;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.bbm-composer-editable:empty::before {
+  content: attr(data-placeholder);
+  color: #777;
+  pointer-events: none;
+}
+.bbm-composer-emoticon {
+  display: inline-block;
+  width: 24px;
+  height: 19px;
+  object-fit: contain;
+  vertical-align: middle;
+}

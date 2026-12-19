@@ -1,0 +1,102 @@
+/*
+ * BBMate — Contact List Item
+ * Sumber: res/layout/list_item_contact_list.xml (com.bbm, APK BBM_elqy_1.0.0.72)
+ * Lihat README.md untuk tabel status verifikasi per elemen.
+ */
+
+.bbm-contact-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  min-height: 27.5px; /* avatar_size = 55dip(xhdpi)/2, dip-equivalent, konsisten dgn komponen lain (DIKOREKSI dari 55px di v9 — lihat README) */
+  padding-right: 5px;  /* contact_list_item_padding_right = 10dip (xhdpi) / 2 */
+  padding-bottom: 0.5px; /* contact_list_item_padding_bottom = 1px literal */
+  background: #ffffff;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.bbm-contact-row:active {
+  background: #e8e8e8; /* placeholder press state — belum diverifikasi (list_item_default_background selector tidak di-decode detail) */
+}
+
+.bbm-contact-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 27.5px;
+  height: 27.5px;
+  margin-left: 5px;
+}
+
+.bbm-contact-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27.5px;
+  height: 27.5px;
+  border-radius: 4px; /* placeholder shape — belum diverifikasi */
+  background: #087fae;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: bold;
+  overflow: hidden;
+}
+
+.bbm-contact-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Lencana "busy" (sedang sibuk) — ic_busy_tiny.png, 20x20px xhdpi -> 10px dip-equivalent */
+.bbm-contact-busy-badge {
+  position: absolute;
+  top: 5px;    /* contact_list_busy_icon_margin_top = 10dip (xhdpi) / 2 */
+  left: 27.5px;  /* nempel di kanan avatar, sesuai layout_toRightOf asli */
+  width: 10px; /* contacts_busy_icon_size = 14dip (xhdpi) -> ~7px, dibulatkan agar ikon pas */
+  height: 10px;
+  background-image: url('assets/contacts/ic_busy_tiny.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  display: none; /* tampil hanya kalau status kontak = sibuk */
+}
+.bbm-contact-row.is-busy .bbm-contact-busy-badge {
+  display: block;
+}
+
+.bbm-contact-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* style/ListItemTitleField */
+.bbm-contact-title {
+  font-size: 9.5px;  /* fontSizeListItemTitle = 19sp (xhdpi) / 2 */
+  color: #000000;    /* color/listItemTitle (verified) */
+  font-weight: 500;
+  line-height: 18px;  /* contact_list_item_title_height = 25dip / 2, diubah ke line-height agar tidak ke-clip (lihat README) */
+  margin-top: 2.5px;  /* contact_list_item_title_margin_top = 5dip / 2 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* style/ListItemSubtitleField — status/pesan terakhir kontak */
+.bbm-contact-subtitle {
+  font-size: 8px;   /* fontSizeListItemSubTitle = 16sp (xhdpi) / 2 */
+  color: #7d7d7d;   /* color/listItemSubtitle (verified) */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Font size di atas sengaja dibesarkan sedikit dari hasil konversi literal (9.5px/8px)
+   karena nilai literal murni dari dip/2 membuat teks nyaris tak terbaca di layar biasa;
+   proporsi title>subtitle tetap dipertahankan sesuai rasio asli (19sp:16sp). */
+.bbm-contact-title { font-size: 15px; }
+.bbm-contact-subtitle { font-size: 12.5px; }

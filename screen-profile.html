@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Layar Profil Saya (full screen)</title>
+<link rel="stylesheet" href="phone-frame.css">
+<link rel="stylesheet" href="action-bar.css">
+<link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="own-profile.css">
+<link rel="stylesheet" href="status-feed.css">
+<style>
+  body{margin:0;background:#e5e5e5;}
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+</style>
+</head>
+<body>
+<div class="bbm-screen-label">LAYAR: PROFIL SAYA (struktur asli: Detail / Pembaruan)</div>
+<div class="bbm-screen">
+  <div class="bbm-actionbar">
+    <div class="bbm-actionbar-back"></div>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil Saya</div></div>
+  </div>
+  <div class="bbm-screen-body">
+    <div class="bbm-profile-header">
+      <div class="bbm-profile-avatar"></div>
+      <div class="bbm-profile-name">Lugas Firdaus</div>
+    </div>
+
+    <!-- Segmented control asli: activity_own_profile.xml (com.bbm.ui.SegmentedControl) -->
+    <div class="bbm-ownprofile-segmented">
+      <button class="active" onclick="showTab('detail')">Detail</button>
+      <button onclick="showTab('updates')">Pembaruan</button>
+    </div>
+    <div class="bbm-ownprofile-divider"></div>
+
+    <!-- Tab "Detail" -- fragment_own_profile_details.xml -->
+    <div class="tab-panel active" id="tab-detail">
+      <div class="bbm-change-status-row">
+        <div class="bbm-change-status-dot"></div>
+        <input class="bbm-change-status-input" value="Tersedia" readonly>
+      </div>
+      <div class="bbm-ownprofile-details">
+        <textarea class="bbm-ownprofile-mood" rows="1" placeholder="Apa yang Anda pikirkan?">Lagi nostalgia pake BBM jadul 😄</textarea>
+        <select class="bbm-ownprofile-spinner">
+          <option>Tersedia</option>
+          <option>Sibuk</option>
+          <option>Jangan Diganggu</option>
+        </select>
+        <div class="bbm-ownprofile-pin-row">
+          <div class="bbm-ownprofile-pin-label">PIN: 56DE5E96</div>
+          <button class="bbm-ownprofile-pin-copy">Copy PIN</button>
+        </div>
+        <div class="bbm-ownprofile-location">📍 Jakarta, Indonesia</div>
+      </div>
+    </div>
+
+    <!-- Tab "Pembaruan" -- riwayat status (list_item_profile_updates.xml) -->
+    <div class="tab-panel" id="tab-updates">
+      <div class="bbm-profile-update-row">
+        <div class="bbm-profile-update-text">Lagi nostalgia pake BBM jadul 😄</div>
+        <div class="bbm-profile-update-date">Hari ini, 14:21</div>
+      </div>
+      <div class="bbm-profile-update-row">
+        <div class="bbm-profile-update-text">Available</div>
+        <div class="bbm-profile-update-date">Kemarin, 09:00</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function showTab(name){
+  document.querySelectorAll('.tab-panel').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.bbm-ownprofile-segmented button').forEach(function(b){ b.classList.remove('active'); });
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

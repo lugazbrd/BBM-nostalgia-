@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Layar Groups (full screen)</title>
+<link rel="stylesheet" href="phone-frame.css">
+<link rel="stylesheet" href="action-bar.css">
+<link rel="stylesheet" href="group-list.css">
+<link rel="stylesheet" href="group-profile.css">
+<link rel="stylesheet" href="bottom-nav.css">
+<style>
+  body{margin:0;background:#e5e5e5;}
+  .section-label { font-size:10px; color:#999; padding:6px 10px 2px; background:#f7f7f7; }
+</style>
+</head>
+<body>
+<div class="bbm-screen-label">LAYAR: GROUPS (daftar grup saya)</div>
+<div class="bbm-screen">
+  <div class="bbm-actionbar">
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Grup</div></div>
+  </div>
+  <div class="bbm-screen-body">
+    <div class="bbm-group-grid">
+      <div class="bbm-group-tile has-update default-2">
+        <div class="bbm-group-tile-badge"></div>
+        <div class="bbm-group-tile-name">Keluarga Besar</div>
+      </div>
+      <div class="bbm-group-tile default-5">
+        <div class="bbm-group-tile-name">Nostalgia BBM</div>
+      </div>
+      <div class="bbm-group-tile default-7">
+        <div class="bbm-group-tile-name">Futsal Squad</div>
+      </div>
+    </div>
+  </div>
+  <div class="bbm-tab-bar">
+    <div class="bbm-tab"><img src="assets/tabicons/ic_tab_chats.png"><span>Chats</span></div>
+    <div class="bbm-tab"><img src="assets/tabicons/ic_tab_contacts.png"><span>Contacts</span></div>
+    <div class="bbm-tab active"><img src="assets/tabicons/ic_tab_groups.png"><span>Groups</span></div>
+    <div class="bbm-tab"><img src="assets/tabicons/ic_tab_updates.png"><span>Updates</span></div>
+    <div class="bbm-tab"><img src="assets/tabicons/ic_tab_invites.png"><span>Invites</span></div>
+  </div>
+</div>
+
+<div class="bbm-screen-label">LAYAR: GROUP PROFILE (detail grup + anggota)</div>
+<div class="bbm-screen">
+  <div class="bbm-actionbar">
+    <div class="bbm-actionbar-back"></div>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Profil Grup</div></div>
+  </div>
+  <div class="bbm-screen-body">
+    <div class="bbm-group-profile-header default-2">
+      <div class="bbm-group-profile-avatar"></div>
+      <div>
+        <div class="bbm-group-profile-name">Keluarga Besar</div>
+        <div class="bbm-group-profile-members">4 anggota</div>
+      </div>
+    </div>
+    <div class="section-label">ANGGOTA</div>
+    <div class="bbm-member-row is-admin">
+      <div class="bbm-member-avatar-wrap">
+        <div class="bbm-member-avatar"></div>
+        <div class="bbm-member-admin-bar"><img src="assets/groups/admin_key.png"></div>
+      </div>
+      <div class="bbm-member-text"><div class="bbm-member-name">Lugas Firdaus</div></div>
+    </div>
+    <div class="bbm-member-row">
+      <div class="bbm-member-avatar-wrap"><div class="bbm-member-avatar"></div></div>
+      <div class="bbm-member-text"><div class="bbm-member-name">Sari Wulandari</div></div>
+    </div>
+    <div class="bbm-member-row is-pending">
+      <div class="bbm-member-avatar-wrap"><div class="bbm-member-avatar"></div></div>
+      <div class="bbm-member-text">
+        <div class="bbm-member-name">Rizky Ramadhan</div>
+        <div class="bbm-member-pending">Undangan BBM ditunda</div>
+      </div>
+      <div class="bbm-member-icon-clock"></div>
+    </div>
+    <div class="bbm-member-row can-add">
+      <div class="bbm-member-avatar-wrap"><div class="bbm-member-avatar"></div></div>
+      <div class="bbm-member-text"><div class="bbm-member-name">Budi Santoso</div></div>
+      <div class="bbm-member-icon-add"></div>
+    </div>
+
+    <div class="section-label">AKTIVITAS GRUP</div>
+    <div class="bbm-groupupdate-row">
+      <div class="bbm-groupupdate-avatar"></div>
+      <div class="bbm-groupupdate-body">
+        <div class="bbm-groupupdate-text"><b>Sari Wulandari</b> bergabung dengan grup <b>Keluarga Besar</b>.</div>
+        <div class="bbm-groupupdate-date">Hari ini, 15:02</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

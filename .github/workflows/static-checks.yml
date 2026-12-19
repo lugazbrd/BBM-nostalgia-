@@ -2,9 +2,17 @@ name: BBMate static checks
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - preview/bbm-original-ui-fixes
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+# The preview branch runs the same checks directly; main remains protected.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   syntax:
@@ -16,16 +24,55 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: |
-          node --check app.js
+          node --check bbm.js
           node --check config.js
           node --check sw.js
-          node scripts/check-project.mjs
+          python3 -m json.tool manifest.webmanifest > /dev/null
+          node -e "const fs=require('fs'); const match=fs.readFileSync('sw.js','utf8').match(/const CACHE_NAME = 'bbmate-v(\\d+)';/); if (!match || Number(match[1]) < 33) process.exit(1)"
+          grep -q "./bbm.js" sw.js
+          grep -q "./bottom-nav.css" sw.js
+          ! grep -Eq "\./(app\.js|style\.css|ui-modes\.css|icons/bbmate\.svg)" sw.js
       - name: Check required app assets
         run: |
           test -f index.html
-          test -f style.css
+          test -f bbm-shell.css
+          test -f bbm.js
+          test -f phone-frame.css
+          test -f setup-wizard.css
+          test -f action-bar.css
+          test -f chat-list.css
+          test -f bottom-nav.css
+          test -f slide-menu.css
+          test -f settings-screen.css
+          test -f attach-picker.css
           test -f manifest.webmanifest
+          test -f assets/settings/bbm_logo.png
+          test -f assets/sounds/beep.ogg
+          test -f assets/ping/ic_item_message_ping.png
+          test -f assets/sounds/notification_bbm.wav
+          test -f assets/attach/ic_camera.png
+          test -f assets/inputbar/edit_background_enabled.png
+          test -f assets/inputbar/edit_background_selected.png
+          test -f assets/tabbar-original/actions_bar.png
+          test -f assets/actionbar/back.png
+          test -f assets/attach/ic_attach_appointments.png
+          test -f assets/attach/ic_attach_contacts.png
+          test -f assets/attach/ic_attach_file.png
+          test -f assets/attach/ic_attach_location.png
+          test -f assets/attach/ic_attach_picture.png
+          test -f assets/attach/ic_attach_voicenote.png
+          test -f assets/tabicons/ic_tab_chats.png
+          test -f assets/tabicons/ic_tab_contacts.png
+          test -f assets/tabicons/ic_tab_groups.png
+          test -f assets/tabicons/ic_tab_updates.png
+          test -f assets/tabicons/ic_tab_invites.png
           test -f supabase/BBMate_ALL_IN_ONE.sql
+          test ! -e style.css
+          test ! -e ui-modes.css
+          test ! -e app.js
+          test ! -e icons
+      - name: Run repository consistency checks
+        run: node scripts/check-project.mjs
       - name: Check consolidated SQL transaction envelope
         run: |
           test "$(grep -Eic '^begin;' supabase/BBMate_ALL_IN_ONE.sql)" -eq 1

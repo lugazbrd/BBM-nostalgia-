@@ -1,3 +1,6 @@
+> **DOKUMEN REFERENSI/HISTORIS — BUKAN SPESIFIKASI IMPLEMENTASI.**  
+> Dokumen ini membandingkan fitur BBM lintas generasi dan memuat rekomendasi yang tidak semuanya disetujui untuk proyek ini. Keputusan pemilik terbaru: login dan emotikon dibekukan; grup hanya placeholder. Jangan mengaktifkan fitur hanya karena disebut dalam tabel/rekomendasi di bawah. Aturan aktif ada di `PROJECT_SOURCE_OF_TRUTH.md`.
+
 # BBM reference audit for BBMate
 
 **Reference baseline:** BlackBerry Messenger for Android 1.0 (2013), with selected 2013–2014 cross-platform additions. This is the nostalgia target currently implied by BBMate's visual direction, not a claim that every BBM release had the same feature set.

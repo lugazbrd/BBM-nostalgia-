@@ -1,0 +1,199 @@
+/*
+ * BBMate — Layar "Profil Saya" (edit), struktur SEBENARNYA dari APK
+ * Sumber:
+ *  - res/layout/activity_own_profile.xml (segmented control Detail/Pembaruan)
+ *  - res/layout/fragment_own_profile_details.xml (tab "Detail")
+ * KOREKSI PENTING: saat verifikasi ulang PIN (lihat README), ketemu bahwa
+ * di layar INI (bukan di invite form) ternyata ADA tombol asli "Copy PIN"
+ * dengan string literal "PIN: 00000000" / "Copy PIN" (string/profile_default_pin,
+ * string/profile_copy_pin — keduanya tidak diterjemahkan ke locale id, tetap
+ * bahasa Inggris di APK ini, jadi dipakai apa adanya). Ini BEDA dari komponen
+ * "Tambah Kontak via PIN" di profile.css (itu untuk invite orang lain).
+ */
+
+/* --- Segmented control "Detail" / "Pembaruan" --- */
+.bbm-ownprofile-segmented {
+  display: flex;
+  width: 100%;
+}
+.bbm-ownprofile-segmented button {
+  flex: 1;
+  min-height: 40px;
+  padding: 5px 2px;
+  font-size: 15px; /* view_profile_fragment_selector textSize = 15sp */
+  font-weight: 400;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000; /* native selector textColor literal black */
+  cursor: pointer;
+}
+.bbm-ownprofile-segmented button.active {
+  background: #e6e6e6; /* CSS recreation; no original 9-patch image */
+  color: #000000;
+}
+.bbm-ownprofile-divider {
+  height: 1px;
+  background: #b9b9b9; /* divider_one_px.png, reused (verified) */
+}
+
+/* --- Tab "Detail" (fragment_own_profile_details.xml) --- */
+.bbm-ownprofile-details {
+  padding: 0 10px; /* fragment_own_profile_details root paddingLeft/paddingRight = 10dp */
+}
+.bbm-ownprofile-mood {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  font-size: 16px; /* native mood EditText textSize = 16sp */
+  margin-top: 4px; /* own_profile_mood_margin_top 4dip (verified) */
+  padding: 4px 0;
+}
+.bbm-ownprofile-mood::placeholder { color: #999999; }
+
+.bbm-ownprofile-spinner {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px; /* native spinner height is a 40dp control */
+  margin-top: 5px; /* native spinner top margin = 5dp */
+  background: #ebebeb; /* own_profile_status_current_background_normal.9.png, pixel asli (verified) */
+  border: none;
+  border-radius: 2px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #333333;
+}
+
+.bbm-ownprofile-pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px; /* native layout_height literal 50dp */
+  padding: 5px 0; /* native top/bottom padding = 5dp */
+  box-sizing: border-box;
+}
+.bbm-ownprofile-pin-label {
+  font-size: 14px;
+  color: #000000; /* native TextView default black */
+}
+.bbm-ownprofile-pin-copy {
+  width: 120px; /* style/SettingsButton width = 120dp */
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  border: 1px solid #cccccc;
+  background: #ebebeb;
+  color: #000000;
+  border-radius: 3px;
+}
+
+.bbm-ownprofile-location {
+  border-top: 0.5px solid #cccccc; /* drawable/profile_list_background.xml, literal #FFCCCCCC (verified) */
+  padding: 5px 0; /* native top/bottom padding = 5dp */
+  font-size: 11px;
+  color: #555555;
+}
+
+/* Runtime avatar content: keep the APK-derived avatar frame and clip the
+   account photo to that existing frame; no replacement artwork or dimensions. */
+.bbm-profile-avatar {
+  overflow: hidden;
+}
+.bbm-profile-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bbm-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.bbm-profile-pin-feedback {
+  min-height: 14px;
+  margin: 0;
+  color: #1684a8;
+  font-size: 10px;
+}
+
+
+/* Native view_actionbar_profile: avatar and editable name live in the blue ActionBar,
+   not as a duplicate header inside the Detail/Pembaruan content. */
+.bbm-actionbar.bbm-actionbar-own-profile {
+  min-height: 64px;
+  height: 64px;
+  overflow: visible;
+}
+.bbm-ownprofile-actionbar-avatar {
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px;
+  margin-right: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #333333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.bbm-ownprofile-actionbar-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-ownprofile-actionbar-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 1px;
+  margin: 0 8px 0 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.45);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+}
+.bbm-ownprofile-actionbar-name:focus {
+  border-bottom-color: #ffffff;
+}
+.bbm-ownprofile-actionbar-edit {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 10px 0 0;
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+}
+.bbm-profile-update-row {
+  padding: 0 10px 8px;
+  border-bottom: 1px solid #dedede;
+  background: #ffffff;
+}
+.bbm-profile-update-text {
+  margin-top: 4px;
+  color: #000000;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.bbm-profile-update-date {
+  margin-top: 4px;
+  color: #7c7e81;
+  font-size: 12px;
+}

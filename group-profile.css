@@ -1,0 +1,85 @@
+/*
+ * BBMate — Group profile header
+ * Sumber: res/layout/view_actionbar_group_profile.xml.
+ * Struktur: avatar grup (55dip, sama seperti avatar_size profil personal),
+ * nama grup, jumlah anggota (teks putih 13sp) — ditumpuk di atas foto
+ * cover grup (background penuh), bukan di atas warna solid seperti
+ * header profil personal.
+ */
+
+.bbm-group-profile-header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 10px;
+  background: #4a4a4a; /* fallback kalau belum ada foto grup sama sekali */
+  background-size: cover;
+  background-position: center;
+  min-height: 70px;
+  box-sizing: border-box;
+}
+
+/* Foto cover grup default — pakai asset ASLI dari APK (res/drawable/default_group_N.png,
+   15 varian ikon generik: rumah, hati, siluet orang, cangkir, bunga, topeng teater, dll,
+   di atas background gradasi warna). Ini BUKAN foto buatan Anthropic — ini aset bawaan BBM
+   yang dipakai device kalau user belum set foto grup sendiri. Kelas .default-N dipakai
+   untuk pilih salah satu varian (device asli pilih salah satu dari 15 secara acak/berurutan
+   per grup baru). */
+.bbm-group-profile-header.default-1 { background-image: url('assets/groups/defaults/default_group_1.png'); }
+.bbm-group-profile-header.default-2 { background-image: url('assets/groups/defaults/default_group_2.png'); }
+.bbm-group-profile-header.default-3 { background-image: url('assets/groups/defaults/default_group_3.png'); }
+.bbm-group-profile-header.default-4 { background-image: url('assets/groups/defaults/default_group_4.png'); }
+.bbm-group-profile-header.default-5 { background-image: url('assets/groups/defaults/default_group_5.png'); }
+.bbm-group-profile-header.default-6 { background-image: url('assets/groups/defaults/default_group_6.png'); }
+.bbm-group-profile-header.default-7 { background-image: url('assets/groups/defaults/default_group_7.png'); }
+.bbm-group-profile-header.default-8 { background-image: url('assets/groups/defaults/default_group_8.png'); }
+/* Gradasi gelap di bawah supaya nama & jumlah anggota (teks putih) tetap kebaca
+   di atas foto apa pun — pendekatan umum UI, bukan hasil ekstraksi literal. */
+.bbm-group-profile-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+}
+.bbm-group-profile-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bbm-group-profile-avatar {
+  width: 28px; /* avatar_size = 55dip (xhdpi), dip-equivalent dibagi 2 — sama dengan profile.css */
+  height: 28px;
+  border-radius: 4px;
+  background: #cfd3d6;
+  margin-right: 5px; /* marginRight 10dip asli, dibagi 2 */
+  flex-shrink: 0;
+}
+
+.bbm-group-profile-name {
+  padding-top: 2.5px; /* paddingTop 5dip asli, dibagi 2 */
+  font-size: 15px;
+  color: #ffffff; /* belum diverifikasi — nama grup tidak eksplisit set textColor di XML, diasumsikan putih karena duduk di atas foto cover gelap seperti member count */
+  font-weight: bold;
+}
+
+.bbm-group-profile-members {
+  font-size: 13px;
+  color: #ffffff; /* diverifikasi — #FFFFFFFF literal di XML */
+}
+
+/* CATATAN JUJUR:
+   - Ukuran avatar & margin: DIVERIFIKASI (reuse avatar_size yang sama
+     dengan profile.css).
+   - Warna teks jumlah anggota (putih): DIVERIFIKASI, literal di XML.
+   - Warna teks nama grup: BELUM diverifikasi (style @7F0E0005 yang
+     dipakai belum didekode detailnya), diasumsikan putih supaya
+     konsisten dengan member count di atas cover foto gelap.
+   - Foto cover grup: SUDAH ADA, pakai asset asli `default_group_1.png`
+     s/d `default_group_15.png` dari `res/drawable/` APK ini (disalin 8
+     dari 15 varian ke `assets/groups/defaults/`). Ini ikon default
+     generik bawaan BBM (rumah, hati, siluet orang, dll di atas gradasi
+     warna) — BUKAN foto wajah asli siapa pun, dan bukan gambar buatan
+     baru. Gradasi gelap di bawah foto (supaya teks putih kebaca) adalah
+     pendekatan UI umum, bukan hasil ekstraksi literal dari XML.
+*/

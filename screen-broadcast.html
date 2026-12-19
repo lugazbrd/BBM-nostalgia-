@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Layar Broadcast / BC (full screen)</title>
+<link rel="stylesheet" href="phone-frame.css">
+<link rel="stylesheet" href="action-bar.css">
+<link rel="stylesheet" href="search-bar.css">
+<link rel="stylesheet" href="contact-picker.css">
+<link rel="stylesheet" href="broadcast-grid.css">
+<link rel="stylesheet" href="broadcast.css">
+<style>
+  body{margin:0;background:#e5e5e5;}
+  .bbm-broadcast-screen{padding:0;}
+  .section-label { font-size:10px; color:#999; padding:6px 10px 2px; background:#f7f7f7; }
+</style>
+</head>
+<body>
+<div class="bbm-screen-label">LAYAR: BROADCAST / BC (pilih penerima + tulis pesan)</div>
+<div class="bbm-screen">
+  <div class="bbm-actionbar">
+    <div class="bbm-actionbar-back"></div>
+    <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Kirim Broadcast</div></div>
+  </div>
+
+  <div class="bbm-screen-body">
+    <div class="bbm-search-bar">
+      <div class="bbm-search-input-wrap"><input class="bbm-search-input" placeholder="Cari"></div>
+    </div>
+
+    <div class="section-label">PENERIMA TERPILIH (2)</div>
+    <div class="bbm-broadcast-grid">
+      <div class="bbm-broadcast-chip">
+        <div class="bbm-broadcast-chip-avatar"></div>
+        <div class="bbm-broadcast-chip-name">Sari Wulandari</div>
+        <button class="bbm-broadcast-chip-remove">&times;</button>
+      </div>
+      <div class="bbm-broadcast-chip">
+        <div class="bbm-broadcast-chip-avatar"></div>
+        <div class="bbm-broadcast-chip-name">Rizky Ramadhan</div>
+        <button class="bbm-broadcast-chip-remove">&times;</button>
+      </div>
+    </div>
+
+    <div class="section-label">PILIH DARI KONTAK</div>
+    <div class="bbm-picker-section-divider"></div>
+    <div class="bbm-picker-grid">
+      <div class="bbm-picker-cell selected"><div class="bbm-picker-avatar"></div><div class="bbm-picker-name">Sari W.</div></div>
+      <div class="bbm-picker-cell"><div class="bbm-picker-avatar"></div><div class="bbm-picker-name">Budi S.</div></div>
+      <div class="bbm-picker-cell selected"><div class="bbm-picker-avatar"></div><div class="bbm-picker-name">Rizky R.</div></div>
+      <div class="bbm-picker-cell"><div class="bbm-picker-avatar"></div><div class="bbm-picker-name">Dika P.</div></div>
+    </div>
+
+    <div class="section-label">PESAN</div>
+    <div class="bbm-broadcast-message" style="padding:0 10px;">
+      <textarea style="width:100%;box-sizing:border-box;min-height:70px;padding:8px;border:1px solid #ddd;border-radius:4px;" placeholder="Tulis pesan broadcast...">Woy nostalgia yuk pake BBM jadul 😄</textarea>
+    </div>
+  </div>
+
+  <div style="padding:8px 10px;border-top:1px solid #eee;">
+    <button style="width:100%;background:#00a8df;color:#fff;border:none;border-radius:20px;padding:10px;font-size:13px;font-weight:600;">Kirim</button>
+  </div>
+</div>
+</body>
+</html>
