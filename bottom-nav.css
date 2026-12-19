@@ -78,6 +78,14 @@
   background-position: center center, 0 0;
   background-size: 62.5px 62.5px, 100% 100%;
 }
+.bbm-tab-overflow-right:active {
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_pressed.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, 0 0;
+  background-size: 62.5px 62.5px, 100% 100%;
+}
 
 .bbm-tab-icon {
   position: absolute;
