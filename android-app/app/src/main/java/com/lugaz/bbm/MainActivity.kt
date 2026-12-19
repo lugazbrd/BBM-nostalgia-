@@ -290,7 +290,11 @@ class MainActivity : Activity() {
             for (i in 0 until rows.length()) {
                 val m = rows.optJSONObject(i) ?: continue
                 val mine = m.optString("sender_id") == userId
-                val bubble = label(m.optString("body"), 14f, 0xff25343b.toInt()).apply {
+                if (!mine && m.isNull("read_at")) {
+                    api("POST", "/rest/v1/rpc/mark_message_read", JSONObject().put("p_message_id", m.optString("id"))) { _, _ -> }
+                }
+                val visibleBody = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body")
+                val bubble = label(visibleBody, 14f, 0xff25343b.toInt()).apply {
                     setPadding(11, 8, 11, 8); background = panel(if (mine) 0xffd9f0fa.toInt() else Color.WHITE, 5f)
                 }
                 messages.addView(LinearLayout(this).apply { gravity = if (mine) Gravity.END else Gravity.START; setPadding(0, 3, 0, 3); addView(bubble) })
@@ -317,7 +321,7 @@ class MainActivity : Activity() {
         }
         body.addView(input)
         val filter = "or=(and(sender_id.eq.$userId,recipient_id.eq.$peerId),and(sender_id.eq.$peerId,recipient_id.eq.$userId))"
-        api("GET", "/rest/v1/messages?select=sender_id,body,created_at&$filter&order=created_at.asc&limit=100") { data, err ->
+        api("GET", "/rest/v1/messages?select=id,sender_id,body,created_at,read_at,retracted_at&$filter&order=created_at.asc&limit=100") { data, err ->
             if (err != null) { toast(err); return@api }
             if (data is JSONArray) for (i in 0 until data.length()) {
                 val m = data.optJSONObject(i) ?: continue
