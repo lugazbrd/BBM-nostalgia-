@@ -410,3 +410,14 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Perbaiki cascade `.bbm-update-row`: `background-color` tidak lagi menghapus `background-image` divider APK.
 - Cache service worker: v69.
 - Batas: hanya branch preview; login/emotikon tetap dibekukan; tidak ada perubahan Supabase/database/schema/RLS/Auth; `main` tidak disentuh.
+
+
+## Koreksi Ping APK dan tab overflow — 19 Desember 2026
+
+- [x] Tab overflow kiri/kanan sekarang menggunakan bitmap APK asli; tujuh slot navigasi diverifikasi oleh checker.
+- [x] Ping message bubble menggunakan `assets/ping/ic_item_message_ping.png` (SHA blob sama dengan drawable APK xhdpi).
+- [x] Ping masuk memainkan `assets/sounds/beep.ogg` (SHA blob sama dengan `res/raw/beep.ogg` APK), bukan lagi nada sintetis khusus Ping. Audio element di-unlock pada gesture pertama; kegagalan playback ditangani tanpa menghentikan getar.
+- [x] Service worker precache Ping image + beep; cache v71. Static checker memverifikasi path dan keberadaan kedua aset.
+- [x] GitHub Actions pada commit `c32d205c857c687f40fa258328bec8daafde8d2d` lulus seluruh job syntax, asset, consistency, dan SQL envelope.
+- [ ] Uji visual dan audio langsung di Android/browser nyata, termasuk Ping dua akun, tetap terbuka.
+- Catatan lama yang menyebut Ping menggunakan glyph dan audio sintetis khusus sudah superseded oleh implementasi ini. Nada notifikasi pesan biasa masih tetap memakai Web Audio.
