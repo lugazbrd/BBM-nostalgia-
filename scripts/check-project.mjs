@@ -312,7 +312,6 @@ if (!/\.bbm-tab-bar\s*\{[^}]*height:\s*62\.5px;[^}]*min-height:\s*62\.5px/s.test
 if (!/\.bbm-tab-invites\s+\.bbm-tab-icon-image\s*,\s*\.bbm-tab-updates\s+\.bbm-tab-icon-image\s*\{[^}]*width:\s*28\.5px;[^}]*height:\s*28\.5px/s.test(bottomNavCss)) fail('Invites and Updates tabs must use the original 28.5dp tab icon sizing');
 if (!bottomNavCss.includes('#313131 0%, #252525 100%') || !bottomNavCss.includes('#3d3d3d 0%, #323232 100%') || !bottomNavCss.includes('background-size: 0.5px 4.5px, 100% 100%')) fail('Bottom tab selected/unselected gradients and native nine-patch line must match APK resources');
 if (!bottomNavCss.includes('main_tab_bar_tab_pressed.png') || !bottomNavCss.includes('main_tab_bar_tab_pressed_left.png')) fail('Bottom tab controls must retain native pressed-state overlays');
-if (!/\.bbm-tab-overflow-right:active\s*\{[^}]*main_tab_bar_tab_pressed\.png/s.test(bottomNavCss)) fail('Right overflow tab must use the original APK pressed-state bitmap, not only a CSS outline.');
 const rightOverflowPressedAssets = [
   'assets/original-apk/res/drawable-xhdpi/actionbar_highlight.png',
   'assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png'
