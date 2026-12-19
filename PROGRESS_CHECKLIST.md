@@ -444,3 +444,14 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Cloudflare Pages preview deployment sukses: `https://3551dc26.bbm-nostalgia-preview.pages.dev`.
 - [ ] Uji sentuh/visual di perangkat Android nyata tetap terbuka; deployment dan CI tidak menggantikan QA visual langsung.
 - Batas tetap: hanya branch preview; login, emotikon, Supabase/database/schema/RLS/Auth, `main`, dan placeholder Voice Note/Group Chat tidak diubah.
+
+
+## Konsistensi font sistem Android — 19 Desember 2026
+
+- [x] `contact-profile.css` dan `settings-screen.css` tidak lagi memaksa Arial; keduanya memakai `Roboto, "Droid Sans", sans-serif`, sesuai sans-serif sistem Android pada APK.
+- [x] Layar login/setup sengaja tidak disentuh; pengecualian font di `.bbm-setup-screen` tetap dipertahankan.
+- [x] Static checker kini menjaga agar profil kontak dan Settings tidak kembali menimpa font Android dengan Arial.
+- [x] GitHub Actions pada commit `ada7761fe4af12d3bc9c1a6350606430bdce54f7` sukses: syntax, required assets, repository consistency, dan SQL envelope.
+- [x] Cloudflare Pages preview deployment sukses: `https://698aa413.bbm-nostalgia-preview.pages.dev`.
+- [ ] QA visual di Android nyata tetap terbuka.
+- Batas tetap: hanya branch preview; login, emotikon, Supabase/database/schema/RLS/Auth, dan `main` tidak diubah.
