@@ -421,3 +421,13 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] GitHub Actions pada commit `c32d205c857c687f40fa258328bec8daafde8d2d` lulus seluruh job syntax, asset, consistency, dan SQL envelope.
 - [ ] Uji visual dan audio langsung di Android/browser nyata, termasuk Ping dua akun, tetap terbuka.
 - Catatan lama yang menyebut Ping menggunakan glyph dan audio sintetis khusus sudah superseded oleh implementasi ini. Nada notifikasi pesan biasa masih tetap memakai Web Audio.
+
+
+## Verifikasi pressed-state overflow kanan — 19 Desember 2026
+
+- [x] Tombol overflow kanan mengikuti selector APK `main_tab_bar_tab_right_background`: `actionbar_highlight.png` di atas dua lapisan `main_tab_bar_tab_overflow_shadow.png`; tidak memakai outline CSS sebagai pengganti.
+- [x] Static checker memeriksa aset APK tersebut dan memastikan selector `:active` memakai susunan tiga lapisan serta tidak memakai outline.
+- [x] GitHub Actions pada commit `26745ffcb266905c38eb06d9b8ca67a30a0ad9e5` lulus seluruh langkah: JavaScript syntax, required app assets, repository consistency, dan SQL transaction envelope.
+- [x] Cloudflare Pages preview deployment berhasil: `https://911dd8d9.bbm-nostalgia-preview.pages.dev`.
+- [ ] Sentuhan/visual runtime tetap perlu dikonfirmasi di perangkat Android nyata; CI dan deployment tidak membuktikan pixel-identik.
+- Batas tetap: hanya branch preview; `main`, login, emotikon, Supabase/database/schema/RLS/Auth, dan placeholder Voice Note/Group Chat tidak diubah.
