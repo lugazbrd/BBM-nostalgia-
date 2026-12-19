@@ -312,15 +312,51 @@
   align-items: center;
   width: 100%;
   padding: 7px;
+  position: relative;
   border: 0;
   border-radius: 0;
   background-color: #fff;
   background-image: none;
-  border-bottom: 1px solid #c4c4c4;
   text-align: left;
   color: #000;
   font: inherit;
   cursor: pointer;
+}
+
+/* APK list_item_default_background.xml pressed selector:
+ * holo_blue_light fill, selection_and_info stroke, with a 1dp bottom inset. */
+.bbm-attach-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 1px;
+  z-index: 0;
+  border: 2px solid #00a8df; /* selection_and_info */
+  background: #33b5e5; /* android:color/holo_blue_light */
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bbm-attach-item:active::before {
+  opacity: 1;
+}
+
+.bbm-attach-item > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* APK activity_attach.xml ListView divider: divider_attach_list.png, 2dp high. */
+.bbm-attach-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-image: url("assets/original-apk/res/drawable-mdpi/divider_attach_list.png");
+  background-repeat: repeat-x;
+  pointer-events: none;
 }
 
 .bbm-attach-item-icon {
