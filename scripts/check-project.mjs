@@ -320,8 +320,8 @@ const rightOverflowPressedAssets = [
 for (const asset of rightOverflowPressedAssets) {
   if (!fs.existsSync(path.join(root, asset))) fail(`Right overflow pressed-state APK asset is missing: ${asset}`);
 }
-if (!/\\.bbm-tab-overflow-right:active\\s*\\{[^}]*actionbar_highlight\\.png[^}]*main_tab_bar_tab_overflow_shadow\\.png[^}]*main_tab_bar_tab_overflow_shadow\\.png/s.test(bottomNavCss) ||
-    /\\.bbm-tab-overflow-right:active\\s*\\{[^}]*outline:/s.test(bottomNavCss)) {
+if (!/\.bbm-tab-overflow-right:active\s*\{[^}]*actionbar_highlight\.png[^}]*main_tab_bar_tab_overflow_shadow\.png[^}]*main_tab_bar_tab_overflow_shadow\.png/s.test(bottomNavCss) ||
+    /\.bbm-tab-overflow-right:active\s*\{[^}]*outline:/s.test(bottomNavCss)) {
   fail('Right overflow pressed state must use the original APK shadow/highlight layers, not a CSS outline substitute');
 }
 if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 28.5px;') || !bottomNavCss.includes('width: 31.5px;') || !bottomNavCss.includes('height: 26px;')) fail('Bottom tab icon dimensions must match xhdpi APK drawables');
