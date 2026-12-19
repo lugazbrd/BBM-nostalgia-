@@ -431,3 +431,16 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Cloudflare Pages preview deployment berhasil: `https://911dd8d9.bbm-nostalgia-preview.pages.dev`.
 - [ ] Sentuhan/visual runtime tetap perlu dikonfirmasi di perangkat Android nyata; CI dan deployment tidak membuktikan pixel-identik.
 - Batas tetap: hanya branch preview; `main`, login, emotikon, Supabase/database/schema/RLS/Auth, dan placeholder Voice Note/Group Chat tidak diubah.
+
+
+## Audit AttachActivity dari APK asli — 19 Desember 2026
+
+- [x] Arsip APK `BBM_apkasli.zip` berhasil dibaca: `classes.dex`, `activity_attach.xml`, `list_item_attach.xml`, dan selector `list_item_default_background.xml` diperiksa langsung.
+- [x] DEX mengonfirmasi daftar private AttachActivity: Camera (hanya jika fitur kamera tersedia), Gallery, dan Voice Note. Camera/Gallery memakai `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. String Indonesia asli cocok dengan label Camera/Gallery/Voice Note yang sudah ada di web.
+- [x] Geometri baris tetap: padding 7dp, ikon 37.5dp pada xhdpi, teks 17sp. Tidak mengubah struktur tiga baris yang sudah disepakati; Voice Note tetap placeholder non-fungsional.
+- [x] Divider web sekarang memakai `res/drawable-mdpi/divider_attach_list.png` asli dengan tinggi 2dp; garis CSS 1px buatan dihapus.
+- [x] State tekan baris mengikuti selector APK: `holo_blue_light` (#33b5e5), stroke `selection_and_info` (#00a8df), inset bawah 1dp.
+- [x] Static checker diperbarui untuk menjaga divider dan pressed-state native. GitHub Actions pada commit `ba7ef09f13b934dd6765ca7d9cdeee25e72f3905` lulus seluruh langkah: syntax, required assets, repository consistency, dan SQL envelope.
+- [x] Cloudflare Pages preview deployment sukses: `https://3551dc26.bbm-nostalgia-preview.pages.dev`.
+- [ ] Uji sentuh/visual di perangkat Android nyata tetap terbuka; deployment dan CI tidak menggantikan QA visual langsung.
+- Batas tetap: hanya branch preview; login, emotikon, Supabase/database/schema/RLS/Auth, `main`, dan placeholder Voice Note/Group Chat tidak diubah.
