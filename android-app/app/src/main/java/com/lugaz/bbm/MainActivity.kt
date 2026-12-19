@@ -99,7 +99,7 @@ class MainActivity : Activity() {
                 }.filter { it.isNotBlank() }.distinct()
                 if (ids.isEmpty()) { body.addView(label("Belum ada kontak BBM.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 18, 16, 12) }); return@api }
                 val list = ids.joinToString(",") { "\"$it\"" }
-                api("GET", "/rest/v1/profiles?select=id,display_name,status&id=in.(\${URLEncoder.encode(list, "UTF-8")})") { profiles, e ->
+                api("GET", "/rest/v1/profiles?select=id,display_name,status&id=in.(${URLEncoder.encode(list, "UTF-8")})") { profiles, e ->
                     if (e != null || profiles !is JSONArray) { toast(e ?: "Gagal membaca profil kontak"); return@api }
                     for (i in 0 until profiles.length()) {
                         val p = profiles.optJSONObject(i) ?: continue
