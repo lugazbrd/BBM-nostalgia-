@@ -106,7 +106,13 @@
   gap: 6px;
   min-width: 54px;
 }
-.bbm-ping-symbol,
+.bbm-ping-symbol {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  object-fit: contain;
+}
 .bbm-ping-action-icon {
   display: inline-flex;
   align-items: center;
