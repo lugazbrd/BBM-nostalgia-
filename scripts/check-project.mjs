@@ -312,6 +312,17 @@ if (!/\.bbm-tab-bar\s*\{[^}]*height:\s*62\.5px;[^}]*min-height:\s*62\.5px/s.test
 if (!/\.bbm-tab-invites\s+\.bbm-tab-icon-image\s*,\s*\.bbm-tab-updates\s+\.bbm-tab-icon-image\s*\{[^}]*width:\s*28\.5px;[^}]*height:\s*28\.5px/s.test(bottomNavCss)) fail('Invites and Updates tabs must use the original 28.5dp tab icon sizing');
 if (!bottomNavCss.includes('#313131 0%, #252525 100%') || !bottomNavCss.includes('#3d3d3d 0%, #323232 100%') || !bottomNavCss.includes('background-size: 0.5px 4.5px, 100% 100%')) fail('Bottom tab selected/unselected gradients and native nine-patch line must match APK resources');
 if (!bottomNavCss.includes('main_tab_bar_tab_pressed.png') || !bottomNavCss.includes('main_tab_bar_tab_pressed_left.png')) fail('Bottom tab controls must retain native pressed-state overlays');
+const rightOverflowPressedAssets = [
+  'assets/original-apk/res/drawable-xhdpi/actionbar_highlight.png',
+  'assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png'
+];
+for (const asset of rightOverflowPressedAssets) {
+  if (!fs.existsSync(path.join(root, asset))) fail(`Right overflow pressed-state APK asset is missing: ${asset}`);
+}
+if (!/\\.bbm-tab-overflow-right:active\\s*\\{[^}]*actionbar_highlight\\.png[^}]*main_tab_bar_tab_overflow_shadow\\.png[^}]*main_tab_bar_tab_overflow_shadow\\.png/s.test(bottomNavCss) ||
+    /\\.bbm-tab-overflow-right:active\\s*\\{[^}]*outline:/s.test(bottomNavCss)) {
+  fail('Right overflow pressed state must use the original APK shadow/highlight layers, not a CSS outline substitute');
+}
 if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 28.5px;') || !bottomNavCss.includes('width: 31.5px;') || !bottomNavCss.includes('height: 26px;')) fail('Bottom tab icon dimensions must match xhdpi APK drawables');
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
