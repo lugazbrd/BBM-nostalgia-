@@ -72,49 +72,162 @@ class MainActivity : Activity() {
 
     private fun home() {
         page = base()
-        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(14, 10, 14, 10); background = panel(0xff087eaa.toInt()) }
-        bar.addView(label("BBM", 20f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
-        bar.addView(label("Profil", 13f, Color.WHITE).apply { setOnClickListener { toast("Profil BBM akan diselesaikan pada tahap berikutnya.") } })
+        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 9, 12, 9); background = panel(0xff087eaa.toInt()) }
+        bar.addView(label("BBM", 21f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        bar.addView(label("+", 25f, Color.WHITE, true).apply { setPadding(14, 0, 14, 0); setOnClickListener { addContact() } })
+        bar.addView(label("⋮", 24f, Color.WHITE, true).apply { setOnClickListener { profileScreen() } })
         page.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
-        val nav = LinearLayout(this).apply { background = panel(0xff087eaa.toInt()) }
+        val nav = LinearLayout(this).apply { background = panel(0xff075d83.toInt()) }
         listOf("Undangan", "Pembaruan", "Obrolan", "Kontak", "Grup").forEach { name ->
-            nav.addView(label(name, 9f, Color.WHITE, true).apply {
-                gravity = Gravity.CENTER; setPadding(2, 17, 2, 17); setOnClickListener { showTab(name) }
-            }, LinearLayout.LayoutParams(0, -2, 1f))
+            nav.addView(label(name, 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(2, 15, 2, 15); setOnClickListener { showTab(name) } }, LinearLayout.LayoutParams(0, -2, 1f))
         }
-        page.addView(nav); setContentView(page); showTab("Obrolan")
+        page.addView(nav); setContentView(page); showTab("Kontak")
     }
 
     private fun showTab(tab: String) {
         body.removeAllViews()
         body.addView(label(tab, 17f, 0xff05658f.toInt(), true).apply { setPadding(14, 12, 8, 8) })
-        if (tab == "Obrolan" || tab == "Kontak") {
-            api("GET", "/rest/v1/friendships?select=user_id,friend_id,status&status=eq.accepted&or=(user_id.eq.$userId,friend_id.eq.$userId)") { rows, err ->
-                if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat kontak"); return@api }
-                val ids = (0 until rows.length()).mapNotNull { i ->
-                    val f = rows.optJSONObject(i) ?: return@mapNotNull null
-                    if (f.optString("user_id") == userId) f.optString("friend_id") else f.optString("user_id")
-                }.filter { it.isNotBlank() }.distinct()
-                if (ids.isEmpty()) { body.addView(label("Belum ada kontak BBM.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 18, 16, 12) }); return@api }
-                val list = ids.joinToString(",") { "\"$it\"" }
-                api("GET", "/rest/v1/profiles?select=id,display_name,status&id=in.(${URLEncoder.encode(list, "UTF-8")})") { profiles, e ->
-                    if (e != null || profiles !is JSONArray) { toast(e ?: "Gagal membaca profil kontak"); return@api }
-                    for (i in 0 until profiles.length()) {
-                        val p = profiles.optJSONObject(i) ?: continue
-                        val id = p.optString("id"); val name = p.optString("display_name", "Kontak BBM")
-                        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); setOnClickListener { openChat(id, name) } }
-                        row.addView(label("●", 20f, 0xff68a83f.toInt()))
-                        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 0, 0, 0) }
-                        col.addView(label(name, 14f, 0xff25343b.toInt(), true)); col.addView(label(p.optString("status", "Available"), 11f, 0xff7b898f.toInt()))
-                        row.addView(col); body.addView(row)
-                        body.addView(android.view.View(this).apply { setBackgroundColor(0xffe6ecef.toInt()) }, LinearLayout.LayoutParams(-1, 1))
+        when (tab) {
+            "Kontak", "Obrolan" -> {
+                if (tab == "Kontak") body.addView(action("+ Tambah Kontak") { addContact() })
+                api("GET", "/rest/v1/friendships?select=user_id,friend_id,status&status=eq.accepted&or=(user_id.eq.$userId,friend_id.eq.$userId)") { rows, err ->
+                    if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat kontak"); return@api }
+                    val ids = (0 until rows.length()).mapNotNull { i ->
+                        val f = rows.optJSONObject(i) ?: return@mapNotNull null
+                        if (f.optString("user_id") == userId) f.optString("friend_id") else f.optString("user_id")
+                    }.filter { it.isNotBlank() }.distinct()
+                    if (ids.isEmpty()) { body.addView(label("Belum ada kontak BBM. Tekan + untuk menambahkan teman.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 18, 16, 12) }); return@api }
+                    val list = ids.joinToString(",") { "\"$it\"" }
+                    api("GET", "/rest/v1/profiles?select=id,display_name,status&id=in.(" + list + ")") { profiles, e ->
+                        if (e != null || profiles !is JSONArray) { toast(e ?: "Gagal membaca profil kontak"); return@api }
+                        for (i in 0 until profiles.length()) {
+                            val p = profiles.optJSONObject(i) ?: continue
+                            val id = p.optString("id"); val name = p.optString("display_name", "Kontak BBM")
+                            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); setOnClickListener { openChat(id, name) } }
+                            row.addView(label("●", 20f, 0xff68a83f.toInt()))
+                            val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 0, 0, 0) }
+                            col.addView(label(name, 14f, 0xff25343b.toInt(), true)); col.addView(label(p.optString("status", "Available"), 11f, 0xff7b898f.toInt()))
+                            row.addView(col); body.addView(row)
+                            body.addView(android.view.View(this).apply { setBackgroundColor(0xffe6ecef.toInt()) }, LinearLayout.LayoutParams(-1, 1))
+                        }
                     }
                 }
             }
-        } else {
-            body.addView(label(if (tab == "Grup") "Daftar dan percakapan grup." else if (tab == "Pembaruan") "Status kontak BBM." else "Permintaan kontak masuk.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 16, 16, 12) })
+            "Undangan" -> showInvites()
+            "Pembaruan" -> showStatuses()
+            "Grup" -> showGroups()
+        }
+    }
+
+    private fun addContact() {
+        val input = EditText(this).apply { hint = "Email teman"; inputType = 33 }
+        AlertDialog.Builder(this).setTitle("Tambah Kontak BBM").setMessage("Masukkan email akun BBMate teman.").setView(input)
+            .setNegativeButton("Batal", null).setPositiveButton("Kirim Undangan") { _, _ ->
+                val email = input.text.toString().trim()
+                if (email.isBlank()) { toast("Email belum diisi."); return@setPositiveButton }
+                api("POST", "/rest/v1/rpc/find_profile_by_email", JSONObject().put("p_email", email)) { data, err ->
+                    if (err != null || data !is JSONArray || data.length() == 0) { toast(err ?: "Akun tidak ditemukan."); return@api }
+                    val target = data.optJSONObject(0)?.optString("id").orEmpty()
+                    if (target.isBlank()) { toast("Data akun tidak valid."); return@api }
+                    api("POST", "/rest/v1/friendships", JSONObject().put("user_id", userId).put("friend_id", target).put("status", "pending"), prefer = "return=minimal") { _, e ->
+                        toast(if (e == null) "Undangan kontak dikirim." else "Gagal mengirim undangan: $e")
+                    }
+                }
+            }.show()
+    }
+
+    private fun showInvites() {
+        api("GET", "/rest/v1/friendships?select=id,user_id&friend_id=eq.$userId&status=eq.pending&order=created_at.desc") { rows, err ->
+            if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat undangan"); return@api }
+            if (rows.length() == 0) body.addView(label("Tidak ada undangan baru.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 16, 16, 12) })
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val friendshipId = row.optString("id"); val from = row.optString("user_id")
+                api("GET", "/rest/v1/profiles?select=display_name&id=eq.$from") { p, _ ->
+                    val name = if (p is JSONArray && p.length() > 0) p.optJSONObject(0)?.optString("display_name") ?: "Pengguna BBM" else "Pengguna BBM"
+                    val line = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 8, 12, 8) }
+                    line.addView(label(name, 14f, 0xff25343b.toInt(), true), LinearLayout.LayoutParams(0, -2, 1f))
+                    line.addView(action("Terima") {
+                        api("PATCH", "/rest/v1/friendships?id=eq.$friendshipId", JSONObject().put("status", "accepted"), prefer = "return=minimal") { _, failure ->
+                            if (failure == null) { toast("Kontak ditambahkan."); showInvites() } else toast("Gagal menerima: $failure")
+                        }
+                    })
+                    body.addView(line)
+                }
+            }
+        }
+    }
+
+    private fun showStatuses() {
+        val compose = EditText(this).apply { hint = "Apa yang sedang kamu lakukan?"; minLines = 2 }
+        body.addView(compose)
+        body.addView(action("Bagikan Pembaruan") {
+            val value = compose.text.toString().trim()
+            if (value.isBlank()) { toast("Status masih kosong."); return@action }
+            api("POST", "/rest/v1/status_posts", JSONObject().put("user_id", userId).put("body", value), prefer = "return=minimal") { _, e ->
+                if (e != null) toast("Gagal membagikan status: $e") else { toast("Pembaruan dibagikan."); showStatuses() }
+            }
+        })
+        api("GET", "/rest/v1/status_posts?select=user_id,body,created_at&order=created_at.desc&limit=50") { rows, err ->
+            if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat pembaruan"); return@api }
+            for (i in 0 until rows.length()) {
+                val p = rows.optJSONObject(i) ?: continue
+                val item = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(12, 10, 12, 10) }
+                item.addView(label(p.optString("body"), 14f, 0xff25343b.toInt()))
+                item.addView(label(p.optString("created_at"), 10f, 0xff7b898f.toInt()))
+                body.addView(item)
+            }
+        }
+    }
+
+    private fun showGroups() {
+        body.addView(action("+ Buat Grup") {
+            val name = EditText(this).apply { hint = "Nama grup"; singleLine = true }
+            AlertDialog.Builder(this).setTitle("Grup Baru").setView(name).setNegativeButton("Batal", null)
+                .setPositiveButton("Buat") { _, _ ->
+                    val value = name.text.toString().trim()
+                    if (value.isBlank()) { toast("Nama grup belum diisi."); return@setPositiveButton }
+                    api("POST", "/rest/v1/chat_groups", JSONObject().put("name", value).put("owner_id", userId), prefer = "return=representation") { created, e ->
+                        if (e != null || created !is JSONArray || created.length() == 0) { toast(e ?: "Grup gagal dibuat"); return@api }
+                        val groupId = created.optJSONObject(0)?.optString("id").orEmpty()
+                        api("POST", "/rest/v1/group_members", JSONObject().put("group_id", groupId).put("user_id", userId).put("role", "owner"), prefer = "return=minimal") { _, failure ->
+                            if (failure != null) toast("Grup dibuat, tetapi keanggotaan gagal: $failure") else { toast("Grup berhasil dibuat."); showGroups() }
+                        }
+                    }
+                }.show()
+        })
+        api("GET", "/rest/v1/group_members?select=group_id&user_id=eq.$userId") { members, err ->
+            if (err != null || members !is JSONArray) { toast(err ?: "Gagal memuat grup"); return@api }
+            val ids = (0 until members.length()).mapNotNull { members.optJSONObject(it)?.optString("group_id") }.filter { it.isNotBlank() }
+            if (ids.isEmpty()) { body.addView(label("Kamu belum bergabung ke grup.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 14, 16, 12) }); return@api }
+            val list = ids.joinToString(",") { "\"$it\"" }
+            api("GET", "/rest/v1/chat_groups?select=id,name,description&id=in.(" + list + ")") { groups, e ->
+                if (e != null || groups !is JSONArray) { toast(e ?: "Gagal membaca grup"); return@api }
+                for (i in 0 until groups.length()) {
+                    val g = groups.optJSONObject(i) ?: continue
+                    body.addView(label("▣  " + g.optString("name"), 14f, 0xff25343b.toInt(), true).apply { setPadding(14, 13, 10, 13); setOnClickListener { toast("Ruang grup tersimpan; chat grup menyusul.") } })
+                }
+            }
+        }
+    }
+
+    private fun profileScreen() {
+        val name = EditText(this).apply { hint = "Nama tampilan"; singleLine = true }
+        val status = EditText(this).apply { hint = "Status BBM"; singleLine = true }
+        api("GET", "/rest/v1/profiles?select=display_name,status,pin&id=eq.$userId") { rows, err ->
+            if (err != null || rows !is JSONArray || rows.length() == 0) { toast(err ?: "Profil tidak ditemukan"); return@api }
+            val p = rows.optJSONObject(0)!!
+            name.setText(p.optString("display_name")); status.setText(p.optString("status"))
+            val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 0, 18, 0); addView(name); addView(status) }
+            AlertDialog.Builder(this).setTitle("Profil BBM").setMessage("PIN: " + p.optString("pin")).setView(fields)
+                .setNegativeButton("Keluar") { _, _ -> token = ""; userId = ""; authScreen() }
+                .setPositiveButton("Simpan") { _, _ ->
+                    api("PATCH", "/rest/v1/profiles?id=eq.$userId", JSONObject().put("display_name", name.text.toString().trim()).put("status", status.text.toString().trim()), prefer = "return=minimal") { _, e ->
+                        toast(if (e == null) "Profil diperbarui." else "Gagal menyimpan profil: $e")
+                    }
+                }.show()
         }
     }
 
