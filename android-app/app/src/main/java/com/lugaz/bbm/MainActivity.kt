@@ -3,6 +3,8 @@ package com.lugaz.bbm
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -19,6 +21,9 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     private val client = OkHttpClient()
     private val worker = Executors.newSingleThreadExecutor()
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private var activeChatId = ""
+    private var refreshRunnable: Runnable? = null
     private var token = ""
     private var userId = ""
     private var peerId = ""
@@ -103,6 +108,7 @@ class MainActivity : Activity() {
     }
 
     private fun showTab(tab: String) {
+        stopChatRefresh()
         body.removeAllViews()
         body.addView(label(tab, 17f, 0xff05658f.toInt(), true).apply { setPadding(14, 12, 8, 8) })
         when (tab) {
@@ -248,6 +254,7 @@ class MainActivity : Activity() {
     }
 
     private fun openGroupChat(groupId: String, groupName: String) {
+        stopChatRefresh()
         body.removeAllViews()
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
         head.addView(label(groupName, 16f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -320,16 +327,45 @@ class MainActivity : Activity() {
             setOnEditorActionListener { _, idAction, _ -> if (idAction == EditorInfo.IME_ACTION_SEND) { send(text.toString()); text.clear(); true } else false }
         }
         body.addView(input)
-        val filter = "or=(and(sender_id.eq.$userId,recipient_id.eq.$peerId),and(sender_id.eq.$peerId,recipient_id.eq.$userId))"
+        activeChatId = id
+        refreshPrivateMessages(messages, scroll, id)
+        val refresh = object : Runnable {
+            override fun run() {
+                if (activeChatId != id) return
+                refreshPrivateMessages(messages, scroll, id)
+                uiHandler.postDelayed(this, 5000)
+            }
+        }
+        refreshRunnable = refresh
+        uiHandler.postDelayed(refresh, 5000)
+    }
+
+    private fun stopChatRefresh() {
+        refreshRunnable?.let { uiHandler.removeCallbacks(it) }
+        refreshRunnable = null
+        activeChatId = ""
+    }
+
+    private fun refreshPrivateMessages(messages: LinearLayout, scroll: ScrollView, id: String) {
+        val filter = "or=(and(sender_id.eq.$userId,recipient_id.eq.$id),and(sender_id.eq.$id,recipient_id.eq.$userId))"
         api("GET", "/rest/v1/messages?select=id,sender_id,body,created_at,read_at,retracted_at&$filter&order=created_at.asc&limit=100") { data, err ->
-            if (err != null) { toast(err); return@api }
-            if (data is JSONArray) for (i in 0 until data.length()) {
+            if (err != null || data !is JSONArray || activeChatId != id) return@api
+            messages.removeAllViews()
+            for (i in 0 until data.length()) {
                 val m = data.optJSONObject(i) ?: continue
                 val mine = m.optString("sender_id") == userId
-                val bubble = label(m.optString("body"), 14f, 0xff25343b.toInt()).apply {
-                    setPadding(14, 10, 14, 10); setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
+                if (!mine && m.isNull("read_at")) {
+                    api("POST", "/rest/v1/rpc/mark_message_read", JSONObject().put("p_message_id", m.optString("id"))) { _, _ -> }
                 }
-                messages.addView(LinearLayout(this).apply { gravity = if (mine) Gravity.END else Gravity.START; setPadding(0, 3, 0, 3); addView(bubble) })
+                val textValue = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body")
+                val bubble = label(textValue, 14f, 0xff25343b.toInt()).apply {
+                    setPadding(14, 10, 14, 10)
+                    setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
+                }
+                messages.addView(LinearLayout(this).apply {
+                    gravity = if (mine) Gravity.END else Gravity.START
+                    setPadding(0, 3, 0, 3); addView(bubble)
+                })
             }
             scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
         }
