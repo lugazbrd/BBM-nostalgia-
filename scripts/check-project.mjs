@@ -294,6 +294,17 @@ const attachmentAssets = [
 for (const asset of attachmentAssets) {
   if (!fs.existsSync(path.join(root, asset))) fail(`Missing original Attachment visual asset: ${asset}`);
 }
+if (!attachmentCss.includes('assets/original-apk/res/drawable-mdpi/divider_attach_list.png') ||
+    !attachmentCss.includes('.bbm-attach-item:not(:last-child)::after') ||
+    !attachmentCss.includes('height: 2px;') ||
+    !attachmentCss.includes('border-bottom: 0;') ||
+    attachmentCss.includes('border-bottom: 1px solid #c4c4c4')) {
+  fail('AttachActivity rows must use the original 2dp APK ListView divider, not a synthetic 1px CSS border');
+}
+if (!/\\.bbm-attach-item::before\\s*\\{[^}]*inset:\\s*0 0 1px;[^}]*border:\\s*2px solid #00a8df;[^}]*background:\\s*#33b5e5/s.test(attachmentCss) ||
+    !attachmentCss.includes('.bbm-attach-item:active::before')) {
+  fail('AttachActivity pressed state must reproduce the APK selector fill, stroke, and bottom inset');
+}
 const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate Send button; message sending uses the keyboard IME action.');
 if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show a Send button; secondary menu actions remain available separately.');
