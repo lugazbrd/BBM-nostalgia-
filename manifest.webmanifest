@@ -1,16 +1,8 @@
 {
-  "name": "BBMate — Obrolan Klasik",
-  "short_name": "BBMate",
+  "name": "BBM Nostalgia",
+  "short_name": "BBM Nostalgia",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#e9f0e9",
-  "theme_color": "#087fae",
-  "icons": [
-    {
-      "src": "./icons/bbmate.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#e8edf0",
+  "theme_color": "#0788c4"
 }
