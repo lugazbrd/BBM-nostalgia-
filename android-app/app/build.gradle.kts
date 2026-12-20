@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.lugaz.bbm"
-    compileSdk = 35
+    compileSdk = 36
     signingConfigs {
         create("release") {
             val storePath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -19,9 +19,9 @@ android {
     defaultConfig {
         applicationId = "com.lugaz.bbm"
         minSdk = 23
-        targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.2"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "0.1.3"
         buildConfigField("String", "SUPABASE_URL", "\"https://ixvemxtjztenhvswmwsz.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_GwVYJTYP2HKkEPm7JjGNzg_DIIguP75\"")
     }
