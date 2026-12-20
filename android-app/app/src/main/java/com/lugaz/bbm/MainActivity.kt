@@ -332,6 +332,7 @@ class MainActivity : Activity() {
     }
 
     private fun openChat(id: String, name: String) {
+        stopChatRefresh()
         peerId = id; peerName = name; body.removeAllViews()
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
         head.addView(label(name, 16f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
