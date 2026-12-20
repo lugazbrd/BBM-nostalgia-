@@ -16,7 +16,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.concurrent.Executors
-import java.io.FileInputStream
 import java.security.MessageDigest
 
 /**
@@ -110,16 +109,21 @@ class AppUpdater(private val activity: Activity) {
                         }
                         localUri = cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)).orEmpty()
                     }
-                    val localPath = Uri.parse(localUri).path
-                    if (localPath.isNullOrBlank()) {
-                        Toast.makeText(activity, "Lokasi file update tidak valid.", Toast.LENGTH_LONG).show()
+                    val apkUri = manager.getUriForDownloadedFile(downloadId)
+                    if (apkUri == null) {
+                        Toast.makeText(activity, "File update tidak bisa dibuka.", Toast.LENGTH_LONG).show()
                         return
                     }
                     val digest = MessageDigest.getInstance("SHA-256")
-                    FileInputStream(localPath).use { input ->
+                    val input = activity.contentResolver.openInputStream(apkUri)
+                    if (input == null) {
+                        Toast.makeText(activity, "File update tidak bisa dibaca.", Toast.LENGTH_LONG).show()
+                        return
+                    }
+                    input.use { stream ->
                         val buffer = ByteArray(8192)
                         while (true) {
-                            val count = input.read(buffer)
+                            val count = stream.read(buffer)
                             if (count < 0) break
                             digest.update(buffer, 0, count)
                         }
@@ -129,7 +133,6 @@ class AppUpdater(private val activity: Activity) {
                         Toast.makeText(activity, "Pemeriksaan keamanan gagal. APK tidak akan dipasang.", Toast.LENGTH_LONG).show()
                         return
                     }
-                    val apkUri = manager.getUriForDownloadedFile(downloadId) ?: return
                     val install = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(apkUri, "application/vnd.android.package-archive")
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
