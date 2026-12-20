@@ -16,6 +16,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.concurrent.Executors
+import java.io.FileInputStream
+import java.security.MessageDigest
 
 /**
  * Checks the public GitHub Releases feed. Releases must include
@@ -43,15 +45,17 @@ class AppUpdater(private val activity: Activity) {
                     if (compareVersions(tag, current) <= 0) return@use
                     val assets = release.optJSONArray("assets") ?: return@use
                     var apkUrl = ""
+                    var expectedSha256 = ""
                     for (i in 0 until assets.length()) {
                         val asset = assets.optJSONObject(i) ?: continue
                         if (asset.optString("name") == "BBMate-Android-release.apk") {
                             apkUrl = asset.optString("browser_download_url")
+                            expectedSha256 = asset.optString("digest").removePrefix("sha256:")
                             break
                         }
                     }
-                    if (apkUrl.isBlank()) return@use
-                    activity.runOnUiThread { showUpdateDialog(tag, apkUrl, release.optString("body")) }
+                    if (apkUrl.isBlank() || !expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) return@use
+                    activity.runOnUiThread { showUpdateDialog(tag, apkUrl, expectedSha256, release.optString("body")) }
                 }
             } catch (_: Exception) {
                 // Update checks are best-effort; the app remains usable offline.
@@ -59,7 +63,7 @@ class AppUpdater(private val activity: Activity) {
         }
     }
 
-    private fun showUpdateDialog(version: String, apkUrl: String, notes: String) {
+    private fun showUpdateDialog(version: String, apkUrl: String, expectedSha256: String, notes: String) {
         if (activity.isFinishing || activity.isDestroyed) return
         val message = buildString {
             append("Versi baru BBM tersedia: ")
@@ -71,11 +75,11 @@ class AppUpdater(private val activity: Activity) {
             .setTitle("Pembaruan BBM")
             .setMessage(message)
             .setNegativeButton("Nanti") { dialog, _ -> dialog.dismiss() }
-            .setPositiveButton("Update Sekarang") { _, _ -> downloadAndInstall(apkUrl) }
+            .setPositiveButton("Update Sekarang") { _, _ -> downloadAndInstall(apkUrl, expectedSha256) }
             .show()
     }
 
-    private fun downloadAndInstall(apkUrl: String) {
+    private fun downloadAndInstall(apkUrl: String, expectedSha256: String) {
         if (Build.VERSION.SDK_INT >= 26 && !activity.packageManager.canRequestPackageInstalls()) {
             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:${activity.packageName}"))
@@ -98,11 +102,32 @@ class AppUpdater(private val activity: Activity) {
                     try { activity.unregisterReceiver(this) } catch (_: Exception) { }
                     downloadReceiver = null
                     val query = DownloadManager.Query().setFilterById(downloadId)
+                    var localUri = ""
                     manager.query(query).use { cursor ->
                         if (!cursor.moveToFirst() || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
                             Toast.makeText(activity, "Unduhan pembaruan gagal. Coba lagi nanti.", Toast.LENGTH_LONG).show()
                             return
                         }
+                        localUri = cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)).orEmpty()
+                    }
+                    val localPath = Uri.parse(localUri).path
+                    if (localPath.isNullOrBlank()) {
+                        Toast.makeText(activity, "Lokasi file update tidak valid.", Toast.LENGTH_LONG).show()
+                        return
+                    }
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    FileInputStream(localPath).use { input ->
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            digest.update(buffer, 0, count)
+                        }
+                    }
+                    val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
+                    if (!actualSha256.equals(expectedSha256, ignoreCase = true)) {
+                        Toast.makeText(activity, "Pemeriksaan keamanan gagal. APK tidak akan dipasang.", Toast.LENGTH_LONG).show()
+                        return
                     }
                     val apkUri = manager.getUriForDownloadedFile(downloadId) ?: return
                     val install = Intent(Intent.ACTION_VIEW).apply {
