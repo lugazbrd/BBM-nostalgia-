@@ -220,7 +220,7 @@ class MainActivity : Activity() {
                     api("POST", "/rest/v1/chat_groups", JSONObject().put("name", value).put("owner_id", userId), prefer = "return=representation") { created, e ->
                         if (e != null || created !is JSONArray || created.length() == 0) { toast(e ?: "Grup gagal dibuat"); return@api }
                         val groupId = created.optJSONObject(0)?.optString("id").orEmpty()
-                        api("POST", "/rest/v1/group_members", JSONObject().put("group_id", groupId).put("user_id", userId).put("role", "owner"), prefer = "return=minimal") { _, failure ->
+                        api("POST", "/rest/v1/group_members", JSONObject().put("group_id", groupId).put("user_id", userId), prefer = "return=minimal") { _, failure ->
                             if (failure != null) toast("Grup dibuat, tetapi keanggotaan gagal: $failure") else { toast("Grup berhasil dibuat."); showGroups() }
                         }
                     }
@@ -244,18 +244,22 @@ class MainActivity : Activity() {
     private fun profileScreen() {
         val name = EditText(this).apply { hint = "Nama tampilan"; isSingleLine = true }
         val status = EditText(this).apply { hint = "Status BBM"; isSingleLine = true }
-        api("GET", "/rest/v1/profiles?select=display_name,status,pin&id=eq.$userId") { rows, err ->
+        api("GET", "/rest/v1/profiles?select=display_name,status&id=eq.$userId") { rows, err ->
             if (err != null || rows !is JSONArray || rows.length() == 0) { toast(err ?: "Profil tidak ditemukan"); return@api }
             val p = rows.optJSONObject(0)!!
             name.setText(p.optString("display_name")); status.setText(p.optString("status"))
-            val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 0, 18, 0); addView(name); addView(status) }
-            AlertDialog.Builder(this).setTitle("Profil BBM").setMessage("PIN: " + p.optString("pin")).setView(fields)
-                .setNegativeButton("Keluar") { _, _ -> token = ""; userId = ""; authScreen() }
-                .setPositiveButton("Simpan") { _, _ ->
-                    api("PATCH", "/rest/v1/profiles?id=eq.$userId", JSONObject().put("display_name", name.text.toString().trim()).put("status", status.text.toString().trim()), prefer = "return=minimal") { _, e ->
-                        toast(if (e == null) "Profil diperbarui." else "Gagal menyimpan profil: $e")
-                    }
-                }.show()
+            api("POST", "/rest/v1/rpc/get_my_bbm_pin", JSONObject()) { pinValue, pinError ->
+                if (pinError != null) { toast("PIN tidak dapat dimuat: $pinError"); return@api }
+                val pin = pinValue as? String ?: "Tidak tersedia"
+                val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 0, 18, 0); addView(name); addView(status) }
+                AlertDialog.Builder(this).setTitle("Profil BBM").setMessage("PIN: $pin").setView(fields)
+                    .setNegativeButton("Keluar") { _, _ -> token = ""; userId = ""; authScreen() }
+                    .setPositiveButton("Simpan") { _, _ ->
+                        api("PATCH", "/rest/v1/profiles?id=eq.$userId", JSONObject().put("display_name", name.text.toString().trim()).put("status", status.text.toString().trim()), prefer = "return=minimal") { _, e ->
+                            toast(if (e == null) "Profil diperbarui." else "Gagal menyimpan profil: $e")
+                        }
+                    }.show()
+            }
         }
     }
 
@@ -418,7 +422,7 @@ class MainActivity : Activity() {
                 client.newCall(req.build()).execute().use { response ->
                     val raw = response.body?.string().orEmpty()
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}: ${raw.take(180)}")
-                    val parsed: Any = if (raw.startsWith("[")) JSONArray(raw) else if (raw.startsWith("{")) JSONObject(raw) else JSONObject()
+                    val parsed: Any = if (raw.isBlank()) JSONObject() else org.json.JSONTokener(raw).nextValue()
                     runOnUiThread { done(parsed, null) }
                 }
             } catch (e: Exception) { runOnUiThread { done(null, e.message ?: "Koneksi gagal") } }
