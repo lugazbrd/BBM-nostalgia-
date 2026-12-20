@@ -211,7 +211,7 @@ class MainActivity : Activity() {
 
     private fun showConversations() {
         val filter = "or=(sender_id.eq.$userId,recipient_id.eq.$userId)"
-        api("GET", "/rest/v1/messages?select=id,sender_id,recipient_id,body,created_at,retracted_at&$filter&order=created_at.desc&limit=500") { rows, err ->
+        api("GET", "/rest/v1/messages?select=id,sender_id,recipient_id,body,message_type,created_at,retracted_at&$filter&order=created_at.desc&limit=500") { rows, err ->
             if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat obrolan"); return@api }
             val latestByPeer = LinkedHashMap<String, JSONObject>()
             for (i in 0 until rows.length()) {
@@ -233,7 +233,11 @@ class MainActivity : Activity() {
                 }
                 for ((peer, m) in latestByPeer) {
                     val mine = m.optString("sender_id") == userId
-                    val preview = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body", "")
+                    val preview = when {
+                        !m.isNull("retracted_at") -> "Pesan ditarik"
+                        m.optString("message_type") == "ping" || m.optString("body") == "[PING]" || m.optString("body") == "📣 PING!" -> "📣 Ping!"
+                        else -> m.optString("body", "")
+                    }
                     val created = m.optString("created_at")
                     val time = if (created.length >= 16) created.substring(11, 16) else ""
                     val row = LinearLayout(this).apply {
@@ -470,7 +474,7 @@ class MainActivity : Activity() {
         peerId = id; peerName = name; body.removeAllViews()
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
         head.addView(label(name, 16f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
-        val ping = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(8, 2, 4, 2); setOnClickListener { send("[PING]") } }
+        val ping = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(8, 2, 4, 2); setOnClickListener { sendPing() } }
         ping.addView(ImageView(this).apply { setImageResource(R.drawable.ic_item_message_ping) }, LinearLayout.LayoutParams(dp(20), dp(20)))
         ping.addView(label("Ping", 12f, Color.WHITE, true).apply { setPadding(4, 0, 0, 0) })
         head.addView(ping)
@@ -504,17 +508,19 @@ class MainActivity : Activity() {
 
     private fun refreshPrivateMessages(messages: LinearLayout, scroll: ScrollView, id: String) {
         val filter = "or=(and(sender_id.eq.$userId,recipient_id.eq.$id),and(sender_id.eq.$id,recipient_id.eq.$userId))"
-        api("GET", "/rest/v1/messages?select=id,sender_id,body,created_at,read_at,retracted_at&$filter&order=created_at.asc&limit=100") { data, err ->
+        api("GET", "/rest/v1/messages?select=id,sender_id,body,message_type,created_at,delivered_at,read_at,retracted_at&$filter&order=created_at.asc&limit=100") { data, err ->
             if (err != null || data !is JSONArray || activeChatId != id) return@api
             messages.removeAllViews()
+            val deliveredIds = JSONArray()
             for (i in 0 until data.length()) {
                 val m = data.optJSONObject(i) ?: continue
                 val mine = m.optString("sender_id") == userId
+                if (!mine && m.isNull("delivered_at")) deliveredIds.put(m.optString("id"))
                 if (!mine && m.isNull("read_at")) {
                     api("POST", "/rest/v1/rpc/mark_message_read", JSONObject().put("p_message_id", m.optString("id"))) { _, _ -> }
                 }
                 val bodyText = m.optString("body")
-                val isPing = bodyText == "[PING]"
+                val isPing = m.optString("message_type") == "ping" || bodyText == "[PING]" || bodyText == "📣 PING!"
                 val textValue = when {
                     !m.isNull("retracted_at") -> "Pesan ditarik"
                     isPing -> "Ping!"
@@ -531,8 +537,10 @@ class MainActivity : Activity() {
                     })
                     if (mine) {
                         val read = !m.isNull("read_at")
-                        addView(label(if (read) "✓✓ Dibaca" else "✓ Terkirim", 10f,
-                            if (read) 0xff168fba.toInt() else 0xff7b898f.toInt()).apply {
+                        val delivered = !m.isNull("delivered_at")
+                        val status = when { read -> "✓✓ Dibaca"; delivered -> "✓ Delivered"; else -> "✓ Terkirim" }
+                        val statusColor = if (read) 0xff168fba.toInt() else if (delivered) 0xff4b8b68.toInt() else 0xff7b898f.toInt()
+                        addView(label(status, 10f, statusColor).apply {
                             gravity = Gravity.END; setPadding(0, 3, 2, 0)
                         })
                     }
@@ -545,15 +553,31 @@ class MainActivity : Activity() {
                     setPadding(0, 3, 0, 3); addView(bubbleContent)
                 })
             }
+            if (deliveredIds.length() > 0) {
+                api("POST", "/rest/v1/rpc/mark_message_delivered", JSONObject().put("p_ids", deliveredIds)) { _, _ -> }
+            }
             scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
         }
     }
 
     private fun send(message: String) {
         if (message.isBlank() || peerId.isBlank()) return
-        val payload = JSONObject().put("sender_id", userId).put("recipient_id", peerId).put("body", message)
+        val payload = JSONObject().put("sender_id", userId).put("recipient_id", peerId)
+            .put("body", message).put("message_type", "text")
         api("POST", "/rest/v1/messages", payload, prefer = "return=minimal") { _, err ->
             if (err != null) toast("Pesan gagal dikirim: $err") else openChat(peerId, peerName)
+        }
+    }
+
+    private fun sendPing() {
+        if (peerId.isBlank()) return
+        val payload = JSONObject().put("sender_id", userId).put("recipient_id", peerId)
+            .put("body", "").put("message_type", "ping")
+        api("POST", "/rest/v1/messages", payload, prefer = "return=minimal") { _, err ->
+            if (err != null) toast("Ping gagal dikirim: $err") else {
+                toast("Ping terkirim!")
+                openChat(peerId, peerName)
+            }
         }
     }
 
