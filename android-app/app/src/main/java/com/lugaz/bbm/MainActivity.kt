@@ -128,34 +128,124 @@ class MainActivity : Activity() {
 
     private fun authScreen(register: Boolean = false) {
         page = base()
-        val banner = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(16, 34, 16, 26)
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xff168fba.toInt(), 0xff05658f.toInt()))
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(20), dp(18), dp(18))
+            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(0xfff3f6f8.toInt())
         }
-        banner.addView(label("BBM", 30f, Color.WHITE, true))
-        banner.addView(label("BlackBerry Messenger nostalgia", 12f, Color.WHITE))
-        page.addView(banner)
-        val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(16, 18, 16, 16); background = panel(0xfff7f9fa.toInt()); elevation = 3f }
-        val mail = EditText(this).apply { hint = "Email"; inputType = 33; isSingleLine = true }
-        val pass = EditText(this).apply { hint = "Kata sandi"; inputType = 129; isSingleLine = true }
-        card.addView(label(if (register) "Buat akun BBM" else "Masuk ke BBM", 18f, 0xff05658f.toInt(), true))
-        card.addView(mail); card.addView(pass)
+        scroll.addView(content)
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xff168fba.toInt(), 0xff05658f.toInt())
+            ).apply { cornerRadius = dp(3).toFloat() }
+        }
+        header.addView(label("BBM", 27f, Color.WHITE, true))
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        brand.addView(label("BBM Nostalgia", 19f, Color.WHITE, true))
+        brand.addView(label("by Lugas Firdaus · Garut 🇮🇩", 11f, 0xffe7f5fb.toInt()))
+        header.addView(brand)
+        content.addView(header, LinearLayout.LayoutParams(-1, -2))
+
+        content.addView(label(
+            "Masih hafal PIN sendiri?\nAtau sudah lupa, sama seperti orang-orang di dalamnya?",
+            16f, 0xff263238.toInt(), true
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(25), dp(8), dp(20))
+        })
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(15), dp(15), dp(15), dp(16))
+            background = panel(Color.WHITE, 3f)
+            elevation = dp(2).toFloat()
+        }
+        card.addView(label(
+            if (register) "Daftar BBM Nostalgia" else "Masuk ke BBM",
+            17f, 0xff075f89.toInt(), true
+        ).apply {
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            background = panel(0xffe5f1f7.toInt(), 2f)
+        })
+
+        val mail = EditText(this).apply {
+            hint = "Email"
+            inputType = 33
+            isSingleLine = true
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = panel(0xfff7f9fa.toInt(), 2f)
+        }
+        val pass = EditText(this).apply {
+            hint = "Kata sandi"
+            inputType = 129
+            isSingleLine = true
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = panel(0xfff7f9fa.toInt(), 2f)
+        }
+        card.addView(mail, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(14) })
+        card.addView(pass, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(9) })
         card.addView(action(if (register) "DAFTAR" else "MASUK") {
-            val e = mail.text.toString().trim(); val p = pass.text.toString()
-            if (e.isBlank() || p.length < 6) { toast("Email dan kata sandi minimal 6 karakter."); return@action }
+            val e = mail.text.toString().trim()
+            val p = pass.text.toString()
+            if (e.isBlank() || p.length < 6) {
+                toast("Email dan kata sandi minimal 6 karakter.")
+                return@action
+            }
             val path = if (register) "/auth/v1/signup" else "/auth/v1/token?grant_type=password"
             api("POST", path, JSONObject().put("email", e).put("password", p), false) { data, err ->
-                if (err != null || data !is JSONObject) { toast(err ?: "Login gagal"); return@api }
+                if (err != null || data !is JSONObject) {
+                    toast(err ?: "Login gagal")
+                    return@api
+                }
                 token = data.optString("access_token")
                 refreshToken = data.optString("refresh_token")
-                if (token.isBlank()) { toast("Jika verifikasi email aktif, cek email lalu masuk."); authScreen(false) }
-                else { userId = data.optJSONObject("user")?.optString("id").orEmpty(); saveSession(); home() }
+                if (token.isBlank()) {
+                    toast("Jika verifikasi email aktif, cek email lalu masuk.")
+                    authScreen(false)
+                } else {
+                    userId = data.optJSONObject("user")?.optString("id").orEmpty()
+                    saveSession()
+                    home()
+                }
             }
+        }.apply {
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+
+        card.addView(label(
+            if (register) "Sudah punya akun? Masuk" else "Belum punya akun? Daftar",
+            13f, 0xff087eaa.toInt()
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(17), dp(8), dp(8))
+            setOnClickListener { authScreen(!register) }
         })
-        card.addView(label(if (register) "Sudah punya akun? Masuk" else "Belum punya akun? Daftar", 13f, 0xff087eaa.toInt()).apply {
-            gravity = Gravity.CENTER; setPadding(8, 16, 8, 8); setOnClickListener { authScreen(!register) }
+        content.addView(card, LinearLayout.LayoutParams(-1, -2))
+
+        content.addView(label(
+            "Syarat & Ketentuan   |   Kebijakan Privasi   |   Disclaimer Hak Cipta",
+            10f, 0xff087eaa.toInt()
+        ).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(24), dp(4), dp(8))
         })
-        page.addView(card); setContentView(page)
+        content.addView(label(
+            "BBM Nostalgia adalah proyek independen, bukan aplikasi resmi BlackBerry atau BBM.\nMerek dagang dan aset terkait tetap milik pemilik masing-masing.",
+            10f, 0xff78858c.toInt()
+        ).apply { gravity = Gravity.CENTER; setPadding(dp(5), dp(3), dp(5), dp(8)) })
+
+        page.addView(scroll, LinearLayout.LayoutParams(-1, -1))
+        setContentView(page)
     }
 
     private fun home() {
