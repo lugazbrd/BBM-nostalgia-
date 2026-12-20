@@ -211,7 +211,7 @@ class MainActivity : Activity() {
                             val p = profiles.optJSONObject(i) ?: continue
                             val id = p.optString("id"); val name = p.optString("display_name", "Kontak BBM")
                             val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); setOnClickListener { openChat(id, name) } }
-                            row.addView(label("●", 20f, 0xff68a83f.toInt()))
+                            row.addView(ImageView(this).apply { setImageResource(R.drawable.default_avatar); scaleType = ImageView.ScaleType.FIT_CENTER }, LinearLayout.LayoutParams(dp(40), dp(40)))
                             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 0, 0, 0) }
                             col.addView(label(name, 14f, 0xff25343b.toInt(), true)); col.addView(label(p.optString("status", "Available"), 11f, 0xff7b898f.toInt()))
                             row.addView(col); body.addView(row)
@@ -261,7 +261,7 @@ class MainActivity : Activity() {
                         gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10)
                         setOnClickListener { openChat(peer, names[peer] ?: "Kontak BBM") }
                     }
-                    row.addView(label("●", 20f, 0xff68a83f.toInt()))
+                    row.addView(ImageView(this).apply { setImageResource(R.drawable.default_avatar); scaleType = ImageView.ScaleType.FIT_CENTER }, LinearLayout.LayoutParams(dp(40), dp(40)))
                     val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 0, 8, 0) }
                     details.addView(label(names[peer] ?: "Kontak BBM", 14f, 0xff25343b.toInt(), true))
                     details.addView(label((if (mine) "Anda: " else "") + preview, 12f, 0xff7b898f.toInt()))
