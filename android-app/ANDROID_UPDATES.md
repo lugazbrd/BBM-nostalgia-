@@ -3,7 +3,7 @@
 ## How in-app updates work
 - On opening the signed-in home screen, the app checks the latest non-draft, non-prerelease GitHub Release.
 - Release tags use semantic versions, for example `v0.1.2`.
-- The release must contain an asset named `BBMate-Android-release.apk`.
+- The release must contain an asset named `BBMate-Android-release.apk` with GitHub's SHA-256 asset digest available; the app verifies that digest before opening the installer.
 - If newer, the app offers **Update Sekarang**. Android downloads the APK and opens its normal package installer. The user must approve installation; updates are never silent.
 - The update keeps app data only when the new APK has the exact same application ID and is signed with the same permanent release key.
 
