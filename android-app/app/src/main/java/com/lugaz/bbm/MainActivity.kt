@@ -696,7 +696,7 @@ class MainActivity : Activity() {
                     .put("sender_id", userId)
                     .put("recipient_id", recipientId)
                     .put("body", name.take(4000))
-                    .put("message_type", "file")
+                    .put("message_type", "text")
                     .put("attachment_path", path)
                     .put("attachment_name", name)
                     .put("attachment_type", mime)
