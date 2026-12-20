@@ -43,7 +43,33 @@ class MainActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
 
-    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); authScreen() }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val session = getSharedPreferences("bbm_session", MODE_PRIVATE)
+        token = session.getString("access_token", "").orEmpty()
+        userId = session.getString("user_id", "").orEmpty()
+        if (token.isBlank()) { authScreen(); return }
+        page = base().apply { gravity = Gravity.CENTER }
+        page.addView(label("Memeriksa sesi BBM…", 15f, 0xff05658f.toInt()))
+        setContentView(page)
+        api("GET", "/auth/v1/user") { data, err ->
+            val restoredId = (data as? JSONObject)?.optString("id").orEmpty()
+            if (err == null && restoredId.isNotBlank()) {
+                userId = restoredId
+                session.edit().putString("user_id", userId).apply()
+                home()
+            } else { clearSession(); authScreen() }
+        }
+    }
+
+    private fun saveSession() {
+        getSharedPreferences("bbm_session", MODE_PRIVATE).edit().putString("access_token", token).putString("user_id", userId).apply()
+    }
+
+    private fun clearSession() {
+        token = ""; userId = ""
+        getSharedPreferences("bbm_session", MODE_PRIVATE).edit().clear().apply()
+    }
 
     override fun onDestroy() {
         stopChatRefresh()
@@ -73,7 +99,7 @@ class MainActivity : Activity() {
                 if (err != null || data !is JSONObject) { toast(err ?: "Login gagal"); return@api }
                 token = data.optString("access_token")
                 if (token.isBlank()) { toast("Jika verifikasi email aktif, cek email lalu masuk."); authScreen(false) }
-                else { userId = data.optJSONObject("user")?.optString("id").orEmpty(); home() }
+                else { userId = data.optJSONObject("user")?.optString("id").orEmpty(); saveSession(); home() }
             }
         })
         card.addView(label(if (register) "Sudah punya akun? Masuk" else "Belum punya akun? Daftar", 13f, 0xff087eaa.toInt()).apply {
@@ -93,7 +119,7 @@ class MainActivity : Activity() {
         page.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         val nav = LinearLayout(this).apply { background = panel(0xff075d83.toInt()); gravity = Gravity.CENTER }
         val tabs = listOf(
-            Triple("Undangan", R.drawable.ic_tab_contacts, "Undangan"),
+            Triple("Undangan", R.drawable.ic_tab_invites, "Undangan"),
             Triple("Pembaruan", R.drawable.ic_tab_updates, "Pembaruan"),
             Triple("Obrolan", R.drawable.ic_tab_chats, "Obrolan"),
             Triple("Kontak", R.drawable.ic_tab_contacts, "Kontak"),
@@ -118,7 +144,8 @@ class MainActivity : Activity() {
         body.removeAllViews()
         body.addView(label(tab, 17f, 0xff05658f.toInt(), true).apply { setPadding(14, 12, 8, 8) })
         when (tab) {
-            "Kontak", "Obrolan" -> {
+            "Obrolan" -> showConversations()
+            "Kontak" -> {
                 if (tab == "Kontak") body.addView(action("+ Tambah Kontak") { addContact() })
                 api("GET", "/rest/v1/friendships?select=user_id,friend_id,status&status=eq.accepted&or=(user_id.eq.$userId,friend_id.eq.$userId)") { rows, err ->
                     if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat kontak"); return@api }
@@ -149,6 +176,49 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun showConversations() {
+        val filter = "or=(sender_id.eq.$userId,recipient_id.eq.$userId)"
+        api("GET", "/rest/v1/messages?select=id,sender_id,recipient_id,body,created_at,retracted_at&$filter&order=created_at.desc&limit=500") { rows, err ->
+            if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat obrolan"); return@api }
+            val latestByPeer = LinkedHashMap<String, JSONObject>()
+            for (i in 0 until rows.length()) {
+                val m = rows.optJSONObject(i) ?: continue
+                val peer = if (m.optString("sender_id") == userId) m.optString("recipient_id") else m.optString("sender_id")
+                if (peer.isNotBlank() && !latestByPeer.containsKey(peer)) latestByPeer[peer] = m
+            }
+            if (latestByPeer.isEmpty()) {
+                body.addView(label("Belum ada percakapan. Mulai obrolan dari tab Kontak.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 18, 16, 12) })
+                return@api
+            }
+            val inFilter = latestByPeer.keys.joinToString(",") { "\"" + it + "\"" }
+            api("GET", "/rest/v1/profiles?select=id,display_name&id=in.($inFilter)") { profiles, profileError ->
+                if (profileError != null || profiles !is JSONArray) { toast(profileError ?: "Gagal membaca nama kontak"); return@api }
+                val names = HashMap<String, String>()
+                for (i in 0 until profiles.length()) {
+                    val p = profiles.optJSONObject(i) ?: continue
+                    names[p.optString("id")] = p.optString("display_name", "Kontak BBM")
+                }
+                for ((peer, m) in latestByPeer) {
+                    val mine = m.optString("sender_id") == userId
+                    val preview = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body", "")
+                    val created = m.optString("created_at")
+                    val time = if (created.length >= 16) created.substring(11, 16) else ""
+                    val row = LinearLayout(this).apply {
+                        gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10)
+                        setOnClickListener { openChat(peer, names[peer] ?: "Kontak BBM") }
+                    }
+                    row.addView(label("●", 20f, 0xff68a83f.toInt()))
+                    val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(10, 0, 8, 0) }
+                    details.addView(label(names[peer] ?: "Kontak BBM", 14f, 0xff25343b.toInt(), true))
+                    details.addView(label((if (mine) "Anda: " else "") + preview, 12f, 0xff7b898f.toInt()))
+                    row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(label(time, 10f, 0xff7b898f.toInt()))
+                    body.addView(row)
+                    body.addView(android.view.View(this).apply { setBackgroundColor(0xffe6ecef.toInt()) }, LinearLayout.LayoutParams(-1, 1))
+                }
+            }
+        }
+    }
     private fun addContact() {
         val input = EditText(this).apply { hint = "Email teman"; inputType = 33 }
         AlertDialog.Builder(this).setTitle("Tambah Kontak BBM").setMessage("Masukkan email akun BBMate teman.").setView(input)
@@ -253,7 +323,7 @@ class MainActivity : Activity() {
                 val pin = pinValue as? String ?: "Tidak tersedia"
                 val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 0, 18, 0); addView(name); addView(status) }
                 AlertDialog.Builder(this).setTitle("Profil BBM").setMessage("PIN: $pin").setView(fields)
-                    .setNegativeButton("Keluar") { _, _ -> token = ""; userId = ""; authScreen() }
+                    .setNegativeButton("Keluar") { _, _ -> clearSession(); authScreen() }
                     .setPositiveButton("Simpan") { _, _ ->
                         api("PATCH", "/rest/v1/profiles?id=eq.$userId", JSONObject().put("display_name", name.text.toString().trim()).put("status", status.text.toString().trim()), prefer = "return=minimal") { _, e ->
                             toast(if (e == null) "Profil diperbarui." else "Gagal menyimpan profil: $e")
