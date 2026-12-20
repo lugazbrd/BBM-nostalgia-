@@ -31,6 +31,10 @@ jobs:
             exit 1
           fi
           IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
+          if (( MAJOR > 2100 || MINOR > 999 || PATCH > 999 )); then
+            echo "Version components exceed the supported versionCode mapping"
+            exit 1
+          fi
           VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
           if (( VERSION_CODE < 1 || VERSION_CODE > 2100000000 )); then
             echo "Calculated versionCode is outside Android's supported range"
