@@ -91,19 +91,20 @@ class AppUpdater(private val activity: Activity) {
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, "BBMate-update.apk")
             val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            var downloadId = -1L
             val receiver = object : BroadcastReceiver() {
                 override fun onReceive(context: Context?, intent: Intent?) {
-                    if (intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != id) return
+                    if (intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != downloadId) return
                     try { activity.unregisterReceiver(this) } catch (_: Exception) { }
                     downloadReceiver = null
-                    val query = DownloadManager.Query().setFilterById(id)
+                    val query = DownloadManager.Query().setFilterById(downloadId)
                     manager.query(query).use { cursor ->
                         if (!cursor.moveToFirst() || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
                             Toast.makeText(activity, "Unduhan pembaruan gagal. Coba lagi nanti.", Toast.LENGTH_LONG).show()
                             return
                         }
                     }
-                    val apkUri = manager.getUriForDownloadedFile(id) ?: return
+                    val apkUri = manager.getUriForDownloadedFile(downloadId) ?: return
                     val install = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(apkUri, "application/vnd.android.package-archive")
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -115,7 +116,7 @@ class AppUpdater(private val activity: Activity) {
             val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
             if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
             else activity.registerReceiver(receiver, filter)
-            manager.enqueue(request)
+            downloadId = manager.enqueue(request)
             Toast.makeText(activity, "Pembaruan sedang diunduh. Installer akan terbuka setelah selesai.", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(activity, "Gagal mengunduh pembaruan: ${e.message}", Toast.LENGTH_LONG).show()
