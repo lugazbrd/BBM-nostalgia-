@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private var activeChatId = ""
     private var refreshRunnable: Runnable? = null
     private var token = ""
+    private var refreshToken = ""
     private var userId = ""
     private var peerId = ""
     private var peerName = ""
@@ -47,8 +48,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         val session = getSharedPreferences("bbm_session", MODE_PRIVATE)
         token = session.getString("access_token", "").orEmpty()
+        refreshToken = session.getString("refresh_token", "").orEmpty()
         userId = session.getString("user_id", "").orEmpty()
-        if (token.isBlank()) { authScreen(); return }
+        if (token.isBlank() && refreshToken.isBlank()) { authScreen(); return }
         page = base().apply { gravity = Gravity.CENTER }
         page.addView(label("Memeriksa sesi BBM…", 15f, 0xff05658f.toInt()))
         setContentView(page)
@@ -58,16 +60,46 @@ class MainActivity : Activity() {
                 userId = restoredId
                 session.edit().putString("user_id", userId).apply()
                 home()
-            } else { clearSession(); authScreen() }
+            } else {
+                refreshSession { restored ->
+                    if (restored) {
+                        api("GET", "/auth/v1/user") { refreshedUser, refreshError ->
+                            val id = (refreshedUser as? JSONObject)?.optString("id").orEmpty()
+                            if (refreshError == null && id.isNotBlank()) {
+                                userId = id; saveSession(); home()
+                            } else { clearSession(); authScreen() }
+                        }
+                    } else { clearSession(); authScreen() }
+                }
+            }
+        }
+    }
+
+    private fun refreshSession(done: (Boolean) -> Unit) {
+        if (refreshToken.isBlank()) { done(false); return }
+        api("POST", "/auth/v1/token?grant_type=refresh_token",
+            JSONObject().put("refresh_token", refreshToken), authenticated = false) { data, err ->
+            if (err != null || data !is JSONObject) { done(false); return@api }
+            val newAccess = data.optString("access_token")
+            val newRefresh = data.optString("refresh_token")
+            if (newAccess.isBlank() || newRefresh.isBlank()) { done(false); return@api }
+            token = newAccess
+            refreshToken = newRefresh
+            val returnedId = data.optJSONObject("user")?.optString("id").orEmpty()
+            if (returnedId.isNotBlank()) userId = returnedId
+            saveSession()
+            done(true)
         }
     }
 
     private fun saveSession() {
-        getSharedPreferences("bbm_session", MODE_PRIVATE).edit().putString("access_token", token).putString("user_id", userId).apply()
+        getSharedPreferences("bbm_session", MODE_PRIVATE).edit()
+            .putString("access_token", token).putString("refresh_token", refreshToken)
+            .putString("user_id", userId).apply()
     }
 
     private fun clearSession() {
-        token = ""; userId = ""
+        token = ""; refreshToken = ""; userId = ""
         getSharedPreferences("bbm_session", MODE_PRIVATE).edit().clear().apply()
     }
 
@@ -98,6 +130,7 @@ class MainActivity : Activity() {
             api("POST", path, JSONObject().put("email", e).put("password", p), false) { data, err ->
                 if (err != null || data !is JSONObject) { toast(err ?: "Login gagal"); return@api }
                 token = data.optString("access_token")
+                refreshToken = data.optString("refresh_token")
                 if (token.isBlank()) { toast("Jika verifikasi email aktif, cek email lalu masuk."); authScreen(false) }
                 else { userId = data.optJSONObject("user")?.optString("id").orEmpty(); saveSession(); home() }
             }
@@ -113,7 +146,7 @@ class MainActivity : Activity() {
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 9, 12, 9); background = resources.getDrawable(R.drawable.actionbar_background, theme) }
         bar.addView(label("BBM", 21f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
         bar.addView(label("+", 25f, Color.WHITE, true).apply { setPadding(14, 0, 14, 0); setOnClickListener { addContact() } })
-        bar.addView(label("⋮", 24f, Color.WHITE, true).apply { setOnClickListener { profileScreen() } })
+        bar.addView(label("⋮", 24f, Color.WHITE, true).apply { setOnClickListener { settingsScreen() } })
         page.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -311,6 +344,33 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun settingsScreen() {
+        page = base()
+        val header = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(14, 12, 14, 12)
+            background = panel(0xff087eaa.toInt())
+        }
+        header.addView(label("Pengaturan", 19f, Color.WHITE, true))
+        page.addView(header)
+        val prefs = getSharedPreferences("bbm_settings", MODE_PRIVATE)
+        val sound = Switch(this).apply {
+            text = "Suara notifikasi"; isChecked = prefs.getBoolean("sound_enabled", true)
+            setPadding(16, 14, 16, 14)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("sound_enabled", checked).apply() }
+        }
+        val vibration = Switch(this).apply {
+            text = "Getar"; isChecked = prefs.getBoolean("vibration_enabled", true)
+            setPadding(16, 14, 16, 14)
+            setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("vibration_enabled", checked).apply() }
+        }
+        page.addView(sound); page.addView(vibration)
+        page.addView(action("Profil") { profileScreen() }.apply { setPadding(18, 14, 18, 14) })
+        page.addView(action("Keluar dari BBM") { clearSession(); authScreen() }.apply {
+            setPadding(18, 14, 18, 14); background = panel(0xffb23b36.toInt())
+        })
+        setContentView(page)
+    }
+
     private fun profileScreen() {
         val name = EditText(this).apply { hint = "Nama tampilan"; isSingleLine = true }
         val status = EditText(this).apply { hint = "Status BBM"; isSingleLine = true }
@@ -453,14 +513,36 @@ class MainActivity : Activity() {
                 if (!mine && m.isNull("read_at")) {
                     api("POST", "/rest/v1/rpc/mark_message_read", JSONObject().put("p_message_id", m.optString("id"))) { _, _ -> }
                 }
-                val textValue = if (!m.isNull("retracted_at")) "Pesan ditarik" else m.optString("body")
-                val bubble = label(textValue, 14f, 0xff25343b.toInt()).apply {
-                    setPadding(14, 10, 14, 10)
-                    setBackgroundResource(if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming)
+                val bodyText = m.optString("body")
+                val isPing = bodyText == "[PING]"
+                val textValue = when {
+                    !m.isNull("retracted_at") -> "Pesan ditarik"
+                    isPing -> "Ping!"
+                    else -> bodyText
                 }
+                val bubbleContent = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(LinearLayout(this@MainActivity).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        if (isPing) addView(ImageView(this@MainActivity).apply {
+                            setImageResource(R.drawable.ic_item_message_ping)
+                        }, LinearLayout.LayoutParams(dp(22), dp(22)))
+                        addView(label(textValue, 14f, 0xff25343b.toInt()).apply { setPadding(if (isPing) 6 else 0, 0, 0, 0) })
+                    })
+                    if (mine) {
+                        val read = !m.isNull("read_at")
+                        addView(label(if (read) "✓✓ Dibaca" else "✓ Terkirim", 10f,
+                            if (read) 0xff168fba.toInt() else 0xff7b898f.toInt()).apply {
+                            gravity = Gravity.END; setPadding(0, 3, 2, 0)
+                        })
+                    }
+                }
+                bubbleContent.setPadding(14, 9, 14, 8)
+                bubbleContent.background = resources.getDrawable(
+                    if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming, theme)
                 messages.addView(LinearLayout(this).apply {
                     gravity = if (mine) Gravity.END else Gravity.START
-                    setPadding(0, 3, 0, 3); addView(bubble)
+                    setPadding(0, 3, 0, 3); addView(bubbleContent)
                 })
             }
             scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
