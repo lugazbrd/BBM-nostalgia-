@@ -1,6 +1,12 @@
 package com.lugaz.bbm
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.core.content.FileProvider
+import java.io.File
+import java.util.UUID
 import android.app.AlertDialog
 import android.os.Bundle
 import android.os.Handler
@@ -19,6 +25,8 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
+    private val PICK_ATTACHMENT = 4107
+    private var attachmentTargetPeer = ""
     private val client = OkHttpClient()
     private val worker = Executors.newSingleThreadExecutor()
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -43,6 +51,15 @@ class MainActivity : Activity() {
     private fun base() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(s: String) = runOnUiThread { Toast.makeText(this, s, Toast.LENGTH_LONG).show() }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PICK_ATTACHMENT && resultCode == Activity.RESULT_OK) {
+            val uri = data?.data ?: return
+            val target = attachmentTargetPeer
+            if (target.isNotBlank()) uploadAttachment(uri, target)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -509,7 +526,21 @@ class MainActivity : Activity() {
             hint = "Masukkan pesan"; isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
             setOnEditorActionListener { _, idAction, _ -> if (idAction == EditorInfo.IME_ACTION_SEND) { send(text.toString()); text.clear(); true } else false }
         }
-        body.addView(input)
+        val composer = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(6, 4, 6, 4)
+        }
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        composer.addView(action("📎") {
+            attachmentTargetPeer = id
+            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            try { startActivityForResult(picker, PICK_ATTACHMENT) }
+            catch (_: Exception) { toast("Pemilih file tidak tersedia di perangkat ini.") }
+        })
+        body.addView(composer)
         activeChatId = id
         refreshPrivateMessages(messages, scroll, id)
         val refresh = object : Runnable {
@@ -531,7 +562,7 @@ class MainActivity : Activity() {
 
     private fun refreshPrivateMessages(messages: LinearLayout, scroll: ScrollView, id: String) {
         val filter = "or=(and(sender_id.eq.$userId,recipient_id.eq.$id),and(sender_id.eq.$id,recipient_id.eq.$userId))"
-        api("GET", "/rest/v1/messages?select=id,sender_id,body,created_at,read_at,retracted_at&$filter&order=created_at.asc&limit=100") { data, err ->
+        api("GET", "/rest/v1/messages?select=id,sender_id,body,created_at,read_at,retracted_at,attachment_path,attachment_name,attachment_type&$filter&order=created_at.asc&limit=100") { data, err ->
             if (err != null || data !is JSONArray || activeChatId != id) return@api
             messages.removeAllViews()
             for (i in 0 until data.length()) {
@@ -542,9 +573,13 @@ class MainActivity : Activity() {
                 }
                 val bodyText = m.optString("body")
                 val isPing = bodyText == "[PING]" || bodyText == "📣 PING!"
+                val attachmentPath = m.optString("attachment_path").takeIf { !m.isNull("attachment_path") && it.isNotBlank() }
+                val attachmentName = m.optString("attachment_name").ifBlank { "Lampiran" }
+                val attachmentType = m.optString("attachment_type").ifBlank { "application/octet-stream" }
                 val textValue = when {
                     !m.isNull("retracted_at") -> "Pesan ditarik"
                     isPing -> "Ping!"
+                    attachmentPath != null -> "📎 $attachmentName"
                     else -> bodyText
                 }
                 val bubbleContent = LinearLayout(this).apply {
@@ -568,7 +603,10 @@ class MainActivity : Activity() {
                 bubbleContent.setPadding(14, 9, 14, 8)
                 bubbleContent.background = resources.getDrawable(
                     if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming, theme)
-                if (mine && bodyText != "[PING]" && bodyText != "📣 PING!" && m.isNull("retracted_at")) {
+                if (attachmentPath != null && m.isNull("retracted_at")) {
+                    bubbleContent.setOnClickListener { downloadAttachment(attachmentPath, attachmentName, attachmentType) }
+                }
+                if (mine && attachmentPath == null && bodyText != "[PING]" && bodyText != "📣 PING!" && m.isNull("retracted_at")) {
                     bubbleContent.setOnLongClickListener {
                         AlertDialog.Builder(this)
                             .setItems(arrayOf("Edit pesan", "Tarik pesan")) { _, choice ->
@@ -616,6 +654,92 @@ class MainActivity : Activity() {
                 })
             }
             scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
+        }
+    }
+
+    private fun uploadAttachment(uri: Uri, recipientId: String) {
+        worker.execute {
+            try {
+                val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                } ?: "attachment"
+                val mime = contentResolver.getType(uri) ?: "application/octet-stream"
+                val allowed = setOf("image/jpeg", "image/png", "image/webp", "image/gif",
+                    "application/pdf", "text/plain", "application/zip", "application/octet-stream",
+                    "audio/mpeg", "audio/ogg", "audio/webm")
+                if (mime !in allowed) throw IOException("Jenis file tidak didukung: $mime")
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IOException("File tidak bisa dibaca")
+                if (bytes.isEmpty()) throw IOException("File kosong")
+                if (bytes.size > 10 * 1024 * 1024) throw IOException("Ukuran file maksimal 10 MB")
+                val safeName = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "attachment" }
+                val path = "$userId/$recipientId/${UUID.randomUUID()}_$safeName"
+                val request = Request.Builder()
+                    .url(BuildConfig.SUPABASE_URL + "/storage/v1/object/chat-attachments/" + path)
+                    .addHeader("apikey", BuildConfig.SUPABASE_KEY)
+                    .addHeader("Authorization", "Bearer $token")
+                    .addHeader("Content-Type", mime)
+                    .addHeader("x-upsert", "false")
+                    .post(bytes.toRequestBody(mime.toMediaType()))
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    val raw = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) throw IOException("Upload gagal (HTTP ${response.code}): ${raw.take(160)}")
+                }
+                val payload = JSONObject()
+                    .put("sender_id", userId)
+                    .put("recipient_id", recipientId)
+                    .put("body", name.take(4000))
+                    .put("attachment_path", path)
+                    .put("attachment_name", name)
+                    .put("attachment_type", mime)
+                runOnUiThread {
+                    api("POST", "/rest/v1/messages", payload, prefer = "return=minimal") { _, error ->
+                        if (error != null) toast("File terunggah tetapi pesan gagal disimpan: $error")
+                        else {
+                            toast("Lampiran terkirim.")
+                            if (activeChatId == recipientId) openChat(recipientId, peerName)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                toast("Gagal mengirim lampiran: ${e.message ?: "kesalahan tidak diketahui"}")
+            }
+        }
+    }
+
+    private fun downloadAttachment(path: String, name: String, mime: String) {
+        worker.execute {
+            try {
+                val encoded = path.split("/").joinToString("/") { Uri.encode(it) }
+                val request = Request.Builder()
+                    .url(BuildConfig.SUPABASE_URL + "/storage/v1/object/authenticated/chat-attachments/" + encoded)
+                    .addHeader("apikey", BuildConfig.SUPABASE_KEY)
+                    .addHeader("Authorization", "Bearer $token")
+                    .build()
+                val bytes = client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) throw IOException("Unduh gagal (HTTP ${response.code})")
+                    response.body?.bytes() ?: throw IOException("File kosong")
+                }
+                val safeName = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(100).ifBlank { "attachment" }
+                val folder = File(cacheDir, "chat_files").apply { mkdirs() }
+                val file = File(folder, safeName)
+                file.writeBytes(bytes)
+                runOnUiThread {
+                    try {
+                        val contentUri = FileProvider.getUriForFile(this, "${BuildConfig.APPLICATION_ID}.fileprovider", file)
+                        val view = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(contentUri, mime)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(view)
+                    } catch (_: Exception) {
+                        toast("File tersimpan di cache aplikasi, tetapi tidak ada aplikasi pembuka yang cocok.")
+                    }
+                }
+            } catch (e: Exception) {
+                toast("Gagal membuka lampiran: ${e.message ?: "kesalahan tidak diketahui"}")
+            }
         }
     }
 
