@@ -228,7 +228,7 @@ class MainActivity : Activity() {
 
     private fun showConversations() {
         val filter = "or=(sender_id.eq.$userId,recipient_id.eq.$userId)"
-        api("GET", "/rest/v1/messages?select=id,sender_id,recipient_id,body,created_at,retracted_at&$filter&order=created_at.desc&limit=500") { rows, err ->
+        api("GET", "/rest/v1/messages?select=id,sender_id,recipient_id,body,message_type,created_at,retracted_at&$filter&order=created_at.desc&limit=500") { rows, err ->
             if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat obrolan"); return@api }
             val latestByPeer = LinkedHashMap<String, JSONObject>()
             for (i in 0 until rows.length()) {
@@ -252,7 +252,7 @@ class MainActivity : Activity() {
                     val mine = m.optString("sender_id") == userId
                     val preview = when {
                         !m.isNull("retracted_at") -> "Pesan ditarik"
-                        m.optString("body") == "[PING]" || m.optString("body") == "📣 PING!" -> "📣 Ping!"
+                        m.optString("message_type") == "ping" || m.optString("body") == "[PING]" || m.optString("body") == "📣 PING!" -> "📣 Ping!"
                         else -> m.optString("body", "")
                     }
                     val created = m.optString("created_at")
@@ -562,17 +562,19 @@ class MainActivity : Activity() {
 
     private fun refreshPrivateMessages(messages: LinearLayout, scroll: ScrollView, id: String) {
         val filter = "or=(and(sender_id.eq.$userId,recipient_id.eq.$id),and(sender_id.eq.$id,recipient_id.eq.$userId))"
-        api("GET", "/rest/v1/messages?select=id,sender_id,body,created_at,read_at,retracted_at,attachment_path,attachment_name,attachment_type&$filter&order=created_at.asc&limit=100") { data, err ->
+        api("GET", "/rest/v1/messages?select=id,sender_id,body,message_type,created_at,delivered_at,read_at,retracted_at,attachment_path,attachment_name,attachment_type&$filter&order=created_at.asc&limit=100") { data, err ->
             if (err != null || data !is JSONArray || activeChatId != id) return@api
             messages.removeAllViews()
+            val deliveredIds = JSONArray()
             for (i in 0 until data.length()) {
                 val m = data.optJSONObject(i) ?: continue
                 val mine = m.optString("sender_id") == userId
+                if (!mine && m.isNull("delivered_at")) deliveredIds.put(m.optString("id"))
                 if (!mine && m.isNull("read_at")) {
                     api("POST", "/rest/v1/rpc/mark_message_read", JSONObject().put("p_message_id", m.optString("id"))) { _, _ -> }
                 }
                 val bodyText = m.optString("body")
-                val isPing = bodyText == "[PING]" || bodyText == "📣 PING!"
+                val isPing = m.optString("message_type") == "ping" || bodyText == "[PING]" || bodyText == "📣 PING!"
                 val attachmentPath = m.optString("attachment_path").takeIf { !m.isNull("attachment_path") && it.isNotBlank() }
                 val attachmentName = m.optString("attachment_name").ifBlank { "Lampiran" }
                 val attachmentType = m.optString("attachment_type").ifBlank { "application/octet-stream" }
@@ -593,8 +595,9 @@ class MainActivity : Activity() {
                     })
                     if (mine) {
                         val read = !m.isNull("read_at")
-                        val status = if (read) "✓✓ Dibaca" else "✓ Terkirim"
-                        val statusColor = if (read) 0xff168fba.toInt() else 0xff7b898f.toInt()
+                        val delivered = !m.isNull("delivered_at")
+                        val status = when { read -> "✓✓ Dibaca"; delivered -> "✓ Delivered"; else -> "✓ Terkirim" }
+                        val statusColor = if (read) 0xff168fba.toInt() else if (delivered) 0xff4b8b68.toInt() else 0xff7b898f.toInt()
                         addView(label(status, 10f, statusColor).apply {
                             gravity = Gravity.END; setPadding(0, 3, 2, 0)
                         })
@@ -606,7 +609,7 @@ class MainActivity : Activity() {
                 if (attachmentPath != null && m.isNull("retracted_at")) {
                     bubbleContent.setOnClickListener { downloadAttachment(attachmentPath, attachmentName, attachmentType) }
                 }
-                if (mine && attachmentPath == null && bodyText != "[PING]" && bodyText != "📣 PING!" && m.isNull("retracted_at")) {
+                if (mine && m.optString("message_type") == "text" && attachmentPath == null && m.isNull("retracted_at")) {
                     bubbleContent.setOnLongClickListener {
                         AlertDialog.Builder(this)
                             .setItems(arrayOf("Edit pesan", "Tarik pesan")) { _, choice ->
@@ -653,6 +656,9 @@ class MainActivity : Activity() {
                     setPadding(0, 3, 0, 3); addView(bubbleContent)
                 })
             }
+            if (deliveredIds.length() > 0) {
+                api("POST", "/rest/v1/rpc/mark_message_delivered", JSONObject().put("p_ids", deliveredIds)) { _, _ -> }
+            }
             scroll.post { scroll.fullScroll(ScrollView.FOCUS_DOWN) }
         }
     }
@@ -690,6 +696,7 @@ class MainActivity : Activity() {
                     .put("sender_id", userId)
                     .put("recipient_id", recipientId)
                     .put("body", name.take(4000))
+                    .put("message_type", "file")
                     .put("attachment_path", path)
                     .put("attachment_name", name)
                     .put("attachment_type", mime)
@@ -746,7 +753,7 @@ class MainActivity : Activity() {
     private fun send(message: String) {
         if (message.isBlank() || peerId.isBlank()) return
         val payload = JSONObject().put("sender_id", userId).put("recipient_id", peerId)
-            .put("body", message)
+            .put("body", message).put("message_type", "text")
         api("POST", "/rest/v1/messages", payload, prefer = "return=minimal") { _, err ->
             if (err != null) toast("Pesan gagal dikirim: $err") else openChat(peerId, peerName)
         }
@@ -755,7 +762,7 @@ class MainActivity : Activity() {
     private fun sendPing() {
         if (peerId.isBlank()) return
         val payload = JSONObject().put("sender_id", userId).put("recipient_id", peerId)
-            .put("body", "[PING]")
+            .put("body", "").put("message_type", "ping")
         api("POST", "/rest/v1/messages", payload, prefer = "return=minimal") { _, err ->
             if (err != null) toast("Ping gagal dikirim: $err") else {
                 toast("Ping terkirim!")
