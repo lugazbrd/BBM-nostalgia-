@@ -19,9 +19,9 @@ android {
     defaultConfig {
         applicationId = "com.lugaz.bbm"
         minSdk = 23
-        targetSdk = 28
-        versionCode = 2
-        versionName = "0.1.1"
+        targetSdk = 35
+        versionCode = 3
+        versionName = "0.1.2"
         buildConfigField("String", "SUPABASE_URL", "\"https://ixvemxtjztenhvswmwsz.supabase.co\"")
         buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_GwVYJTYP2HKkEPm7JjGNzg_DIIguP75\"")
     }
