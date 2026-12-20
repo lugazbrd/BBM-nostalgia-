@@ -17,10 +17,10 @@ Reference source: user-provided `BBM_apkasli(1).zip`, dated 2013-10-23 in archiv
 
 ### Added in this visual pass
 - `actionbar_background_dark.png` — original dark BBM bar texture used for bottom navigation.
-- `chat_bottom_bar_background.9.png` — original conversation composer background.
-- `chat_input_background.9.png` — original message input field background.
+- `chat_bottom_bar_background.png` (original pixels; legacy NinePatch metadata stripped for AAPT2 compatibility) — original conversation composer background.
+- `chat_input_background.png` (original pixels; legacy NinePatch metadata stripped for AAPT2 compatibility) — original message input field background.
 - `chat_attachment_button.png` — original attachment action icon.
-- `chat_send_button.9.png` — original send button background.
+- `chat_send_button.png` (original pixels; legacy NinePatch metadata stripped for AAPT2 compatibility) — original send button background.
 - `default_avatar.png` — original default profile avatar used in contact/conversation rows.
 
 ### Code changes in this pass
