@@ -307,12 +307,32 @@ class MainActivity : Activity() {
         })
         api("GET", "/rest/v1/status_posts?select=user_id,body,created_at&order=created_at.desc&limit=50") { rows, err ->
             if (err != null || rows !is JSONArray) { toast(err ?: "Gagal memuat pembaruan"); return@api }
-            for (i in 0 until rows.length()) {
-                val p = rows.optJSONObject(i) ?: continue
-                val item = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(12, 10, 12, 10) }
-                item.addView(label(p.optString("body"), 14f, 0xff25343b.toInt()))
-                item.addView(label(p.optString("created_at"), 10f, 0xff7b898f.toInt()))
-                body.addView(item)
+            if (rows.length() == 0) {
+                body.addView(label("Belum ada pembaruan.", 14f, 0xff7b898f.toInt()).apply { setPadding(16, 18, 16, 12) })
+                return@api
+            }
+            val ids = (0 until rows.length()).mapNotNull { rows.optJSONObject(it)?.optString("user_id") }
+                .filter { it.isNotBlank() }.distinct()
+            val inFilter = ids.joinToString(",") { "\"$it\"" }
+            api("GET", "/rest/v1/profiles?select=id,display_name&id=in.($inFilter)") { profiles, profileError ->
+                if (profileError != null || profiles !is JSONArray) { toast(profileError ?: "Gagal membaca nama pembuat status"); return@api }
+                val names = HashMap<String, String>()
+                for (i in 0 until profiles.length()) {
+                    val profile = profiles.optJSONObject(i) ?: continue
+                    names[profile.optString("id")] = profile.optString("display_name", "Pengguna BBM")
+                }
+                for (i in 0 until rows.length()) {
+                    val post = rows.optJSONObject(i) ?: continue
+                    val item = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(14, 11, 14, 11)
+                    }
+                    item.addView(label(names[post.optString("user_id")] ?: "Pengguna BBM", 13f, 0xff087eaa.toInt(), true))
+                    item.addView(label(post.optString("body"), 14f, 0xff25343b.toInt()).apply { setPadding(0, 5, 0, 4) })
+                    item.addView(label(post.optString("created_at"), 10f, 0xff7b898f.toInt()))
+                    body.addView(item)
+                    body.addView(android.view.View(this).apply { setBackgroundColor(0xffe6ecef.toInt()) }, LinearLayout.LayoutParams(-1, 1))
+                }
             }
         }
     }
