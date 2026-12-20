@@ -167,7 +167,7 @@ class MainActivity : Activity() {
         page.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         page.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
-        val nav = LinearLayout(this).apply { background = panel(0xff075d83.toInt()); gravity = Gravity.CENTER }
+        val nav = LinearLayout(this).apply { background = resources.getDrawable(R.drawable.actionbar_background_dark, theme); gravity = Gravity.CENTER }
         val tabs = listOf(
             Triple("Undangan", R.drawable.ic_tab_invites, "Undangan"),
             Triple("Pembaruan", R.drawable.ic_tab_updates, "Pembaruan"),
@@ -182,7 +182,7 @@ class MainActivity : Activity() {
             }
             item.addView(ImageView(this).apply {
                 setImageResource(icon); scaleType = ImageView.ScaleType.FIT_CENTER
-            }, LinearLayout.LayoutParams(dp(24), dp(24)))
+            }, LinearLayout.LayoutParams(dp(28), dp(28)))
             item.addView(label(caption, 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
             nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
         }
@@ -440,7 +440,7 @@ class MainActivity : Activity() {
     private fun openGroupChat(groupId: String, groupName: String) {
         stopChatRefresh()
         body.removeAllViews()
-        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = panel(0xff087eaa.toInt()) }
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(12, 10, 12, 10); background = resources.getDrawable(R.drawable.actionbar_background, theme) }
         head.addView(label(groupName, 16f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
         head.addView(label("+", 22f, Color.WHITE, true).apply {
             setPadding(12, 0, 12, 0)
@@ -524,22 +524,36 @@ class MainActivity : Activity() {
         scroll.addView(messages); body.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val input = EditText(this).apply {
             hint = "Masukkan pesan"; isSingleLine = true; imeOptions = EditorInfo.IME_ACTION_SEND
+            background = resources.getDrawable(R.drawable.chat_input_background, theme)
+            setPadding(dp(9), dp(5), dp(9), dp(5))
             setOnEditorActionListener { _, idAction, _ -> if (idAction == EditorInfo.IME_ACTION_SEND) { send(text.toString()); text.clear(); true } else false }
         }
         val composer = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(6, 4, 6, 4)
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+            background = resources.getDrawable(R.drawable.chat_bottom_bar_background, theme)
         }
-        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
-        composer.addView(action("📎") {
-            attachmentTargetPeer = id
-            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
+        composer.addView(ImageView(this).apply {
+            setImageResource(R.drawable.chat_attachment_button)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(7), dp(5), dp(7), dp(5))
+            setOnClickListener {
+                attachmentTargetPeer = id
+                val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                }
+                try { startActivityForResult(picker, PICK_ATTACHMENT) }
+                catch (_: Exception) { toast("Pemilih file tidak tersedia di perangkat ini.") }
             }
-            try { startActivityForResult(picker, PICK_ATTACHMENT) }
-            catch (_: Exception) { toast("Pemilih file tidak tersedia di perangkat ini.") }
-        })
+        }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        composer.addView(input, LinearLayout.LayoutParams(0, dp(38), 1f))
+        composer.addView(TextView(this).apply {
+            text = "Kirim"; textSize = 12f; setTextColor(0xff4b555a.toInt())
+            gravity = Gravity.CENTER; setPadding(dp(9), dp(4), dp(9), dp(4))
+            background = resources.getDrawable(R.drawable.chat_send_button, theme)
+            setOnClickListener { val value = input.text.toString(); if (value.isNotBlank()) { send(value); input.text.clear() } }
+        }, LinearLayout.LayoutParams(dp(54), dp(36)))
         body.addView(composer)
         activeChatId = id
         refreshPrivateMessages(messages, scroll, id)
