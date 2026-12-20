@@ -568,6 +568,48 @@ class MainActivity : Activity() {
                 bubbleContent.setPadding(14, 9, 14, 8)
                 bubbleContent.background = resources.getDrawable(
                     if (mine) R.drawable.chat_bubble_outgoing else R.drawable.chat_bubble_incoming, theme)
+                if (mine && m.optString("message_type") == "text" && m.isNull("retracted_at")) {
+                    bubbleContent.setOnLongClickListener {
+                        AlertDialog.Builder(this)
+                            .setItems(arrayOf("Edit pesan", "Tarik pesan")) { _, choice ->
+                                val messageId = m.optString("id")
+                                if (choice == 0) {
+                                    val editor = EditText(this).apply {
+                                        setText(bodyText)
+                                        minLines = 2
+                                    }
+                                    AlertDialog.Builder(this)
+                                        .setTitle("Edit pesan")
+                                        .setView(editor)
+                                        .setNegativeButton("Batal", null)
+                                        .setPositiveButton("Simpan") { _, _ ->
+                                            val updated = editor.text.toString().trim()
+                                            if (updated.isBlank()) {
+                                                toast("Pesan tidak boleh kosong.")
+                                            } else {
+                                                api("POST", "/rest/v1/rpc/edit_message",
+                                                    JSONObject().put("p_message_id", messageId).put("p_new_body", updated)) { _, failure ->
+                                                    if (failure != null) toast("Pesan gagal diedit: $failure")
+                                                    else refreshPrivateMessages(messages, scroll, id)
+                                                }
+                                            }
+                                        }.show()
+                                } else {
+                                    AlertDialog.Builder(this)
+                                        .setMessage("Tarik pesan ini dari percakapan?")
+                                        .setNegativeButton("Batal", null)
+                                        .setPositiveButton("Tarik") { _, _ ->
+                                            api("POST", "/rest/v1/rpc/retract_message",
+                                                JSONObject().put("p_message_id", messageId)) { _, failure ->
+                                                if (failure != null) toast("Pesan gagal ditarik: $failure")
+                                                else refreshPrivateMessages(messages, scroll, id)
+                                            }
+                                        }.show()
+                                }
+                            }.show()
+                        true
+                    }
+                }
                 messages.addView(LinearLayout(this).apply {
                     gravity = if (mine) Gravity.END else Gravity.START
                     setPadding(0, 3, 0, 3); addView(bubbleContent)
