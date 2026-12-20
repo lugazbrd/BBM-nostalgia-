@@ -16,7 +16,7 @@ Add these four GitHub Actions repository secrets:
 - `ANDROID_KEY_ALIAS`: key alias.
 - `ANDROID_KEY_PASSWORD`: key password.
 
-The release workflow is `.github/workflows/android-release.yml`. Push a version tag such as `v0.1.2` after updating both `versionCode` (must increase every release) and `versionName` in `android-app/app/build.gradle.kts`. The workflow signs the APK and attaches it to a GitHub Release.
+The release workflow is `.github/workflows/android-release.yml`. Push a strict semantic version tag such as `v0.1.2`. The workflow derives `versionName` and a monotonically increasing `versionCode` from that tag before building, then signs the APK and attaches it to a GitHub Release. The calculated code is `MAJOR × 1,000,000 + MINOR × 1,000 + PATCH`; tags must be numeric `vMAJOR.MINOR.PATCH` values.
 
 Do not generate a fresh key for every release. Do not publish a release until the secrets are configured and the signed APK has been tested as an in-place upgrade from the previous signed build.
 
