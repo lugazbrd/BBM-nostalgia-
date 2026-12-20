@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBMate - Contact Picker + Broadcast Grid Demo</title>
+<link rel="stylesheet" href="contact-picker.css">
+<link rel="stylesheet" href="broadcast-grid.css">
+<style>
+  body { margin:0; font-family: sans-serif; background:#f2f2f2; }
+  .section-label { font-size:11px; color:#999; padding:6px 10px 2px; background:#f2f2f2; }
+</style>
+</head>
+<body>
+
+<div class="section-label">PILIH PENERIMA</div>
+<div class="bbm-picker-header">Kontak Saya</div>
+<div class="bbm-picker-section-divider"></div>
+<div class="bbm-picker-grid">
+  <div class="bbm-picker-cell selected">
+    <div class="bbm-picker-avatar"></div>
+    <div class="bbm-picker-name">Sari W.</div>
+  </div>
+  <div class="bbm-picker-cell">
+    <div class="bbm-picker-avatar"></div>
+    <div class="bbm-picker-name">Budi S.</div>
+  </div>
+  <div class="bbm-picker-cell selected">
+    <div class="bbm-picker-avatar"></div>
+    <div class="bbm-picker-name">Rizky R.</div>
+  </div>
+  <div class="bbm-picker-cell">
+    <div class="bbm-picker-avatar"></div>
+    <div class="bbm-picker-name">Dika P.</div>
+  </div>
+</div>
+
+<div class="section-label">PENERIMA TERPILIH (Broadcast)</div>
+<div class="bbm-broadcast-grid">
+  <div class="bbm-broadcast-chip">
+    <div class="bbm-broadcast-chip-avatar"></div>
+    <div class="bbm-broadcast-chip-name">Sari Wulandari</div>
+    <button class="bbm-broadcast-chip-remove">&times;</button>
+  </div>
+  <div class="bbm-broadcast-chip">
+    <div class="bbm-broadcast-chip-avatar"></div>
+    <div class="bbm-broadcast-chip-name">Rizky Ramadhan</div>
+    <button class="bbm-broadcast-chip-remove">&times;</button>
+  </div>
+</div>
+
+</body>
+</html>

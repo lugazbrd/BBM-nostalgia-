@@ -2,162 +2,498 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const fail = (message) => { console.error('FAIL:', message); process.exitCode = 1; };
-const migrations = [
-  '0001_initial_schema.sql',
-  '0002_owner_verified_badge.sql',
-  '0003_security_and_friend_lookup.sql',
-  '0004_groups_and_status.sql',
-  '0005_private_attachments.sql',
-  '0006_read_receipts.sql',
-  '0007_group_invites.sql',
-  '0008_message_edit_retract.sql',
-  '0009_message_reactions.sql',
-  '0010_group_message_membership_fix.sql',
-  '0011_profile_and_message_privacy.sql',
-  '0012_group_member_role_compat.sql',
-  '0013_private_pin_lookup.sql',
-  '0014_status_contact_privacy.sql',
-  '0015_private_profile_email.sql',
-  '0016_attachment_message_access.sql',
-  '0017_friend_lookup_by_email_or_pin.sql',
-  '0018_profile_avatars.sql'
-];
-
-const bundle = read('supabase/BBMate_ALL_IN_ONE.sql');
 const normalizeSql = (value) => value
-  .split(String.fromCharCode(10))
-  .map(line => line.trim())
-  .filter(line => line.length > 0)
-  .join(String.fromCharCode(10));
-const normalizedBundle = normalizeSql(bundle);
-for (const file of migrations) {
-  const source = read('supabase/migrations/' + file);
-  const body = source
-    .split('\n')
-    .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
-    .join('\n')
-    .trim();
-  if (!normalizedBundle.includes(normalizeSql(body))) fail('SQL bundle is out of sync with ' + file);
-}
-if ((bundle.match(/^begin;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one BEGIN;');
-if ((bundle.match(/^commit;$/gmi) || []).length !== 1) fail('SQL bundle must contain exactly one COMMIT;');
-
-const migrationBody = (file) => read('supabase/migrations/' + file)
   .split('\n')
-  .filter(line => !/^\s*(?:begin|commit);\s*$/i.test(line))
-  .join('\n')
-  .trim();
+  .filter((line) => !/^\s*(?:begin|commit);\s*$/i.test(line))
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .join('\n');
 
-const upgrade = read('supabase/NEXT_0009_TO_0011.sql');
-for (const file of migrations.slice(8, 11)) {
-  if (!normalizeSql(upgrade).includes(normalizeSql(migrationBody(file)))) {
-    fail('Next-upgrade script is missing or out of sync with ' + file);
+const index = read('index.html');
+const app = read('bbm.js');
+const worker = read('sw.js');
+const shellCss = read('bbm-shell.css');
+const contactsCss = read('search-bar.css');
+const chatListCss = read('chat-list.css');
+const inviteCss = read('invite-list.css');
+const profileCss = read('profile.css');
+const ownProfileCss = read('own-profile.css');
+const contactProfileCss = read('contact-profile.css');
+const statusFeedCss = read('status-feed.css');
+const actionBarCss = read('action-bar.css');
+const emoticonCss = read('input-bar.css');
+const bottomNavCss = read('bottom-nav.css');
+const attachmentCss = read('attach-picker.css');
+const chatBubbleCss = read('chat-bubble.css');
+const settingsCss = read('settings-screen.css');
+const composerJs = read('bbm.js');
+if (!contactProfileCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
+    !settingsCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
+    /font-family:\s*Arial/.test(contactProfileCss) ||
+    /font-family:\s*Arial/.test(settingsCss)) {
+  fail('Contact profile and Settings must inherit the APK Android sans-serif (Roboto) font, not override it with Arial');
+}
+
+const emoticonSourcePrefix = 'const BBM_EMOTICON_SOURCE = ';
+const emoticonSourceStart = app.indexOf(emoticonSourcePrefix);
+const emoticonSourceEnd = emoticonSourceStart < 0 ? -1 : app.indexOf(';\nconst BBM_EMOTICONS', emoticonSourceStart);
+let emoticonRows = [];
+if (emoticonSourceStart < 0 || emoticonSourceEnd < 0) {
+  fail('Original BBM emoticon source data is missing.');
+} else {
+  try {
+    emoticonRows = JSON.parse(app.slice(emoticonSourceStart + emoticonSourcePrefix.length, emoticonSourceEnd));
+  } catch {
+    fail('Original BBM emoticon source data is not valid JSON.');
   }
 }
-if ((upgrade.match(/^begin;$/gmi) || []).length !== 1) fail('Next-upgrade script must contain exactly one BEGIN;');
-if ((upgrade.match(/^commit;$/gmi) || []).length !== 1) fail('Next-upgrade script must contain exactly one COMMIT;');
-
-const next0012 = read('supabase/NEXT_0012.sql');
-if (!normalizeSql(next0012).includes(normalizeSql(migrationBody('0012_group_member_role_compat.sql')))) {
-  fail('NEXT_0012.sql is missing or out of sync with migration 0012');
+if (emoticonRows.length !== 73) fail(`Expected 73 original BBM emoticons, found ${emoticonRows.length}`);
+const emoticonAliasCount = emoticonRows.reduce((total, row) => total + (Array.isArray(row[2]) ? row[2].length : 0), 0);
+if (emoticonAliasCount !== 255) fail(`Expected 255 original BBM AutoText aliases, found ${emoticonAliasCount}`);
+const emoticonAliasMap = new Map();
+for (const [code, , aliases] of emoticonRows) {
+  if (!/^0x[0-9a-f]{2}$/.test(code)) fail(`Invalid original emoticon code: ${code}`);
+  if (!fs.existsSync(path.join(root, 'assets/emoticons/emoticon_' + code + '.png'))) {
+    fail(`Missing original BBM emoticon bitmap: ${code}`);
+  }
+  for (const alias of aliases || []) {
+    const key = String(alias).toLowerCase();
+    if (emoticonAliasMap.has(key) && emoticonAliasMap.get(key) !== code) {
+      fail(`Conflicting original BBM AutoText alias: ${alias}`);
+    }
+    emoticonAliasMap.set(key, code);
+  }
 }
-if ((next0012.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0012.sql must contain exactly one BEGIN;');
-if ((next0012.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0012.sql must contain exactly one COMMIT;')
-
-const next0013 = read('supabase/NEXT_0013.sql');
-if (!normalizeSql(next0013).includes(normalizeSql(migrationBody('0013_private_pin_lookup.sql')))) {
-  fail('NEXT_0013.sql is missing or out of sync with migration 0013');
+if (!app.includes("renderBbmEmoticonText(preview, latest.body || 'Lampiran', 'bbm-chat-preview-emoticon')") ||
+    !chatListCss.includes('.bbm-chat-preview-emoticon')) {
+  fail('Chat-list previews must render original BBM AutoText as emoticon bitmaps.');
 }
-if ((next0013.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one BEGIN;');
-if ((next0013.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0013.sql must contain exactly one COMMIT;')
-
-const next0014 = read('supabase/NEXT_0014.sql');
-if (!normalizeSql(next0014).includes(normalizeSql(migrationBody('0014_status_contact_privacy.sql')))) {
-  fail('NEXT_0014.sql is missing or out of sync with migration 0014');
-}
-if ((next0014.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one BEGIN;');
-if ((next0014.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0014.sql must contain exactly one COMMIT;');
-
-const next0015 = read('supabase/NEXT_0015.sql');
-if (!normalizeSql(next0015).includes(normalizeSql(migrationBody('0015_private_profile_email.sql')))) {
-  fail('NEXT_0015.sql is missing or out of sync with migration 0015');
-}
-if ((next0015.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one BEGIN;');
-if ((next0015.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0015.sql must contain exactly one COMMIT;');
-
-
-const next0016 = read('supabase/NEXT_0016.sql');
-if (!normalizeSql(next0016).includes(normalizeSql(migrationBody('0016_attachment_message_access.sql')))) {
-  fail('NEXT_0016.sql is missing or out of sync with migration 0016');
-}
-if ((next0016.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one BEGIN;');
-if ((next0016.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0016.sql must contain exactly one COMMIT;');
-
-
-const next0017 = read('supabase/NEXT_0017.sql');
-if (!normalizeSql(next0017).includes(normalizeSql(migrationBody('0017_friend_lookup_by_email_or_pin.sql')))) {
-  fail('NEXT_0017.sql is missing or out of sync with migration 0017');
-}
-if ((next0017.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one BEGIN;');
-if ((next0017.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0017.sql must contain exactly one COMMIT;');
-
-const next0018 = read('supabase/NEXT_0018.sql');
-if (!normalizeSql(next0018).includes(normalizeSql(migrationBody('0018_profile_avatars.sql')))) {
-  fail('NEXT_0018.sql is missing or out of sync with migration 0018');
-}
-if ((next0018.match(/^begin;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one BEGIN;');
-if ((next0018.match(/^commit;$/gmi) || []).length !== 1) fail('NEXT_0018.sql must contain exactly one COMMIT;');
-
-const appSource = read('app.js');
-for (const required of [
-  "document.querySelectorAll('[data-tab]').forEach",
-  "$('menuBtn').onclick=showMenu",
-  "$('profileBtn').onclick=editProfile",
-  "$('filter').oninput=renderPeople",
-  "$('sendBtn').onclick=sendMsg"
-]) {
-  if (!appSource.includes(required)) fail('Missing core UI event binding: ' + required);
+if (!app.includes('const BBM_AUTOTEXT_PATTERN = new RegExp(') ||
+    !app.includes('const BBM_AUTOTEXT_ALIASES = new Map(') ||
+    !app.includes('function renderComposerTokens(') ||
+    !app.includes('function renderMessageBody(')) {
+  fail('Composer and message history must both use the original BBM AutoText renderer.');
+} else {
+  const escapeAlias = (value) => [...value].map((char) => '.^$*+?()[]{}|\\/'.includes(char) ? '\\' + char : char).join('');
+  const aliases = [...emoticonAliasMap.keys()].sort((a, b) => b.length - a.length).map(escapeAlias).join('|');
+  const autoTextPattern = new RegExp('\\[bbm:(0x[0-9a-f]{2})\\]|(' + aliases + ')', 'gi');
+  for (const [code, , values] of emoticonRows) {
+    for (const value of values || []) {
+      autoTextPattern.lastIndex = 0;
+      const match = autoTextPattern.exec(value);
+      const resolved = match ? (match[1] || emoticonAliasMap.get(match[2].toLowerCase())) : null;
+      if (resolved !== code) fail(`AutoText alias does not resolve to ${code}: ${value}`);
+    }
+  }
+  autoTextPattern.lastIndex = 0;
+  const canonicalMatch = autoTextPattern.exec('[bbm:0x05]');
+  if (!canonicalMatch || canonicalMatch[1] !== '0x05') fail('Canonical [bbm:0x05] token must resolve to the original ROFL emoticon.');
 }
 
-const html = read('index.html');
-const supabaseAt = html.indexOf('supabase-js');
-const configAt = html.indexOf('config.js');
-const appAt = html.indexOf('app.js');
-if (!(supabaseAt >= 0 && configAt > supabaseAt && appAt > configAt)) {
-  fail('index.html script order must be Supabase SDK, config.js, then app.js');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+const bundle = normalizeSql(read('supabase/BBMate_ALL_IN_ONE.sql'));
+
+const migrationDir = path.join(root, 'supabase/migrations');
+const migrationFiles = fs.readdirSync(migrationDir)
+  .filter((file) => /^\d{4}_.+\.sql$/.test(file))
+  .sort();
+if (migrationFiles.length !== 24) fail(`Expected 24 numbered migrations, found ${migrationFiles.length}`);
+migrationFiles.forEach((file, index) => {
+  const expected = String(index + 1).padStart(4, '0');
+  if (!file.startsWith(expected + '_')) fail(`Migration sequence gap before ${file}`);
+  const body = normalizeSql(read('supabase/migrations/' + file));
+  if (!bundle.includes(body)) fail(`Fresh-install SQL bundle is missing or out of sync with ${file}`);
+});
+if ((read('supabase/BBMate_ALL_IN_ONE.sql').match(/^begin;$/gmi) || []).length !== 1) {
+  fail('Fresh-install SQL bundle must contain exactly one BEGIN;');
+}
+if ((read('supabase/BBMate_ALL_IN_ONE.sql').match(/^commit;$/gmi) || []).length !== 1) {
+  fail('Fresh-install SQL bundle must contain exactly one COMMIT;');
 }
 
-for (const file of [
-  'index.html', 'style.css', 'ui-modes.css', 'app.js', 'config.js',
-  'manifest.webmanifest', 'sw.js', '_headers', 'icons/bbmate.svg'
-]) {
-  if (!fs.existsSync(path.join(root, file))) fail('Missing required asset: ' + file);
+const upgradePairs = [
+  ['supabase/NEXT_0009_TO_0011.sql', migrationFiles.slice(8, 11)],
+  ...migrationFiles.slice(11).map((file, index) => [
+    `supabase/NEXT_${String(index + 12).padStart(4, '0')}.sql`,
+    [file]
+  ])
+];
+for (const [upgradePath, files] of upgradePairs) {
+  const upgrade = read(upgradePath);
+  const normalizedUpgrade = normalizeSql(upgrade);
+  for (const file of files) {
+    const body = normalizeSql(read('supabase/migrations/' + file));
+    if (!normalizedUpgrade.includes(body)) fail(`${upgradePath} is missing or out of sync with ${file}`);
+  }
+  if ((upgrade.match(/^begin;$/gmi) || []).length !== 1) fail(`${upgradePath} must contain exactly one BEGIN;`);
+  if ((upgrade.match(/^commit;$/gmi) || []).length !== 1) fail(`${upgradePath} must contain exactly one COMMIT;`);
 }
 
-const serviceWorker = read('sw.js');
-const cacheVersion = serviceWorker.match(/const C='bbmate-v(\d+)';/);
-if (!cacheVersion || Number(cacheVersion[1]) < 14) fail('Service worker cache version must be at least bbmate-v14 after the current UI asset changes');
-
-const uiModes = read('ui-modes.css');
-if (!uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .sidebar') && !uiModes.includes('html[data-bbm-ui="original"] .workspace.chat-open .chat-panel')) {
-  fail('BBM Original handheld navigation styles are missing');
+for (const match of index.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)) {
+  if (!match[1].startsWith('http') && !fs.existsSync(path.join(root, match[1]))) {
+    fail(`Missing stylesheet referenced by index.html: ${match[1]}`);
+  }
+}
+for (const match of index.matchAll(/<script\s+src="([^"]+)"/g)) {
+  if (!match[1].startsWith('http') && !fs.existsSync(path.join(root, match[1]))) {
+    fail(`Missing script referenced by index.html: ${match[1]}`);
+  }
+}
+for (const file of ['index.html', 'bbm.js', 'config.js', 'sw.js', 'manifest.webmanifest',
+  'README.md', 'ROADMAP.md', 'DEPLOY.md', '_headers']) {
+  if (!fs.existsSync(path.join(root, file))) fail(`Missing required project file: ${file}`);
 }
 
-const appHtml = read('index.html') + appSource;
-if (appHtml.includes('upload.wikimedia.org/wikipedia/commons/4/46/Blackberry-Messenger-Logo.png')) {
-  fail('BBMate logo must be served locally, not loaded from an external Wikimedia URL');
+const shellMatch = worker.match(/const SHELL_ASSETS = \[([\s\S]*?)\];/);
+if (!shellMatch) fail('Service worker shell asset list is missing');
+else {
+  for (const [, asset] of shellMatch[1].matchAll(/'([^']+)'/g)) {
+    if (!fs.existsSync(path.join(root, asset.replace(/^\.\//, '')))) {
+      fail(`Service worker references a missing shell asset: ${asset}`);
+    }
+  }
 }
-if (!read('index.html').includes('./icons/bbmate.svg') || !appSource.includes('./icons/bbmate.svg')) {
-  fail('Local BBMate logo asset must be used by both boot and authentication screens');
+const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
+if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be v33 or later');
+if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
+if (!app.includes('const authStorage = {') ||
+    !app.includes('function showLogin(message = \'\')') ||
+    !app.includes("window.bbmSupabase.auth.signInWithPassword({ email, password })") ||
+    !app.includes("document.getElementById('loginForm')") ||
+    !app.includes('function isPasswordRecoveryRoute()') ||
+    !app.includes('function renderPasswordReset()')) {
+  fail('Login must define session storage, bind the login form to Supabase Auth, and handle password recovery.');
 }
-if (!serviceWorker.includes("'./ui-modes.css'") || !serviceWorker.includes("const FRESH=['./','./index.html','./style.css','./ui-modes.css'")) {
-  fail('Service worker must precache and refresh ui-modes.css');
+if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
+if (app.includes('assets/sounds/notification_bbm.wav') ||
+    app.includes('assets/original-apk/res/drawable-xhdpi/edit.png') ||
+    ownProfileCss.includes('profile_selector_background_test.9.png')) {
+  fail('Runtime profile must not reference unapproved or unverified APK media assets');
 }
+if (!composerJs.includes('function bindBbmHistory()') ||
+    !composerJs.includes("state?.bbmView === 'chat'") ||
+    !composerJs.includes("state?.bbmView === 'contact-profile'") ||
+    !composerJs.includes("state?.bbmView === 'attachment'")) {
+  fail('Browser Back must restore chat, contact profile, and attachment navigation states');
+}
+if (!attachmentCss.includes('.bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-back') ||
+    !attachmentCss.includes('.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back')) {
+  fail('Conversation footer actions and AttachActivity generic Back footer must be styled separately');
+}
+if (!app.includes('bindNotificationAudioUnlock();\nstart();') ||
+    !app.includes('function playNotificationTone(kind = \'message\')') ||
+    !app.includes('function unlockPingAudio()')) {
+  fail('Notification audio and original Ping audio must unlock from the first user gesture');
+}
+if (!app.includes("icon.src = 'assets/ping/ic_item_message_ping.png'") ||
+    !app.includes('assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png') ||
+    !app.includes('bbm-ping-symbol') || !chatBubbleCss.includes('.bbm-ping-symbol') ||
+    !chatBubbleCss.includes('width: 24px;')) {
+  fail('Ping message must render the original APK Ping drawable and the native secondary menu must retain its original Ping bitmap');
+}
+if (!app.includes('function bindNotificationAudioUnlock()') ||
+    !app.includes("Ping is an attention action, including when its conversation is open.")) {
+  fail('Incoming Ping must unlock browser audio after a user gesture and play even while the conversation is foregrounded');
+}
+if (!app.includes('function playIncomingPingSound()') ||
+    !app.includes("new Audio('./assets/sounds/beep.ogg')") ||
+    !app.includes('audio.play()') || !app.includes('audio.currentTime = 0')) {
+  fail('Incoming Ping must play the original APK beep.ogg asset');
+}
+if (!app.includes('async function markIncomingMessagesDelivered') || !app.includes('async function markIncomingMessagesRead') || !app.includes("rpc('mark_message_delivered'") || !app.includes("rpc('mark_message_read'") || !app.includes('bbm-message-status') || !app.includes('message.read_at') || !app.includes('message.delivered_at')) fail('Private chat must persist and render BBM Delivered/Read receipts');
+for (const receiptIcon of ['ic_item_message_sent.png', 'ic_item_message_delivered.png', 'ic_item_message_read.png']) {
+  if (!fs.existsSync(path.join(root, 'assets/original-apk/res/drawable-xhdpi', receiptIcon))) fail(`Missing original BBM message receipt drawable: ${receiptIcon}`);
+}
+if (!read('chat-bubble.css').includes('width: 40px') || !read('chat-bubble.css').includes('height: 40px')) fail('Conversation avatar must use the APK 40dp dimension');
+const inboxStart = app.indexOf('function subscribeInbox(userId)');
+const inboxEnd = inboxStart < 0 ? -1 : app.indexOf('\nfunction unlockNotificationAudio', inboxStart);
+const inboxSource = inboxStart < 0 || inboxEnd < 0 ? '' : app.slice(inboxStart, inboxEnd);
+if (!inboxSource.includes("event: 'INSERT'") || !inboxSource.includes("filter: 'recipient_id=eq.' + userId") || !inboxSource.includes("event: 'UPDATE'") || !inboxSource.includes("filter: 'sender_id=eq.' + userId") || !inboxSource.includes('inbox-messages-')) fail('Inbox must subscribe to every incoming private message and outgoing receipt update');
+if (!app.includes("void markIncomingMessagesRead(messages, activeUserId)") || !app.includes("void markIncomingMessagesRead([message], activeUserId)")) fail('Opening a private conversation and live incoming messages must be marked read');
+if (!app.includes('Belum ada grup.') || !app.includes('Belum ada pembaruan aktif.')) {
+  fail('Empty states for Groups and Updates are missing');
+}
+const updateRowRule = statusFeedCss.match(/\.bbm-update-row\s*\{([^}]*)\}/s)?.[1] || '';
+if (!updateRowRule.includes('background-image: url(') || !updateRowRule.includes('background-color: #ffffff') || /background\s*:\s*#ffffff/.test(updateRowRule)) {
+  fail('Updates rows must preserve the native divider image while setting the white background color.');
+}
+if (['function groupDialog()', 'async function openGroup(', 'async function sendGroupMsg()', 'function drawGroup(', 'chat_groups', 'group_messages', 'group_members'].some((token) => app.includes(token))) {
+  fail('Groups must remain a UI placeholder with no group CRUD, chat, or database handlers.');
+}
+if (!app.includes('async function showNotificationSettings()') || !app.includes("id=\"openNotificationSettings\"") || !app.includes('id="requestNotificationPermission"')) {
+  fail('Notification preferences must remain a separate drill-down screen with explicit browser permission control.');
+}
+if (!app.includes(".range(0, privatePageSize - 1)")) fail('Initial private chat history must be paged');
+if (manifest.theme_color !== '#087fae') fail('Manifest theme_color does not match the active app theme');
+if (!/\.bbm-actionbar\s*\{[^}]*height:\s*48px/s.test(actionBarCss) || !/\.bbm-actionbar-contact-avatar-wrap\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(actionBarCss) || !/\.bbm-actionbar:has\(\.bbm-actionbar-contact\)\s*\{[^}]*height:\s*64px;[^}]*min-height:\s*64px/s.test(actionBarCss)) fail('Home/title ActionBar must use 48dp; conversation contact ActionBar must use 64dp and 55dp avatar');
+if (!actionBarCss.includes('font-size: 20px') || !actionBarCss.includes('font-size: 19px') || !actionBarCss.includes('font-size: 13px') || !actionBarCss.includes('width: 40px; height: 40px')) fail('Top ActionBar title, contact status, and quick-chat dimensions must match APK resources');
+if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('Native hidden state must override component display rules');
+if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
+if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
+if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
+if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'") || !composerJs.includes("disabled: true")) fail('Private AttachActivity must retain Camera/Gallery and a disabled Voice Note placeholder');
+if (["label: 'Lokasi'", "label: 'Kontak'", "label: 'File'"].some((row) => composerJs.includes(row))) fail('Non-native Location, Contact, and File rows must not be inserted into the private AttachActivity list');
+if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") ||
+    !composerJs.includes('button.disabled = Boolean(item.disabled);') ||
+    !composerJs.includes("button.setAttribute('aria-disabled', 'true');")) {
+  fail('Voice Note must remain a disabled placeholder and must not start microphone capture from the UI');
+}
+if (/getUserMedia|MediaRecorder|activeVoiceRecording|openVoiceNoteRecorder|cancelActiveVoiceRecording/.test(composerJs)) {
+  fail('Voice Note placeholder must not include microphone capture or recording code.');
+}
+
+const inputCss = read('input-bar.css');
+const bubbleCss = read('chat-bubble.css');
+if (!inputCss.includes('border: 1px solid #a6a6a6') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must recreate the native input field border and APK input-bar dimensions in CSS');
+if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
+if (!bubbleCss.includes('font-size: 17px; /* ConversationSender = 17sp */') || !bubbleCss.includes('color: #262626; /* ConversationSender text color */') || !bubbleCss.includes('font-size: 13px; /* ConversationDate = 13sp */') || !bubbleCss.includes('color: #686868; /* ConversationDate text color */') || !bubbleCss.includes('color: #000000; /* conversation_chat_content = #ff000000 */')) fail('Conversation sender/date typography and message body color must match audit v2.');
+if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="footerBack"') || !composerJs.includes('id="conversationMore"') || ['footerInviteMoreAction','footerAttachAction','footerSendAction'].some((id) => composerJs.includes(id))) fail('Conversation footer must contain Back and overflow only; Invite More, Attach, and Send must not appear as footer actions.');
+if (!composerJs.includes('assets/actionbar/back.png') ||
+    !composerJs.includes('id="conversationTools"') ||
+    !composerJs.includes('id="conversationOverflowMenu"') ||
+    !attachmentCss.includes('linear-gradient(180deg, #3c3c3c 0%, #222222 100%)')) {
+  fail('Conversation footer must use the original Back bitmap and expose separate overflow and extra-action controls');
+}
+const mainOverflow = composerJs.match(/<div class="bbm-conversation-overflow-menu" id="conversationOverflowMenu"[\s\S]*?<\/div>/)?.[0] || '';
+if (!mainOverflow.includes('Undang Lainnya') || !mainOverflow.includes('Akhiri Obrolan') ||
+    /<span|<img/.test(mainOverflow) || (mainOverflow.match(/role="menuitem"/g) || []).length !== 2) {
+  fail('Main conversation overflow must contain exactly two text-only items: Undang Lainnya and Akhiri Obrolan');
+}
+const extraActions = composerJs.match(/<div class="bbm-conversation-menu" id="conversationMenu"[\s\S]*?<\/div>/)?.[0] || '';
+const extraActionIds = ['menuAttachAction','menuSendAction','sendPingAction','copyChatAction'];
+if (extraActionIds.some((id) => !extraActions.includes(`id="${id}"`)) || extraActionIds.some((id) => mainOverflow.includes(`id="${id}"`))) {
+  fail('Attach, Send, Ping, and Copy Chat must remain in the separate extra-actions panel, not the main overflow');
+}
+if (!composerJs.includes('assets/tabicons/ic_tab_chats.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_contacts.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_groups.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_invites.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_updates.png') ||
+    !composerJs.includes('assets/tabicons/ic_tab_taboverflow.png') ||
+    !composerJs.includes('assets/tabbar-original/ic_tab_actionoverflow_centered.png')) {
+  fail('All seven navigation slots must use their original APK bitmap assets');
+}
+if (!composerJs.includes('assets/inputbar/emoticon_button.png') ||
+    !emoticonCss.includes('assets/inputbar/emoticon_button_selected.png')) fail('Composer emoticon toggle must use original normal and selected APK bitmap assets');
+if (!actionBarCss.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') ||
+    actionBarCss.includes('assets/settings/actionbar_background.png') ||
+    actionBarCss.includes('assets/actionbar/ic_top_new_chat.png') ||
+    actionBarCss.includes('assets/contacts/ic_busy_tiny.png')) {
+  fail('ActionBar gradient and controls must be recreated with CSS, not original BBM media');
+}
+if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
+const attachmentRows = composerJs.match(/const items = \[([\s\S]*?)\n    \];/)?.[1] || '';
+if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
+const attachmentAssets = [
+  'assets/attach/ic_camera.png',
+  'assets/attach/ic_attach_contacts.png',
+  'assets/attach/ic_attach_file.png',
+  'assets/attach/ic_attach_location.png',
+  'assets/attach/ic_attach_picture.png',
+  'assets/attach/ic_attach_voicenote.png',
+  'assets/original-apk/res/drawable-mdpi/divider_attach_list.png',
+  'assets/original-apk/res/drawable-xhdpi/ic_attach_location.png',
+  'assets/original-apk/res/drawable-xhdpi/ic_attach_voicenote.png'
+];
+for (const asset of attachmentAssets) {
+  if (!fs.existsSync(path.join(root, asset))) fail(`Missing original Attachment visual asset: ${asset}`);
+}
+if (!attachmentCss.includes('assets/original-apk/res/drawable-mdpi/divider_attach_list.png') ||
+    !attachmentCss.includes('.bbm-attach-item:not(:last-child)::after') ||
+    !attachmentCss.includes('height: 2px;') ||
+    !attachmentCss.includes('border-bottom: 0;') ||
+    attachmentCss.includes('border-bottom: 1px solid #c4c4c4')) {
+  fail('AttachActivity rows must use the original 2dp APK ListView divider, not a synthetic 1px CSS border');
+}
+const attachPressedRule = attachmentCss.slice(
+  attachmentCss.indexOf('.bbm-attach-item::before {'),
+  attachmentCss.indexOf('.bbm-attach-item:active::before')
+);
+if (!attachPressedRule.includes('inset: 0 0 1px;') ||
+    !attachPressedRule.includes('border: 2px solid #00a8df;') ||
+    !attachPressedRule.includes('background: #33b5e5;') ||
+    !attachmentCss.includes('.bbm-attach-item:active::before')) {
+  fail('AttachActivity pressed state must reproduce the APK selector fill, stroke, and bottom inset');
+}
+const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
+if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate Send button; message sending uses the keyboard IME action.');
+if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show a Send button; secondary menu actions remain available separately.');
+if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || composerJs.includes('sendGroupMsg')) fail('Composer must send private messages on Enter, preserve Shift+Enter, and contain no Group Chat send handler');
+const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
+const nativeTabOrder = ['leftTabMenuButton', 'data-tab="invites"', 'data-tab="feeds"', 'data-tab="chats"', 'data-tab="contacts"', 'data-tab="groups"', 'rightTabMenuButton'];
+if ([...homeNavMarkup.matchAll(/<button class="bbm-tab\b/g)].length !== 7 || nativeTabOrder.some((token) => !homeNavMarkup.includes(token)) || nativeTabOrder.some((token, i) => i > 0 && homeNavMarkup.indexOf(token) <= homeNavMarkup.indexOf(nativeTabOrder[i - 1]))) fail('Native seven-slot bottom navigation must be ordered: left overflow, Invites, Updates, Chats, Contacts, Groups, right overflow');
+if (!/data-tab="chats"[^>]*aria-current="page"/.test(homeNavMarkup)) fail('Chats must be the initially active native center tab');
+const mainDrawerMarkup = composerJs.match(/<aside class="bbm-slidemenu"[\s\S]*?<\/aside>/)?.[0] || '';
+if (/data-drawer-tab=/.test(mainDrawerMarkup)) fail('All five main navigation tabs must remain in the seven-slot bottom bar, not the drawer');
+if (!/\.bbm-update-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.test(statusFeedCss) || !statusFeedCss.includes('margin-right: 10px; /* update_avatar_margin_right = 10dp */')) fail('Status feed avatar must use the native 55dp size and 10dp spacing');
+if (!statusFeedCss.includes('font-size: 14px; /* update_title_text_size = 14sp */') || !statusFeedCss.includes('font-size: 12px; /* update_date_text_size = 12sp */')) fail('Status feed title/date text sizes must match APK 14sp/12sp');
+if (!statusFeedCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !statusFeedCss.includes('padding: 2px 10px 1px 0;')) fail('Status feed rows must use native divider and 10dp/1dp padding');
+if (!statusFeedCss.includes('padding: 0 10px 8px;') || !statusFeedCss.includes('margin-top: 4px; /* native XML margin = 4dp */')) fail('Profile update history must retain native padding and text spacing');
+if (!/\.bbm-tab-bar\s*\{[^}]*height:\s*62\.5px;[^}]*min-height:\s*62\.5px/s.test(bottomNavCss) || !bottomNavCss.includes('background: #000000;') || !/\.bbm-tab\s*\{[^}]*flex:\s*1 1 0;[^}]*height:\s*62\.5px/s.test(bottomNavCss) || !bottomNavCss.includes('font-size: 10px;') || !bottomNavCss.includes('color: #ffffff;') || !bottomNavCss.includes('bottom: 8px') || !bottomNavCss.includes('top: 12px')) fail('Seven-slot bottom tab bar must use native 62.5dp height, black background, equal slot sizing, white 10sp labels, and native icon/label offsets');
+if (!/\.bbm-tab-invites\s+\.bbm-tab-icon-image\s*,\s*\.bbm-tab-updates\s+\.bbm-tab-icon-image\s*\{[^}]*width:\s*28\.5px;[^}]*height:\s*28\.5px/s.test(bottomNavCss)) fail('Invites and Updates tabs must use the original 28.5dp tab icon sizing');
+if (!bottomNavCss.includes('#313131 0%, #252525 100%') || !bottomNavCss.includes('#3d3d3d 0%, #323232 100%') || !bottomNavCss.includes('background-size: 0.5px 4.5px, 100% 100%')) fail('Bottom tab selected/unselected gradients and native nine-patch line must match APK resources');
+if (!bottomNavCss.includes('main_tab_bar_tab_pressed.png') || !bottomNavCss.includes('main_tab_bar_tab_pressed_left.png')) fail('Bottom tab controls must retain native pressed-state overlays');
+const rightOverflowPressedAssets = [
+  'assets/original-apk/res/drawable-xhdpi/actionbar_highlight.png',
+  'assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png'
+];
+for (const asset of rightOverflowPressedAssets) {
+  if (!fs.existsSync(path.join(root, asset))) fail(`Right overflow pressed-state APK asset is missing: ${asset}`);
+}
+if (!/\.bbm-tab-overflow-right:active\s*\{[^}]*actionbar_highlight\.png[^}]*main_tab_bar_tab_overflow_shadow\.png[^}]*main_tab_bar_tab_overflow_shadow\.png/s.test(bottomNavCss) ||
+    /\.bbm-tab-overflow-right:active\s*\{[^}]*outline:/s.test(bottomNavCss)) {
+  fail('Right overflow pressed state must use the original APK shadow/highlight layers, not a CSS outline substitute');
+}
+if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 28.5px;') || !bottomNavCss.includes('width: 31.5px;') || !bottomNavCss.includes('height: 26px;')) fail('Bottom tab icon dimensions must match xhdpi APK drawables');
+if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
+if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
+if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
+const actionBarOverflowMarkup = composerJs.match(/<div class="bbm-conversation-overflow-menu"[\s\S]*?<\/div>/)?.[0] || '';
+const actionBarOverflowRows = [...actionBarOverflowMarkup.matchAll(/<button\b[^>]*role="menuitem"[^>]*>([\s\S]*?)<\/button>/g)];
+if (actionBarOverflowRows.length !== 2 ||
+    !actionBarOverflowMarkup.includes('id="menuInviteMoreAction">Undang Lainnya</button>') ||
+    !actionBarOverflowMarkup.includes('id="menuLeaveChatAction">Akhiri Obrolan</button>') ||
+    /<img|<span/.test(actionBarOverflowMarkup)) {
+  fail('ActionBar overflow resource must remain exactly two text-only items: Undang Lainnya and Akhiri Obrolan');
+}
+const nativeSecondaryMenuMarkup = composerJs.match(/<div class="bbm-conversation-menu"[^>]*>[\s\S]*?<\/div>/)?.[0] || '';
+const nativeSecondaryMenuOrder = ['menuInviteMoreSecondaryAction', 'menuAttachAction', 'menuSendAction', 'sendPingAction', 'copyChatAction', 'menuLeaveChatSecondaryAction'];
+if (nativeSecondaryMenuOrder.some((id, index) =>
+  !nativeSecondaryMenuMarkup.includes('id="' + id + '"') ||
+  (index > 0 && nativeSecondaryMenuMarkup.indexOf('id="' + id + '"') <= nativeSecondaryMenuMarkup.indexOf('id="' + nativeSecondaryMenuOrder[index - 1] + '"')))) {
+  fail('Native secondary slide-menu must retain the six decoded rows in APK order');
+}
+for (const asset of ['invite_more.png', 'attach.png', 'ic_overflow_send.png', 'ic_overflow_ping.png', 'ic_overflow_copy_chat.png', 'ic_overflow_delete.png']) {
+  if (!nativeSecondaryMenuMarkup.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) {
+    fail('Native secondary slide-menu must use the original APK drawable: ' + asset);
+  }
+}
+if (!composerJs.includes('function syncConversationSecondaryMenuContext()') ||
+    !composerJs.includes('leaveAction.hidden = Boolean(activeGroupId);') ||
+    !composerJs.includes('syncConversationSecondaryMenuContext();')) {
+  fail('Secondary-menu Leave Chat visibility must follow the native private-chat/group condition');
+}
+if (!composerJs.includes('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.')) fail('Akhiri Obrolan must remain a visible, non-destructive placeholder until its behavior is explicitly implemented');
+if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
+if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
+if (!attachmentCss.includes('.bbm-conversation-menu button[hidden]') || !attachmentCss.includes('display: none;')) fail('Conditional native Leave Chat row must be hidden in group conversations');
+if (!attachmentCss.includes('assets/original-apk/res/drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('height: 2px;') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the original 2dp APK divider and preserve xhdpi picture-icon density sizing');
+if (attachmentCss.includes('.bbm-footer-actionbar-item .bbm-footer-actionbar-icon')) fail('Conversation footer must not style Invite More, Attach, or Send action items.');
+if (!attachmentCss.includes('.bbm-conversation-overflow-menu button') || !attachmentCss.includes('.bbm-footer-actionbar-tools')) fail('Main overflow popup and separate extra-actions control must be styled.');
+if (/bbm-menu-action-icon|bbm-ping-action-icon/.test(nativeSecondaryMenuMarkup)) {
+  fail('Native secondary slide-menu rows must use original APK bitmap icons, not Unicode/glyph substitutes');
+}
+if (!composerJs.includes("document.getElementById('menuSendAction').addEventListener('click', () => {") || !composerJs.includes("if (activeChatId && !activeGroupId) void sendMsg();")) fail('Original Send menu row must invoke the private-message sender');
+if (!composerJs.includes("Memulihkan sesi akun…") || composerJs.includes("  showLogin();\\n\\n  window.bbmSupabase.auth.onAuthStateChange") || !composerJs.includes("initialSessionResolved = true;")) fail('Startup must restore an existing session before rendering the login screen.');
+if (!composerJs.includes("auth.signOut({ scope: 'local' })") || !composerJs.includes('id="drawerSignOut"') || !composerJs.includes("document.getElementById('menuSignOut').addEventListener")) fail('Logout must be accessible from both utility drawer and action overflow, and must end only the current device session.');
+if (!composerJs.includes("rpc('get_my_bbm_pin')") || !composerJs.includes('id="copyProfilePin"') || !composerJs.includes('navigator.clipboard.writeText(ownPin)')) fail('Profile PIN must load from the approved RPC and expose its copy action');
+if (!composerJs.includes(".from('status_posts')") || !composerJs.includes("expires_at')") || !composerJs.includes("body });")) fail('Status updates must use the existing expiring status_posts flow');
+if (!composerJs.includes('Pesan obrolan yang sedang dimuat berhasil disalin.')) fail('Copy Chat must accurately describe that it copies the currently loaded messages only');
+if (!composerJs.includes('function showConversationNotice(message)')) fail('Successful Copy Chat feedback must use a neutral status notice');
+if (!composerJs.includes("from('blocks').select('blocked_id,created_at')") ||
+    !composerJs.includes("from('blocks').delete()") ||
+    !composerJs.includes("id=\"editBlockedContacts\"")) {
+  fail('Settings must expose the existing per-user blocked-contact list and unblock action');
+}
+if (!composerJs.includes("from('reports').insert({ reporter_id: userId, reason })") ||
+    !composerJs.includes("id=\"settingsReportProblem\"") ||
+    !composerJs.includes("id=\"drawerReportProblem\"")) {
+  fail('Problem reports must be submittable from Settings and the utility drawer using the existing reports table');
+}
+
+
+if (!composerJs.includes('function createAttachmentPreview(file, request)') ||
+    !composerJs.includes('bbm-attachment-preview-progress') ||
+    !composerJs.includes('bbm-attachment-preview-cancel')) {
+  fail('Attachment preview must show file metadata, progress, and a cancel control before upload');
+}
+if (!composerJs.includes("xhr.upload.addEventListener('progress'") ||
+    !composerJs.includes("xhr.addEventListener('abort'") ||
+    !composerJs.includes('request.xhr.abort()')) {
+  fail('Attachment upload must report real XHR progress and abort the in-flight transfer on cancel');
+}
+if (!composerJs.includes('file.size > 10 * 1024 * 1024') ||
+    !composerJs.includes('if (activeAttachmentUpload)')) {
+  fail('Attachment upload must enforce the 10 MB limit and prevent concurrent uploads');
+}
+if (!composerJs.includes("storage.from('chat-attachments').remove([path])") ||
+    !composerJs.includes('if (activeAttachmentUpload === request) activeAttachmentUpload = null')) {
+  fail('Failed attachment message inserts must clean up the uploaded object and release the upload lock');
+}
+if (!attachmentCss.includes('.bbm-attachment-preview-progress') ||
+    !attachmentCss.includes('.bbm-attachment-preview-cancel') ||
+    !attachmentCss.includes('.bbm-attachment-preview-name')) {
+  fail('Attachment preview progress, filename, and cancel controls must have dedicated styles');
+}
+
+
+if (!composerJs.includes('contactLayoutSetting') || !composerJs.includes('bbmate-contact-layout')) fail('Contacts must expose the original persistent Grid/List layout preference');
+if (!composerJs.includes("const settingsStorageKey = 'bbmate-app-settings'") ||
+    !composerJs.includes('data-setting-toggle="notifications"') ||
+    !composerJs.includes('data-setting-toggle="vibration"') ||
+    !composerJs.includes('data-setting-toggle="actionBarWithKeyboard"') ||
+    !composerJs.includes('Notification.requestPermission()') ||
+    !composerJs.includes('doNotDisturbUntil') ||
+    !composerJs.includes('notifyIncomingMessage(message)')) {
+  fail('Settings must persist notification, vibration, ringtone, Do Not Disturb, and browser notification preferences');
+}
+if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
+    !settingsCss.includes('.bbm-settings-notification-permission')) {
+  fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
+}
+if (!worker.includes("const CACHE_NAME = 'bbmate-v71';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
+for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
+  if (!fs.existsSync(path.join(root, asset))) fail('Missing original Ping asset: ' + asset);
+}
+if (!app.includes('acceptedFriends.filter((friend) => latestByFriend.has(friend.id))') || !app.includes('bbm-chat-busy')) fail('Chats must show existing conversations only and render the original Busy indicator');
+if (!/\.bbm-chat-avatar\s*\{[^}]*border-radius:\s*3px/s.test(chatListCss)) fail('Chat-list avatar must use the native 3dp corner radius');
+if (!chatListCss.includes('.bbm-chat-row:active') || !chatListCss.includes('outline: 2px solid #00a8df;') || !chatListCss.includes('calc(100% - 1px)')) fail('Chat row pressed/activated states must match the decoded native selector.');
+if (!chatListCss.includes('assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png') || !chatListCss.includes('.bbm-chat-row-top')) fail('Chat rows must use the original Busy drawable and top-aligned title/time layout');
+if (!chatListCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !chatListCss.includes('background-position: left bottom')) fail('Chat list rows must use the original APK list_item_default_divider drawable');
+if (!/\.bbm-chat-avatar\s*\{[^}]*width:\s*55px;\s*height:\s*55px/s.test(chatListCss) || !chatListCss.includes('font-size: 19px') || !chatListCss.includes('font-size: 16px') || !chatListCss.includes('font-size: 12px') || !chatListCss.includes('width: 14px') || !chatListCss.includes('height: 14px')) fail('Chat list avatar, Busy indicator, title, subtitle, and date must match resolved APK dimensions/styles');
+if (!contactsCss.includes('.bbm-contacts-items.is-grid') || !contactsCss.includes('.bbm-contacts-items.is-list') || !contactsCss.includes('.bbm-contact-list-item')) fail('Contacts must implement both original grid and list layouts');
+if (!/\.bbm-contact-list-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.test(contactsCss) || !contactsCss.includes('font-size: 19px; /* fontSizeListItemTitle */') || !contactsCss.includes('font-size: 16px; /* fontSizeListItemSubTitle */') || !contactsCss.includes('margin-top: 10px; /* contact_list_busy_icon_margin_top */') || !contactsCss.includes('width: 14px;') || !contactsCss.includes('height: 14px;')) fail('Contacts list avatar, typography, and Busy indicator must match resolved APK resources');
+if (!contactsCss.includes('padding: 0 10px 1px 0;') || !contactsCss.includes('gap: 2px; /* contacts_grid_spacing = 2dp */')) fail('Contacts row padding and GridView spacing must match APK dimensions');
+if (!contactsCss.includes('height: 56px; /* contacts_search_area_height = 56sp */') || !contactsCss.includes('font-size: 18px; /* contacts_status_text_size = 18sp */') || !contactsCss.includes('font-size: 13px; /* contacts_name_text_size = 13sp */')) fail('Contacts search/header/name dimensions must match APK resources');
+if ((contactsCss.match(/\.bbm-contact-grid-busy\s*\{[^}]*width:\s*14px/s) || []).length < 1 || contactsCss.includes('assets/contacts/ic_busy_tiny.png') || !contactsCss.includes('background: rgb(0 0 0 / 62.5%); /* contacts_contact_name_overlay = #A0000000 */')) fail('Contacts GridView must use native Busy geometry and contact-name overlay');
+if (!/\.bbm-invite-avatar\s*\{[^}]*width:\s*55px;[^}]*height:\s*55px/s.test(inviteCss) || !inviteCss.includes('font-size: 19px; /* fontSizeListItemTitle */') || !inviteCss.includes('font-size: 16px; /* fontSizeListItemSubTitle */') || !inviteCss.includes('font-size: 12px; /* contact_list_date_text_size */')) fail('Invite row avatar, title, greeting, and date must match resolved APK dimensions');
+if (!inviteCss.includes('padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */') || !inviteCss.includes('drawable-mdpi/list_item_default_divider.9.png') || !inviteCss.includes('margin: 0 10px 0 0; /* invites_list_item_avatar_margin = 10dp */')) fail('Invite row spacing and divider must use original APK resources');
+const drawerCss = read('slide-menu.css');
+if (!drawerCss.includes('.bbm-slidemenu-item:active') || !drawerCss.includes('outline: 2px solid #00a8df;')) fail('Drawer pressed state must match the native slide-menu selector.');
+if (!drawerCss.includes('height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 55px; height: 55px; /* slide_menu_item_height = 55dp */') || !drawerCss.includes('width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */') || !drawerCss.includes('font-size: 22px; /* style/SlideMenuTitle = 22sp */') || !drawerCss.includes('font-size: 14px; /* style/SlideMenuSubtitle = 14sp */')) fail('Drawer geometry and typography must match resolved APK resources');
+if (!drawerCss.includes('background-size: 27.5px 26px;') || !drawerCss.includes('background-size: 31.5px 26px;') || !drawerCss.includes('background-size: 29.5px 25px;')) fail('Drawer icons must retain their APK xhdpi intrinsic dimensions');
+if (!profileCss.includes('font-size: 16px; /* style/InvitePinLabel = 16sp')) fail('Invite-by-PIN label must use the native 16sp style size');
+if (!profileCss.includes('margin: 7px 5px; /* profile_actionbar_name_margin_top/bottom = 7dp') || !profileCss.includes('padding: 10px; /* own_profile_status_list_item_padding = 10dp') || !profileCss.includes('padding: 10px; /* changestatus_busy_padding = 10dp') || !profileCss.includes('margin-left: 15px; /* changestatus_status_margin_left = 15dp')) fail('Own-profile layout spacing must use native dp values without halving');
+if (!contactProfileCss.includes('padding: 7px 10px; /* native profile details padding: 7dp vertical / 10dp horizontal.') || !contactProfileCss.includes('height: 1px; /* profile_divider_height = 1dp. */')) fail('Contact profile details padding and divider must use native dp values without halving');
+if (!app.includes('list.hidden = false;') || !app.includes('conversation.hidden = true;')) fail('Contact profile must reveal its content after leaving the conversation.');
+if (!app.includes("const mood = String(friend.status_text || '').trim() || 'Tidak Ada Pesan Status';")) fail('Contact profile mood must use the personal message without duplication.');
+if (!app.includes("const availability = friend.presence === 'Busy' ? 'Sibuk' : 'Tersedia';")) fail('Contact profile availability must be separate from the personal message.');
+if (!app.includes('bbm-actionbar-own-profile') ||
+    !app.includes('ownProfileActionAvatar') ||
+    !app.includes('saveDisplayName') ||
+    app.includes('id="ownProfileAvatar"') ||
+    app.includes('id="profileCurrentStatus"')) {
+  fail('Own profile must use the native ActionBar avatar/name editor and avoid duplicate non-native body header rows');
+}
+if (!app.includes('activeProfileBackAction = closeProfile') ||
+    !app.includes("footer.classList.add('is-profile-activity')") ||
+    !app.includes("activeProfileBackAction = () => {") ||
+    !app.includes("id=\"settingsReportProblem\"")) {
+  fail('Own/contact profiles and Settings must use the native generic Back/overflow footer for navigation');
+}
+if (!index.includes('href="contact-profile.css"') || !/function openContactProfile\(friendId(?:,\s*options\s*=\s*\{\})?\)/.test(app) || !app.includes("id=\"openContactProfile\"") || !app.includes("id=\"contactDetailTab\"") || !app.includes("id=\"contactUpdatesTab\"") || !app.includes("if (returnToConversation) window.history.back();")) fail('Contact profile must use the native ActionBar header, Detail/Updates tabs, and restore the previous conversation through history');
+if (!contactProfileCss.includes('.bbm-contact-profile-header') || !contactProfileCss.includes('width: 55px;') || !contactProfileCss.includes('height: 55px;')) fail('Contact profile screen must render the native-sized 55dp avatar header');
+
+for (const asset of ['ic_mainmenu_chats.png', 'ic_mainmenu_contacts.png', 'ic_mainmenu_groups.png', 'ic_mainmenu_invite.png', 'ic_mainmenu_updates.png']) {
+  if (!drawerCss.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) fail('Drawer must use original APK menu icon: ' + asset);
+}
+if (/service_role|sb_secret_/i.test(read('config.js'))) fail('A secret/service_role key must never be stored in frontend config');
 
 const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
-  if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
+  if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0018 bundle parity and upgrade-script parity.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows plus disabled Voice Note placeholder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');

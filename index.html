@@ -1,9 +1,62 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087fae"><meta name="description" content="BBMate — ruang obrolan klasik yang hidup kembali.">
-<title>BBMate — Obrolan Klasik</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui-modes.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087fae">
+  <meta name="description" content="BBM Nostalgia">
+  <title>BBM Nostalgia</title>
+  <link rel="icon" href="assets/settings/bbm_logo.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="phone-frame.css">
+  <link rel="stylesheet" href="setup-wizard.css">
+  <link rel="stylesheet" href="action-bar.css">
+  <link rel="stylesheet" href="chat-list.css">
+  <link rel="stylesheet" href="contact-list.css">
+  <link rel="stylesheet" href="search-bar.css">
+  <link rel="stylesheet" href="invite-list.css">
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="contact-profile.css">
+  <link rel="stylesheet" href="own-profile.css">
+  <link rel="stylesheet" href="status-feed.css">
+  <link rel="stylesheet" href="group-list.css">
+  <link rel="stylesheet" href="chat-bubble.css">
+  <link rel="stylesheet" href="system-notice.css">
+  <link rel="stylesheet" href="input-bar.css">
+  <link rel="stylesheet" href="attach-picker.css">
+  <link rel="stylesheet" href="emoticon-picker.css">
+  <link rel="stylesheet" href="slide-menu.css">
+  <link rel="stylesheet" href="settings-screen.css">
+  <link rel="stylesheet" href="bbm-shell.css">
+  <link rel="stylesheet" href="bottom-nav.css">
 </head>
-<body><div id="app"><div class="boot"><div class="brand-mark"><img class="bm-mark bbm-original-logo" src="./icons/bbmate.svg" alt="Logo BBMate"></div><span>BBMate</span></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="config.js"></script><script src="app.js"></script></body></html>
+<body>
+  <div class="bbm-screen app-screen" id="app">
+    <main class="bbm-setup-screen">
+      <form class="bbm-setup-body app-login-form" id="loginForm">
+        <div class="login-spacer" aria-hidden="true"></div>
+        <div class="bbm-setup-logo-placeholder" role="img" aria-label="Logo BBM"></div>
+        <h1 class="bbm-setup-title">Masuk ke BBM Nostalgia</h1>
+        <p class="bbm-setup-text">Masuk menggunakan email dan password untuk melanjutkan.</p>
+        <label class="login-label" for="email">Email</label>
+        <input class="bbm-setup-name-input login-input" id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+        <label class="login-label" for="password">Password</label>
+        <input class="bbm-setup-name-input login-input" id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
+        <label class="remember-option" for="rememberSession">
+          <input id="rememberSession" name="rememberSession" type="checkbox" checked>
+          <span>Ingat saya</span>
+        </label>
+        <p class="login-note" id="authNote" role="status" aria-live="polite">Sesi login akan disimpan di browser ini.</p>
+        <div class="login-spacer" aria-hidden="true"></div>
+        <button class="bbm-setup-btn login-submit" id="signInBtn" type="submit">Masuk</button>
+      </form>
+      <footer class="bbm-setup-footer login-footer">
+        <span>BBM Nostalgia</span>
+      </footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <script src="config.js"></script>
+  <script src="bbm.js"></script>
+</body>
+</html>

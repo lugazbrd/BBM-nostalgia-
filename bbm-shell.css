@@ -1,0 +1,533 @@
+/* Preserve the native HTML hidden state over component display rules. */
+[hidden] {
+  display: none !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #e5e5e5;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.app-screen.bbm-screen {
+  width: min(100%, 430px);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  margin: 0 auto;
+  box-shadow: none;
+}
+
+.app-screen > .bbm-setup-screen {
+  min-height: 0;
+  flex: 1;
+}
+
+.app-login-form {
+  width: 100%;
+  min-height: 0;
+}
+
+.login-spacer {
+  flex: 1;
+  min-height: 12px;
+}
+
+.bbm-setup-logo-placeholder {
+  flex: 0 0 auto;
+}
+
+.bbm-setup-title {
+  margin: 10px 0 4px;
+}
+
+.bbm-setup-text {
+  max-width: 320px;
+}
+
+.login-label {
+  width: min(100%, 320px);
+  margin: 12px 0 0;
+  color: #404040;
+  font-size: 13px;
+  text-align: left;
+}
+
+.login-input {
+  width: min(100%, 320px);
+  max-width: 320px;
+  margin: 2px 0 0;
+  padding: 11px 8px;
+  border: 1px solid #aeb4b8;
+  border-radius: 3px;
+  background: #ffffff;
+  text-align: left;
+}
+
+.login-input:focus {
+  outline: 2px solid #087fae;
+  outline-offset: 1px;
+}
+
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  margin-top: 16px;
+  color: #303030;
+  font-size: 14px;
+  text-align: left;
+}
+
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #087fae;
+}
+
+.login-note {
+  min-height: 34px;
+  max-width: 320px;
+  margin: 10px 0;
+  color: #404040;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.login-submit {
+  flex: 0 0 auto;
+  width: min(100%, 320px);
+}
+
+.login-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.login-footer {
+  justify-content: center;
+  color: #ffffff;
+  font-size: 11px;
+}
+
+.chat-actionbar {
+  padding-right: 10px;
+}
+
+.chat-actionbar .bbm-actionbar-title-wrap {
+  padding-left: 10px;
+}
+
+.sign-out {
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 3px;
+  padding: 5px 8px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bbm-native-dialog {
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(90dvh, 700px);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: auto;
+}
+
+.bbm-native-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+
+.bbm-native-dialog .bbm-setup-body {
+  gap: 8px;
+  padding: 20px;
+}
+
+.bbm-native-dialog .bbm-setup-title {
+  text-align: center;
+}
+
+.bbm-native-dialog .bbm-ownprofile-details {
+  width: 100%;
+}
+
+.bbm-native-dialog .bbm-ownprofile-mood,
+.bbm-native-dialog .bbm-ownprofile-spinner,
+.bbm-native-dialog .login-input {
+  width: 100%;
+  max-width: none;
+}
+
+.bbm-native-dialog .bbm-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  background: #087fae;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.bbm-native-dialog .bbm-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bbm-profile-avatar-editor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.bbm-profile-avatar-editor small,
+.bbm-profile-hint {
+  color: #555555;
+  font-size: 12px;
+}
+
+.bbm-profile-error {
+  color: #9b1c1c;
+}
+
+.bbm-message-attachment {
+  display: block;
+  margin-top: 6px;
+  color: #087fae;
+  overflow-wrap: anywhere;
+}
+
+.bbm-attachment-button {
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.bbm-feed-create {
+  padding: 10px;
+  background: #ffffff;
+  border-bottom: 1px solid #d6d6d6;
+}
+
+.bbm-feed-create .bbm-setup-btn {
+  width: 100%;
+}
+
+.bbm-feed-status {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sign-out:focus-visible,
+.bbm-chat-row:focus-visible,
+.bbm-tab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+.bbm-chat-list {
+  overscroll-behavior: contain;
+}
+
+.bbm-chat-list.bbm-contacts-screen {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bbm-contacts-screen > .bbm-screen-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#conversation {
+  width: 100%;
+  overscroll-behavior: contain;
+}
+
+#emojiPanel {
+  flex: 0 0 auto;
+}
+
+.bbm-emoticon-cell {
+  border: 0;
+  padding: 2px;
+}
+
+.bbm-message-emoticon {
+  width: 24px;
+  height: auto;
+  vertical-align: middle;
+}
+
+.bbm-message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bbm-input-bar {
+  flex: 0 0 auto;
+}
+
+.bbm-input-bar .ping-button,
+.bbm-input-bar .send-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 3px;
+  padding: 6px 9px;
+  background: #0d8dc6;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bbm-input-bar .send-button {
+  margin-left: 4px;
+}
+
+.bbm-chat-row {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+
+.bbm-chat-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #ffffff;
+  background: #087fae;
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.bbm-chat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bbm-chat-date {
+  max-width: 54px;
+  text-align: right;
+}
+
+.bbm-chat-empty,
+.bbm-chat-loading,
+.bbm-chat-error {
+  margin: 0;
+  padding: 24px 16px;
+  color: #555555;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.bbm-chat-error {
+  color: #9b1c1c;
+}
+
+.bbm-tab {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-decoration: none;
+}
+
+.bbm-tab img {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 480px) {
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .app-screen.bbm-screen {
+    height: min(840px, calc(100dvh - 48px));
+    min-height: 480px;
+    box-shadow: 0 0 0 1px #cccccc, 0 12px 36px rgb(0 0 0 / 12%);
+  }
+}
+
+@media (max-height: 560px) {
+  .app-login-form {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .login-spacer {
+    min-height: 0;
+  }
+
+  .bbm-setup-logo-placeholder {
+    width: 56px;
+    height: 56px;
+    margin: 8px 0;
+  }
+
+  .login-note {
+    min-height: 0;
+    margin: 6px 0;
+  }
+}
+
+/* Composer controls: keep the native BBM emoticon button comfortably tappable. */
+.bbm-input-bar .bbm-input-emoticon-btn {
+  flex: 0 0 43px;
+  width: 43px;
+  min-width: 43px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.bbm-input-bar #emojiToggle img {
+  display: block;
+  width: 43px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.bbm-input-bar .bbm-attachment-button {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  margin-right: 8px;
+  padding: 5px;
+}
+
+
+/* Exact BBM APK attachment drawable: res/drawable-xhdpi/attach.png (81x81). */
+.bbm-input-bar .bbm-attachment-button img {
+  display: block;
+  width: 40.5px;
+  height: 40.5px;
+  object-fit: contain;
+}
+
+/* Main navigation overflow menus: web adaptation for APK's two overflow slots. */
+.bbm-tab-bar { position: relative; }
+.bbm-tab-menu {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  bottom: 100%;
+  min-width: 156px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  background: #252525;
+  border: 1px solid #484848;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 35%);
+}
+.bbm-tab-menu[hidden] { display: none !important; }
+.bbm-tab-menu-right { left: auto; right: 0; }
+.bbm-tab-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 14px Arial, Helvetica, sans-serif;
+  text-align: left;
+}
+.bbm-tab-menu button img {
+  display: block;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.bbm-tab-menu button:active,
+.bbm-tab-menu button:focus-visible { background: #3d3d3d; outline: 1px solid #00a8df; }
+
+
+/*
+ * APK 1.0.0.72 fidelity corrections — 18 Dec 2026.
+ * These values/assets are sourced from the supplied APK resource audit.
+ * Keep this block after component styles so it overrides older half-scale CSS.
+ */
+
+/* Android 4.2's platform sans-serif is Roboto; the APK contains no bundled font. */
+body {
+  font-family: Roboto, "Droid Sans", sans-serif;
+}
+
+/* Keep the owner-approved login/setup screen unchanged. */
+.bbm-setup-screen {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Use the original ActionBar drawable instead of a hand-recreated gradient. */
+.bbm-actionbar {
+  background-color: #087fae;
+  background-image: url("assets/settings/actionbar_background.png");
+  background-repeat: repeat-x;
+  background-position: center top;
+  background-size: 100% 100%;
+}
+
+/* Restore the original 40dp Quick Chat artwork (xhdpi APK drawable). */
+.bbm-actionbar-quickchat,
+.bbm-actionbar.bbm-actionbar-home .bbm-actionbar-quickchat {
+  background-color: transparent;
+  background-image: url("assets/actionbar/ic_top_new_chat.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 40px 40px;
+  border-radius: 0;
+}
+
+.bbm-actionbar-quickchat::before {
+  content: none;
+}
+
+/* Native XML/resource dimensions are dp, not xhdpi pixels divided twice. */
+.bbm-search-bar {
+  padding: 10px;
+}
+
+
+.bbm-system-notice {
+  padding: 6px 12px 10px;
+}
+
+.bbm-tab-menu button {
+  font-family: Roboto, "Droid Sans", sans-serif;
+}

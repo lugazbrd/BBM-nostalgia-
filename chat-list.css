@@ -1,0 +1,140 @@
+/*
+ * BBM Android 1.0 — Chat list row component
+ * Geometri & warna diekstrak langsung dari BBM 1.0.0.72 APK:
+ *   - res/layout/list_item_chat.xml
+ *   - res/layout/fragment_chats.xml
+ *   - style/ListItemAvatar, ListItemTitleField, ListItemSubtitleField
+ *   - resource dimens/colors resolved from resources.arsc
+ */
+
+.bbm-chat-list {
+  background: #ffffff;
+  font-family: Roboto, "Droid Sans", Arial, sans-serif;
+}
+
+.bbm-chat-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
+  min-height: 56px; /* 55dp avatar + 1dp bottom padding */
+  height: auto;
+  border-bottom: 0;
+  background-image: url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: repeat-x;
+  background-size: 1px 1px;
+  background-position: left bottom;
+  cursor: pointer;
+}
+
+/* Native list_item_default_background selector:
+   pressed = transparent fill + 2dp selection_and_info outline;
+   activated = selection_and_info fill, inset 1dp from the bottom. */
+.bbm-chat-row:active {
+  background-color: transparent;
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
+.bbm-chat-row.selected {
+  background-color: transparent;
+  background-image: linear-gradient(
+    to bottom,
+    #00a8df 0,
+    #00a8df calc(100% - 1px),
+    transparent calc(100% - 1px)
+  ), url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: no-repeat, repeat-x;
+  background-size: 100% 100%, 1px 1px;
+  background-position: left top, left bottom;
+}
+
+.bbm-chat-avatar {
+  position: relative;
+  width: 55px;
+  height: 55px;
+  border-radius: 3px; /* ListItemAvatar corner radius = 3dip (audit teknis v2) */
+  background: #cfd3d6;
+  margin-right: 3px; /* ListItemAvatar style: 3dp */
+  flex: 0 0 55px;
+  overflow: hidden;
+}
+.bbm-chat-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-chat-busy {
+  position: absolute;
+  top: 10px; /* chats_show_busy_margin_top = 10dp */
+  left: 55px; /* ObservingImageView is placed immediately to the right of avatar */
+  width: 14px;
+  height: 14px; /* chats_busy_icon_size = 14dp */
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat;
+  border: 0;
+  border-radius: 0;
+}
+
+.bbm-chat-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bbm-chat-row-top {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+.bbm-chat-row-top .bbm-chat-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bbm-chat-title {
+  font-size: 19px; /* fontSizeListItemTitle = 19sp */
+  font-weight: normal;
+  color: #000000; /* listItemTitle */
+  line-height: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bbm-chat-subtitle {
+  font-size: 16px; /* fontSizeListItemSubTitle = 16sp */
+  color: #7d7d7d; /* listItemSubtitle */
+  line-height: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bbm-chat-preview-emoticon {
+  display: inline-block;
+  width: 18px;
+  height: 14.25px;
+  object-fit: contain;
+  vertical-align: -2px;
+}
+
+.bbm-chat-date {
+  font-size: 12px; /* contact_list_date_text_size = 12sp */
+  color: #7c7e81; /* color/listItemDate */
+  margin-left: 5px; /* contact_list_date_margin_left = 5dp */
+  margin-top: 4px; /* contact_list_date_margin_top = 4dp */
+  flex-shrink: 0;
+}
+
+/* AUDIT STATUS:
+   - Avatar size 55dp and square style are confirmed by ListItemAvatar.
+   - Busy indicator is 14dp, offset 10dp from the row top.
+   - Title/subtitle sizes are 19sp/16sp; date is 12sp.
+   - Row right/bottom padding is 10dp/1dp.
+   - Native list_item_default_divider.9.png is used as the row divider.
+   - Native selector decoded: default transparent; pressed transparent fill with
+     2dp #00A8DF stroke; activated #00A8DF fill inset 1dp from the bottom.
+   - CSS mirrors those states; screenshot comparison remains outstanding.
+   - Android TextView font metrics and exact row clipping still need a
+     matching device screenshot; CSS values mirror resource dimensions.
+*/

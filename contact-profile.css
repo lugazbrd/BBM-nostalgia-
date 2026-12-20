@@ -1,0 +1,101 @@
+/*
+ * BBMate — Contact profile detail (status, PIN, location)
+ * Sumber: res/layout/fragment_profile_details.xml, string & dimens terkait
+ * (termasuk string Bahasa Indonesia asli dari APK: "Status:", "Tidak Ada
+ * Pesan Status").
+ */
+
+.bbm-contact-profile {
+  background: #fff;
+  font-family: Roboto, "Droid Sans", sans-serif;
+}
+
+.bbm-contact-mood {
+  padding: 7px 10px; /* native profile details padding: 7dp vertical / 10dp horizontal. */
+  font-size: 16px;
+  color: #000000; /* profile_mood_text_color — diverifikasi */
+}
+
+.bbm-contact-status-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+}
+
+.bbm-contact-status-label {
+  font-size: 16px;
+  color: #000000; /* profile_status_label_color — diverifikasi */
+}
+
+.bbm-contact-status-value {
+  font-size: 16px;
+  color: #000000; /* profile_status_text_color — diverifikasi */
+}
+
+.bbm-contact-divider {
+  height: 1px; /* profile_divider_height = 1dp. */
+  background: #e0e0e0; /* warna divider belum diverifikasi */
+}
+
+.bbm-contact-location {
+  padding: 3.5px 5px;
+  font-size: 14px;
+  color: #7c7e81; /* dipakai warna sekunder yang sudah diverifikasi di komponen lain */
+}
+
+/* CATATAN JUJUR:
+   - Padding, text size, dan fakta bahwa semua warna teks di layar ini
+     adalah hitam (#000000): DIVERIFIKASI dari resources.arsc.
+   - String asli Bahasa Indonesia "Status:" dan "Tidak Ada Pesan Status":
+     DIVERIFIKASI, diambil langsung dari tabel string APK (bukan terjemahan
+     manual).
+   - Warna divider dan warna teks location: BELUM diverifikasi, placeholder.
+*/
+
+.bbm-contact-profile-screen {
+  background: #ffffff;
+}
+
+.bbm-contact-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  min-height: 75px;
+}
+
+.bbm-contact-profile-avatar {
+  width: 55px;
+  height: 55px;
+  flex: 0 0 55px;
+  overflow: hidden;
+  background: #eeeeee;
+}
+
+.bbm-contact-profile-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bbm-contact-profile-name {
+  min-width: 0;
+  color: #000000;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.bbm-contact-profile-actions {
+  padding: 10px;
+}
+
+.bbm-contact-profile-chat {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #b8b8b8;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #e9e9e9);
+  color: #222222;
+  font: inherit;
+}

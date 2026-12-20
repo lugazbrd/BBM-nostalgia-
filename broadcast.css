@@ -1,0 +1,53 @@
+/*
+ * BBMate — Broadcast (BC) compose screen
+ * Sumber: res/layout/activity_send_broadcast.xml, warna/dimens terkait.
+ */
+
+.bbm-broadcast-screen {
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+.bbm-broadcast-title {
+  font-size: 16px;
+  font-weight: bold;
+  padding: 2.5px 0 0 2.5px; /* 5dip asli, dibagi 2 */
+}
+
+.bbm-broadcast-recipient-search {
+  margin-top: 5px; /* 10dip asli, dibagi 2 */
+  padding: 0 2.5px;
+}
+
+.bbm-broadcast-suggestions {
+  background: #dddddd; /* #FFDDDDDD — diverifikasi, sama seperti background PIN di profile.css */
+}
+
+.bbm-broadcast-suggestions .item {
+  padding: 6px 2.5px;
+  border-bottom: 1px solid #aaaaaa; /* divider #FFAAAAAA — diverifikasi */
+}
+
+.bbm-broadcast-message {
+  background: #ffffff;
+  padding: 5px; /* layout_margin 10dip, dibagi 2 */
+}
+
+.bbm-broadcast-message textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 60px;
+  border: 1px solid #ccc;
+  padding: 5px;
+  font-size: 16px;
+  resize: vertical;
+}
+
+/* CATATAN JUJUR:
+   - Warna background suggestion (#dddddd) dan divider (#aaaaaa): DIVERIFIKASI
+     literal dari XML asli (nilai hex ditulis langsung di layout, bukan lewat
+     resource terpisah, jadi pasti akurat).
+   - Padding/margin: DIVERIFIKASI (nilai dip ditulis langsung di XML).
+   - Grid avatar kontak terpilih (CustomGridView) belum dibangun jadi
+     komponen visual terpisah di paket ini — baru kerangka layout dasarnya.
+*/

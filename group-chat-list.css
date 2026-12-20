@@ -1,0 +1,27 @@
+/*
+ * BBMate — Group chat list row
+ * Sumber: res/layout/list_item_group_chat.xml.
+ * Temuan: geometrinya (tinggi judul 25dip, margin judul 10dip/5dip,
+ * ukuran teks tanggal 12sp, margin tanggal 5dip/4dip) PERSIS SAMA dengan
+ * chat-list.css biasa (list_item_chat.xml) — ini bukan kebetulan asumsi,
+ * dimens-nya memang béda nama resource (group_chat_list_item_* vs
+ * contact_list_*) tapi nilainya identik di sumber asli. Warna teks nama
+ * grup juga pakai color/listItemDate (#7c7e81) yang sama.
+ * Jadi komponen ini REUSE chat-list.css, cukup tambah modifier kelas
+ * untuk badge jumlah anggota yang tidak ada di chat personal.
+ */
+
+.bbm-chat-row.group .bbm-chat-member-badge {
+  font-size: 10px;
+  color: #ffffff;
+  background: #00a8df; /* cyan BBM — diverifikasi di chat-list.css */
+  border-radius: 8px;
+  padding: 1px 5px;
+  margin-left: 4px;
+}
+
+/* CATATAN JUJUR: badge jumlah anggota ini styling tambahan (warna cyan
+   konsisten dengan tema, tapi posisi/bentuk badge itu sendiri belum ada
+   rujukan langsung di XML — list_item_group_chat.xml tidak eksplisit
+   menyebut elemen badge jumlah anggota). Pakai struktur HTML yang sama
+   dengan chat-list.css (lihat demo-groupchat.html). */

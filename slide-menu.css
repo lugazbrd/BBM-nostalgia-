@@ -1,0 +1,178 @@
+/*
+ * BBMate — Slide Menu (navigation drawer, tema gelap)
+ * Sumber:
+ *  - res/layout/fragment_slide_menu.xml
+ *  - res/layout/list_item_slide_menu.xml
+ *  - res/layout/list_item_top_slide_menu.xml (header profil di drawer)
+ *  - res/layout/list_item_bottom_slide_menu.xml
+ *  - res/layout/list_item_set_as.xml (dipakai di dialog "Jadikan sebagai...")
+ */
+
+.bbm-slidemenu {
+  background: #101010; /* color/slide_menu_background (verified) */
+  width: 260px;
+  color: #ffffff;
+}
+
+/* Header drawer — foto profil + nama + status, mirip top action bar tapi versi gelap */
+.bbm-slidemenu-header {
+  display: flex;
+  align-items: center;
+  height: 55px; /* list_item_top_slide_menu: slide_menu_item_height = 55dp */
+  padding-right: 10px; /* literal */
+  background: #202020; /* android:background="@android:...divider" sistem — belum diverifikasi presisi, approx gelap */
+  box-sizing: border-box;
+}
+.bbm-slidemenu-header-avatar-wrap {
+  position: relative;
+  width: 35px; height: 35px; /* literal 35dip, tidak dibagi 2 krn dimens ini sudah dip bukan px-xhdpi */
+  margin: 0 10px 0 7px; /* literal 7dip/10dip */
+  flex-shrink: 0;
+}
+.bbm-slidemenu-header-avatar {
+  width: 100%; height: 100%;
+  border-radius: 4px;
+  background: #cfcfcf;
+}
+.bbm-slidemenu-header-badge {
+  position: absolute;
+  top: 0; right: 0;
+  width: 15px; height: 15px;
+  background: #00A8DF;
+  border: 1px solid #101010;
+  border-radius: 50%;
+  display: none;
+}
+.bbm-slidemenu-header.has-update .bbm-slidemenu-header-badge { display: block; }
+.bbm-slidemenu-header-text { flex: 1; min-width: 0; }
+.bbm-slidemenu-header-name {
+  font-size: 22px; /* SlideMenuTitle: 22sp */
+  color: #ffffff;   /* color/slide_menu_title_text (verified) */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bbm-slidemenu-header-status {
+  font-size: 14px; /* SlideMenuSubtitle: 14sp */
+  color: #909090;  /* color/slide_menu_subtitle_text (verified) */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.bbm-slidemenu-divider-top, .bbm-slidemenu-divider-bottom {
+  height: 1px;
+  background: #282828; /* color/slide_menu_divider (verified) */
+}
+
+/* Item menu utama (Chats, Contacts, Groups, Invites, Updates) */
+.bbm-slidemenu-item {
+  display: flex;
+  align-items: center;
+  height: 55px; /* slide_menu_item_height = 55dp */
+  padding-right: 10px; /* slide_menu_padding_right = 10dp */
+  box-sizing: border-box;
+  cursor: pointer;
+}
+/* Native list_item_slidemenu_background: transparent fill with a
+   2dp selection_and_info stroke, inset 1dp from the bottom. */
+.bbm-slidemenu-item:active {
+  background-color: transparent;
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
+.bbm-slidemenu-item-icon-wrap {
+  position: relative;
+  width: 55px; height: 55px; /* slide_menu_item_height = 55dp */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bbm-slidemenu-item-icon {
+  width: 35px; height: 35px; /* slide_menu_icon_size = 35dp */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.bbm-slidemenu-item-icon.chats {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_chats.png");
+}
+.bbm-slidemenu-item-icon.contacts {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_contacts.png");
+}
+.bbm-slidemenu-item-icon.groups {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_groups.png");
+}
+.bbm-slidemenu-item-icon.invites {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_invite.png");
+}
+.bbm-slidemenu-item-icon.updates {
+  background-image: url("assets/original-apk/res/drawable-xhdpi/ic_mainmenu_updates.png");
+}
+.bbm-slidemenu-item-icon::before { content: none; }
+/* APK xhdpi intrinsic drawable sizes mapped to dp for ImageView fitCenter. */
+.bbm-slidemenu-item-icon.chats    { background-size: 27.5px 26px; }
+.bbm-slidemenu-item-icon.contacts { background-size: 27.5px 27.5px; }
+.bbm-slidemenu-item-icon.groups   { background-size: 31.5px 26px; }
+.bbm-slidemenu-item-icon.invites  { background-size: 25px 23.5px; }
+.bbm-slidemenu-item-icon.updates  { background-size: 29.5px 25px; }
+.bbm-slidemenu-item-badge {
+  position: absolute;
+  top: 0; right: 0;
+  width: 7.5px; height: 7.5px; /* slide_menu_splat_icon_size 15dip/2 */
+  background: #00A8DF;
+  border-radius: 50%;
+  display: none;
+}
+.bbm-slidemenu-item.has-badge .bbm-slidemenu-item-badge { display: block; }
+.bbm-slidemenu-item-text { flex: 1; }
+.bbm-slidemenu-item-title {
+  font-size: 22px; /* style/SlideMenuTitle = 22sp */
+  color: #ffffff;   /* selector_footer_action_text_color -> putih saat normal (verified utk state default) */
+}
+.bbm-slidemenu-item-subtitle {
+  font-size: 14px; /* style/SlideMenuSubtitle = 14sp */
+  color: #909090; /* literal #FF909090 */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: none;
+}
+.bbm-slidemenu-item.has-subtitle .bbm-slidemenu-item-subtitle { display: block; }
+
+/* --- Item "Jadikan sebagai..." (list_item_set_as) — dialog pilih aksi, mis. set foto profil --- */
+.bbm-setas-item {
+  display: flex;
+  align-items: center;
+  padding: 3.5px; /* literal 7dip/2 */
+  background: #ffffff;
+  color: #000000; /* color/black, literal (verified) */
+}
+.bbm-setas-item-icon {
+  width: 24px; height: 24px;
+  background: #cfcfcf;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.bbm-setas-item-label {
+  font-size: 7.5px; /* literal 15sp, dikecilkan proporsional */
+  margin-left: 3.5px; /* literal 7dip/2 */
+  font-size: 13px; /* override agar kebaca, lihat catatan skala di komponen lain */
+}
+
+
+/* Runtime container: the APK-derived drawer component is anchored inside the app viewport. */
+.app-screen.bbm-screen { position: relative; }
+.bbm-slidemenu {
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bbm-slidemenu[hidden] { display: none !important; }
+.bbm-slidemenu-header { cursor: pointer; }
+.bbm-slidemenu-header-avatar { overflow: hidden; }
+.bbm-slidemenu-header-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bbm-settings-switch-toggle[aria-disabled="true"] { cursor: default; }
+.bbm-settings-switch[aria-disabled="true"] .bbm-settings-switch-toggle { opacity: .55; }

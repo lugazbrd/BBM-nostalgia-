@@ -1,72 +1,37 @@
-# BBMate
+# BBM Nostalgia
 
-BBMate is an independent, browser-based classic-messenger nostalgia project by **Lugas Firdaus**. It uses original interface code and artwork inspired by the general look and feel of classic mobile messengers. It is not affiliated with, endorsed by, or an official product of BlackBerry or classic BBM-era messengers.
+BBM Nostalgia adalah proyek port web messenger yang berusaha mereproduksi BBM Android klasik berdasarkan APK sumber yang diberikan. Proyek independen dan tidak berafiliasi dengan BlackBerry.
 
-## Current implementation
+## Status proyek
 
-- Supabase email/password registration and sign-in
-- Profile display name and editable status; private PIN lookup is restricted to the signed-in account (requires migration 0013)
-- Classic BBM-era inspired blue interface with Chats / Contacts / Groups / Updates / Invitations navigation
-- Two selectable visual generations: BBM Original (BlackBerry handheld era) and BBM Android (early cross-platform era); both share the same account, PIN, contacts, messages, groups, and realtime backend
-- Contact requests with recipient acceptance
-- One-to-one text messaging through Supabase
-- 24-hour text status feed (migration 0014 limits visibility to the owner and accepted contacts; migration 0015 keeps profile emails private)
-- Group creation, email-based member invitations and realtime group text chat
-- Private file and image attachments in one-to-one chats (10 MB maximum; requires migration 0005)
-- Read receipts for one-to-one messages (requires migration 0006)
-- Owner/admin group invitations by email (requires migration 0007)
-- Edit own text messages within 15 minutes and retract own messages (requires migration 0008)
-- Copy, reply, and forward text messages
-- Emoji reactions on private and group messages (requires migration 0009)
-- Realtime message updates and private-chat read receipts
-- Emoticon picker and Ping action
-- Search within the currently loaded chat history
-- Per-message copy and reply actions; forward text messages to another account by email
-- Responsive classic-inspired layout for phones and desktop
-- Reserved owner verification badge (requires manual activation)
+**Belum final dan belum siap rilis.** Pengerjaan aktif berada di branch `preview/bbm-original-ui-fixes`. Branch `main` tidak boleh disentuh.
 
-**This is an in-progress independent messenger project, not a finished full-featured service.** Voice notes, location sharing, sticker packs, moderation and production security review remain pending. The detailed implementation status and next steps are tracked in [ROADMAP.md](ROADMAP.md). The classic BBM feature comparison is documented in [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md). This is not yet production-ready.
+Login dan emotikon sudah disetujui pemilik dan dibekukan. Fitur grup tetap placeholder. Audit aset dan pemetaan UI APK masih berlangsung. Jangan menganggap file aset yang sudah ada otomatis sudah digunakan atau tampil akurat di browser.
 
-## Supabase setup
+## Mulai membaca dokumentasi
 
-Use the Supabase project configured in `config.js`. Never put a `service_role` key in frontend code.
+- **[PROJECT_SOURCE_OF_TRUTH.md](PROJECT_SOURCE_OF_TRUTH.md)** — aturan kerja, keputusan pemilik, status teknis, dan urutan kerja. Ini dokumen utama.
+- [AGENT_BRIEFING.md](AGENT_BRIEFING.md) — instruksi singkat untuk AI/coding agent.
+- [PROGRESS_CHECKLIST.md](PROGRESS_CHECKLIST.md) — status setiap gerbang.
+- [ROADMAP.md](ROADMAP.md) — urutan tahap pengerjaan.
+- [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) — inventaris aset dan hasil pemeriksaan.
+- [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md) — daftar kekurangan import.
+- [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md) — bukti teknis dari layout/menu/bytecode APK.
+- [DEPLOY.md](DEPLOY.md) — catatan deployment; deployment tetap memerlukan izin pemilik.
 
-**Fresh database only:** `supabase/BBMate_ALL_IN_ONE.sql` contains migrations 0001–0016 in one transaction.
+Dokumen UI lama diberi label **LEGACY** dan tidak boleh digunakan sebagai instruksi status runtime saat ini.
 
-**Existing database already at 0015 (current project):** run `supabase/NEXT_0016.sql` once to apply the attachment-access hardening. Do not run `NEXT_0015.sql` again, the all-in-one file, or repeat prior migrations. For older databases, use only the next unapplied migration in order: `NEXT_0009_TO_0011.sql` is specifically for a database at 0008, `NEXT_0012.sql` is for a database at 0011, `NEXT_0013.sql` is for a database at 0012, and `NEXT_0014.sql` is for a database at 0013. Never run an upgrade script if any migration it contains has already been applied. See [ROADMAP.md](ROADMAP.md).
+## Prinsip porting
 
-For new signups, Supabase Auth settings determine whether email confirmation is required. The profile row is created automatically by a database trigger.
+1. Aset, layout, warna, ukuran, ikon, suara, dan perilaku harus ditelusuri ke APK.
+2. Jangan membuat substitusi atau mengklaim kesesuaian tanpa bukti.
+3. Adaptasi web untuk auth/backend/security harus dicatat sebagai adaptasi platform.
+4. Bedakan aset yang ada di APK, tersalin ke repository, digunakan runtime, dan lolos verifikasi visual/fungsi.
+5. Login dan emotikon tetap dibekukan; grup tetap placeholder.
 
-### Current security/profile migrations
+## Pengembang dan biaya
 
-The development branch includes migrations 0017–0020 for contact lookup, private profile avatars, security hardening, and profile personal-message permissions. The active Supabase project has the corresponding changes applied; do not run the fresh-database bundle on it. See [ROADMAP.md](ROADMAP.md) for the latest database state and verification notes.
-
-## Owner badge
-
-After the owner's account has been registered, follow `OWNER_BADGE.md` to activate the blue owner check. The badge is not an official BlackBerry verification.
-
-## Deploy
-
-The site is static and can be deployed to Cloudflare Pages or another HTTPS static host. The GitHub repository should remain private; Cloudflare Pages can connect to a private repository after authorization. For Cloudflare Pages, use no build command and set the repository root (`/`) as the output directory. The root `_headers` file applies browser security headers and a Content Security Policy. The supplied `config.js` already contains the public Supabase URL and publishable key for this project. Follow `DEPLOY.md` for the exact settings and Supabase Auth redirect configuration.
-
-## Privacy and security notes
-
-- Profile lookup by exact email uses the authenticated `find_profile_by_email` database function.
-- Migration 0011 limits profile columns and removes PIN from email lookup results. Migration 0013 adds a SECURITY DEFINER function that returns only the signed-in user's own PIN; do not expose the PIN through broad profile reads.
-- Migration 0014 limits status visibility to the owner and accepted contacts.
-- Migration 0015 removes direct profile-email read access and narrows the email-lookup RPC to return only account ID.
-- Migration 0016 restricts recipient file access to the exact attachment path referenced by a message addressed to that recipient.
-- Friend requests can only be created by the sender and accepted by the recipient.
-- Message inserts require an accepted friendship.
-- Group-message membership policy needs migration 0010 before public use.
-- Review Supabase Auth, database backups, storage rules and abuse controls before inviting the public.
-
-## Project information
-
-- Author: **Lugas Firdaus**
-- Donation: optional, via [Saweria](https://saweria.co/Lugas)
-- See `DONATIONS.md`, `AUTHOR.md`, `OWNER_BADGE.md`, and [ROADMAP.md](ROADMAP.md) for details.
-
-## ZIP export
-
-A GitHub Actions workflow named **Export BBMate ZIP** creates a downloadable source archive on pushes to `main`.
+- Pengembang: Lugas Firdaus.
+- Donasi opsional: [Saweria](https://saweria.co/Lugas).
+- Target biaya operasional: Rp0. Jangan mengaktifkan billing atau layanan berbayar.
+- Aset dan merek BBM merupakan milik pemegang haknya; proyek ini independen dan tidak mengklaim kepemilikan atasnya.

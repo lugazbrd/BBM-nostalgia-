@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>BBM Nostalgia - Setup Wizard (3 layar)</title>
+<link rel="stylesheet" href="phone-frame.css">
+<link rel="stylesheet" href="setup-wizard.css">
+<style>
+  body{margin:0;background:#e5e5e5;display:flex;flex-wrap:wrap;gap:20px;padding:20px;}
+</style>
+</head>
+<body>
+
+<div>
+<div class="bbm-screen-label">1. WELCOME (activity_setup.xml)</div>
+<div class="bbm-screen">
+  <div class="bbm-setup-screen">
+    <div class="bbm-setup-body">
+      <div style="flex:1"></div>
+      <div class="bbm-setup-logo-placeholder"></div>
+      <div class="bbm-setup-title">Anda harus sign in menggunakan BlackBerry ID untuk mengakses aplikasi berikut:<br>BBM</div>
+      <div class="bbm-setup-link">Pelajari hal lainnya tentang BlackBerry ID</div>
+      <div class="bbm-setup-text">Jika Anda sudah memiliki BlackBerry ID, sign in sekarang. Jika Anda baru menggunakan BlackBerry, Anda harus membuat BlackBerryID.</div>
+      <div style="flex:1"></div>
+      <button class="bbm-setup-btn">Buat Baru</button>
+      <button class="bbm-setup-btn">Sign-In/Masuk</button>
+    </div>
+    <div class="bbm-setup-footer">
+      <button class="bbm-setup-footer-btn">Batal</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div>
+<div class="bbm-screen-label">2. BUAT PROFIL + PIN (activity_setup_complete.xml)</div>
+<div class="bbm-screen">
+  <div class="bbm-setup-screen">
+    <div class="bbm-setup-body">
+      <div class="bbm-setup-avatar"></div>
+      <input class="bbm-setup-name-input" placeholder="Nama tampilan tidak boleh kosong" value="Lugas Firdaus">
+      <div class="bbm-setup-pin-label">PIN BBM Anda adalah</div>
+      <div class="bbm-setup-pin-value">2A1B9F3C</div>
+      <div class="bbm-setup-pin-learnmore">Pelajari lebih lanjut tentang PIN BBM</div>
+    </div>
+    <div class="bbm-setup-footer">
+      <button class="bbm-setup-footer-btn">Batal</button>
+      <button class="bbm-setup-footer-btn">Lanjutkan</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div>
+<div class="bbm-screen-label">3. UNDANG TEMAN (activity_setup_invite.xml)</div>
+<div class="bbm-screen">
+  <div class="bbm-setup-screen">
+    <div class="bbm-setup-body">
+      <div class="bbm-setup-invite-avatar"></div>
+      <div class="bbm-setup-invite-name">Undang teman-teman mengobrol di BBM</div>
+      <button class="bbm-setup-btn">Undang dengan Kode Batang</button>
+      <div class="bbm-setup-text">Anda dapat memindai kode batang BBM supaya dapat dengan cepat menambah seseorang yang baru saja ditemui.</div>
+      <button class="bbm-setup-btn">Undang Kontak Email</button>
+      <button class="bbm-setup-btn">Undang Kontak SMS</button>
+      <button class="bbm-setup-btn">Undang dengan PIN</button>
+    </div>
+  </div>
+</div>
+</div>
+
+</body>
+</html>

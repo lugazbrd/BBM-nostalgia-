@@ -1,0 +1,186 @@
+/*
+ * BBM-style seven-slot navigation. Tab artwork reuses original APK PNGs;
+ * bar geometry and background colors remain CSS recreations.
+ */
+.bbm-tab-bar {
+  display: flex;
+  flex: 0 0 62.5px;
+  align-items: stretch;
+  width: 100%;
+  height: 62.5px;
+  min-height: 62.5px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #000000;
+}
+
+.bbm-tab {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 62.5px;
+  margin: 0 1px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  box-sizing: border-box;
+  color: #ffffff;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.bbm-tab:disabled {
+  color: #ffffff;
+  opacity: 1;
+  -webkit-text-fill-color: #ffffff;
+}
+
+.bbm-tab-main,
+.bbm-tab-overflow-left {
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_base_line.9.png"),
+    linear-gradient(to bottom, #313131 0%, #252525 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, 0 0;
+  background-size: 0.5px 4.5px, 100% 100%;
+  border-top: 1px solid #3b3b3b;
+}
+
+.bbm-tab-main.active,
+.bbm-tab-overflow-left.active {
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_high_line.9.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, 0 0;
+  background-size: 0.5px 4.5px, 100% 100%;
+  border-top-color: #565656;
+}
+
+.bbm-tab-main:active {
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_pressed.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, 0 0;
+  background-size: 62.5px 62.5px, 100% 100%;
+}
+.bbm-tab-overflow-left:active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_pressed_left.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, 0 0;
+  background-size: 62.5px 62.5px, 100% 100%;
+}
+.bbm-tab-overflow-right:active {
+  background-image:
+    url("assets/tabbar-original/main_tab_bar_tab_pressed.png"),
+    linear-gradient(to bottom, #3d3d3d 0%, #323232 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center center, 0 0;
+  background-size: 62.5px 62.5px, 100% 100%;
+}
+
+.bbm-tab-icon {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28.5px;
+  height: 28.5px;
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.bbm-tab-icon-image { object-fit: contain; }
+
+.bbm-tab-invites .bbm-tab-icon-image,
+.bbm-tab-updates .bbm-tab-icon-image {
+  width: 28.5px;
+  height: 28.5px;
+}
+.bbm-tab-groups .bbm-tab-icon-image {
+  width: 31.5px;
+  height: 26px;
+}
+.bbm-tab-chats .bbm-tab-icon-image {
+  width: 28.5px;
+  height: 26px;
+}
+.bbm-tab-contacts .bbm-tab-icon-image {
+  width: 27.5px;
+  height: 27.5px;
+}
+
+.bbm-tab-groups .bbm-tab-icon-image { object-fit: contain; }
+
+.bbm-tab-main > .bbm-tab-label {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  display: block;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: normal;
+  line-height: normal;
+  white-space: nowrap;
+  text-shadow: 0 1px 1px #000000;
+}
+
+.bbm-tab-overflow-left .bbm-tab-icon {
+  top: 50%;
+  width: 40.5px;
+  height: 40.5px;
+  font-size: 30px;
+  transform: translate(-50%, -50%);
+}
+
+.bbm-tab-overflow-right {
+  margin-right: 0;
+  background: #000000;
+  box-shadow: inset 1px 0 0 #171717;
+}
+
+/* APK main_tab_bar_tab_right_background.xml pressed selector:
+ * overflow shadow is layered twice, with actionbar_highlight at the top. */
+.bbm-tab-overflow-right:active {
+  background-image:
+    url("assets/original-apk/res/drawable-xhdpi/actionbar_highlight.png"),
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png"),
+    url("assets/original-apk/res/drawable-xhdpi/main_tab_bar_tab_overflow_shadow.png");
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center top, center center, center center;
+  background-size: 50px 4.5px, 62.5px 62.5px, 62.5px 62.5px;
+}
+
+.bbm-tab-overflow-right .bbm-tab-icon {
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  transform: translate(-50%, -50%);
+}
+
+.bbm-tab-main:not(.active):active,
+.bbm-tab-overflow-left:active {
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
+
+.bbm-tab-main:focus-visible,
+.bbm-tab-overflow:focus-visible {
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}

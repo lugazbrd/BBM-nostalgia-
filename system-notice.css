@@ -1,0 +1,35 @@
+/*
+ * BBMate — System/Ping notice row (dipakai untuk PING, dan notifikasi lain
+ * yang bukan bubble chat biasa, misal "X joined group")
+ * Sumber: res/layout/list_item_message_other.xml,
+ * res/drawable-xhdpi/chat_message_divider.9.png (garis divider 1x13px),
+ * dimens & colors terkait di resources.arsc.
+ */
+
+.bbm-system-notice {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px 5px 6px; /* 6dip/12dip/10dip asli (xhdpi), dibagi 2 jadi dip-equivalent */
+  border-top: 1px solid #b9b9b9; /* diverifikasi — pixel sample dari chat_message_divider.9.png */
+  background: transparent; /* diverifikasi — bukan bubble/fill, cuma garis pembatas tipis */
+}
+
+.bbm-system-notice-text {
+  flex: 1;
+  font-size: 15px;
+  color: #262626; /* color/message = #ff262626, diverifikasi */
+}
+
+.bbm-system-notice-text.ping {
+  color: #e02020; /* BELUM diverifikasi dari resource — styling PING jadi merah kemungkinan
+                      diterapkan lewat kode (spannable), bukan lewat XML/resource statis.
+                      Nilai ini perkiraan visual berdasar referensi screenshot lama, bukan
+                      hasil ekstraksi. */
+  font-weight: bold;
+}
+
+.bbm-system-notice-time {
+  font-size: 12px;
+  color: #262626;
+  margin-left: 10px;
+}

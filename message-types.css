@@ -1,0 +1,143 @@
+/*
+ * BBMate — Tipe pesan chat non-teks: foto, lokasi, panggilan, permintaan invite
+ * Sumber:
+ *  - res/layout/list_item_message_picture.xml
+ *  - res/layout/list_item_message_location.xml
+ *  - res/layout/list_item_message_call_event.xml
+ *  - res/layout/list_item_message_invite_request.xml
+ *  - res/layout/list_item_message_not_available.xml
+ * Semua warna di bawah literal dari resource table com.bbm (verified).
+ */
+
+.bbm-msg-file {
+  position: relative;
+  width: 100%;
+  padding: 2px 5px 2px 0;
+  box-sizing: border-box;
+}
+.bbm-msg-file-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.bbm-msg-file-sender {
+  font-size: 11px; /* fontSizeMedium 16sp */
+  font-weight: 600;
+  color: #262626; /* brightstyle_primaryTextColor (verified) */
+}
+.bbm-msg-file-time {
+  font-size: 9px; /* fontSizeXSmall 12sp */
+  color: #686868; /* brightstyle_timestampTextColor (verified) */
+  margin-right: 5px;
+}
+.bbm-msg-file-caption {
+  font-size: 11px; /* fontSizeMedium 16sp */
+  color: #555555; /* brightstyle_secondaryTextColor (verified) */
+  margin-top: 1px;
+}
+/* dotted_grey_repeat.xml — garis putus-putus abu pemisah antara keterangan & thumbnail */
+.bbm-msg-file-divider {
+  height: 1px;
+  margin: 2px 0 3px;
+  background-image: repeating-linear-gradient(to right, #b9b9b9 0 3px, transparent 3px 6px);
+}
+.bbm-msg-file-thumb {
+  width: 35px; height: 35px; /* 70dip(xhdpi)/2 */
+  margin: 1.5px 2.5px;
+  border-radius: 3px;
+  background: #cfcfcf;
+  float: left;
+}
+.bbm-msg-file-meta {
+  margin-left: 42.5px;
+}
+.bbm-msg-file-filename {
+  font-size: 10px; /* fontSizeSmall 14sp */
+  color: #555555;
+}
+.bbm-msg-file-filesize {
+  font-size: 10px;
+  color: #555555;
+}
+.bbm-msg-file-status {
+  font-size: 9px;
+  font-weight: 600;
+  color: #555555;
+}
+.bbm-msg-file-progress {
+  width: 100%;
+  height: 5px;
+  margin-top: 2px;
+  clear: both;
+  accent-color: #00a8df;
+}
+.bbm-msg-file-actions {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 7.5px; /* conversation_message_button_group_margin_top 15dip/2 */
+  clear: both;
+}
+.bbm-msg-file-actions button {
+  border: 1px solid #00a8df;
+  background: #ffffff;
+  color: #00a8df;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* --- Event panggilan (missed/incoming call log di dalam chat) --- */
+.bbm-msg-call {
+  width: 100%;
+  text-align: center;
+  padding: 4px 0;
+  font-size: 11px;
+  color: #000000; /* literal #FF000000 */
+}
+
+/* --- Permintaan invite masuk via chat (mis. dari BBM Channels/kontak lain) --- */
+.bbm-msg-invite-request {
+  width: 100%;
+  background: #ffffff;
+  border-top: 1px solid #b9b9b9; /* chat_message_divider.9.png — garis tipis atas, sama seperti system-notice.css */
+  padding: 6px 0 10px; /* literal di XML */
+  box-sizing: border-box;
+}
+.bbm-msg-invite-request-row {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+.bbm-msg-invite-request-text {
+  flex: 1;
+  font-size: 11px; /* literal 15sp */
+  color: #262626; /* color/message (verified) */
+}
+.bbm-msg-invite-request-time {
+  font-size: 9px; /* literal 12sp */
+  color: #262626;
+}
+.bbm-msg-invite-request-actions {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px 0;
+}
+.bbm-msg-invite-request-actions button {
+  flex: 1;
+  border: 1px solid #00a8df;
+  background: #ffffff;
+  color: #00a8df;
+  border-radius: 20px;
+  padding: 5px 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* --- Pesan "tidak tersedia" (mis. jenis pesan tidak didukung versi ini) --- */
+.bbm-msg-not-available {
+  width: 100%;
+  height: 8px; /* literal 16dip/2 */
+  background: #d6d6d6; /* KOREKSI: disamakan dgn list_item_default_divider.9.png, warna di-sample langsung dari pixel PNG asli (verified) */
+}

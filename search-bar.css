@@ -1,0 +1,391 @@
+/*
+ * BBMate — Search Bar (dipakai di layar Contacts, dan bisa dipakai ulang di Chats)
+ * Sumber: res/layout/view_search_edit_text.xml (com.bbm, APK BBM_elqy_1.0.0.72)
+ */
+
+.bbm-search-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 56px; /* contacts_search_area_height = 56sp */
+  background: #e8e8e8; /* com.bbm.ui.SearchEditText adalah custom View — background internalnya didefinisikan di kode Java, bukan di resource XML, jadi TETAP belum bisa diverifikasi literal walau sudah dicek ulang. Dibiarkan abu-abu generik */
+  box-sizing: border-box;
+  padding: 10px; /* view_search_edit_text_margin = 10dp */
+  gap: 2px; /* contacts_grid_spacing = 2dp */
+}
+
+.bbm-search-input-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.bbm-search-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  border-radius: 14px;
+  padding: 0 28px 0 12px; /* ruang kanan utk tombol clear (x) */
+  font-size: 14px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+/* Tombol "x" hapus teks pencarian — contact_search_cancel_mark.png, 42x42px xhdpi -> 21px */
+.bbm-search-clear {
+  position: absolute;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: none; /* tampil hanya saat ada teks di input */
+}
+.bbm-search-clear::before {
+  content: '×';
+  display: block;
+  color: #777777;
+  font-size: 20px;
+  line-height: 16px;
+  text-align: center;
+}
+.bbm-search-bar.has-text .bbm-search-clear {
+  display: block;
+}
+
+/* Tombol "Batal" — string/cancel, locale id = "Batal" (verified dari string table APK) */
+.bbm-search-cancel-btn {
+  background: none;
+  border: none;
+  color: #00a8df; /* warna aksen cyan BBM (color/selection_and_info, dipakai ulang dari chat-list.css) */
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 4px;
+  cursor: pointer;
+  display: none; /* tampil hanya saat search bar sedang fokus/aktif, sesuai android:visibility="gone" default di XML asli */
+  white-space: nowrap;
+}
+.bbm-search-bar.is-active .bbm-search-cancel-btn {
+  display: block;
+}
+
+/* Contacts structure: fragment_contacts.xml contains both GridView and
+   ListView. Android BBM exposes the selected mode through Settings > Contacts
+   > Contact Layout; these are alternate layouts, not a favorites-only grid. */
+.bbm-contacts-divider {
+  height: 1px;
+  background: #c8c8c8; /* grey_divider_line.png, warna di-sample langsung dari pixel PNG asli (verified) */
+}
+.bbm-contacts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 10px; /* contacts_status_padding = 8sp */
+  font-size: 18px; /* contacts_status_text_size = 18sp */
+  color: #262626; /* color/message (verified) */
+}
+.bbm-contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* integer/contacts_grid_column_count = 3 (verified) */
+  gap: 1px; /* contacts_grid_spacing 2dip/2 */
+  background: transparent; /* Empty grid tracks must not become a large grey block. */
+}
+.bbm-contact-grid-cell {
+  background: #ffffff;
+  padding: 6px 4px;
+  text-align: center;
+  cursor: pointer;
+}
+.bbm-contact-grid-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  margin: 0 auto 2px;
+  border-radius: 4px;
+  background: #087fae;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  overflow: hidden;
+}
+.bbm-contact-grid-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-contact-grid-label {
+  font-size: 10px;
+  color: #000000;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* State kosong "belum ada kontak" — background putih literal, string & tombol asli */
+.bbm-contacts-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  background: #ffffff; /* color/white, literal (verified) */
+  text-align: center;
+}
+.bbm-contacts-empty.is-visible {
+  display: flex;
+}
+.bbm-contacts-empty-text {
+  font-size: 18px; /* contacts_status_text_size = 18sp */
+  color: #262626; /* color/message (verified) */
+  margin: 8px 0 12px;
+}
+.bbm-contacts-empty button {
+  border: 1px solid #00a8df;
+  background: #ffffff;
+  color: #00a8df;
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* Android BBM launch-era Contacts GridView (three columns, square image tiles). */
+.bbm-contacts-screen > .bbm-contacts-grid {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 1px;
+  padding: 1px;
+  overflow-y: auto;
+  background: #d4d4d4;
+}
+.bbm-contact-grid-cell {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #bfc4c8;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bbm-contact-grid-avatar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.bbm-contact-grid-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-contact-grid-label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  padding: 4px 5px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 62.5%); /* contacts_contact_name_overlay = #A0000000 */
+  color: #ffffff;
+  font-size: 13px; /* contacts_name_text_size = 13sp */
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contact-grid-busy {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: 0;
+  width: 14px;
+  height: 14px; /* chats_busy_icon_size = 14dp */
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat; border: 0; border-radius: 0;
+}
+.bbm-contact-grid-cell:focus-visible {
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
+.bbm-contacts-count {
+  color: #7c7e81;
+  font-size: 12px;
+}
+.bbm-contacts-grid > .bbm-contacts-empty {
+  grid-column: 1 / -1;
+}
+
+
+/* ContactLayout is the APK's Grid/List preference (BBM Android Settings > Contacts). */
+.bbm-contacts-screen > .bbm-contacts-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bbm-contacts-items.is-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 2px; /* contacts_grid_spacing = 2dp */
+  padding: 0;
+  background: transparent;
+}
+.bbm-contact-grid-item {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #bfc4c8;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bbm-contact-grid-avatar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.bbm-contact-grid-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-contact-grid-label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  padding: 4px 5px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 62.5%); /* contacts_contact_name_overlay = #A0000000 */
+  color: #ffffff;
+  font-size: 13px; /* contacts_name_text_size = 13sp */
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contact-grid-busy {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: 0;
+  width: 14px;
+  height: 14px;
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat; border: 0; border-radius: 0;
+}
+.bbm-contacts-items.is-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: #ffffff;
+}
+.bbm-contact-list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px; /* 55dp avatar + 1dp native bottom padding */
+  padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bbm-contact-list-item:active {
+  background: #e8e8e8;
+}
+.bbm-contact-list-avatar {
+  position: relative;
+  display: block;
+  flex: 0 0 55px;
+  width: 55px;
+  height: 55px; /* style/ListItemAvatar: avatar_size = 55dp */
+  margin-right: 3px;
+  overflow: hidden;
+}
+.bbm-contact-list-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bbm-contact-list-busy {
+  position: relative;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  align-self: flex-start;
+  margin-top: 10px; /* contact_list_busy_icon_margin_top */
+  background: url("assets/original-apk/res/drawable-xhdpi/ic_busy_tiny.png") center / contain no-repeat; border: 0; border-radius: 0;
+}
+.bbm-contact-list-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin-left: 0;
+}
+.bbm-contact-list-title {
+  margin-top: 5px; /* contact_list_item_title_margin_top */
+  overflow: hidden;
+  color: #000000;
+  font-size: 19px; /* fontSizeListItemTitle */
+  font-weight: normal;
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contact-list-subtitle {
+  overflow: hidden;
+  color: #7d7d7d;
+  font-size: 16px; /* fontSizeListItemSubTitle */
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bbm-contacts-items > .bbm-contacts-empty {
+  grid-column: 1 / -1;
+}
+.bbm-contact-grid-item:focus-visible,
+.bbm-contact-list-item:focus-visible {
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
+}
+.bbm-settings-contact-layout select {
+  min-width: 112px;
+  padding: 5px 24px 5px 8px;
+  border: 1px solid #b9b9b9;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #262626;
+  font: inherit;
+  text-align: right;
+}
