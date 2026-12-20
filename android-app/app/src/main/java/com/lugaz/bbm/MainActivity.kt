@@ -187,6 +187,7 @@ class MainActivity : Activity() {
             nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f))
         }
         page.addView(nav); setContentView(page); showTab("Kontak")
+        AppUpdater(this).checkForUpdate()
     }
 
     private fun showTab(tab: String) {
