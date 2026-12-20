@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.DownloadManager
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -22,6 +24,7 @@ import java.util.concurrent.Executors
 class AppUpdater(private val activity: Activity) {
     private val executor = Executors.newSingleThreadExecutor()
     private val client = OkHttpClient()
+    private var downloadReceiver: BroadcastReceiver? = null
 
     fun checkForUpdate() {
         executor.execute {
@@ -88,8 +91,32 @@ class AppUpdater(private val activity: Activity) {
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, "BBMate-update.apk")
             val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val id = manager.enqueue(request)
-            Toast.makeText(activity, "Pembaruan diunduh. Buka notifikasi unduhan untuk memasang.", Toast.LENGTH_LONG).show()
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (intent?.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != id) return
+                    try { activity.unregisterReceiver(this) } catch (_: Exception) { }
+                    downloadReceiver = null
+                    val query = DownloadManager.Query().setFilterById(id)
+                    manager.query(query).use { cursor ->
+                        if (!cursor.moveToFirst() || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
+                            Toast.makeText(activity, "Unduhan pembaruan gagal. Coba lagi nanti.", Toast.LENGTH_LONG).show()
+                            return
+                        }
+                    }
+                    val apkUri = manager.getUriForDownloadedFile(id) ?: return
+                    val install = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(apkUri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    activity.startActivity(install)
+                }
+            }
+            downloadReceiver = receiver
+            val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+            if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            else activity.registerReceiver(receiver, filter)
+            manager.enqueue(request)
+            Toast.makeText(activity, "Pembaruan sedang diunduh. Installer akan terbuka setelah selesai.", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(activity, "Gagal mengunduh pembaruan: ${e.message}", Toast.LENGTH_LONG).show()
         }
