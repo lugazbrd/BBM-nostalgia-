@@ -257,12 +257,15 @@ class MainActivity : Activity() {
         }
     }
     private fun addContact() {
-        val input = EditText(this).apply { hint = "Email teman"; inputType = 33 }
-        AlertDialog.Builder(this).setTitle("Tambah Kontak BBM").setMessage("Masukkan email akun BBMate teman.").setView(input)
+        val input = EditText(this).apply { hint = "Email atau PIN BBM teman"; inputType = 1 }
+        AlertDialog.Builder(this).setTitle("Tambah Kontak BBM").setMessage("Masukkan email atau PIN BBM teman.").setView(input)
             .setNegativeButton("Batal", null).setPositiveButton("Kirim Undangan") { _, _ ->
                 val email = input.text.toString().trim()
                 if (email.isBlank()) { toast("Email belum diisi."); return@setPositiveButton }
-                api("POST", "/rest/v1/rpc/find_profile_by_email", JSONObject().put("p_email", email)) { data, err ->
+                val lookupByPin = !email.contains("@")
+                val lookupRpc = if (lookupByPin) "find_profile_by_pin" else "find_profile_by_email"
+                val lookupArg = if (lookupByPin) "p_pin" else "p_email"
+                api("POST", "/rest/v1/rpc/$lookupRpc", JSONObject().put(lookupArg, email)) { data, err ->
                     if (err != null || data !is JSONArray || data.length() == 0) { toast(err ?: "Akun tidak ditemukan."); return@api }
                     val target = data.optJSONObject(0)?.optString("id").orEmpty()
                     if (target.isBlank()) { toast("Data akun tidak valid."); return@api }
