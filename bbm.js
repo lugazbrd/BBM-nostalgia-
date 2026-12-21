@@ -4278,6 +4278,7 @@ async function start() {
     if (event === 'SIGNED_OUT') {
       initialSessionResolved = true;
       passwordRecoveryMode = false;
+      stopProfileStatusRefresh();
       removeInboxChannel();
       removeFriendshipsChannel();
       removeConversationChannel();
