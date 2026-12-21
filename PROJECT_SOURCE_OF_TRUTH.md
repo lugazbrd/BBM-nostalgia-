@@ -329,17 +329,15 @@ Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan
 - Perubahan hanya pada `preview/bbm-original-ui-fixes`; PR #14 tetap draft/open/unmerged; `main`, database, schema, RLS, Auth SQL, dan deployment tidak disentuh.
 
 
-### Final pass for profile/settings navigation and Ping unlock — 18 Desember 2026
-- [x] Footer Back+overflow generik ditampilkan di own profile, contact profile, Settings, dan daftar blokir. Conversation tetap memakai dynamic Invite More/Attach/Send + overflow sesuai DEX; AttachActivity memakai Back+overflow.
-- [x] FooterBack diarahkan ke aksi layar aktif: tutup own profile, kembali dari contact profile ke chat, kembali dari Settings ke tab utama, dan kembali dari daftar blokir ke Settings.
-- [x] Audio unlock listener dipasang sebelum `start()`, sehingga gesture login pertama dapat membuka AudioContext sebelum Ping pertama datang. Nada Ping tetap sintetis Web Audio.
-- [ ] Overflow menu khusus non-chat masih disabled sampai isi menu native dipetakan.
-- [ ] Isi Settings masih belum identik dengan `activity_settings.xml`/Notification Settings; Status Musik di-skip sesuai owner.
-- Service worker cache terbaru: `bbmate-v51`.
+### Snapshot historis 18 Desember 2026 — superseded
 
-- [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
+Bagian ini menyimpan histori perubahan saat itu, bukan status runtime terbaru:
+- Footer Back+overflow pernah dipasang pada own profile, contact profile, Settings, dan daftar blokir.
+- Klaim lama bahwa seluruh baris Invite More/Attach/Send adalah hasil DEX **sudah ditarik**. Audit UI terbaru hanya mengonfirmasi layout footer generik dan pemetaan DEX tertentu; detail secondary menu masih harus mengikuti bukti di `UI_FIDELITY_AUDIT_2026-12-18.md`.
+- Ping pernah memakai Web Audio sintetis; runtime terbaru memakai `assets/sounds/beep.ogg` yang byte-identik dengan resource APK untuk Ping masuk.
+- Catatan cache v44/v50/v51 dan CSS/glyph ActionBar adalah snapshot lama. Runtime saat ini memakai cache v73 dan cascade stylesheet final memuat background ActionBar APK serta Quick Chat bitmap yang provenance-nya sudah diverifikasi.
+- Pengaturan Musik tetap di-skip sesuai keputusan owner.
 
-- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
 
 
 ## Addendum perbaikan login — 18 Desember 2026
