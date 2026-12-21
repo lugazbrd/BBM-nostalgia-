@@ -4,11 +4,11 @@ Dokumen ini mencatat status berdasarkan pemeriksaan source repository. Status da
 
 ## Kondisi saat ini
 
-- Web: static SPA memakai `index.html`, `app.js`, `style.css`, `ui-modes.css`, dan Supabase.
-- Dua mode presentasi tersedia: **BBM Original** dan **BBM Original Android**. Keduanya memakai backend yang sama.
+- Web: static SPA memakai `index.html`, `app.js`, `style.css`, dan Supabase.
+- Satu antarmuka BBM Nostalgia Web; pemilih dua mode dari eksperimen lama sudah dikeluarkan.
 - Fitur inti sebagian sudah ada di source: akun, profil/PIN, kontak, chat pribadi realtime, Ping, emotikon buatan proyek, status 24 jam, lampiran privat, dan grup dasar.
 - Grup bukan hanya menu placeholder: source memiliki create group, membership, group chat realtime, dan add-member RPC. Namun pengalaman/pengelolaan grup belum lengkap dan belum dibuktikan lewat uji multi-akun.
-- Menu Pengaturan sekarang berfungsi untuk mode UI dan preferensi ingat sesi; pengeditan profil tersedia terpisah. Pengaturan belum setara dengan opsi asli APK.
+- Menu Pengaturan menyediakan preferensi ingat sesi; pengeditan profil tersedia terpisah. Pengaturan belum setara dengan opsi asli APK.
 - Aset logo dan emotikon saat ini buatan proyek, bukan resource APK yang sudah diekstrak.
 - APK BBM Android 2013 asli tersedia di repo Android. Audit DEX tersedia, tetapi audit visual/resource belum selesai.
 - Migrasi `0022_owner_auto_friendship.sql` sudah ditambahkan ke repo web. Frontend sudah memiliki subscription Realtime untuk memperbarui daftar kontak kedua sisi. **Migrasi belum diterapkan pada database aktif.** Setelah diterapkan, profil dengan `is_verified = true` menjadi pemilik otomatis; akun baru langsung berteman dan akun lama di-backfill.
@@ -67,4 +67,4 @@ Pemeriksaan data read-only juga menemukan `chat_groups`, `group_members`, dan `g
 - Jangan menjalankan ulang migrasi yang sudah diterapkan.
 - Jangan mengubah data produksi atau menerapkan migrasi ke Supabase tanpa pemeriksaan riwayat dan persetujuan yang diperlukan.
 - Jangan menambahkan biaya, billing, secret, atau service-role key.
-- Pertahankan satu backend dan satu akun untuk kedua mode UI.
+- Pertahankan satu antarmuka web dan satu backend; jangan menghidupkan kembali pemilih dua mode.
