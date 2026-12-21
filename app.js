@@ -1,5 +1,5 @@
 const {createClient}=supabase;
-const BBM_REMEMBER_KEY='bbmate-remember-session';
+const BBM_REMEMBER_KEY='bbm-nostalgia-remember-session';
 function rememberSessionEnabled(){try{return localStorage.getItem(BBM_REMEMBER_KEY)!=='false'}catch(error){return true}}
 const sessionStorageAdapter={
  getItem:async key=>{try{return (rememberSessionEnabled()?localStorage:sessionStorage).getItem(key)}catch(error){return null}},
@@ -17,8 +17,7 @@ const BBM_UI_STORAGE_KEY='bbm-nostalgia-ui-mode';
 function getBBMUiMode(){
  try{
   const current=localStorage.getItem(BBM_UI_STORAGE_KEY);
-  const legacy=localStorage.getItem('bbmate-ui-mode');
-  const selected=current||legacy;
+  const selected=current;
   if(selected==='original'||selected==='android'){
    if(!current)localStorage.setItem(BBM_UI_STORAGE_KEY,selected);
    return selected;
