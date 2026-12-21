@@ -455,3 +455,22 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Cloudflare Pages preview deployment sukses: `https://698aa413.bbm-nostalgia-preview.pages.dev`.
 - [ ] QA visual di Android nyata tetap terbuka.
 - Batas tetap: hanya branch preview; login, emotikon, Supabase/database/schema/RLS/Auth, dan `main` tidak diubah.
+
+
+## Update pemilik dan hasil kerja — 22 Desember 2026
+
+- [x] Bug ReferenceError `startProfileStatusRefresh is not defined` diperbaiki dengan helper refresh status kontak berkala.
+- [x] Timer refresh dihentikan pada pergantian akun, jalur `showChats(null)`, dan event Auth `SIGNED_OUT`.
+- [x] `scripts/check-project.mjs` memiliki guard agar definisi helper, interval, dan cleanup tidak hilang lagi.
+- [x] Parse JavaScript `bbm.js` dan parse checker melalui V8 lulus. Ini bukan browser runtime test.
+- [x] Audit Claude pada `BBM_ORI_AUDIT_PROGRESS.md` ditinjau dan diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan Shunt plaintext tidak diterapkan ke web.
+- [x] Dokumentasi prioritas owner dan pemetaan asset/cascade stylesheet diperbarui.
+- [ ] Uji browser nyata untuk bug status refresh setelah login, ganti tab, chat terbuka, pergantian akun, dan logout.
+- [ ] Screenshot native APK vs web pada viewport/density/font scale yang sama.
+- [ ] Audit dan perbaiki Settings berdasarkan binary XML/resource APK; row PIN di Settings runtime masih berbeda dari row identitas BlackBerry ID pada referensi.
+- [ ] Verifikasi logo setup yang dipasang Java pada APK; alias launcher icon ada dan byte-identik, tetapi konteks welcome belum dibuktikan.
+- [ ] Audit kontrol ActionBar, composer/footer/secondary menu, chat bubbles, warna, ukuran, state pressed/disabled, dan suara satu per satu.
+- [ ] Implementasi dan uji centang biru owner serta auto-friend dua arah + Realtime untuk akun baru.
+- [ ] Setelah UI/fungsi selesai: audit keamanan menyeluruh sebelum rilis. Tidak ada deploy sampai disetujui pemilik.
+
+Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47eef3fb851ee56f76c43c34d013eed`, `432d9c5fc6a03368ad35d75829ff2898c9cb9514`.
