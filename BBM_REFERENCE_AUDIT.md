@@ -20,6 +20,17 @@
 
 Kedua mode wajib berbagi akun, PIN, kontak, pesan, grup, dan backend. Mengganti mode tidak boleh menggandakan data, mengubah izin, atau menghapus sesi.
 
+## Pemeriksaan database aktif (read-only)
+
+Pemeriksaan terakhir menemukan:
+- 2 profil terdaftar; 1 profil memiliki `is_verified = true`.
+- `chat_groups`, `group_members`, dan `group_messages` masing-masing masih 0 baris. Ini menjelaskan mengapa tab Grup tampak kosong; belum ada grup nyata untuk ditampilkan.
+- Kebijakan RLS untuk create/read/update/delete grup, membership, dan group messages memang ada. Ada dua policy SELECT pada `group_members`, yang perlu dirapikan setelah uji kompatibilitas.
+- Tabel `friendships` sudah berada di publication `supabase_realtime`.
+- Supabase Advisor: tidak ada temuan critical saat pemeriksaan. Masih ada warning: leaked-password protection nonaktif, 31 RLS init-plan, 9 SECURITY DEFINER callable oleh authenticated, dan 2 policy permissive ganda.
+
+Pemeriksaan ini tidak membuat akun, grup, pesan, atau mengubah database.
+
 ## Audit fitur dari source web saat ini
 
 | Area | Yang terlihat di source | Kekurangan / status bukti |
