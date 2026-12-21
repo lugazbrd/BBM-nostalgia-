@@ -10,9 +10,9 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 ### Ping
 - APK asli membuat `BbmdsModel$Msg.pingMessage(...)` dan mengirim protocol message `PingMessage`; Ping bukan pesan teks biasa.
 - Web saat ini memakai row `messages.message_type = 'ping'`, merender ikon APK `ic_item_message_ping.png` dan label PING. Ini adaptasi Ping antar-akun web, **bukan** implementasi protokol BBM DS.
-- APK memiliki `beep.ogg` sebagai resource asli, tetapi arahan proyek melarang pemakaian aset audio asli tanpa izin. Runtime web sekarang membuat nada Ping sintetis dua frekuensi melalui Web Audio; tidak memutar `beep.ogg` atau `notification_bbm.wav`.
+- APK memiliki `beep.ogg`; runtime web saat ini memutar `assets/sounds/beep.ogg` untuk Ping masuk. Alias ini telah diverifikasi byte-identik dengan `assets/original-apk/res/raw/beep.ogg`. `notification_bbm.wav` belum dipetakan ke event native sehingga tidak dipasang.
 - Bug yang ditemukan: ketika penerima sedang berada di chat pengirim, handler conversation menahan suara. Penolakan `audio.play()` juga sebelumnya ditelan tanpa log.
-- Perbaikan source: Ping sekarang memanggil nada sintetis meskipun percakapan sedang terbuka; AudioContext di-unlock setelah interaksi pengguna dan kegagalan unlock dicatat ke console. **Belum diuji pada browser/perangkat nyata.**
+- Perbaikan source: Ping masuk memutar file beep asli APK, termasuk ketika percakapan pengirim sedang terbuka. Audio playback tetap bergantung pada izin autoplay/interaksi browser; pengujian nyata Android masih **BELUM DIVERIFIKASI**.
 
 ### Profil sendiri
 - `view_actionbar_profile.xml`: avatar 55dp, nama editable (`InlineImageEditText`) 16sp, dan ikon edit di ActionBar.
@@ -47,8 +47,10 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 | Emotikon | 73 kode bitmap dan 255 variasi AutoText dari `res/raw/emoticons.json` | Mapping 73 PNG dan 255 alias kini dipakai di composer, bubble pesan, dan preview chat list. Mapping source-level sudah dicek; input/caret dan visual browser belum diuji di perangkat nyata. |
 
 ## Kebijakan aset
-- Arahan proyek yang tersimpan di Library melarang penggunaan aset media BBM asli sampai izin eksplisit diperoleh. Perubahan pada pass ini memakai nada sintetis dan glyph/CSS generik.
-- Repo masih memiliki referensi legacy ke aset APK asli (ikon/emotikon/suara/gambar) di bagian lain. Ini harus diaudit dan diganti dengan aset buatan sendiri sebelum distribusi publik; audit ini tidak menghapus massal agar tidak merusak layar yang sudah ada.
+- Prioritas pemilik 22 Desember 2026: gunakan aset asli dari APK yang sudah tersedia di repo jika sumber, density, hash, dan konteks UI-nya cocok.
+- Keberadaan file di `assets/original-apk/` tidak otomatis membuktikan file sudah dipakai di runtime. Setiap alias harus dicocokkan dengan resource sumber dan penggunaan CSS/JS aktual.
+- Jangan menggambar ulang atau mengganti aset yang sudah terbukti benar. Jika sumber atau konteks belum terbukti, tandai BELUM DIVERIFIKASI dan jangan menebak.
+- Hak redistribusi aset/merek tetap perlu diperiksa sebelum rilis publik; hal ini tidak menghalangi audit dan pemakaian internal pada branch preview sesuai instruksi pemilik.
 
 ## Backend dan keamanan
 - Query read-only mengonfirmasi `profiles_update_self` memperbolehkan user memperbarui profil sendiri; perubahan nama tidak memerlukan perubahan RLS.
@@ -70,14 +72,12 @@ Referensi utama: arsip APK `BBM_apkasli.zip`, `classes.dex`, binary XML layout, 
 - ZIP final tidak dibuat sampai gap utama dan pengujian selesai.
 
 
-## Kebijakan aset proyek
+## Riwayat perubahan yang sudah superseded
 
-Arahan BBMate yang tersimpan di Library melarang penggunaan logo, ikon, emotikon, suara, atau gambar BBM asli sebelum ada izin tertulis. Pass ini memakai Web Audio sintetis untuk Ping dan CSS/glyph generik untuk edit profil/tab. Repo masih memiliki referensi legacy ke aset APK asli pada beberapa layar; referensi itu harus diaudit dan diganti dengan aset buatan sendiri sebelum distribusi publik. Tidak dilakukan penghapusan massal pada pass ini agar tidak merusak layar yang telah berjalan.
-
-- [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
-
-- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
-
+Catatan berikut hanya menjelaskan snapshot pekerjaan lama, bukan kondisi runtime saat ini:
+- Footer Back/overflow dan ikon Invite More/Attach/Send pernah memakai CSS/glyph pada pass lama; beberapa kontrol masih perlu audit per-resource.
+- ActionBar pernah memakai gradient CSS. Pada cascade stylesheet runtime terbaru, background APK `assets/settings/actionbar_background.png` dan ikon Quick Chat APK menimpa fallback tersebut.
+- Arahan lama yang menahan aset APK sudah digantikan instruksi pemilik 22 Desember 2026.
 
 ## Addendum audit aktual — 22 Desember 2026
 
@@ -101,7 +101,8 @@ Addendum ini mengoreksi catatan historis di atas setelah pemeriksaan ulang runti
 
 ### Gap yang terkonfirmasi untuk pass berikutnya
 
-- **Settings:** `showSettings()` runtime menampilkan PIN + Salin PIN pada row paling atas. Referensi Settings APK mendeskripsikan row nama pengguna BlackBerry ID. PIN sudah berada pada layar Profil Saya; row Settings perlu dipetakan ulang dari binary XML/resource string sebelum perubahan. Jangan menebak email sebagai BBID tanpa menandainya sebagai adaptasi.
+- **Settings:** binary XML `activity_settings.xml` sudah dibaca langsung. Row pertama adalah RelativeLayout berisi TextView utama, ImageButton dengan callback `onEditBlackberryIDClicked`, dan TextView kedua; web saat ini menaruh PIN + Salin PIN di sana. Urutan native berikutnya berisi beberapa Switch, header, dua Spinner, section kontak, delete history, blocked contacts, versi, Legal, dan tombol tambahan. Pemetaan label persis masih membutuhkan resource string/DEX callback; jangan menyamakan email Supabase dengan BBID tanpa bukti.
+- **DND:** opsi `Sedang aktif` sebelumnya dapat dipilih ketika DND belum aktif tetapi tidak melakukan apa pun. Opsi status itu sekarang disembunyikan/dinonaktifkan saat DND mati; status aktif tetap terlihat ketika timer DND berjalan. Perubahan ini mencegah pilihan no-op, bukan mengubah durasi DND.
 - **ActionBar:** background dan Quick Chat sudah memakai alias bitmap APK pada cascade akhir, tetapi sejumlah kontrol lain masih berupa CSS/glyph. Audit setiap kontrol terhadap drawable/selector native sebelum mengganti atau mengklaim parity.
 - **Logo welcome:** file launcher icon berasal dari APK, tetapi image resource yang benar-benar dipasang Java pada setup screen belum teridentifikasi.
 - **Centang biru pemilik:** migration `0002_owner_verified_badge.sql` menambahkan `profiles.is_verified`, tetapi runtime `bbm.js` belum membaca field tersebut atau menampilkan badge secara fungsional. Elemen badge drawer saja bukan bukti fungsi.
@@ -125,3 +126,10 @@ Addendum ini mengoreksi catatan historis di atas setelah pemeriksaan ulang runti
 - `getPingAudioElement()` memuat `assets/sounds/beep.ogg`; `playIncomingPingSound()` memutarnya untuk Ping masuk. Alias `assets/sounds/beep.ogg` telah diverifikasi byte-identik dengan `assets/original-apk/res/raw/beep.ogg`.
 - Pesan biasa masih memakai Web Audio oscillator melalui `playNotificationTone()`.
 - `assets/sounds/notification_bbm.wav` juga identik dengan resource APK dan ada di repository, tetapi runtime saat ini tidak mereferensikannya. Pemetaan DEX/event yang membuktikan kapan suara tersebut dipakai native belum ditemukan; jangan memasangnya untuk pesan biasa sebelum mapping itu dibuktikan.
+
+
+### Perbaikan Settings terbaru — 22 Desember 2026
+
+- Pilihan DND `Sedang aktif` adalah status, bukan durasi. Saat DND tidak aktif, pilihan itu kini tidak dapat dipilih; user harus memilih durasi yang benar-benar menjalankan timer atau Tidak Aktif. Saat timer berjalan, status tetap terlihat.
+- `bbm.js` dan `scripts/check-project.mjs` lolos parse V8 setelah perubahan. Browser runtime dan penyimpanan localStorage di perangkat belum diuji.
+- Service worker cache dinaikkan ke v73 untuk memuat perubahan terbaru.
