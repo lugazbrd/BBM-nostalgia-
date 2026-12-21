@@ -701,3 +701,20 @@ Pemeriksaan ulang source branch preview menemukan dua hal yang perlu diluruskan:
 2. **AutoText BBM sebenarnya sudah diimplementasikan pada source branch ini.** `BBM_EMOTICON_SOURCE` memuat 73 kode emotikon dan 255 alias AutoText; parser `BBM_AUTOTEXT_PATTERN` mengenali token `[bbm:0xNN]` maupun alias teks, dan `renderBbmEmoticonText()` menggantinya dengan file bitmap `assets/emoticons/emoticon_0xNN.png`. Kode `0x05` (ROTFL, alias `=))`) termasuk di dalam tabel dan aset PNG tersedia. Renderer dipakai untuk isi pesan serta preview chat. Dengan demikian, laporan sebelumnya yang menyatakan konversi `[bbm:0x05]` belum ada adalah false negative dari inspeksi yang tidak mencakup seluruh source; tidak perlu menambahkan parser kedua yang berisiko membuat konversi ganda.
 
 Pemeriksaan di atas adalah inspeksi source dan struktur aset. Hasil rendering visual pada browser/perangkat Android dan pertukaran pesan dua akun tetap perlu diuji terpisah. Service-worker cache dinaikkan ke v60 agar aset UI/menu yang baru dirujuk ikut dimuat ulang.
+
+
+## Decode langsung Settings APK — 22 Desember 2026
+
+Binary XML `assets/original-apk/res/layout/activity_settings.xml` dibaca ulang dari bytes APK pada branch preview (bukan ditebak dari UI web).
+
+Struktur yang benar-benar terdekode:
+- Root `RelativeLayout` dengan `ScrollView` utama dan include `view_merge_footer_actionbar_dropshadow`.
+- Row pertama adalah `RelativeLayout`: dua `TextView`, satu `ImageButton`; tombol memakai callback `onEditBlackberryIDClicked`. Ini adalah row identitas BlackBerry ID, bukan row PIN.
+- Sesudahnya terdapat dua `Switch`, sebuah `ListHeaderView`, beberapa `Switch`, dua `Spinner`, header section berikutnya, dua `Switch`, tombol dengan callback `onDeleteChatHistoryClicked`, Spinner, Switch, row dengan ImageButton callback `onEditBlockedContactsClicked`, header About, row dua TextView, tombol `onLegalClicked`, dan tombol terakhir.
+- ID resource yang terdekode pada row BBID: TextView `0x7f0a00fb`, edit ImageButton `0x7f0a00fc`, second TextView `0x7f0a00fd`.
+- String/value resource table untuk menyelesaikan seluruh label dan makna setiap Switch/Spinner tidak tersedia dalam subset `assets/original-apk/res/` yang di-import. Karena itu label persis dan mapping tiap kontrol masih **BELUM DIVERIFIKASI**.
+
+Konsekuensi implementasi:
+- PIN di layar Settings web bukan padanan row BBID pada APK. PIN tetap ditampilkan pada Profil Saya; row Settings perlu dipetakan ke identitas akun web secara jujur, tetapi jangan menyebut email Supabase sebagai BBID.
+- Jangan mengaktifkan atau menamai Switch/Spinner yang belum terpetakan berdasarkan tebakan.
+- Struktur dan callback di atas adalah bukti layout; belum membuktikan seluruh callback native berhasil atau seluruh kontrol punya backend web yang setara.
