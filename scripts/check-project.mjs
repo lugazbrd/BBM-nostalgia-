@@ -164,7 +164,7 @@ const ownerFriendMigrationPath = 'supabase/migrations/0022_owner_auto_friendship
 if (!fs.existsSync(path.join(root, ownerFriendMigrationPath))) fail('Missing owner auto-friendship migration');
 else {
   const ownerFriendMigration = read(ownerFriendMigrationPath);
-  if (!ownerFriendMigration.includes('profile_auto_owner_friendship') || !ownerFriendMigration.includes('ensure_owner_friendship') || !ownerFriendMigration.includes('owner_user_id')) {
+  if (!ownerFriendMigration.includes('profile_auto_owner_friendship') || !ownerFriendMigration.includes('ensure_owner_friendship') || !ownerFriendMigration.includes('profiles_single_verified_owner_idx')) {
     fail('Owner auto-friendship migration is missing required safeguards or configuration');
   }
 }
