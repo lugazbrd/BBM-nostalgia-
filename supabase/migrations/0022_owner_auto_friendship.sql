@@ -80,6 +80,18 @@ create trigger profile_auto_owner_friendship
 after insert on public.profiles
 for each row execute function public.handle_new_profile_owner_friendship();
 
+do $
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+     where pubname = 'supabase_realtime'
+       and schemaname = 'public'
+       and tablename = 'friendships'
+  ) then
+    alter publication supabase_realtime add table public.friendships;
+  end if;
+end $;
+
 commit;
 
 -- ONE-TIME OWNER SETUP (run in Supabase SQL Editor after applying this migration):
