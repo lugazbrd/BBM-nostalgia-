@@ -17,6 +17,8 @@ Login dan emotikon sudah disetujui pemilik dan dibekukan. Fitur grup tetap place
 - [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) — inventaris aset dan hasil pemeriksaan.
 - [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md) — daftar kekurangan import.
 - [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md) — bukti teknis dari layout/menu/bytecode APK.
+- [UI_FIDELITY_AUDIT_2026-12-18.md](UI_FIDELITY_AUDIT_2026-12-18.md) — perbandingan UI APK vs web dan gap yang masih terbuka.
+- [CLAUDE_APK_AUDIT_REVIEW.md](CLAUDE_APK_AUDIT_REVIEW.md) — review audit transport/Shunt dari Claude; bukan instruksi membangun APK.
 - [DEPLOY.md](DEPLOY.md) — catatan deployment; deployment tetap memerlukan izin pemilik.
 
 Dokumen UI lama diberi label **LEGACY** dan tidak boleh digunakan sebagai instruksi status runtime saat ini.
