@@ -58,3 +58,10 @@ See [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) for the curre
 - The 130 non-Markdown web-facing alias files outside `assets/original-apk/` still need complete source mapping or conversion documentation. Do not treat all aliases as authentic solely because raw APK files exist in the repository.
 
 **Current state:** raw source archive extraction is verified; repository import inventory is present and manifest-consistent; alias audit remains partial. Do not mark Asset Audit fully complete yet.
+
+
+## Koreksi status terbaru — 22 Desember 2026
+
+Pernyataan historis pada bagian awal yang menyebut re-hash independen 1.905 file masih pending sudah **superseded**. `PROJECT_SOURCE_OF_TRUTH.md` dan `APK_ASSET_AUDIT_2026-12-16.md` mencatat re-hash independen 1.905 Git blob terhadap byte ZIP sumber selesai: 1.905 cocok, 0 hilang, 0 mismatch.
+
+Status import file mentah tidak sama dengan status pemakaian runtime atau parity visual. Fokus yang masih terbuka sekarang adalah pemetaan UI, penggunaan aset yang tepat pada runtime, dan screenshot/fungsi APK-browser. Ikuti dokumen sumber kebenaran untuk status terbaru.
