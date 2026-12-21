@@ -466,6 +466,7 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Cache service worker dinaikkan dari v71 ke v72 agar runtime/CSS terbaru tidak tertahan cache lama.
 - [x] Audit Claude pada `BBM_ORI_AUDIT_PROGRESS.md` ditinjau dan diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan Shunt plaintext tidak diterapkan ke web.
 - [x] Dokumentasi prioritas owner dan pemetaan asset/cascade stylesheet diperbarui.
+- [x] Koreksi audit suara: Ping runtime sudah memakai `beep.ogg` asli yang byte-identik dengan APK; `notification_bbm.wav` belum dipetakan ke event native dan tidak dipasang secara spekulatif.
 - [ ] Uji browser nyata untuk bug status refresh setelah login, ganti tab, chat terbuka, pergantian akun, dan logout.
 - [ ] Screenshot native APK vs web pada viewport/density/font scale yang sama.
 - [ ] Audit dan perbaiki Settings berdasarkan binary XML/resource APK; row PIN di Settings runtime masih berbeda dari row identitas BlackBerry ID pada referensi.
