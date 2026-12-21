@@ -1,37 +1,34 @@
-# Deploy BBMate (Cloudflare Pages)
+# Deploy BBM Nostalgia Web
 
-BBMate is a static site: no build command and no server-side runtime are required. Keep the GitHub repository **private**; Cloudflare Pages can connect to a private GitHub repository after you authorize the Cloudflare GitHub app.
+BBM Nostalgia Web adalah static single-page app. Source yang benar adalah repository **lugazbrd/BBM-nostalgia-**, branch `main`.
 
-## Cloudflare Pages settings
+## Status konfigurasi deployment yang ditemukan
 
-1. In Cloudflare Dashboard, open **Workers & Pages → Create → Pages → Connect to Git**.
-2. Select the private repository `lugazbrd/bbm-rewind` and branch `main`.
-3. Set **Framework preset** to **None**.
-4. Leave **Build command** empty.
-5. Set **Build output directory** to `.` (repository root, where `index.html` is located).
-6. Deploy. Cloudflare Pages will serve `index.html` over HTTPS and apply the root `_headers` security rules.
+Cloudflare Pages project `bbm-nostalgia-preview` sebelumnya tercatat masih terhubung ke repository **lugazbrd/bbm-rewind**, dengan build command `npm run build` dan output `dist`. Itu bukan source repository web yang sedang diaudit. Jangan menganggap deployment tersebut otomatis memuat perubahan dari `BBM-nostalgia-`.
 
-Do not make the GitHub repository public just to deploy it. Do not add a Supabase `service_role` key anywhere in this frontend.
+## Konfigurasi yang sesuai untuk repository ini
 
-## Supabase Auth URL configuration
+- Git repository: `lugazbrd/BBM-nostalgia-`
+- Branch: `main`
+- Framework preset: `None`
+- Build command: kosong (tidak perlu build)
+- Build output directory: `/` (root repository; berisi `index.html`)
+- Environment secrets: tidak ada yang diperlukan untuk build statis.
 
-After Cloudflare gives you the production `*.pages.dev` URL:
+Jika project Pages lama tetap digunakan, ubah koneksi repository dan build settings melalui dashboard/konfigurasi Pages sebelum menyatakan deployment sesuai. Jangan membuat project berbayar atau mengaktifkan billing.
 
-1. Open Supabase Dashboard → Authentication → URL Configuration.
-2. Set **Site URL** to the exact production URL, for example `https://your-project.pages.dev`.
-3. Add the production URL and any intended custom domain to **Redirect URLs**. If you use Cloudflare preview deployments, add only the preview pattern you actually need.
-4. Save. Test signup confirmation and password login using the production domain.
+## Supabase Auth
 
-## Current project configuration
+Setelah URL HTTPS production diketahui:
+1. Buka Supabase Dashboard → Authentication → URL Configuration.
+2. Atur Site URL ke URL production yang benar.
+3. Tambahkan URL production ke Redirect URLs.
+4. Uji signup, konfirmasi email, login, dan reset password.
 
-- `config.js` already contains this project's Supabase URL and public publishable key.
-- The publishable key is intended for browser use; never substitute a secret or `service_role` key.
-- The database is reported by the owner to be at migrations 0001–0016. Do not rerun SQL during deployment.
-- Static checks do not prove live authentication, RLS, realtime, storage, or two-account behavior. Run those tests before inviting other users.
+## Keamanan dan batas biaya
 
-## Before public launch
-
-- Confirm the production URL and Supabase Auth redirects.
-- Test account creation, confirmation email, login, logout, contact request/acceptance, private chat, status visibility, groups, reactions, and private attachments with two accounts.
-- Review Supabase email deliverability, rate limits, backups, abuse controls, and project billing/quotas.
-- Keep the project marked as beta until the runtime and security checks pass.
+- `config.js` hanya boleh berisi URL Supabase dan publishable/anon key.
+- Jangan pernah memasukkan `service_role` key, password, atau secret ke frontend/repository.
+- Gunakan HTTPS.
+- Target biaya Rp0. Jangan mengaktifkan billing atau layanan berbayar.
+- Static checks tidak membuktikan autentikasi, RLS, Realtime, Storage, atau grup bekerja di production. Uji dengan dua akun sebelum membuka layanan untuk umum.
