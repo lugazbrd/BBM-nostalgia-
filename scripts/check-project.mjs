@@ -458,6 +458,11 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
+if (!composerJs.includes('const dndActive = isDoNotDisturbActive();') ||
+    !composerJs.includes("dnd.value = dndActive ? 'active' : '0';") ||
+    !composerJs.includes("dndActive ? '' : 'disabled hidden'")) {
+  fail('Do Not Disturb must not expose the inactive-status option as a selectable no-op.');
+}
 if (!worker.includes("const CACHE_NAME = 'bbmate-v72';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
 for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
