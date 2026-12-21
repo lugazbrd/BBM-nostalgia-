@@ -58,7 +58,7 @@ Komponen berikut **belum boleh dianggap cocok** sebelum dibandingkan langsung de
 - Grup memiliki alur buat/chat/tambah anggota pada source, tetapi fungsi pengelolaan dan pengalaman grup masih jauh dari BBM asli.
 - Preferensi ingat sesi login dan pilihan mode adalah pengaturan yang benar-benar ada; pastikan keduanya bekerja pada reload dan logout.
 - Badge pemilik perlu aktivasi database yang aman dan perlu tampil konsisten pada profil serta daftar kontak.
-- Migrasi `0022_owner_auto_friendship.sql` disiapkan untuk membuat akun baru otomatis berteman dengan pemilik. Migrasi itu belum diterapkan pada Supabase aktif dan belum aktif sampai UUID pemilik dikonfigurasi.
+- Migrasi `0022_owner_auto_friendship.sql` disiapkan untuk membuat akun baru otomatis berteman dengan pemilik. Frontend kini mendengarkan perubahan tabel `friendships` lewat Supabase Realtime agar daftar kontak pemilik dan pengguna ikut diperbarui tanpa reload. Migrasi 0022 belum diterapkan pada Supabase aktif dan belum aktif sampai UUID pemilik dikonfigurasi.
 - Migrasi Supabase jangan dijalankan ulang tanpa mencocokkan migration history database aktif.
 - Security Advisor pernah melaporkan temuan yang perlu ditinjau, termasuk leaked-password protection nonaktif, optimasi RLS, fungsi SECURITY DEFINER, indeks foreign key, dan policy duplikat. Audit statis bukan bukti aman.
 
