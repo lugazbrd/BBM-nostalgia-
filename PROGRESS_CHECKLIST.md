@@ -448,6 +448,7 @@ Catatan ini dipertahankan untuk jejak perubahan, bukan status implementasi terba
 - [x] Binary XML `activity_settings.xml` APK didekode langsung; terbukti row pertama adalah BlackBerry ID dengan tombol edit, bukan PIN. Mapping label resource belum tersedia sehingga tidak direka.
 - [x] Service worker cache dinaikkan ke v73 untuk perubahan Settings.
 - [ ] CI pada commit `70b8b83628997277bc997e44db5145ba355158a0` (run `50880616391`) dan `d84bcc5c4a4f1d0ef064210bf8036b6a2bd875cf` (run `50880568379`) berakhir failure dengan `runner_id: 0`, runner kosong, dan tanpa steps. Pemeriksaan kode belum terbukti berjalan; jangan menyimpulkan error aplikasi. Tidak ada tindakan upgrade/billing yang dilakukan.
+- [ ] CI terbaru setelah perubahan dokumen (run `50882884032`, commit `831387c9b3c31d20c8aa584346b660fa1a2c4db4`) juga failure sebelum runner/steps tersedia (`runner_id: 0`, 0 steps). Ini tetap infra/runner belum dapat diuji, bukan hasil test source.
 - [x] Audit Claude pada `BBM_ORI_AUDIT_PROGRESS.md` ditinjau dan diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan Shunt plaintext tidak diterapkan ke web.
 - [x] Dokumentasi prioritas owner dan pemetaan asset/cascade stylesheet diperbarui.
 - [x] Koreksi audit suara: Ping runtime sudah memakai `beep.ogg` asli yang byte-identik dengan APK; `notification_bbm.wav` belum dipetakan ke event native dan tidak dipasang secara spekulatif.
