@@ -77,7 +77,8 @@
 
 /* CATATAN JUJUR:
    - Warna bar (#343434), padding, text size: DIVERIFIKASI dari resources.arsc.
-   - Ikon emoticon toggle: glyph Unicode/CSS, bukan aset gambar BBM asli.
+   - Ikon toggle memakai assets/inputbar/emoticon_button.png dan state selected memakai
+     emoticon_button_selected.png; kedua alias telah diverifikasi byte-identik dengan drawable APK.
    - Tidak ada tombol kirim terpisah — ini sesuai temuan dari XML asli, BUKAN
      sekadar belum dikerjakan. Kalau BBMate versi web tetap mau ada tombol
      kirim eksplisit (karena di web gak selalu ada "tombol kirim" di
