@@ -45,7 +45,7 @@ Fitur yang ditemukan di source frontend:
 
 Frontend memakai Supabase Auth, Postgres, Storage, dan Realtime. Hanya URL Supabase dan publishable/anon key yang boleh berada di frontend. **Jangan pernah memasukkan service-role key, password, atau secret ke repository.**
 
-Migrasi di folder `supabase/migrations` adalah riwayat perubahan bertahap, bukan file yang boleh dijalankan ulang secara membabi buta. Periksa migration history project aktif sebelum menjalankan apa pun. Migrasi 0022 menambahkan mekanisme pertemanan otomatis dengan pemilik, tetapi **belum aktif sampai migrasi diterapkan dan UUID pemilik dikonfigurasi**. Petunjuknya ada di [OWNER_BADGE.md](OWNER_BADGE.md).
+Migrasi di folder `supabase/migrations` adalah riwayat perubahan bertahap, bukan file yang boleh dijalankan ulang secara membabi buta. Periksa migration history project aktif sebelum menjalankan apa pun. Migrasi 0022 menambahkan mekanisme pertemanan otomatis dengan satu-satunya profil terverifikasi sebagai pemilik, tetapi **belum aktif sampai migrasi diterapkan**. Petunjuknya ada di [OWNER_BADGE.md](OWNER_BADGE.md).
 
 ## Menjalankan / deploy
 
