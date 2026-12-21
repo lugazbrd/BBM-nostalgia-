@@ -30,6 +30,8 @@ Pemeriksaan skema read-only mengonfirmasi tabel `profiles` memiliki `id`, `pin`,
 
 **Jangan menganggap nomor file migrasi repo sama dengan version registry Supabase.** Migrasi 0022 belum ada di database dan belum dijalankan. Tidak ada perubahan database produksi yang dilakukan dalam pekerjaan ini.
 
+Pemeriksaan data read-only juga menemukan `chat_groups`, `group_members`, dan `group_messages` masing-masing masih kosong (0 baris). Source mempunyai fungsi grup, tetapi belum ada data grup aktif untuk membuktikan alurnya. Supabase Advisor tidak melaporkan temuan critical; warning yang tersisa mencakup leaked-password protection nonaktif, 31 RLS init-plan, 9 SECURITY DEFINER yang callable oleh authenticated, dan 2 policy SELECT permissive ganda.
+
 ## Prioritas pengerjaan
 
 ### P0 — Kebenaran dan keamanan
