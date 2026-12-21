@@ -289,6 +289,10 @@ if (!actionBarCss.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') 
     actionBarCss.includes('assets/contacts/ic_busy_tiny.png')) {
   fail('ActionBar gradient and controls must be recreated with CSS, not original BBM media');
 }
+if (!shellCss.includes('background-image: url("assets/settings/actionbar_background.png")') ||
+    !shellCss.includes('background-image: url("assets/actionbar/ic_top_new_chat.png")')) {
+  fail('Final ActionBar cascade must use the verified original APK background and Quick Chat bitmap.');
+}
 if (!composerJs.includes("icon: 'ic_attach_picture.png'") || !composerJs.includes("icon: 'ic_attach_voicenote.png'")) fail('AttachActivity must use the APK picture icon for Camera/Gallery and the APK Voice Note icon');
 const attachmentRows = composerJs.match(/const items = \[([\s\S]*?)\n    \];/)?.[1] || '';
 if ((attachmentRows.match(/label:/g) || []).length !== 3 || (attachmentRows.match(/icon: 'ic_attach_picture\.png'/g) || []).length !== 2) fail('Private AttachActivity must render exactly three native rows and reuse the picture drawable for Camera/Gallery');
@@ -325,6 +329,11 @@ if (!attachPressedRule.includes('inset: 0 0 1px;') ||
 }
 const composerMarkup = composerJs.match(/<div class="bbm-input-bar" id="composer" hidden>([\s\S]*?)<div class="bbm-footer-actionbar"/)?.[1] || '';
 if (!composerMarkup || composerMarkup.includes('id="sendBtn"') || composerMarkup.includes('>➤</button>')) fail('Native composer must not contain a separate Send button; message sending uses the keyboard IME action.');
+const composerInputIndex = composerMarkup.indexOf('id="messageInput"');
+const composerEmoticonIndex = composerMarkup.indexOf('id="emojiToggle"');
+if (composerInputIndex < 0 || composerEmoticonIndex <= composerInputIndex) {
+  fail('Composer order must match APK: message input followed by the emoticon ImageButton.');
+}
 if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show a Send button; secondary menu actions remain available separately.');
 if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || composerJs.includes('sendGroupMsg')) fail('Composer must send private messages on Enter, preserve Shift+Enter, and contain no Group Chat send handler');
 const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
@@ -449,7 +458,7 @@ if (!settingsCss.includes('.bbm-settings-switch-toggle:focus-visible') ||
     !settingsCss.includes('.bbm-settings-notification-permission')) {
   fail('Functional settings controls must expose visible keyboard focus and browser permission guidance');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v71';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v72';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
 if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
 for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
   if (!fs.existsSync(path.join(root, asset))) fail('Missing original Ping asset: ' + asset);
