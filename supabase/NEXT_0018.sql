@@ -1,4 +1,5 @@
 -- Apply only if migrations 0001-0017 are already installed.
+-- BBMate profile avatars: private images readable by the owner and linked contacts.
 begin;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
