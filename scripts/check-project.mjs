@@ -171,6 +171,9 @@ else {
 if (!appSource.includes("friendshipChannel=sb.channel('friendships-'+me.id)")) {
   fail('Realtime friendship subscription is missing');
 }
+if (!appSource.includes('function settingsDialog()') || !appSource.includes('id="settingsBtn"') || !appSource.includes('function setRememberSessionPreference(enabled)')) {
+  fail('Working settings controls are missing');
+}
 if (!appSource.includes("friend?.is_verified?") || !appSource.includes("f.is_verified?")) {
   fail('Owner verification badge is not rendered in contact and chat views');
 }
