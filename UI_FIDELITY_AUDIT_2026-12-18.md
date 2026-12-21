@@ -117,3 +117,11 @@ Addendum ini mengoreksi catatan historis di atas setelah pemeriksaan ulang runti
 - Temuan Shunt/native transport dari `BBM_ORI_AUDIT_PROGRESS.md` sudah ditinjau. Ringkasan dan batas relevansinya ada di `CLAUDE_APK_AUDIT_REVIEW.md`.
 - Itu bukan implementasi web UI. Shunt TCP plaintext tidak boleh dipasang sebagai backend browser publik. Temuan transport/sertifikat disimpan untuk tahap keamanan setelah audit UI/fungsi, sesuai urutan pemilik.
 
+
+
+### Koreksi audit suara — 22 Desember 2026
+
+- Pernyataan pada bagian historis yang menyebut Ping web memakai suara sintetis dan tidak memutar `beep.ogg` **tidak menggambarkan runtime HEAD saat ini**.
+- `getPingAudioElement()` memuat `assets/sounds/beep.ogg`; `playIncomingPingSound()` memutarnya untuk Ping masuk. Alias `assets/sounds/beep.ogg` telah diverifikasi byte-identik dengan `assets/original-apk/res/raw/beep.ogg`.
+- Pesan biasa masih memakai Web Audio oscillator melalui `playNotificationTone()`.
+- `assets/sounds/notification_bbm.wav` juga identik dengan resource APK dan ada di repository, tetapi runtime saat ini tidak mereferensikannya. Pemetaan DEX/event yang membuktikan kapan suara tersebut dipakai native belum ditemukan; jangan memasangnya untuk pesan biasa sebelum mapping itu dibuktikan.
