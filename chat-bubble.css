@@ -98,7 +98,8 @@
 */
 
 
-/* Ping is represented by a small, original web glyph; no APK icon is reused. */
+/* Ping body uses assets/ping/ic_item_message_ping.png, an APK drawable alias verified byte-identical.
+   Its 24px CSS display size is a web mapping; screenshot-level parity remains unverified. */
 .bbm-ping-content {
   display: inline-flex;
   align-items: center;
