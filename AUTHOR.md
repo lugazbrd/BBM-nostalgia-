@@ -1,6 +1,6 @@
 # Author
 
 **Lugas Firdaus**  
-Creator / Author of BBMate
+Creator / Author of BBM Nostalgia
 
-Project: https://github.com/lugazbrd/bbm-rewind
+Project: https://github.com/lugazbrd/BBM-nostalgia-
