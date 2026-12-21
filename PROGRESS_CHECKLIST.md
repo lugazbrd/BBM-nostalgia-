@@ -367,37 +367,17 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 
 
 
-## Re-audit UI vs APK — 18 Desember 2026
+## Snapshot checklist UI — 18 Desember 2026 (historis; superseded)
 
-- [x] Ping tetap berupa special row `message_type='ping'`, bukan body teks; bunyi dibuat sintetis lewat Web Audio (bukan file suara APK).
-- [x] Perbaiki kondisi Ping: tetap memutar nada sintetis ketika penerima sedang berada di chat pengirim; tambahkan AudioContext unlock via user gesture dan logging jika browser menolak playback.
-- [x] Profil sendiri: avatar/nama editable berada di ActionBar, bukan header body; nama dapat disimpan lewat policy `profiles_update_self`; Detail/Pembaruan tetap tersedia.
-- [x] Profil kontak: header ActionBar avatar/nama/status, tab Detail/Pembaruan, status post kontak dimuat, dan kembali ke chat asal.
-- [x] CSS profile: spinner/mood/PIN row kembali ke skala dp/sp native yang terverifikasi dari binary XML.
-- [ ] Uji bunyi Ping pada Android/browser nyata dan dua akun.
-- [x] FooterActionBar chat memakai tiga aksi runtime DEX (Invite More, Attach, Send) + overflow; composer tetap hanya EditText + emoticon.
-- [x] AttachActivity memakai footer Kembali + overflow.
-- [x] Footer Back+overflow generik tampil pada profil sendiri, profil kontak, Pengaturan, dan daftar kontak terblokir. Overflow non-chat masih disabled sampai menu native-nya dipetakan.
-- [ ] Pengaturan web masih perlu dipisah/ditata ulang mengikuti activity_settings dan notification_settings APK. Status Musik di-skip sesuai instruksi owner.
-- [ ] Screenshot native-vs-web, uji akun dua sisi, dan uji end-to-end belum dilakukan.
-- [ ] Akun Auth uji baru belum dibuat karena tidak tersedia operasi Auth Admin create-user di konektor; tidak menggunakan direct SQL auth.users.
-- [x] Service worker cache v42; static checker diperbarui untuk Ping dan profil native.
-- [ ] Full static checker/CI belum sukses terverifikasi; source parse `bbm.js`, checker, dan `sw.js` lulus.
-
-
-### Pass navigasi profile/settings + Ping — 18 Desember 2026
-- [x] Footer Back+overflow generik aktif pada own profile, contact profile, Settings, dan daftar blokir.
-- [x] Tombol Back memakai callback layar aktif untuk kembali ke chat/Settings/tab utama.
-- [x] Web Audio unlock dipasang sebelum `start()`, sehingga login gesture pertama bisa mengaktifkan suara Ping sintetis.
-- [ ] Overflow profile/settings masih disabled; belum ada mapping isi menu native.
-- [ ] Struktur Settings belum identik; Status Musik di-skip.
-- [ ] Uji browser Android, akun dua sisi, dan playback Ping masih belum dilakukan.
-- [x] Service worker cache v51.
-
-- [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
-
-- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
-
+Catatan ini dipertahankan untuk jejak perubahan, bukan status implementasi terbaru:
+- Profil sendiri dan profil kontak telah dipindahkan ke struktur header ActionBar + Detail/Pembaruan berdasarkan layout APK.
+- Composer menggunakan EditText + tombol emotikon; tidak ada tombol Send permanen.
+- Footer Back+overflow dan AttachActivity generik pernah diselaraskan dengan layout XML.
+- Klaim lama bahwa Invite More/Attach/Send seluruhnya terbukti sebagai isi FooterActionBar DEX **ditarik**. Lihat `UI_FIDELITY_AUDIT_2026-12-18.md` untuk batas bukti menu percakapan.
+- Klaim lama bahwa Ping memakai nada sintetis **superseded**: sejak koreksi 19 Desember, Ping masuk memutar `assets/sounds/beep.ogg` yang byte-identik dengan resource APK.
+- Cache v42/v50/v51 dan klaim ActionBar CSS/glyph adalah snapshot lama. Status cache terkini v73; cascade akhir menggunakan background ActionBar APK dan Quick Chat bitmap yang sudah diverifikasi.
+- Settings masih belum identik dengan struktur APK; Status Musik tetap di-skip sesuai instruksi owner.
+- Screenshot native-vs-web, browser runtime Android, dan uji dua akun tetap belum diverifikasi.
 
 ## Koreksi keputusan owner dan cleanup runtime — 19 Desember 2026
 
