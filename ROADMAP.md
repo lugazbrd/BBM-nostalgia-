@@ -11,7 +11,7 @@ Dokumen ini mencatat status berdasarkan pemeriksaan source repository. Status da
 - Pengaturan umum belum tersedia. Yang ada baru mode UI, preferensi ingat sesi, dan edit profil.
 - Aset logo dan emotikon saat ini buatan proyek, bukan resource APK yang sudah diekstrak.
 - APK BBM Android 2013 asli tersedia di repo Android. Audit DEX tersedia, tetapi audit visual/resource belum selesai.
-- Migrasi `0022_owner_auto_friendship.sql` sudah ditambahkan ke repo web. **Belum diterapkan pada database aktif.** Setelah diterapkan, UUID pemilik harus dikonfigurasi satu kali agar akun baru otomatis berteman dengan pemilik dan akun lama dapat di-backfill.
+- Migrasi `0022_owner_auto_friendship.sql` sudah ditambahkan ke repo web. Frontend sudah memiliki subscription Realtime untuk memperbarui daftar kontak kedua sisi. **Migrasi belum diterapkan pada database aktif.** Setelah diterapkan, UUID pemilik harus dikonfigurasi satu kali agar akun baru otomatis berteman dengan pemilik dan akun lama dapat di-backfill.
 - Tidak ada layanan berbayar yang boleh ditambahkan. Target biaya Rp0.
 
 ## Prioritas pengerjaan
