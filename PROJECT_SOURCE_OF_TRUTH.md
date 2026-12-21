@@ -20,6 +20,41 @@ Membuat port web BBM Android klasik berdasarkan APK sumber yang diberikan. Bukan
 
 Backend/auth/database/security boleh memakai adaptasi web yang diperlukan. Setiap perbedaan dari aplikasi Android harus dicatat sebagai adaptasi platform, bukan diklaim identik dengan BBM asli.
 
+## 1A. Prioritas terbaru pemilik — 22 Desember 2026
+
+Fokus pengerjaan saat ini adalah menyelesaikan port web BBM Android klasik dengan fidelity setinggi mungkin sebelum masuk ke audit keamanan. Urutan wajib:
+
+1. Audit layar dan perilaku APK terhadap runtime web berdasarkan XML, DEX, resource table, aset, dan bukti yang ada di repo.
+2. Perbaiki UI/penempatan/warna/ukuran/logo/ikon/suara serta fungsi profil, PIN, chat, emotikon, dan Pengaturan hanya jika sumbernya terbukti.
+3. Pertahankan Grup sebagai placeholder; jangan membuat fungsi grup.
+4. Setelah audit UI/fungsi selesai, lakukan audit keamanan menyeluruh sebelum rilis/deploy.
+5. Jangan deploy atau membuat rilis sebelum audit keamanan, pengujian, dan persetujuan eksplisit pemilik.
+
+### Aset asli APK
+
+Pemilik secara eksplisit meminta aset asli dari APK sumber dipakai pada port web bila tersedia dan cocok. Instruksi terbaru ini menggantikan catatan lama yang menahan penggunaan media APK pada pass sebelumnya. Tetap wajib:
+- Cocokkan nama resource, density, hash, dimensi, dan konteks penggunaan sebelum memasang aset.
+- Jangan menggambar ulang atau membuat pengganti jika aset asli yang tepat belum ditemukan; tandai **BELUM DIVERIFIKASI**.
+- Bedakan aset yang ada di APK, tersalin ke repo, dipakai runtime, dan lolos uji visual.
+- Permintaan pemilik untuk memakai aset pada proyek tidak membuktikan lisensi redistribusi publik; tinjau hak merek/aset pada gerbang rilis.
+
+### Fitur pemilik yang diminta
+
+- Centang biru khusus pemilik; tidak boleh dapat diberikan sendiri oleh user lain dan bukan endorsement resmi BlackBerry.
+- Setiap akun baru otomatis menjadi teman dua arah dengan akun pemilik, dan hubungan tampil real-time pada kedua sisi.
+- Implementasi kedua hal ini **BELUM DIVERIFIKASI** pada runtime. Migration owner badge yang ada bukan bukti badge sudah ditampilkan atau owner sudah diaktifkan. Jangan mengubah database/RLS sebelum audit UI inti dan persetujuan ruang lingkup backend.
+
+### Review audit Claude
+
+Temuan teknis APK/Shunt dari Claude sudah ditinjau dan dirangkum pada `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan tersebut adalah konteks transport APK, bukan alasan mengubah proyek aktif menjadi APK. ShuntBroker memakai TCP plaintext dan tidak boleh diekspos ke internet. Temuan transport/sertifikat masuk ke tahap keamanan setelah pekerjaan UI/fungsi, bukan diimplementasikan pada web sekarang.
+
+### Bug runtime yang diperbaiki — 22 Desember 2026
+
+- `startProfileStatusRefresh(userId)` sebelumnya dipanggil oleh `showChats()` tetapi tidak didefinisikan, sehingga pemuatan Obrolan menampilkan error ReferenceError.
+- Fungsi refresh status kontak berkala dan lifecycle stop saat ganti akun/logout ditambahkan pada branch preview.
+- Static checker diberi guard untuk memastikan fungsi dan cleanup tetap ada.
+- Commit: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a` dan `516d6fb7c47eef3fb851ee56f76c43c34d013eed`. Parse JavaScript lulus; uji browser nyata masih belum dilakukan.
+
 ## 2. Aturan kerja wajib
 
 1. **Hanya branch `preview/bbm-original-ui-fixes`. Jangan pernah mengubah `main`.**
@@ -114,6 +149,7 @@ ZIP final/deploy hanya setelah seluruh gerbang disetujui pemilik dan ada izin ek
 | `APK_SOURCE_AUDIT.md` | Bukti decode layout/menu/bytecode APK | Audit teknis; baca sebagai bukti, bukan instruksi umum |
 | `HARDCORE_UI_FIDELITY_2013.md` | Kriteria fidelity dan batasan port | Referensi teknis; keputusan pemilik terbaru tetap menang |
 | `BBM_REFERENCE_AUDIT.md` | Referensi sejarah dan perbandingan fitur | Historis/referensi, bukan spesifikasi implementasi |
+| `CLAUDE_APK_AUDIT_REVIEW.md` | Review temuan transport/Shunt dari audit Claude dan dampaknya pada proyek web | Referensi teknis; bukan instruksi pivot ke APK |
 | `bbmate-ui-README.md` | Catatan paket UI lama | **Legacy**; jangan jadikan status runtime terkini |
 | `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` | Instruksi integrasi dari paket UI lama | **Legacy/superseded**; jangan ikuti task list lama |
 | `DEPLOY.md` | Informasi deployment | Referensi saja; deploy tetap butuh izin pemilik |
