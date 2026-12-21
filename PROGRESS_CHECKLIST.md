@@ -463,6 +463,7 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] Timer refresh dihentikan pada pergantian akun, jalur `showChats(null)`, dan event Auth `SIGNED_OUT`.
 - [x] `scripts/check-project.mjs` memiliki guard agar definisi helper, interval, dan cleanup tidak hilang lagi.
 - [x] Parse JavaScript `bbm.js` dan parse checker melalui V8 lulus. Ini bukan browser runtime test.
+- [x] Cache service worker dinaikkan dari v71 ke v72 agar runtime/CSS terbaru tidak tertahan cache lama.
 - [x] Audit Claude pada `BBM_ORI_AUDIT_PROGRESS.md` ditinjau dan diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan Shunt plaintext tidak diterapkan ke web.
 - [x] Dokumentasi prioritas owner dan pemetaan asset/cascade stylesheet diperbarui.
 - [ ] Uji browser nyata untuk bug status refresh setelah login, ganti tab, chat terbuka, pergantian akun, dan logout.
