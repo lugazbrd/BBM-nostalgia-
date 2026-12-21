@@ -1,115 +1,79 @@
-# BBM reference audit for BBMate
+# Audit referensi BBM — BBM Nostalgia Web
 
-**Reference baseline:** BlackBerry Messenger for Android 1.0 (2013), with selected 2013–2014 cross-platform additions. This is the nostalgia target currently implied by BBMate's visual direction, not a claim that every BBM release had the same feature set.
+**Tujuan:** memeriksa implementasi web terhadap pengalaman BBM klasik, terutama BBM Android generasi awal. Dokumen ini membedakan bukti source code dari hasil uji runtime dan hasil inspeksi visual. Source code saja tidak membuktikan bahwa fitur bekerja di perangkat.
 
-## Product model
+## Sumber referensi yang tersedia
 
-Classic BBM was a private, identity-based messaging network. Its core loop was: create a profile and unique PIN → invite another person → both sides accept the contact relationship → chat with delivery/read/typing feedback → keep profile/status updates visible to contacts. Groups, broadcast, media sharing, and Updates extended that loop.
+- APK BBM Android 2013 asli: repo `lugazbrd/BBM-Nostalgia-Android`, file `original/BBM_apkasli.apk`.
+- Audit DEX/service-layer yang sudah ada: `docs/DEX_SERVICE_LAYER_AUDIT.md` pada repo Android.
+- Panduan pengguna BBM Android 1.0 (2013): https://techcrunch.com/wp-content/uploads/2013/08/bbm_for_android-1-0_user_guide-beta.pdf
+- Pengumuman resmi BBM lintas platform 2013: https://www.sec.gov/Archives/edgar/data/1070235/000107023513000120/pr102213.htm
 
-The Android 1.0 guide describes the main navigation and behaviors: Chats open by tapping a contact, contact profiles can be opened separately, long-press exposes contextual actions, and the general overflow menu exposes screen-level actions. The guide also documents profile, PIN/barcode, invites, chat, emoticons, groups, history, and updates.
+**Batas bukti saat ini:** audit DEX memeriksa struktur bytecode dan titik integrasi layanan. Itu bukan audit screenshot, bukan ekstraksi seluruh resource visual, dan bukan pembuktian bahwa aset APK sudah dipakai oleh web. File APK memang tersedia di repository, tetapi audit visual layar-per-layar, inventaris gambar/font/suara, dan pencocokan warna/ukuran belum selesai. Karena itu tidak ada klaim bahwa web sudah identik dengan APK.
 
-## Feature coverage
+## Dua mode UI
 
-| Classic BBM capability | BBMate implementation observed | Coverage / gap |
+| Mode | Target referensi | Status |
 |---|---|---|
-| BBM ID / profile | Email/password account; display name, avatar, availability, personal message, generated 8-digit PIN | Partial. No PIN barcode/QR, saved status presets, previous status history, or separate contact-profile screen. |
-| Contact discovery | Exact email or PIN lookup; outgoing pending request; incoming accept | Partial. No QR/NFC invitation. Lookup rate limiting still needs implementation. |
-| Two-way contact consent | Pending friendship and recipient acceptance | Present in core flow. Must be runtime-tested with two accounts. |
-| One-to-one chat | Supabase Realtime text chat, history paging, reply/copy/forward, edit/retract | Present, but delivery semantics and reconnect behavior need runtime testing. |
-| Message status D/R | Read receipt RPC and UI label for read; sent checkmark | Partial. No explicit delivered (D) state in UI; database has delivered_at but current frontend does not use it. |
-| Typing indicator | No typing/presence channel found in frontend | Missing. |
-| Ping | Special message body, receiver-side vibration/toast while chat is open | Partial. Not a full native/device-level attention alert; browser background behavior differs. |
-| Pictures and files | Private one-to-one attachments, 10 MB limit, signed URLs | Partial. No group attachments; no in-app camera or voice-note recording. |
-| Voice notes | No recording/playback workflow found | Missing. |
-| Emoticons / AutoText | 20 original vector emoticons and a categorized AutoText picker | Partial. Not the original BlackBerry asset set. |
-| Broadcast message | No broadcast composer or recipient selection flow found | Missing. |
-| Multi-person chat | No ad-hoc multi-person chat flow found | Missing. Persistent groups are a different feature. |
-| BBM Groups | Create group, email-based add-member RPC, realtime text chat, reactions | Partial. No group albums, shared calendar/events, lists/tasks, group activity feed, member roster screen, or documented 30-person cap. Current invitation adds members directly rather than a pending accept flow. |
-| Updates / Feeds | 24-hour text status_posts feed | Partial. Classic BBM Updates also surfaced contact profile-picture and personal-message changes; those event types are not implemented. |
-| Contact management | Contacts and invitations tabs | Partial. No contact categories, custom per-contact names, delete/block UI, or hidden-update controls. |
-| Chat history | Persistent server history, 50-message paging, search among loaded messages | Partial. No per-user save-history setting. |
-| Account recovery | Password reset email flow | Present in code; needs runtime test against configured redirect URLs. |
-| PWA / web access | Static SPA, service worker, manifest, Supabase Auth/DB/Storage/Realtime | Web-first implementation; not a native BlackBerry client. |
-| Legal / trust | Independence disclaimer in auth/menu | Partial. Footer About/Terms/Privacy labels are not links; terms and privacy pages are absent. |
+| BBM Original | Antarmuka BBM klasik pada perangkat BlackBerry | Mode presentasi web tersedia; kesetiaan visual belum diverifikasi terhadap perangkat/OS asli. |
+| BBM Original Android | BBM Android generasi awal (sekitar 2013) | Mode presentasi web tersedia; belum terbukti pixel-accurate terhadap APK. |
 
-## BBMate architecture observed
+Kedua mode wajib berbagi akun, PIN, kontak, pesan, grup, dan backend. Mengganti mode tidak boleh menggandakan data, mengubah izin, atau menghapus sesi.
 
-- Static single-page frontend: `index.html`, `app.js`, `style.css`.
-- Supabase JS client is loaded from jsDelivr; browser config contains the public publishable key only.
-- Supabase Auth handles email/password and password recovery.
-- Postgres stores profiles, friendships, private messages, groups, group membership, group messages, status posts, reactions, reports, and blocks.
-- RLS policies restrict private messages to participants, group messages to members, status posts to owner/accepted contacts, and profile fields to self/linked users.
-- Storage buckets `chat-attachments` and `profile-avatars` are private; signed URLs are used to display files.
-- Realtime channels deliver private and group message inserts/updates.
-- No dedicated server/edge function layer was found in the current frontend architecture.
+## Audit fitur dari source web saat ini
 
-## Security and reliability observations
+| Area | Yang terlihat di source | Kekurangan / status bukti |
+|---|---|---|
+| Akun | Supabase email/password, daftar, masuk, keluar, reset password | Belum diuji end-to-end pada deployment. |
+| Profil | Nama, avatar, status Available/Busy, pesan pribadi, PIN dari RPC | Belum ada layar profil kontak selengkap BBM; barcode/QR PIN belum ada. |
+| Badge pemilik | Kolom `profiles.is_verified` dan tampilan check di profil sendiri | Aktivasi masih memerlukan UUID pemilik; tampilan check pada seluruh konteks kontak perlu diperiksa. |
+| Kontak | Lookup email/PIN, permintaan masuk/keluar, terima permintaan | Belum ada QR/NFC, kategori, nama lokal, blokir/hapus kontak lengkap, atau rate limit lookup. |
+| Chat pribadi | Realtime, history paging, salin, balas, teruskan, edit, tarik, reaksi, lampiran privat | Indikator delivered/read dan reconnect perlu diuji; belum ada typing indicator, voice note, kamera, atau media sharing lengkap. |
+| Ping | Pesan khusus dan getar/toast saat chat terbuka | Bukan alarm native; perilaku browser saat tab di latar perlu diuji. |
+| Emotikon | 20 emotikon vektor buatan proyek dan AutoText | Bukan resource emotikon asli APK. Pemetaan glyph, animasi, dan suara belum diaudit. |
+| Grup | Buat grup, keanggotaan, chat realtime, undang/tambah anggota via RPC | Kode fungsi ada, jadi bukan sekadar tab kosong. Namun UI masih minimal: belum ada roster anggota, pengaturan grup, foto grup, kontrol admin lengkap, persetujuan undangan, album, kalender, atau daftar bersama. Belum lulus uji multi-akun. |
+| Update | Status teks dengan masa 24 jam | Belum ada feed perubahan foto/profil seperti beberapa versi BBM; belum ada media status. |
+| Pengaturan | Pilihan mode UI, preferensi sesi login, edit profil | Belum ada pusat Pengaturan umum. Setiap kontrol yang tampil harus diuji bahwa perubahan benar-benar tersimpan dan diterapkan. |
+| Audio | Tidak ditemukan alur pemutaran/perekaman suara BBM pada source web yang diperiksa | Belum ada sound pack asli yang diekstrak atau dipetakan. |
+| PWA | Manifest dan service worker | Tidak sama dengan aplikasi native; uji installability/offline perlu dilakukan. |
 
-- The main user-generated text renderers inspected escape HTML or use DOM `textContent`; no obvious stored-XSS path was found in the inspected chat/feed/profile renderers. Continue auditing every new dynamic HTML surface.
-- Profile avatar storage is private and has owner/contact access policies.
-- A real database permission defect was found: `profiles.status_text` lacked authenticated SELECT/UPDATE column grants even though the frontend queried and updated it. Migration `0020_profile_status_text_permissions.sql` now grants only that column; RLS remains in force.
-- The eight application RPCs that remain callable by authenticated users use `SECURITY DEFINER`; their search paths are pinned. Their bodies were inspected for caller/ownership checks. Supabase Advisor still reports them for review because the role can execute SECURITY DEFINER functions; do not revoke them blindly because the frontend depends on them.
-- PIN lookup uses an eight-digit numeric identifier and currently has no per-account attempt throttling. Add rate limiting before public launch.
-- Supabase Auth leaked-password protection is still disabled and must be enabled in Auth settings.
-- The current database contains legacy `feed_posts` and `groups` tables with permissive authenticated SELECT policies; both were empty at audit time and are not used by the current frontend. Review whether to retire or lock them down before public launch.
-- A static code audit is not an end-to-end test. Two-account tests are still required for invitations, D/R, realtime, storage, groups, and reconnects.
+## Audit aset dan visual — belum selesai
 
-## Recommended implementation order
+Komponen berikut **belum boleh dianggap cocok** sebelum dibandingkan langsung dengan resource APK dan screenshot dari versi asli:
 
-### P0 — Make existing core reliable and safe
-1. Finish two-account runtime tests for signup/login/recovery, contacts, chat, read receipts, profile/avatar, group access, and private attachments.
-2. Add PIN/email lookup throttling and abuse controls for contact requests and messages.
-3. Enable leaked-password protection in Supabase Auth.
-4. Define and enforce group membership limits and safe member invitation behavior.
-5. Add working About, Terms, and Privacy pages with the independent-project disclaimer and warning not to share sensitive data.
-6. Verify delivery/read semantics and message state after reconnect/offline conditions.
+1. Logo aplikasi, ikon launcher, ikon tab, ikon status, avatar default.
+2. Palet warna per layar dan state (normal, dipilih, ditekan, tidak tersedia, unread).
+3. Tipografi, ukuran font, ketebalan, line-height, dan pemenggalan teks.
+4. Tinggi bar atas, tab, baris kontak, avatar, jarak antar elemen, padding, dan batas panel.
+5. Header chat, bubble masuk/keluar, timestamp, indikator D/R, composer, tombol lampiran, dan posisi emotikon.
+6. Tampilan profil, PIN, barcode, menu konteks, dialog, halaman grup, dan halaman update.
+7. Resource suara: notifikasi pesan, Ping, nada interaksi, dan perilaku mute/volume.
+8. Resource gambar: emotikon, ikon, wallpaper/background, serta variasi density/resolusi.
 
-### P1 — Restore the distinctive BBM feel
-1. Explicit D and R indicators with a real delivered timestamp/state.
-2. Typing indicator with a short-lived Realtime presence/broadcast channel.
-3. Contact profile view, custom local contact names, contact categories, delete/block, and hide-updates controls.
-4. Updates feed entries for profile-picture and personal-message changes, not only 24-hour text posts.
-5. Group member list, group avatar/name management, and member/admin controls.
+**Temuan konkret dari source sekarang:** `icons/bbmate.svg` adalah logo SVG buatan proyek; komentar di `app.js` menyebut emotikon sebagai gambar vektor orisinal buatan proyek. Jadi keduanya bukan aset yang diekstrak dari APK. Jangan mengganti dengan aset tiruan atau menebak palet. Porting aset asli hanya dilakukan setelah resource APK dapat diekstrak, identitas resource diperiksa, dan kecocokan lisensi/hak penggunaan dipastikan.
 
-### P2 — Expand beyond the core
-1. Broadcast messages and ad-hoc multi-person chats.
-2. Voice notes and group attachments/albums.
-3. Shared group lists and events/calendar.
-4. PIN QR/barcode sharing.
-5. Stickers, location sharing, and other later-era BBM extras.
+## Temuan teknis yang perlu dibereskan
 
-## Primary references
+- Menu overflow saat ini hanya memuat Tambah kontak dan Keluar; belum merupakan pusat Pengaturan.
+- Grup memiliki alur buat/chat/tambah anggota pada source, tetapi fungsi pengelolaan dan pengalaman grup masih jauh dari BBM asli.
+- Preferensi ingat sesi login dan pilihan mode adalah pengaturan yang benar-benar ada; pastikan keduanya bekerja pada reload dan logout.
+- Badge pemilik perlu aktivasi database yang aman dan perlu tampil konsisten pada profil serta daftar kontak.
+- Migrasi `0022_owner_auto_friendship.sql` disiapkan untuk membuat akun baru otomatis berteman dengan pemilik. Migrasi itu belum diterapkan pada Supabase aktif dan belum aktif sampai UUID pemilik dikonfigurasi.
+- Migrasi Supabase jangan dijalankan ulang tanpa mencocokkan migration history database aktif.
+- Security Advisor pernah melaporkan temuan yang perlu ditinjau, termasuk leaked-password protection nonaktif, optimasi RLS, fungsi SECURITY DEFINER, indeks foreign key, dan policy duplikat. Audit statis bukan bukti aman.
 
-- BlackBerry, *BBM for Android User Guide*, Version 1.0 (2013): https://techcrunch.com/wp-content/uploads/2013/08/bbm_for_android-1-0_user_guide-beta.pdf
-- BlackBerry press release, BBM cross-platform launch/features (2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000120/pr102213.htm
-- BlackBerry press release, BBM for Android/iPhone launch (2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000100/pr091813b.htm
-- BlackBerry release describing BBM Feeds and profile updates (2014): https://www.sec.gov/Archives/edgar/data/1070235/000107023514000104/pr073114.htm
+## Uji wajib sebelum disebut final
 
+- [ ] Login, daftar, reset password, sesi tersimpan/tidak tersimpan.
+- [ ] Dua akun: kontak, auto-friend pemilik, pesan dua arah, delivered/read, realtime, reconnect.
+- [ ] Profil, PIN, avatar, status, badge pemilik.
+- [ ] Grup: buat, tambah anggota, akses anggota, kirim pesan, keluar/kelola grup.
+- [ ] Lampiran: izin pengirim/penerima dan penolakan akses pihak ketiga.
+- [ ] Mode BBM Original dan BBM Original Android: semua layar dan komponen.
+- [ ] Screenshot berdampingan dengan APK asli pada ukuran layar dan density yang sama.
+- [ ] Aset gambar, font, emotikon, dan audio diperiksa dari resource APK.
+- [ ] Uji browser Android, desktop, jaringan lambat, offline/online, dan aksesibilitas dasar.
 
-## Two selectable UI generations — research baseline
+## Kesimpulan
 
-The UI switch is a presentation preference, not a second messaging system. Both modes use the same Supabase Auth session, profile/PIN, friendship records, private messages, groups, attachments, and Realtime subscriptions.
-
-### BBM Original — BlackBerry handheld era
-
-Reference the BlackBerry OS-era BBM experience (roughly BBM 5–7): compact list rows, profile/availability at the top, PIN-based identity, contact list, one-to-one chat, delivery/read feedback, Ping, and groups. This mode is intentionally a visual interpretation for the web; it does not claim to emulate BlackBerry OS APIs or reproduce proprietary artwork.
-
-### BBM Android — first cross-platform era
-
-Reference the initial BBM for Android release in 2013: Chats, Contacts, Groups, Updates, Invites, profile/PIN, swipe/menu-style navigation, broadcast and multi-person chat entry points, and BBM Groups. Later additions such as BBM Voice, Channels, stickers, and later Material Design are not treated as baseline 1.0 features.
-
-### Cross-mode compatibility rules
-
-- Both modes share one account, PIN, contacts, message history, and group membership.
-- A message sent in either mode is stored once in the existing common message tables and is visible in the other mode through the same Realtime channel.
-- Mode switching must never create a second account, duplicate a message, reset a chat, or change authorization.
-- A capability absent from one era must degrade gracefully in that UI; it must not block delivery of the underlying message.
-- The current implementation adds a local UI preference only. It does not store credentials or add a database migration.
-
-### Primary historical sources
-
-- BlackBerry official cross-platform availability announcement (18 September 2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000100/pr091813b.htm
-- BlackBerry official cross-platform launch/features (22 October 2013): https://www.sec.gov/Archives/edgar/data/1070235/000107023513000120/pr102213.htm
-- BBM for Android 1.0 guide coverage and navigation summary: https://techcrunch.com/2013/08/22/blackberry-posts-user-guides-for-ios-android-versions-of-bbm-ahead-of-launch/
-- Contemporary Indonesian hands-on description of BBM Android 2013 navigation: https://www.liputan6.com/amp/726435/asyiknya-bbm-an-di-android
-- BlackBerry OS-era BBM user guide summary: https://manuals.plus/m/20df191a1a10133aa75bb4aab43507e66447a6a2d960bdb161c7adf00e06f731.pdf
+Source web sudah memiliki sebagian alur inti messenger dan dua mode presentasi, tetapi **belum terbukti sebagai port BBM original yang identik dan belum boleh disebut final/aman untuk publik**. Prioritas berikutnya adalah audit resource APK dan visual per layar, menyelesaikan pengaturan dan pengalaman grup, mengaktifkan auto-friendship/badge melalui migrasi yang benar, lalu uji end-to-end dan security review.
