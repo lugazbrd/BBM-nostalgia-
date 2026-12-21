@@ -167,6 +167,12 @@ if (!app.includes('const authStorage = {') ||
   fail('Login must define session storage, bind the login form to Supabase Auth, and handle password recovery.');
 }
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
+if (!app.includes('function startProfileStatusRefresh(userId)') ||
+    !app.includes('function stopProfileStatusRefresh()') ||
+    !app.includes('window.setInterval(() => { void refresh(); }, 60000)') ||
+    !app.includes('stopProfileStatusRefresh();')) {
+  fail('Contact profile presence refresh must be defined, periodically refresh safely, and stop on session changes.');
+}
 if (app.includes('assets/sounds/notification_bbm.wav') ||
     app.includes('assets/original-apk/res/drawable-xhdpi/edit.png') ||
     ownProfileCss.includes('profile_selector_background_test.9.png')) {
