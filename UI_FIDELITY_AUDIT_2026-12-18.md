@@ -90,7 +90,7 @@ Addendum ini mengoreksi catatan historis di atas setelah pemeriksaan ulang runti
 - `assets/actionbar/ic_top_new_chat.png` memiliki alias APK yang telah diverifikasi identik. `bbm-shell.css` menimpa tombol Quick Chat generik dari `action-bar.css` dengan bitmap tersebut.
 - `assets/settings/bbm_logo.png` identik dengan `assets/original-apk/res/drawable-xxhdpi/ic_launcher.png`. Web memakainya pada layar login/reset/loading. Namun APK welcome/setup memiliki ImageView tanpa src statis; pemanggilan Java yang menentukan gambar final belum dibuktikan. Jadi sumber bitmap asli terverifikasi, tetapi kesamaan konteks/posisi logo welcome **BELUM DIVERIFIKASI**.
 - Tombol emotikon composer menggunakan `assets/inputbar/emoticon_button.png` dan state selected; kedua alias telah diverifikasi identik dengan APK.
-- Bubble Ping memakai `assets/ping/ic_item_message_ping.png`, alias drawable APK yang sudah diverifikasi identik. Suara Ping tetap sintetis Web Audio, bukan audio APK.
+- Bubble Ping memakai `assets/ping/ic_item_message_ping.png`, alias drawable APK yang sudah diverifikasi identik. Suara Ping masuk memakai `assets/sounds/beep.ogg` yang byte-identik dengan `res/raw/beep.ogg` APK; suara pesan biasa masih Web Audio.
 - Komentar lama di CSS yang menyebut ikon emotikon/Ping sebagai glyph buatan sendiri sudah dikoreksi. Jangan menganggap catatan "tidak memakai aset APK" di bagian historis sebagai kondisi runtime saat ini.
 
 ### Struktur composer
