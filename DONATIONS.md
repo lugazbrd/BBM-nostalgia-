@@ -1,4 +1,4 @@
-# Support BBMate
+# Support BBM Nostalgia
 
 Donasi sukarela melalui Saweria: https://saweria.co/Lugas
 
