@@ -27,7 +27,7 @@ Fitur yang ditemukan di source frontend:
 
 **Status grup:** alur buat grup, keanggotaan, chat, dan tambah anggota memang ada di source. Namun pengelolaan grup belum setara BBM asli: belum ada layar daftar anggota lengkap, peran dan moderasi lengkap, foto grup, pengaturan grup, alur undangan dengan persetujuan anggota, album, kalender, dan daftar bersama. Fungsi grup belum boleh dianggap lulus sebelum diuji dengan beberapa akun pada database aktif.
 
-**Pengaturan:** belum ada halaman Pengaturan umum yang lengkap. Yang sudah ada adalah pilihan tampilan, preferensi ingat sesi login, dan pengeditan profil. Jangan menganggap menu-menu pengaturan lain sudah tersedia.
+**Pengaturan:** menu Pengaturan kini menyediakan pilihan tampilan dan preferensi ingat sesi; keduanya langsung diterapkan dan disimpan pada browser. Pengeditan profil tersedia terpisah. Ini belum mencakup seluruh pengaturan asli BBM (misalnya suara/notifikasi dan privasi lanjutan).
 
 **Akurasi visual:** APK BBM Android 2013 asli disimpan terpisah di repo Android pada `original/BBM_apkasli.apk`. Source web saat ini masih memakai logo SVG buatan proyek dan emotikon vektor buatan proyek. Aset asli APK, suara, ikon, warna, jarak, dan layar belum dinyatakan berhasil dipindahkan atau dicocokkan secara pixel-accurate. Lihat [BBM_REFERENCE_AUDIT.md](BBM_REFERENCE_AUDIT.md). Jangan mengklaim hasil porting identik sebelum audit visual dan uji perangkat selesai.
 
