@@ -311,15 +311,15 @@ Catatan runtime sebelumnya yang menyebut Voice Note sebagai placeholder, Send me
 
 
 
-## Re-audit UI vs APK — 18 Desember 2026 (catatan runtime terbaru)
+## Snapshot re-audit UI — 18 Desember 2026 (historis; diperbarui 22 Desember)
 
-Gunakan `UI_FIDELITY_AUDIT_2026-12-18.md` sebagai ringkasan gap terkini. Catatan ini memperbarui snapshot lama yang menyebut profile header, Ping audio, dan cache service worker.
+Catatan di bawah merekam kondisi saat audit 18 Desember. Untuk kondisi runtime terbaru, ikuti addendum 22 Desember dan `UI_FIDELITY_AUDIT_2026-12-18.md`.
 
-- [x] Ping: handler penerima sekarang memutar nada sintetis Web Audio walau chat pengirim sedang terbuka; AudioContext di-unlock setelah interaksi pengguna. Tidak memakai `beep.ogg`/`notification_bbm.wav` asli. Ini tetap Ping web berbasis `message_type='ping'`, bukan protocol `PingMessage` native. Belum diuji di perangkat/browser.
+- [x] Ping saat itu memakai nada sintetis Web Audio. **Superseded:** runtime terbaru memutar `assets/sounds/beep.ogg` yang byte-identik dengan `res/raw/beep.ogg` APK untuk Ping masuk. `message_type='ping'` tetap adaptasi web, bukan protocol `PingMessage` native.
 - [x] Profil sendiri: avatar + nama editable dipindah ke ActionBar sesuai `view_actionbar_profile.xml`; header duplikat dan row status ekstra di body dibuang; nama disimpan lewat policy update diri sendiri yang sudah ada.
 - [x] Profil kontak: ActionBar memuat avatar/nama/status; body memiliki tab Detail/Pembaruan; tab Pembaruan memakai `status_posts` dan policy `status_read_contacts`; kembali dari profil mengembalikan percakapan sebelumnya.
 - [x] Geometri own-profile spinner, mood, dan PIN row dikoreksi ke skala dp/sp sumber APK. Ikon edit dan tab selector direka ulang dengan CSS/glyph generik; tidak menambah aset media APK. Screenshot pixel parity tetap belum diverifikasi.
-- [x] FooterActionBar percakapan mengikuti runtime DEX: `ConversationActivity.initMessagingFooterActionBar()` mengisi Invite More, Attach, Send + overflow. Composer tetap hanya EditText + emoticon; Send tidak masuk composer. Attach membuka Activity terpisah.
+- [x] Composer tetap hanya EditText + emoticon; Send tidak masuk composer. Attach membuka Activity terpisah. **Klaim lama bahwa urutan Invite More/Attach/Send terbukti dari DEX sudah ditarik**; lihat tabel fidelity terbaru.
 - [x] AttachActivity memakai footer generik Kembali + overflow dari layout XML.
 - [x] Footer Back+overflow generik kini tampil pada layar profil sendiri, profil kontak, Pengaturan, dan daftar kontak terblokir; ActionBar profile tidak lagi memakai Back tambahan. Overflow untuk layar non-chat sementara dinonaktifkan sampai menu native spesifik dipetakan.
 - [ ] Halaman Pengaturan web belum identik dengan struktur `activity_settings.xml` dan Notification Settings asli. Status Musik **di-skip** sesuai instruksi owner.
