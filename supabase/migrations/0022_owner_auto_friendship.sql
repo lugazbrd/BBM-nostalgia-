@@ -1,18 +1,13 @@
--- BBM Nostalgia migration 0022: automatic owner contact for new accounts.
--- This migration is additive. It does NOT choose or guess the owner's UUID.
--- After applying, set project_settings.owner_user_id using the SQL snippet in
--- OWNER_BADGE.md. The setup snippet also backfills existing accounts.
+-- BBM Nostalgia migration 0022: automatically connect every account to the verified owner.
+-- The single profile with is_verified=true is the project owner. No owner UUID,
+-- frontend secret, or separate settings table is needed.
 
 begin;
 
-create table if not exists public.project_settings (
-  setting_key text primary key,
-  setting_value text not null,
-  updated_at timestamptz not null default now()
-);
-
-alter table public.project_settings enable row level security;
-revoke all on public.project_settings from public, anon, authenticated;
+-- This project reserves the blue verification mark for one owner account.
+create unique index if not exists profiles_single_verified_owner_idx
+  on public.profiles ((is_verified))
+  where is_verified is true;
 
 create or replace function public.ensure_owner_friendship(p_new_user_id uuid)
 returns void
@@ -25,10 +20,11 @@ declare
   v_existing_id uuid;
   v_existing_status text;
 begin
-  select setting_value::uuid
+  select p.id
     into v_owner_id
-    from public.project_settings
-   where setting_key = 'owner_user_id';
+    from public.profiles p
+   where p.is_verified is true
+   limit 1;
 
   if v_owner_id is null or p_new_user_id is null or p_new_user_id = v_owner_id then
     return;
@@ -80,7 +76,8 @@ create trigger profile_auto_owner_friendship
 after insert on public.profiles
 for each row execute function public.handle_new_profile_owner_friendship();
 
-do $
+-- Keep the owner and new account contact lists live without a manual refresh.
+do $$
 begin
   if not exists (
     select 1 from pg_publication_tables
@@ -90,27 +87,15 @@ begin
   ) then
     alter publication supabase_realtime add table public.friendships;
   end if;
-end $;
+end $$;
+
+-- Backfill accounts that already existed before this migration.
+do $$
+declare r record;
+begin
+  for r in select id from public.profiles loop
+    perform public.ensure_owner_friendship(r.id);
+  end loop;
+end $$;
 
 commit;
-
--- ONE-TIME OWNER SETUP (run in Supabase SQL Editor after applying this migration):
--- Replace the UUID with the owner's real auth.users.id. Never put it in frontend JS.
---
--- insert into public.project_settings(setting_key, setting_value)
--- values ('owner_user_id', 'YOUR_OWNER_AUTH_USER_UUID')
--- on conflict (setting_key) do update
--- set setting_value = excluded.setting_value, updated_at = now();
---
--- update public.profiles
--- set is_verified = true
--- where id = 'YOUR_OWNER_AUTH_USER_UUID';
---
--- Backfill all accounts that already existed before this setting was configured:
--- do $$
--- declare r record;
--- begin
---   for r in select id from public.profiles loop
---     perform public.ensure_owner_friendship(r.id);
---   end loop;
--- end $$;
