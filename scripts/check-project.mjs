@@ -160,4 +160,20 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail('Missing deployment security header: ' + required);
 }
-if (!process.exitCode) console.log('BBMate checks passed: assets, script order, deployment headers, SQL transaction, and migrations 0001-0018 bundle parity and upgrade-script parity.');
+const ownerFriendMigrationPath = 'supabase/migrations/0022_owner_auto_friendship.sql';
+if (!fs.existsSync(path.join(root, ownerFriendMigrationPath))) fail('Missing owner auto-friendship migration');
+else {
+  const ownerFriendMigration = read(ownerFriendMigrationPath);
+  if (!ownerFriendMigration.includes('profile_auto_owner_friendship') || !ownerFriendMigration.includes('ensure_owner_friendship') || !ownerFriendMigration.includes('owner_user_id')) {
+    fail('Owner auto-friendship migration is missing required safeguards or configuration');
+  }
+}
+if (!appSource.includes("friendshipChannel=sb.channel('friendships-'+me.id)")) {
+  fail('Realtime friendship subscription is missing');
+}
+if (!appSource.includes("friend?.is_verified?") || !appSource.includes("f.is_verified?")) {
+  fail('Owner verification badge is not rendered in contact and chat views');
+}
+if (html.includes('BBMate')) fail('Legacy BBMate branding remains in index.html');
+
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: assets, script order, deployment headers, SQL transaction, migration parity, owner auto-friend safeguards, and realtime contact updates.');
