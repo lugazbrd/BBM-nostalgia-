@@ -8,6 +8,10 @@ BBM Nostalgia menyediakan centang biru khusus pemilik proyek, **Lugas Firdaus**.
 - Frontend membaca status badge dari profil.
 - Migrasi `supabase/migrations/0022_owner_auto_friendship.sql` menyiapkan relasi pertemanan otomatis untuk akun baru dan fungsi backfill akun yang sudah ada.
 
+## Pemeriksaan database terakhir
+
+Pemeriksaan read-only menemukan kolom `profiles.is_verified` sudah tersedia dan ada **1 profil terverifikasi dari 2 profil**. Tabel `project_settings` belum ada, jadi konfigurasi auto-friend pemilik belum aktif. Tidak ada perubahan database produksi yang dilakukan.
+
 ## Aktivasi (belum otomatis aktif)
 
 1. Pastikan migrasi 0002 sudah ada di database.
