@@ -15,9 +15,18 @@
 - Perubahan kecil dan terisolasi; satu task satu commit. Laporkan SHA dan bukti.
 
 ## Fokus kerja saat ini
-Tahap 0 (pembersihan dokumentasi) selesai untuk dokumen yang tercantum di indeks `PROJECT_SOURCE_OF_TRUTH.md`.
 
-Tahap 1 masih terbuka hanya untuk re-hash independen 1.905 file terhadap ZIP sumber. Pemetaan 130 alias dan pemeriksaan pixel konversi sudah tercatat selesai. Tahap 2 kini SEBAGIAN: struktur APK dan snapshot runtime HEAD telah dicocokkan; lanjutkan audit dokumentasi fidelity FooterActionBar, secondary menu, dan AttachActivity. Jangan mengubah runtime atau backend secara spekulatif. Jangan mengubah schema/Supabase. Ping web saat ini belum setara terbukti dengan native PingMessage. Re-hash aset tetap memerlukan arsip ZIP sumber yang dapat diakses; jangan klaim selesai tanpa itu.
+Ikuti urutan terbaru di `PROJECT_SOURCE_OF_TRUTH.md`: selesaikan audit dan perbaikan UI/fungsi web terlebih dahulu, baru audit keamanan sebelum rilis. Tidak ada deploy sebelum persetujuan pemilik.
+
+- Tahap 1 provenance aset: re-hash 1.905 Git blob terhadap sumber APK tercatat **SELESAI** pada dokumen utama. Jangan mengulang atau menyebutnya pending.
+- Tahap 2 UI APK vs web: **SEBAGIAN**. Struktur/resource/DEX sudah banyak dipetakan, tetapi screenshot APK-browser dan beberapa state masih belum diverifikasi.
+- Gunakan aset asli APK jika source path, density, hash, dan konteksnya terbukti. Jangan mengarang aset/warna/ukuran.
+- Gap runtime yang sudah diketahui: Settings row teratas menampilkan PIN, sementara referensi APK menampilkan identitas BlackBerry ID; mapping perlu diverifikasi sebelum diubah. Logo setup memakai launcher icon asli sebagai pendekatan, tetapi image yang dipasang Java pada welcome screen belum terbukti. Sebagian kontrol ActionBar masih glyph/CSS.
+- Composer runtime saat ini sudah tersusun input lalu emotikon; itu sesuai urutan XML APK. Emotikon tetap dibekukan, jangan redesign.
+- Owner badge dan auto-friend dua arah untuk akun baru belum terverifikasi/selesai. Jangan mengubah database/RLS tanpa ruang lingkup dan izin terpisah.
+- Grup tetap placeholder. Login yang sudah disetujui jangan diubah.
+- Audit Claude tentang Shunt/native transport diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`; jangan pivot ke APK. Temuan plaintext TCP dan sertifikat lama masuk tahap keamanan setelah UI/fungsi.
+- Bug `startProfileStatusRefresh` sudah diberi helper dan static guard; parse JS lulus, browser test masih pending.
 
 ## Dokumen yang wajib dibaca
 1. `PROJECT_SOURCE_OF_TRUTH.md` — aturan, keputusan pemilik, status, urutan.
