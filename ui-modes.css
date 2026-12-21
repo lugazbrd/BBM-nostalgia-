@@ -1,4 +1,4 @@
-/* BBMate's two UI generations. Both skins share the same authenticated data and chat services. */
+/* BBM Nostalgia's two UI modes. Both skins share the same authenticated data and chat services. */
 .ui-mode-select{margin:13px 14px 0;padding:12px;background:#f7fafb;border:1px solid #c8d5da;text-align:left}
 .ui-mode-heading{margin:0 0 9px;color:#4e6873;font-size:11px;font-weight:700;letter-spacing:.55px;text-transform:uppercase}
 .ui-mode-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -13,7 +13,7 @@
 .ui-mode-switch:hover{background:#ffffff2c}
 @media(max-width:420px){.ui-mode-switch{gap:3px;padding:4px 6px;font-size:9px}.ui-mode-switch-icon{display:none}.ui-mode-options{gap:5px}.ui-mode-option{padding:7px 5px}.ui-mode-option small{font-size:8px}}
 
-/* BBM Original — BlackBerry handheld-era visual language: compact rows, dark chrome, green selection. */
+/* BBM Original — provisional visual interpretation only; colors and spacing are NOT yet verified against the original APK/device. */
 html[data-bbm-ui="original"]{--bbm-blue:#4e7d3b;--bbm-blue-dark:#365b2b;--bbm-blue-light:#83a96b;--bbm-blue-pale:#e8f0e2;--bbm-green:#6c9c45;--bbm-charcoal:#1f2528;font-family:Arial,Helvetica,sans-serif}
 html[data-bbm-ui="original"] body{background:#cbd0d2}
 html[data-bbm-ui="original"] .app-shell{max-width:980px;background:#dfe3e4;border-color:#7e898d}
@@ -78,7 +78,7 @@ html[data-bbm-ui="original"] .original-symbol{background:#e1eadc;color:#527b40}
  html[data-bbm-ui="original"] .chat-head{height:54px}
 }
 
-/* Temporary authentic BBM brand asset; replace with BBMate's original artwork later. */
+/* Current project-created logo asset; not extracted from the original APK. Replace only after source-resource review. */
 .bbm-original-logo{display:block;object-fit:contain;flex:none;width:34px;height:34px;padding:2px;border-radius:5px;background:#fff;box-shadow:0 1px 3px #0002}
 .auth .bbm-original-logo{width:58px;height:58px;margin:0 auto 8px;padding:3px;border-radius:9px}
 html[data-bbm-ui="original"] .bbm-original-logo{border-radius:3px;box-shadow:0 1px 2px #0003}
