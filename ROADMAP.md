@@ -14,6 +14,22 @@ Dokumen ini mencatat status berdasarkan pemeriksaan source repository. Status da
 - Migrasi `0022_owner_auto_friendship.sql` sudah ditambahkan ke repo web. Frontend sudah memiliki subscription Realtime untuk memperbarui daftar kontak kedua sisi. **Migrasi belum diterapkan pada database aktif.** Setelah diterapkan, UUID pemilik harus dikonfigurasi satu kali agar akun baru otomatis berteman dengan pemilik dan akun lama dapat di-backfill.
 - Tidak ada layanan berbayar yang boleh ditambahkan. Target biaya Rp0.
 
+## Catatan database aktif (hasil baca langsung)
+
+Migration registry Supabase aktif saat pemeriksaan terakhir memuat:
+
+- `friend_lookup_by_email_or_pin`
+- `profile_avatars`
+- `profile_status_text_permissions`
+- `0021_delivered_and_realtime`
+- `group_chat_foreign_keys`
+- `group_picture_storage_access`
+- `message_type_ping`
+
+Pemeriksaan skema read-only mengonfirmasi tabel `profiles` memiliki `id`, `pin`, dan `is_verified`; tabel `friendships` memiliki kolom relasi dan status. Tabel `project_settings` belum ada, sehingga konfigurasi pemilik untuk auto-friend belum tersedia. `friendships` sudah tercantum pada publication `supabase_realtime`.
+
+**Jangan menganggap nomor file migrasi repo sama dengan version registry Supabase.** Migrasi 0022 belum ada di database dan belum dijalankan. Tidak ada perubahan database produksi yang dilakukan dalam pekerjaan ini.
+
 ## Prioritas pengerjaan
 
 ### P0 — Kebenaran dan keamanan
