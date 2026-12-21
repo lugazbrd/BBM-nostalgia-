@@ -1,66 +1,46 @@
-# Instruksi Agent — BBM Nostalgia
+# Instruksi Agent — BBM Nostalgia Web
 
-**Baca `PROJECT_SOURCE_OF_TRUTH.md` terlebih dahulu.** Dokumen tersebut adalah satu-satunya sumber aturan dan status proyek yang berlaku.
+**Baca `PROJECT_SOURCE_OF_TRUTH.md` dan `PROGRESS_CHECKLIST.md` sebelum menyentuh kode.** Dokumen ini adalah ringkasan kerja aktif, bukan pengganti bukti APK.
 
-## Aturan inti
-- Kerja hanya di `preview/bbm-original-ui-fixes`; jangan sentuh `main`.
-- Jangan merge/rebase/force-push atau deploy tanpa izin eksplisit.
-- Jangan ubah database/Supabase, migrasi, RLS, konfigurasi, secret, workflow CI, atau data ketika tugasnya audit/dokumentasi.
-- Login dan emotikon awalnya dibekukan. Pada 18 Desember 2026 pemilik memberi izin terbatas untuk memulihkan login yang rusak (adapter penyimpanan sesi, handler sign-in, dan pemulihan password). Pertahankan UI/flow login yang sudah disetujui; jangan redesign atau mengubah Supabase Auth/backend. Emotikon tetap dibekukan.
-- Grup hanya placeholder: jangan aktifkan CRUD, chat, invite, atau layar info grup.
-- Jangan mengarang aset, layout, warna, ukuran, ikon, atau perilaku. Semua klaim "asli" harus menunjuk bukti APK.
-- Pisahkan status aset sumber, salinan repo, pemakaian runtime, dan verifikasi visual/fungsi.
-- Unknown harus ditulis **BELUM DIVERIFIKASI**.
-- Jangan klaim selesai hanya karena file ada atau CI statis lulus.
-- Perubahan kecil dan terisolasi; satu task satu commit. Laporkan SHA dan bukti.
+## Aturan wajib
+- Kerja hanya pada branch `preview/bbm-original-ui-fixes`; jangan sentuh `main`.
+- Jangan merge, release, atau deploy production. Production deployments tetap dinonaktifkan.
+- Target proyek adalah **web browser BBM Nostalgia**, bukan APK. Jangan pivot ke build APK.
+- Modal wajib Rp0: jangan aktifkan billing, upgrade paket, layanan berbayar, atau resource berbayar.
+- Jangan ubah Supabase schema, data, RLS, Auth, Storage, Edge Function, secrets, atau konfigurasi backend pada pass UI/fungsi tanpa audit dan izin terpisah.
+- Login dan flow auth yang sudah disetujui jangan dirombak. Emotikon jangan di-redesign. Grup tetap placeholder, tidak boleh diberi CRUD/chat/invite atau fungsi palsu.
+- Gunakan aset asli APK jika path, density, hash, dan konteks penggunaannya sudah diverifikasi. Jangan menggambar ulang aset yang tepat sudah tersedia.
+- Jangan mengarang warna, ukuran, label, posisi, fungsi, atau pemetaan aset. Tulis **BELUM DIVERIFIKASI** bila bukti belum cukup.
+- Bedakan: file sumber APK, alias web, pemakaian runtime, perilaku fungsi, dan kesetaraan visual. Tidak ada klaim pixel-perfect tanpa screenshot pembanding.
+- Perubahan kecil dan terisolasi; satu task satu commit. Catat commit SHA dan tes yang benar-benar dilakukan.
 
-## Fokus kerja saat ini
+## Urutan kerja pemilik
+1. Audit APK asli secara teliti: layout XML, DEX, resource, drawable, selector, font, warna, ukuran, suara.
+2. Bandingkan dengan runtime web dan perbaiki UI/penempatan/warna/aset/fungsi profil, PIN, chat, emotikon, serta Pengaturan hanya berdasarkan bukti.
+3. Selesaikan fungsi utama yang diminta: centang biru khusus owner dan auto-friend dua arah real-time untuk akun baru. Perlu identitas owner yang terverifikasi dan audit backend sebelum implementasi.
+4. Setelah UI/fungsi selesai, baru audit keamanan penuh.
+5. Jangan rilis/deploy production sebelum seluruh audit, pengujian, dan persetujuan owner.
 
-Ikuti urutan terbaru di `PROJECT_SOURCE_OF_TRUTH.md`: selesaikan audit dan perbaikan UI/fungsi web terlebih dahulu, baru audit keamanan sebelum rilis. Tidak ada deploy sebelum persetujuan pemilik.
+## Status kerja terverifikasi — 22 Desember 2026
+- Provenance 1.905 resource mentah APK terhadap Git tree telah dinyatakan selesai dalam audit aset. Itu **tidak** membuktikan semua file dipakai pada layar yang tepat.
+- UI fidelity masih **SEBAGIAN**; screenshot APK dan web pada viewport/density yang sama belum ada.
+- Composer web menempatkan input pesan sebelum tombol emotikon, sesuai urutan `activity_conversation.xml`; tidak ada tombol Send permanen.
+- Alias aset yang telah diverifikasi mencakup ActionBar background, Quick Chat, launcher logo, tombol emotikon, ikon Ping, ikon Attachment, dan suara Ping. Gunakan cascade CSS akhir, bukan membaca satu stylesheet saja.
+- Suara Ping runtime memakai `assets/sounds/beep.ogg` yang byte-identik dengan resource APK. Suara pesan biasa masih memakai Web Audio; `notification_bbm.wav` belum dipetakan ke event native.
+- `activity_settings.xml` binary XML sudah didekode. Row pertama adalah identitas BlackBerry ID dengan dua TextView dan tombol edit; web saat ini menampilkan PIN + Salin PIN pada posisi itu. String resource table belum tersedia untuk memetakan semua label secara tepat, jadi jangan mengarang padanannya.
+- Bug pemuatan Obrolan `startProfileStatusRefresh is not defined` sudah diberi helper refresh dan cleanup sesi. Parse JavaScript lulus; browser test masih pending.
+- Bug pilihan DND no-op diperbaiki: opsi status `Sedang aktif` disembunyikan/dinonaktifkan ketika timer DND tidak berjalan. Static guard ditambahkan.
+- Owner badge dan auto-friend dua arah real-time **BELUM SELESAI** pada runtime. Jangan klaim aktif dan jangan ubah database sebelum identitas owner, policy, dan alur aman terverifikasi.
+- Audit Claude tentang Shunt/native transport diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan itu bukan instruksi membangun APK atau mengekspos TCP plaintext ke browser.
+- Parse V8 untuk `bbm.js` dan `scripts/check-project.mjs` lulus. GitHub Actions masih gagal sebelum runner menjalankan step (runner_id 0, tanpa steps); ini bukan bukti source test gagal atau lulus.
+- Service worker cache saat ini v73. Uji browser nyata dan deployment preview setelah commit terbaru belum dikonfirmasi.
 
-- Tahap 1 provenance aset: re-hash 1.905 Git blob terhadap sumber APK tercatat **SELESAI** pada dokumen utama. Jangan mengulang atau menyebutnya pending.
-- Tahap 2 UI APK vs web: **SEBAGIAN**. Struktur/resource/DEX sudah banyak dipetakan, tetapi screenshot APK-browser dan beberapa state masih belum diverifikasi.
-- Gunakan aset asli APK jika source path, density, hash, dan konteksnya terbukti. Jangan mengarang aset/warna/ukuran.
-- Gap runtime yang sudah diketahui: Settings row teratas menampilkan PIN, sementara referensi APK menampilkan identitas BlackBerry ID; mapping perlu diverifikasi sebelum diubah. Logo setup memakai launcher icon asli sebagai pendekatan, tetapi image yang dipasang Java pada welcome screen belum terbukti. Sebagian kontrol ActionBar masih glyph/CSS.
-- Composer runtime saat ini sudah tersusun input lalu emotikon; itu sesuai urutan XML APK. Emotikon tetap dibekukan, jangan redesign.
-- Owner badge dan auto-friend dua arah untuk akun baru belum terverifikasi/selesai. Jangan mengubah database/RLS tanpa ruang lingkup dan izin terpisah.
-- Grup tetap placeholder. Login yang sudah disetujui jangan diubah.
-- Audit Claude tentang Shunt/native transport diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`; jangan pivot ke APK. Temuan plaintext TCP dan sertifikat lama masuk tahap keamanan setelah UI/fungsi.
-- Bug `startProfileStatusRefresh` sudah diberi helper dan static guard; parse JS lulus, browser test masih pending.
+## Dokumen wajib
+1. `PROJECT_SOURCE_OF_TRUTH.md`
+2. `PROGRESS_CHECKLIST.md`
+3. `UI_FIDELITY_AUDIT_2026-12-18.md`
+4. `APK_SOURCE_AUDIT.md`
+5. `APK_ASSET_AUDIT_2026-12-16.md`
+6. `CLAUDE_APK_AUDIT_REVIEW.md`
 
-## Dokumen yang wajib dibaca
-1. `PROJECT_SOURCE_OF_TRUTH.md` — aturan, keputusan pemilik, status, urutan.
-2. `PROGRESS_CHECKLIST.md` — status aktual.
-3. `ROADMAP.md` — urutan kerja.
-4. `APK_ASSET_AUDIT_2026-12-16.md` — bukti aset dan gap.
-5. `APK_SOURCE_AUDIT.md` — bukti teknis layout/menu/bytecode APK.
-
-Dokumen `bbmate-ui-README.md` dan `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` adalah catatan paket lama, bukan instruksi aktif. Jangan mengikuti task list lama di dalamnya.
-
-
-### Update audit Attachment — 17 Desember 2026
-DEX APK membuktikan AttachActivity percakapan pribadi memiliki Camera (kondisional pada fitur perangkat), Gallery, dan Voice Note. Mode conference hanya Voice Note. Camera dan Gallery memakai `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. Runtime preview telah diselaraskan. Location, Contacts, dan File bukan row AttachActivity native; asetnya tetap di arsip APK.
-
-
-### Update implementasi fungsi — 18 Desember 2026
-Runtime preview kini juga memiliki inbox pesan masuk (bukan Ping saja), indikator Sent/D/R dengan kolom yang sudah ada, aksi Send aktif pada menu percakapan, pengaturan notifikasi/getar/nada/Jangan Ganggu yang tersimpan lokal, serta Voice Note berbasis MediaRecorder dan upload lampiran. Lihat addendum terbaru di `PROJECT_SOURCE_OF_TRUTH.md`, `ROADMAP.md`, dan `PROGRESS_CHECKLIST.md`. Uji browser nyata dan dua akun tetap belum diverifikasi. Notifikasi browser tidak memakai Web Push; fitur yang tidak didukung Settings tetap ditandai, bukan disimulasikan.
-
-- [x] Preferensi Tampilkan Bar Tindakan Dengan Keyboard kini berfungsi: saat editor pesan fokus, footer action bar mengikuti pilihan pengguna. Default nonaktif; preferensi disimpan lokal.
-- [x] Cache service worker terbaru: v39.
-- [ ] CI GitHub Actions untuk commit runtime terbaru belum membuat workflow run; pemeriksaan penuh scripts/check-project.mjs juga belum dapat dijalankan di container karena akses GitHub tidak tersedia. Source/syntax checks yang tersedia lulus, tetapi bukan pengganti CI.
-
-- [x] Preferensi nada dan status izin browser diperjelas; Ping mempertahankan bunyi beep khusus, sedangkan pilihan nada mengatur notifikasi pesan biasa. Cache service worker v40.
-
-- [x] Baris Pengaturan asli yang belum punya padanan backend/API tetap ditampilkan dengan status ketersediaan yang jelas, termasuk ikon koneksi, hapus riwayat, dan Hukum; tidak dibuat seolah-olah aktif. Cache service worker v41.
-
-
-### Latest APK UI re-audit — 18 December 2026
-Read `UI_FIDELITY_AUDIT_2026-12-18.md` before making UI changes. Latest code now aligns own/contact profile header placement and Detail/Updates structure, and Ping plays a synthesized Web Audio tone in an open conversation after browser audio unlock. Ping remains a web-specific `message_type='ping'`, not native BBM DS PingMessage. Status Musik is explicitly skipped by owner. Remaining major visual gap: Settings page structure and exact non-chat overflow menu contents. Profile/contact/settings screens now show the generic Back + overflow footer. ConversationActivity dynamically populates Invite More/Attach/Send + overflow; composer has no Send button. AttachActivity retains generic Back + overflow. Do not claim pixel parity; no paired screenshots/browser test exist. No test Auth account has been created: available Supabase connector has no Auth Admin create-user operation, and direct SQL writes to auth.users are not acceptable. Keep all work in preview branch, Cloudflare Pages preview auto-deploys on branch pushes (latest preview success `https://f4d7e7d8.bbm-nostalgia-preview.pages.dev`); production deployments are disabled. No database/auth changes, no merge/main.
-
-
-### Latest profile/settings navigation update — 18 December 2026
-Own profile, contact profile, Settings and blocked contacts now show the generic Back + overflow footer. The footer Back dispatches to the active screen's return callback. Conversation retains the DEX-dynamic Invite More/Attach/Send + overflow footer; AttachActivity uses generic Back + overflow. Web Audio unlock is installed before `start()`, so the first login gesture can unlock synthetic Ping tone. Profile/settings overflow remains disabled pending exact menu mapping. Settings content is still not native-identical; Music Status is skipped by owner. Service worker cache v51. No test Auth account or real-browser test has been completed.
-
-- [x] Footer Back/overflow and Invite More/Attach/Send iconography now use CSS/glyph recreations; no new original APK image/sound files are referenced by these changes. Cache service worker v50.
-
-- [x] ActionBar background direka ulang dengan CSS gradient `#0074BC → #0D8DC6`; quick-chat/back/busy controls memakai CSS/glyph, bukan gambar asli APK. Cache service worker v51.
+Dokumen `bbmate-ui-README.md` dan `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` adalah catatan paket lama, bukan instruksi aktif.
