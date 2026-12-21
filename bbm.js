@@ -875,6 +875,9 @@ let chatLoadSequence = 0;
 let conversationChannel = null;
 let inboxChannel = null;
 let friendshipsChannel = null;
+let profileStatusRefreshTimer = null;
+let profileStatusRefreshUserId = null;
+let profileStatusRefreshInFlight = false;
 let activeAttachmentUpload = null;
 let activeProfileBackAction = null;
 let notificationAudioContext = null;
@@ -907,6 +910,69 @@ function removeFriendshipsChannel() {
   void window.bbmSupabase.removeChannel(channel).catch((error) => {
     console.warn('Unable to remove friendships realtime channel:', error);
   });
+}
+
+function stopProfileStatusRefresh() {
+  if (profileStatusRefreshTimer !== null) {
+    window.clearInterval(profileStatusRefreshTimer);
+    profileStatusRefreshTimer = null;
+  }
+  profileStatusRefreshUserId = null;
+}
+
+function startProfileStatusRefresh(userId) {
+  if (!userId || userId !== activeUserId || !window.bbmSupabase) return;
+  stopProfileStatusRefresh();
+  profileStatusRefreshUserId = userId;
+
+  const refresh = async () => {
+    if (profileStatusRefreshUserId !== userId || activeUserId !== userId ||
+        profileStatusRefreshInFlight || !window.bbmSupabase) return;
+    const friendIds = [...new Set(friends
+      .filter((friend) => friend.id && friend.id !== userId)
+      .map((friend) => friend.id))];
+    if (!friendIds.length) return;
+
+    profileStatusRefreshInFlight = true;
+    try {
+      const { data, error } = await window.bbmSupabase
+        .from('profiles')
+        .select('id,status,status_text')
+        .in('id', friendIds);
+      if (error) throw error;
+      if (profileStatusRefreshUserId !== userId || activeUserId !== userId) return;
+
+      const refreshed = new Map((data || []).map((item) => [item.id, item]));
+      let changed = false;
+      friends = friends.map((friend) => {
+        const latest = refreshed.get(friend.id);
+        if (!latest) return friend;
+        const nextPresence = latest.status || 'Available';
+        const nextStatusText = latest.status_text || '';
+        if (friend.presence === nextPresence && (friend.status_text || '') === nextStatusText) return friend;
+        changed = true;
+        return { ...friend, presence: nextPresence, status_text: nextStatusText };
+      });
+
+      if (changed) {
+        const list = document.getElementById('chatList');
+        if (list?.classList.contains('bbm-chat-list')) renderTabContent();
+        if (activeChatId) {
+          const activeFriend = friends.find((friend) => friend.id === activeChatId);
+          const header = document.querySelector('.bbm-actionbar-contact-status');
+          const button = document.getElementById('openContactProfile');
+          if (activeFriend && header) header.textContent = contactStatusText(activeFriend);
+          if (activeFriend && button) button.classList.toggle('is-busy', activeFriend.presence === 'Busy');
+        }
+      }
+    } catch (error) {
+      console.warn('Unable to refresh BBM contact presence:', error?.message || error);
+    } finally {
+      profileStatusRefreshInFlight = false;
+    }
+  };
+
+  profileStatusRefreshTimer = window.setInterval(() => { void refresh(); }, 60000);
 }
 
 async function markIncomingMessagesDelivered(messages, userId = activeUserId) {
@@ -2459,6 +2525,7 @@ async function showNotificationSettings() {
 
 async function showChats(user) {
   if (!user) {
+    stopProfileStatusRefresh();
     removeInboxChannel();
     removeFriendshipsChannel();
     removeConversationChannel();
@@ -2468,6 +2535,7 @@ async function showChats(user) {
   }
   const changedUser = activeUserId !== user.id;
   if (changedUser) {
+    stopProfileStatusRefresh();
     removeInboxChannel();
     removeFriendshipsChannel();
   }
