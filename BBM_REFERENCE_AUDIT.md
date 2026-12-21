@@ -33,7 +33,7 @@ Kedua mode wajib berbagi akun, PIN, kontak, pesan, grup, dan backend. Mengganti 
 | Emotikon | 20 emotikon vektor buatan proyek dan AutoText | Bukan resource emotikon asli APK. Pemetaan glyph, animasi, dan suara belum diaudit. |
 | Grup | Buat grup, keanggotaan, chat realtime, undang/tambah anggota via RPC | Kode fungsi ada, jadi bukan sekadar tab kosong. Namun UI masih minimal: belum ada roster anggota, pengaturan grup, foto grup, kontrol admin lengkap, persetujuan undangan, album, kalender, atau daftar bersama. Belum lulus uji multi-akun. |
 | Update | Status teks dengan masa 24 jam | Belum ada feed perubahan foto/profil seperti beberapa versi BBM; belum ada media status. |
-| Pengaturan | Pilihan mode UI, preferensi sesi login, edit profil | Belum ada pusat Pengaturan umum. Setiap kontrol yang tampil harus diuji bahwa perubahan benar-benar tersimpan dan diterapkan. |
+| Pengaturan | Menu Pengaturan dengan pilihan mode UI dan preferensi ingat sesi; edit profil terpisah | Dua kontrol tersebut sekarang punya handler dan perubahan langsung diterapkan. Belum mencakup seluruh opsi pengaturan APK asli (suara/notifikasi, privasi lanjutan, dan lain-lain); perlu dibandingkan setelah resource APK diekstrak. |
 | Audio | Tidak ditemukan alur pemutaran/perekaman suara BBM pada source web yang diperiksa | Belum ada sound pack asli yang diekstrak atau dipetakan. |
 | PWA | Manifest dan service worker | Tidak sama dengan aplikasi native; uji installability/offline perlu dilakukan. |
 
@@ -54,7 +54,7 @@ Komponen berikut **belum boleh dianggap cocok** sebelum dibandingkan langsung de
 
 ## Temuan teknis yang perlu dibereskan
 
-- Menu overflow saat ini hanya memuat Tambah kontak dan Keluar; belum merupakan pusat Pengaturan.
+- Menu overflow kini memuat Tambah kontak, Pengaturan, dan Keluar. Panel Pengaturan hanya mencakup mode UI dan preferensi sesi; belum setara dengan halaman pengaturan APK asli.
 - Grup memiliki alur buat/chat/tambah anggota pada source, tetapi fungsi pengelolaan dan pengalaman grup masih jauh dari BBM asli.
 - Preferensi ingat sesi login dan pilihan mode adalah pengaturan yang benar-benar ada; pastikan keduanya bekerja pada reload dan logout.
 - Badge pemilik perlu aktivasi database yang aman dan perlu tampil konsisten pada profil serta daftar kontak.
