@@ -48,6 +48,13 @@ Pemilik secara eksplisit meminta aset asli dari APK sumber dipakai pada port web
 
 Temuan teknis APK/Shunt dari Claude sudah ditinjau dan dirangkum pada `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan tersebut adalah konteks transport APK, bukan alasan mengubah proyek aktif menjadi APK. ShuntBroker memakai TCP plaintext dan tidak boleh diekspos ke internet. Temuan transport/sertifikat masuk ke tahap keamanan setelah pekerjaan UI/fungsi, bukan diimplementasikan pada web sekarang.
 
+### Audit Settings dan perbaikan DND — 22 Desember 2026
+
+- Binary XML `activity_settings.xml` didekode langsung dari resource APK. Row pertama adalah identitas BlackBerry ID dengan dua TextView dan ImageButton `onEditBlackberryIDClicked`; bukan row PIN. String table untuk label dan pemetaan semua kontrol belum tersedia di subset resource, sehingga jangan mengarang label atau callback.
+- Runtime Settings web masih belum 1:1. Row PIN + Salin PIN di Settings adalah gap yang tercatat; PIN tetap tersedia di Profil Saya. Jangan mengganti row dengan email yang disebut BBID tanpa bukti.
+- Opsi DND `Sedang aktif` yang sebelumnya dapat dipilih sebagai no-op saat timer mati kini dinonaktifkan/disembunyikan. Status aktif hanya ditampilkan saat timer benar-benar berjalan.
+- `scripts/check-project.mjs` mengunci perilaku tersebut; cache service worker v73. Parse V8 lulus, browser test dan full CI masih belum terverifikasi.
+
 ### Bug runtime yang diperbaiki — 22 Desember 2026
 
 - `startProfileStatusRefresh(userId)` sebelumnya dipanggil oleh `showChats()` tetapi tidak didefinisikan, sehingga pemuatan Obrolan menampilkan error ReferenceError.
