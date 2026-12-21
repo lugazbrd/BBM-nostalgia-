@@ -464,6 +464,9 @@ Catatan ini memperbarui status runtime yang lebih lama pada bagian di atas.
 - [x] `scripts/check-project.mjs` memiliki guard agar definisi helper, interval, dan cleanup tidak hilang lagi.
 - [x] Parse JavaScript `bbm.js` dan parse checker melalui V8 lulus. Ini bukan browser runtime test.
 - [x] Cache service worker dinaikkan dari v71 ke v72 agar runtime/CSS terbaru tidak tertahan cache lama.
+- [x] Bug no-op DND diperbaiki: opsi status `Sedang aktif` disembunyikan/dinonaktifkan saat timer DND mati; static checker ditambah.
+- [x] Binary XML `activity_settings.xml` APK didekode langsung; terbukti row pertama adalah BlackBerry ID dengan tombol edit, bukan PIN. Mapping label resource belum tersedia sehingga tidak direka.
+- [x] Service worker cache dinaikkan ke v73 untuk perubahan Settings.
 - [ ] CI pada commit `70b8b83628997277bc997e44db5145ba355158a0` (run `50880616391`) dan `d84bcc5c4a4f1d0ef064210bf8036b6a2bd875cf` (run `50880568379`) berakhir failure dengan `runner_id: 0`, runner kosong, dan tanpa steps. Pemeriksaan kode belum terbukti berjalan; jangan menyimpulkan error aplikasi. Tidak ada tindakan upgrade/billing yang dilakukan.
 - [x] Audit Claude pada `BBM_ORI_AUDIT_PROGRESS.md` ditinjau dan diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan Shunt plaintext tidak diterapkan ke web.
 - [x] Dokumentasi prioritas owner dan pemetaan asset/cascade stylesheet diperbarui.
