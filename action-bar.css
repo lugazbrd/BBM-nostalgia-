@@ -2,8 +2,9 @@
  * BBMate — Top Action Bar (judul layar + tombol kembali)
  * Sumber: res/layout/view_actionbar_title.xml, view_actionbar_contact_status.xml,
  *         res/layout/view_back_button.xml
- * Background gradient CSS memakai warna hasil pixel-sampling dari APK:
- * atas #0074BC, tengah #0D8DC6. Tidak memakai file gambar background asli.
+ * Gradient di file ini adalah fallback dasar. Dalam urutan stylesheet index.html,
+ * bbm-shell.css menimpa background dengan assets/settings/actionbar_background.png,
+ * yang hash-nya telah diverifikasi identik dengan drawable APK xhdpi.
  */
 
 .bbm-actionbar {
