@@ -26,7 +26,7 @@ Migration registry Supabase aktif saat pemeriksaan terakhir memuat:
 - `group_picture_storage_access`
 - `message_type_ping`
 
-Pemeriksaan skema read-only mengonfirmasi tabel `profiles` memiliki `id`, `pin`, dan `is_verified`; tabel `friendships` memiliki kolom relasi dan status. Tabel `project_settings` belum ada, sehingga konfigurasi pemilik untuk auto-friend belum tersedia. `friendships` sudah tercantum pada publication `supabase_realtime`.
+Pemeriksaan skema read-only mengonfirmasi tabel `profiles` memiliki `id`, `pin`, dan `is_verified`; tabel `friendships` memiliki kolom relasi dan status. Tabel `project_settings` memang tidak digunakan; migrasi 0022 memakai satu-satunya profil `is_verified = true` sebagai identitas pemilik. `friendships` sudah tercantum pada publication `supabase_realtime`.
 
 **Jangan menganggap nomor file migrasi repo sama dengan version registry Supabase.** Migrasi 0022 belum ada di database dan belum dijalankan. Tidak ada perubahan database produksi yang dilakukan dalam pekerjaan ini.
 
