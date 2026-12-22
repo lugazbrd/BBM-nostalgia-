@@ -27,6 +27,8 @@ body {
   min-height: 480px;
   margin: 0 auto;
   box-shadow: none;
+  /* The app inherits Android's Roboto sans-serif; setup/login keeps its approved Arial override. */
+  font-family: Roboto, "Droid Sans", sans-serif;
 }
 
 .app-screen > .bbm-setup-screen {
