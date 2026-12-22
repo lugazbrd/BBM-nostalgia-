@@ -527,3 +527,5 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - **Batas:** seluruh pemeriksaan di atas read-only. Tidak ada grant, policy, table, migration, data, atau backend yang diubah.
 
 - [x] Catat batas desain RLS: policy SELECT blocks hanya memperlihatkan block milik auth.uid(), sehingga subquery policy tidak dapat diasumsikan melihat block arah sebaliknya. Perbaikan harus menjaga privasi dan enforcement dua arah; jangan memberi SELECT luas atau membuat SECURITY DEFINER tanpa desain dan uji khusus.
+
+- [x] Re-scan read-only seluruh base table schema public: tidak ditemukan tabel tanpa RLS dan tidak ditemukan tabel RLS-enabled tanpa policy. Pemeriksaan ini tidak mencakup audit keamanan view/function secara menyeluruh.
