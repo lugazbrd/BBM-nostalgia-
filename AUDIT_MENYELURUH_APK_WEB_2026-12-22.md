@@ -255,3 +255,5 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - Katalog trigger live menunjukkan hanya satu trigger aktif pada `auth.users`: `auth_user_profile` menjalankan `new_profile()`. Trigger `protect_profile_verification` aktif pada `public.profiles`.
 - Fungsi SECURITY DEFINER `handle_new_user()` masih ada, tetapi tidak dipasang sebagai trigger aktif. Karena itu tidak ada bukti dua trigger signup memasukkan profil bersamaan.
 - `new_profile()` menghasilkan PIN 8 karakter dari UUID akun dan melakukan upsert profil. Jalur legacy `handle_new_user()` serta privilege/RPC `generate_bbm_pin()` masih perlu ditinjau sebelum penghapusan atau perubahan.
+
+- Audit lanjutan menunjukkan `generate_bbm_pin()` bukan SECURITY DEFINER, memakai `search_path` kosong, dan tidak dapat dieksekusi oleh anon/authenticated. `handle_new_user()` juga tidak dapat dieksekusi oleh kedua role tersebut dan tidak terpasang sebagai trigger aktif. Tidak ditemukan jalur RPC publik untuk helper legacy ini.
