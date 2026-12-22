@@ -613,5 +613,9 @@ const headers = read('_headers');
 for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nosniff', 'Referrer-Policy:', 'X-Frame-Options: DENY']) {
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
+if (!headers.includes('Permissions-Policy: camera=(), microphone=(self), geolocation=()')) {
+  fail('Permissions-Policy must keep camera and geolocation disabled while allowing same-origin microphone access for Voice Note.');
+}
+
 if (!app.includes('function createVerifiedBadge(isVerified)') || !app.includes('is_verified') || !app.includes('bbm-verified-badge') || !profileCss.includes('.bbm-verified-badge')) fail('Verified badge must be driven by profiles.is_verified and styled consistently');
 if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows and browser Voice Note recorder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
