@@ -239,3 +239,8 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - Policy SELECT pada `public.blocks` hanya menampilkan row dengan `blocker_id = auth.uid()`. Karena itu, menambahkan `NOT EXISTS (SELECT ... FROM blocks ...)` langsung ke policy pesan/profil tidak otomatis mendeteksi block yang dibuat oleh pihak lawan; RLS pada subquery dapat menyembunyikan row tersebut.
 - Perbaikan harus menegakkan block dua arah tanpa membocorkan daftar block pihak lain. Jangan menambah grant SELECT luas atau membuat fungsi `SECURITY DEFINER` tanpa desain otorisasi yang eksplisit, `search_path` aman, schema yang tepat, dan pengujian negatif.
 - Policy INSERT saat ini hanya memeriksa `blocker_id = auth.uid()`; jika grant kelak ditambahkan, validasi self-block (`blocked_id <> blocker_id`) juga perlu dipertimbangkan.
+
+### Cakupan RLS seluruh base table public
+- Query katalog read-only menemukan 0 base table pada schema public tanpa RLS.
+- Query kedua menemukan 0 base table RLS-enabled yang tidak memiliki policy.
+- Ini adalah pemeriksaan cakupan policy, bukan pembuktian bahwa setiap policy benar; temuan block di atas tetap berlaku. Views, functions, dan seluruh jalur privilege memerlukan audit terpisah.
