@@ -121,3 +121,49 @@ Belum dilakukan uji browser/perangkat Android yang membuktikan:
 ## Catatan perubahan
 
 Audit Supabase/produksi bersifat read-only. Tidak ada migration, policy, data, auth setting, bucket, Edge Function, atau deployment yang diubah. Perbaikan yang dilakukan hanya di frontend pada branch preview. Dokumen ini mencatat temuan yang terbukti dan gap yang belum terverifikasi; bukan sertifikasi keamanan atau klaim parity penuh.
+
+
+## Addendum re-audit berdasarkan koreksi sampling pemilik — 22 Desember 2026
+
+Referensi yang diminta pemilik: commit `86575a5e52f5e40e23b00a476ea20e42161b15c7`. Saat addendum ini dibuat, HEAD branch preview sudah lebih baru: `daee7f9effdf3a02b03d8ed903be3ba025aac11a`. Pengecekan dilakukan pada source branch preview terkini, dan commit yang disebut pemilik juga diperiksa.
+
+### Koreksi warna ActionBar
+
+- `action-bar.css` memang memiliki fallback gradient `#0074BC → #0D8DC6`. Angka ini **bukan** warna pixel exact APK, sehingga komentar lama "exact sampled APK colors" menyesatkan.
+- `index.html` memuat `action-bar.css` sebelum `bbm-shell.css`; aturan `.bbm-actionbar` pada `bbm-shell.css` mengganti background dengan `assets/settings/actionbar_background.png`.
+- Git blob `assets/settings/actionbar_background.png` identik dengan `assets/original-apk/res/drawable-xhdpi/actionbar_background.png` (SHA Git blob sama: `53491c1fc397d002cf7970e2f4f1a9f331186360`).
+- Jadi pada cascade stylesheet saat ini, ActionBar memakai bitmap asli APK, bukan gradient fallback. Klaim yang tepat adalah **aset background cocok byte-identik**; bukan gradient CSS cocok warna.
+- Komentar CSS fallback telah diperbaiki agar tidak lagi menyebut warna gradient sebagai hasil sampling exact.
+
+### Koreksi font
+
+- `bbm-shell.css` menetapkan font global `Roboto, "Droid Sans", sans-serif`, dan mengecualikan layar setup yang memang dipertahankan.
+- `contact-profile.css` dan `settings-screen.css` juga menetapkan stack yang sama.
+- Deklarasi Arial pada `.bbm-verified-badge` hanya untuk glyph badge kecil, bukan font isi layar. Klaim yang akurat: font isi mayoritas layar memakai stack Android sans-serif; bukan berarti setiap elemen tanpa pengecualian memakai satu font.
+
+### Koreksi PIN
+
+- Regex `^[0-9a-f]{8}$` (case-insensitive) memvalidasi PIN milik pengguna sendiri dalam own-profile flow; tombol copy menyalin PIN tersebut.
+- `showSettings()` saat ini menampilkan row BlackBerry ID dengan keterangan bahwa identitas BlackBerry ID tidak tersedia di web. PIN **tidak** ditampilkan pada Settings.
+- Pemeriksaan source `bbm.js` tidak menemukan render PIN pada contact-profile flow. Karena itu klaim bahwa PIN kontak tampil di profil kontak dan Settings tidak didukung source branch ini.
+- Kecocokan format delapan digit hex adalah kesesuaian format; tidak membuktikan semua perilaku identitas/PIN native telah direplikasi.
+
+### Koreksi Ping
+
+- Menu memakai `assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png`; aset ini memang berasal dari APK.
+- Incoming Ping memanggil `playIncomingPingSound()`, yang memutar `assets/sounds/beep.ogg`. File web dan `assets/original-apk/res/raw/beep.ogg` memiliki SHA Git blob identik: `14199476a89093b575f6ef388febe417b5cd003b`.
+- Fungsi `sendPing()` hanya mengirim row `message_type: 'ping'`, menggambar pesan, dan memperbarui pesan terbaru; tidak ada pemutaran outgoing Ping sound pada fungsi tersebut. Jadi klaim bahwa incoming dan outgoing Ping memakai bunyi berbeda **belum terbukti dan tidak didukung oleh jalur kirim yang diperiksa**.
+- Ping web tetap merupakan tipe pesan internal aplikasi web, bukan implementasi protokol BBM DS asli.
+
+### Koreksi Emoticon dan Attach
+
+- Source berisi 73 definisi emoticon dan 255 alias AutoText; static checker memvalidasi jumlah, format code, keberadaan bitmap, konflik alias, token canonical, dan jalur render composer/pesan.
+- Bitmap web `assets/emoticons/emoticon_0xNN.png` memiliki blob yang sama dengan resource APK terkait; renderer menghasilkan elemen gambar dari code emoticon. Ini mendukung status **diimplementasikan dan terhubung pada source-level**, bukan sekadar aset diimpor.
+- Picker memakai empat baris dan alur horizontal sesuai decode `view_emoticon_picker.xml`; uji sentuh/runtime di perangkat tetap belum dilakukan. Status DIBEKUKAN berarti jangan diubah tanpa instruksi, bukan berarti fitur belum dibuat.
+- Attach memiliki stylesheet dan tampilan aktivitas/pemilih tersendiri; ini sesuai pemisahan Activity native pada level struktur. Interaksi perangkat, permission, preview, batal, dan hasil upload tetap perlu uji runtime.
+
+### Penilaian yang diperbarui
+
+Warna ActionBar, sumber font utama, provenance aset Ping, dan data/renderer emoticon lebih kuat buktinya daripada yang tersirat pada audit sebelumnya. Namun parity penuh belum boleh diklaim: PIN kontak/Settings tidak seperti klaim ringkasan, outgoing Ping sound belum ada pada jalur kirim yang diperiksa, Settings masih mengadaptasi BlackBerry ID sebagai unavailable, dan screenshot/runtime QA belum tersedia.
+
+Addendum ini bersifat source-level/read-only untuk data APK dan Supabase. Perubahan kode dalam addendum ini hanya memperbaiki komentar fallback di `action-bar.css`; tidak ada perubahan backend, data, RLS, Auth, atau deployment.
