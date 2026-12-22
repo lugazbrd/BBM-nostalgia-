@@ -208,3 +208,29 @@ Tidak ada perubahan `main`, database/Supabase, Auth, RLS, Storage, Edge Function
 - Scan 22 string path assets/ unik pada bbm.js: 20 path adalah file statis yang ada di Git tree; dua prefix yang tersisa membentuk path dinamis untuk bitmap emoticon dan daftar attachment.
 - Static checker kini memeriksa semua literal aset statis bbm.js dan mengecualikan hanya prefix dinamis yang telah diidentifikasi.
 - GitHub Actions run #2297 pada commit f5942bf67e76be8df8adb295f734443ad15e5d70 sukses seluruh langkah, termasuk repository consistency dengan guard baru.
+
+### Addendum live blocks table, grants, dan RLS — 22 Desember 2026
+
+Pemeriksaan dilakukan read-only langsung terhadap katalog dan policy database live.
+
+**Tabel live**
+- `public.blocks` ada dengan kolom `blocker_id uuid NOT NULL`, `blocked_id uuid NOT NULL`, dan `created_at timestamptz`; primary key komposit `(blocker_id, blocked_id)`, kedua ID memiliki foreign key ke `profiles.id`.
+- RLS aktif. Tiga policy live ada: SELECT milik sendiri, INSERT atas nama blocker sendiri, DELETE oleh blocker sendiri.
+- Namun `information_schema.role_table_grants` tidak menunjukkan privilege SELECT/INSERT/DELETE untuk role `authenticated`; `has_table_privilege` juga mengembalikan false untuk ketiganya. RLS policy tidak memberikan table privilege. Karena itu operasi daftar/buka blokir dari browser tidak dapat dianggap berhasil dan berpotensi gagal dengan permission denied.
+
+**Migration drift**
+- Tabel `blocks` tidak ditemukan dalam `supabase/BBMate_ALL_IN_ONE.sql` maupun 24 file migration lokal yang dikonsolidasikan oleh checker. Tabel live ini belum dapat direproduksi pada fresh install dari SQL repository.
+- Ini harus direkonsiliasi dengan riwayat perubahan live sebelum menulis migration; jangan membuat migration tebakan.
+
+**Konsistensi block enforcement**
+- Policy live `messages_send_to_contact` hanya memeriksa friendship berstatus accepted; tidak memeriksa `public.blocks`.
+- `profiles_read_linked` dan `profile_avatars_read_linked` memeriksa `friendships.status <> 'blocked'`, tetapi tidak memeriksa tabel `blocks`.
+- Frontend halaman Kontak Terblokir membaca dan menghapus baris dari `public.blocks`; source saat ini tidak menyediakan pembuatan block baru melalui UI. Tabel dan policy yang ada tetap tidak membuktikan bahwa block mencegah akses pesan/profil/avatar melalui API langsung.
+
+**Tindak lanjut wajib**
+1. Rekonsiliasi schema, grant, RLS, dan migration ledger live dengan repository.
+2. Tetapkan satu model block yang konsisten; jangan mengandalkan dua sumber status yang berbeda tanpa sinkronisasi.
+3. Setelah izin eksplisit perubahan backend: grant minimum yang dibutuhkan, kebijakan block dua arah untuk pengiriman pesan, profil, dan avatar, lalu negative test dua akun.
+4. Uji daftar/buka blokir dari browser setelah hak akses diperbaiki.
+
+Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, Edge Functions, atau deployment pada pemeriksaan ini.
