@@ -542,3 +542,9 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Performance checks complete: 31 auth_rls_initplan findings; 2 multiple-permissive-policy findings (group_members SELECT, profiles SELECT); 14 unindexed foreign keys; 2 unused indexes.
 - [x] Health checks complete with no returned health findings.
 - [ ] Performance tuning/index changes ditahan sampai ada workload evidence dan izin backend; jangan menghapus index atau mengubah policy otomatis.
+
+### Rekonsiliasi awal migration ledger live — 22 Desember 2026
+- [x] Live ledger berisi 7 entri: friend_lookup_by_email_or_pin, profile_avatars, profile_status_text_permissions, 0021_delivered_and_realtime, group_chat_foreign_keys, group_picture_storage_access, message_type_ping.
+- [x] Tujuh nama tersebut cocok dengan migration lokal 0017, 0018, 0020, 0021, 0022, 0023, dan 0024 (nomor 0017/0018/0020 memakai timestamp di live ledger).
+- [x] Migration lokal 0019_security_hardening tidak ada sebagai entri ledger, tetapi beberapa efeknya tampak pada live: generate_bbm_pin/trigger helpers tidak executable untuk browser roles dan fungsi exposed memakai search_path kosong, kecuali mark_message_delivered yang ditambahkan belakangan.
+- [ ] Riwayat 0001–0016 dan 0019 tetap perlu dicocokkan dengan baseline schema serta bukti penerapan manual sebelum migration berikutnya; jangan menyimpulkan database salah hanya dari jumlah ledger.
