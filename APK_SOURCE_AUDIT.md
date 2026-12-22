@@ -775,3 +775,18 @@ Batas tindakan: row PIN belum diganti secara spekulatif. Sumber yang tersedia me
 - End Chat dipindah ke bottom area tetap dan ditampilkan pada private chat.
 - CI run #2325 pada commit kode `f2c0989231a7383cad6e6ae4e1ec3df9cdd83d92` lulus seluruh static checks.
 - Screenshot parity, shadow 10dp, dan runtime Android masih belum diverifikasi.
+
+## Addendum browser Voice Note recorder — 23 Desember 2026
+
+The native APK DEX audit confirms that private AttachActivity contains Camera (conditional on hardware), Gallery, and Voice Note; the Voice Note row returns a result carrying `is_voicenote`. The web branch now has a browser-native recording flow rather than the previous disabled placeholder:
+
+- AttachActivity opens a dedicated recorder panel from the Voice Note row.
+- Recording requests microphone access only after the user taps Record; `getUserMedia({audio:true})` and `MediaRecorder` capture the audio.
+- The browser selects a supported WebM/Opus or Ogg/Opus format. This is a web-compatible format, not the original Android AMR codec.
+- User can stop, preview/play, scrub, cancel, re-record, and send.
+- Send uses the existing private attachment upload path and `messages` attachment columns; the existing message renderer recognizes `audio/*` and plays a signed Storage URL.
+- 10 MiB upload limit is enforced; temporary object URLs are revoked and microphone tracks are stopped on cancel/exit.
+- The previous `_headers` policy explicitly disabled microphone access. It is now `microphone=(self)`, while camera and geolocation remain disabled. The browser still asks the user for microphone permission, and capture begins only from the explicit Record action.
+- No Supabase schema, data, RLS, Auth, Edge Function, or project settings were modified.
+
+**Verification:** static CI run #2337 passed on Voice Note implementation commit `9b5dc51eeee0e7213b0921f4d672d600b780b5f4`; run #2338 passed on same-origin microphone policy commit `392d24862e2c926da125bc29f819d75e5b0b5013`. Run #2339 is checking the added policy guard. Physical Android browser tests and screenshot comparison with the APK remain outstanding.
