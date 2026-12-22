@@ -312,3 +312,12 @@ Pemeriksaan `pg_trigger` pada live project menunjukkan satu trigger `auth.users`
 - `handle_new_user()` adalah fungsi SECURITY DEFINER yang masih ada tetapi tidak terpasang sebagai trigger. Ia menggunakan `raw_user_meta_data.username` dan `generate_bbm_pin()`; jangan menganggapnya sebagai alur signup aktif.
 - `generate_bbm_pin()` menggunakan `random()` untuk membuat PIN numerik 8 digit dan memeriksa duplikasi, tetapi tidak dipanggil oleh trigger aktif yang teramati.
 - Fungsi-fungsi tersebut tidak diubah. Perbedaan implementasi legacy vs trigger aktif dicatat agar perubahan signup/PIN berikutnya tidak salah mengedit fungsi yang tidak dipakai.
+
+### Audit ulang fungsi SECURITY DEFINER dan lookup PIN — 23 Desember 2026 (read-only)
+
+- Live Supabase Security Issues mengembalikan 1 warning leaked-password protection disabled dan 9 warning fungsi SECURITY DEFINER yang dapat dieksekusi oleh `authenticated`. Tidak ada perubahan Auth/database.
+- Kesembilan fungsi itu: `add_group_member`, `can_view_group_member`, `edit_message`, `find_profile_by_email`, `find_profile_by_pin`, `get_my_bbm_pin`, `mark_message_delivered`, `mark_message_read`, `retract_message`. Semua tidak dapat dieksekusi oleh `anon` pada pemeriksaan privilege saat ini.
+- Body fungsi diperiksa ulang. Mayoritas membatasi operasi dengan `auth.uid()`, ownership, recipient, membership, atau waktu; `mark_message_delivered` masih memakai `search_path=public` meski referensi tabel/fungsi yang diperiksa qualified. Tetap perlu review grant dan negative test sebelum mengubahnya.
+- `find_profile_by_pin` dan `find_profile_by_email` mengembalikan ID profil untuk pencarian kontak oleh user terautentikasi. Tidak ada rate limit di body SQL yang diperiksa; pembatasan di lapisan lain belum diverifikasi. PIN aktif dibuat dari delapan karakter awal UUID, sedangkan fungsi generator PIN numerik adalah fungsi lama yang tidak dipakai trigger aktif. Ini perlu threat-modeling/rate-limit review, bukan perubahan spontan.
+- Trigger signup aktif tetap hanya `auth_user_profile` → `new_profile()`; `handle_new_user()` tidak terpasang pada trigger.
+- Saran Security Advisor: evaluasi leaked password protection dan 9 fungsi SECURITY DEFINER secara individual. Jangan mengubah semuanya menjadi SECURITY INVOKER atau mencabut grant secara massal; beberapa fungsi memang bergantung pada akses terprivilege dan harus diuji berdasarkan kontraknya.
