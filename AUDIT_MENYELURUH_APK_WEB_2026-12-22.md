@@ -203,3 +203,8 @@ Tidak ada perubahan `main`, database/Supabase, Auth, RLS, Storage, Edge Function
 - Static checker kini memastikan semua 21 stylesheet dan 2 script lokal yang dipanggil index.html tersedia dalam daftar precache.
 - CI run #2290 attempt 2 (commit d6a0d08) dan run #2293 attempt 2 (commit 4149bb8) sukses seluruh langkah utama. Run #2293 menguji guard precache baru serta cache v79.
 - Ini memperkuat pemeriksaan aset/offline shell; belum membuktikan offline runtime penuh atau tampilan visual.
+
+### Addendum pemeriksaan literal aset JavaScript — 22 Desember 2026
+- Scan 22 string path assets/ unik pada bbm.js: 20 path adalah file statis yang ada di Git tree; dua prefix yang tersisa membentuk path dinamis untuk bitmap emoticon dan daftar attachment.
+- Static checker kini memeriksa semua literal aset statis bbm.js dan mengecualikan hanya prefix dinamis yang telah diidentifikasi.
+- GitHub Actions run #2297 pada commit f5942bf67e76be8df8adb295f734443ad15e5d70 sukses seluruh langkah, termasuk repository consistency dengan guard baru.
