@@ -1648,6 +1648,7 @@ function updateDrawerProfile() {
 
 function switchTab(tab) {
   if (!['chats', 'contacts', 'groups', 'feeds', 'invites'].includes(tab)) return;
+  if (voiceNoteMode) cancelVoiceNoteRecorder();
   currentTab = tab;
   activeChatId = null;
   activeGroupId = null;
@@ -3198,6 +3199,7 @@ async function loadGroups() {
 }
 
 function openContactProfile(friendId, options = {}) {
+  if (voiceNoteMode) cancelVoiceNoteRecorder();
   const friend = friends.find((item) => item.id === friendId);
   if (!friend || friend.status !== 'accepted') return;
   const returnToConversation = activeChatId === friendId;
@@ -3336,6 +3338,7 @@ function openContactProfile(friendId, options = {}) {
 
 }
 async function openChat(friendId, options = {}) {
+  if (voiceNoteMode) cancelVoiceNoteRecorder();
   activeGroupId = null;
   syncConversationSecondaryMenuContext();
     const friend = friends.find((item) => item.id === friendId);
