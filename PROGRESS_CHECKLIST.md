@@ -67,6 +67,9 @@
 - [x] Performance Advisor mencatat 31 RLS initplan dan 2 multiple-permissive-policy warnings; rekomendasi dicatat tanpa mengubah policy.
 - [x] Indeks PIN unik ganda dan risiko collision PIN 32-bit pada trigger signup aktif dicatat untuk perbaikan backend terencana.
 - [ ] UI saat ini hanya menampilkan daftar blokir dan aksi buka blokir; handler untuk membuat block baru belum ditemukan.
+- [x] Badge verified dirender dari `profiles.is_verified`; trigger live menolak perubahan field oleh user authenticated biasa.
+- [ ] Tetapkan prosedur owner-only untuk memberi/mencabut badge dan uji jalur privileged.
+- [ ] Implementasikan auto-friend dua arah untuk akun baru setelah identitas owner dan perubahan backend disetujui.
 - [x] Temuan risiko block policy dicatat: message send dan profile/avatar read policies belum sepenuhnya mempertimbangkan blocks.
 - [x] Temuan SECURITY DEFINER, leaked password protection, index/FK, serta migration ledger dicatat untuk review terpisah.
 - [ ] Rancang dan uji kebijakan block yang konsisten untuk pesan, profil, dan avatar sebelum mengubah backend.
