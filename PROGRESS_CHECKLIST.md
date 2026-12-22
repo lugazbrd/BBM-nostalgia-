@@ -529,3 +529,7 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Catat batas desain RLS: policy SELECT blocks hanya memperlihatkan block milik auth.uid(), sehingga subquery policy tidak dapat diasumsikan melihat block arah sebaliknya. Perbaikan harus menjaga privasi dan enforcement dua arah; jangan memberi SELECT luas atau membuat SECURITY DEFINER tanpa desain dan uji khusus.
 
 - [x] Re-scan read-only seluruh base table schema public: tidak ditemukan tabel tanpa RLS dan tidak ditemukan tabel RLS-enabled tanpa policy. Pemeriksaan ini tidak mencakup audit keamanan view/function secara menyeluruh.
+
+- [x] Audit ulang katalog fungsi live: 12 fungsi SECURITY DEFINER di schema public; 9 dapat dieksekusi authenticated, 0 dapat dieksekusi anon, dan 3 hanya trigger/internal. Sebelas menggunakan search_path kosong; mark_message_delivered memakai search_path=public tetapi seluruh tabel dirujuk dengan schema public secara eksplisit.
+- [x] Audit katalog view schema public: tidak ditemukan public view.
+- [ ] Lanjutkan review body fungsi SECURITY DEFINER satu per satu dan verifikasi grant/revoke setelah rekonsiliasi; jangan menghapus SECURITY DEFINER tanpa memahami kebutuhan RLS/trigger.
