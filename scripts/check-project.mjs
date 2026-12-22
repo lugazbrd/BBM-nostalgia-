@@ -308,6 +308,19 @@ if (!composerJs.includes("file.size > 10 * 1024 * 1024") ||
     !composerJs.includes("URL.revokeObjectURL")) {
   fail('Voice Note must enforce the existing 10 MB attachment limit and release temporary audio resources.');
 }
+if (!index.includes('href="attach-picker.css"') ||
+    !worker.includes("'./attach-picker.css'") ||
+    !attachmentCss.includes('.bbm-voice-note-recorder {') ||
+    !attachmentCss.includes('.bbm-voice-note-recorder[hidden] {') ||
+    !attachmentCss.includes('.bbm-footer-actionbar.is-voice-note-activity')) {
+  fail('Voice Note recorder styles must be loaded by the app and included in the offline cache.');
+}
+if (!composerJs.includes("new File([blob], 'Voice Note.' + extension") ||
+    !composerJs.includes("audio.controls = true") ||
+    !composerJs.includes(".createSignedUrl(message.attachment_path, 3600)") ||
+    !composerJs.includes("audio.src = data.signedUrl")) {
+  fail('Voice Note must become an uploadable audio file and render with authenticated signed-URL playback.');
+}
 
 const inputCss = read('input-bar.css');
 const bubbleCss = read('chat-bubble.css');
