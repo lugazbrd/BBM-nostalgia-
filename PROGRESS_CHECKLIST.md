@@ -497,3 +497,6 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Scan 20 stylesheet yang dipanggil index.html; 41 referensi lokal url(...) ditemukan, seluruh path ada di Git tree branch preview (0 missing).
 - [x] Tambahkan pemeriksaan otomatis pada scripts/check-project.mjs untuk menghapus komentar CSS, membaca semua url(...) lokal, menolak path keluar root proyek, dan menggagalkan CI bila aset tidak ditemukan.
 - [ ] CI harus lulus pada commit yang memuat guard CSS asset terbaru.
+
+- [x] Perbaiki parser guard CSS setelah run #2289 menunjukkan false-positive: regex menangkap tanda kutip sebagai bagian path; normalisasi kutip tunggal/ganda kini dilakukan sebelum pemeriksaan path.
+- [ ] Run ulang CI pada commit checker setelah koreksi parser; jangan centang guard CSS lulus sebelum job consistency sukses.
