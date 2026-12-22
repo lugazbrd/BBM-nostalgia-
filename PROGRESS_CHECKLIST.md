@@ -548,3 +548,22 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Tujuh nama tersebut cocok dengan migration lokal 0017, 0018, 0020, 0021, 0022, 0023, dan 0024 (nomor 0017/0018/0020 memakai timestamp di live ledger).
 - [x] Migration lokal 0019_security_hardening tidak ada sebagai entri ledger, tetapi beberapa efeknya tampak pada live: generate_bbm_pin/trigger helpers tidak executable untuk browser roles dan fungsi exposed memakai search_path kosong, kecuali mark_message_delivered yang ditambahkan belakangan.
 - [ ] Riwayat 0001–0016 dan 0019 tetap perlu dicocokkan dengan baseline schema serta bukti penerapan manual sebelum migration berikutnya; jangan menyimpulkan database salah hanya dari jumlah ledger.
+
+### Port FooterActionBar dan secondary menu dari DEX APK — 22 Desember 2026
+- [x] Decode DEX ConversationActivity.initMessagingFooterActionBar(): native footer menambah tiga action berurutan Invite More, Attach, Send; setOverflowEnabled(true); memasang listener.
+- [x] Decode FooterActionBar.removeAllActions()/addAction()/onClick(): removeAllActions hanya menghapus action dinamis; Back dan Overflow bawaan tetap ada. Footer native adalah Back + Invite More + Attach + Send + Overflow.
+- [x] Petakan resource native: invite_more, attach, selector_send_action, back, actionbar_back_divider, ic_tab_actionoverflow_centered, actions_bar. Aset PNG yang dipakai web cocok dengan file APK yang diimpor.
+- [x] Footer web sekarang menampilkan Back, divider asli, tiga quick action, dan ikon overflow asli; tombol Aksi buatan dan popup menu non-native dihapus.
+- [x] Tombol overflow sekarang membuka/menutup secondary slide menu secara langsung.
+- [x] Send footer dan Send di secondary menu mengikuti status composer; tombol nonaktif saat kosong, ikon abu-abu saat nonaktif.
+- [x] Secondary menu kini punya 5 baris utama dan End Chat sebagai action bawah terpisah; label Indonesia diselaraskan ke resource APK.
+- [x] End Chat ditampilkan untuk private chat dan disembunyikan untuk group; fitur group tetap placeholder.
+- [x] Static checker diperbarui untuk memvalidasi FooterActionBar dan posisi End Chat.
+- [x] Service Worker dinaikkan ke bbmate-v81.
+- [x] GitHub Actions run #2325 pada commit f2c0989231a7383cad6e6ae4e1ec3df9cdd83d92 sukses: syntax, required assets, repository consistency, SQL envelope.
+- [ ] Uji screenshot web vs APK pada ukuran viewport sama belum dilakukan.
+- [ ] Uji klik Back/Invite/Attach/Send/Overflow dan perubahan status Send di HP masih perlu runtime.
+- [ ] Invite More dan End Chat tetap placeholder; belum ada implementasi backend untuk keduanya.
+- [ ] Send state web belum mendukung pending attachment seperti native; web saat ini upload attachment melalui alur terpisah.
+- [ ] Native shadow 10dp dan threshold gesture belum dibuktikan sama persis.
+- [ ] Group-only Leave Chat row tidak dibuat karena fitur group tetap placeholder.
