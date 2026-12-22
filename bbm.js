@@ -960,9 +960,12 @@ function startProfileStatusRefresh(userId) {
         if (!latest) return friend;
         const nextPresence = latest.status || 'Available';
         const nextStatusText = latest.status_text || '';
-        if (friend.presence === nextPresence && (friend.status_text || '') === nextStatusText) return friend;
+        const nextVerified = latest.is_verified === true;
+        if (friend.presence === nextPresence &&
+            (friend.status_text || '') === nextStatusText &&
+            friend.is_verified === nextVerified) return friend;
         changed = true;
-        return { ...friend, presence: nextPresence, status_text: nextStatusText, is_verified: latest.is_verified === true };
+        return { ...friend, presence: nextPresence, status_text: nextStatusText, is_verified: nextVerified };
       });
 
       if (changed) {
