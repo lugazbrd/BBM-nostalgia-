@@ -718,3 +718,12 @@ Konsekuensi implementasi:
 - PIN di layar Settings web bukan padanan row BBID pada APK. PIN tetap ditampilkan pada Profil Saya; row Settings perlu dipetakan ke identitas akun web secara jujur, tetapi jangan menyebut email Supabase sebagai BBID.
 - Jangan mengaktifkan atau menamai Switch/Spinner yang belum terpetakan berdasarkan tebakan.
 - Struktur dan callback di atas adalah bukti layout; belum membuktikan seluruh callback native berhasil atau seluruh kontrol punya backend web yang setara.
+
+
+## Koreksi audit Settings: klaim style web — 22 Desember 2026
+
+Pemeriksaan runtime `showSettings()` pada `bbm.js` branch preview memastikan row teratas saat ini benar-benar merender label `PIN BBM Anda`, nilai `profile.pin`, dan tombol `Salin PIN`. Ini bukan padanan struktur row pertama APK yang berisi dua TextView dan ImageButton edit BlackBerry ID. Perbedaan ini adalah gap UI yang nyata, bukan sekadar perbedaan teks.
+
+Pemeriksaan ulang `settings-screen.css` menemukan komentar lama yang menyebut ukuran, warna, dan style sebagai hasil verifikasi `resources.arsc`. Namun `resources.arsc`, values XML, dan string table tidak ada pada subset `assets/original-apk/` yang tersedia di branch ini. Komentar tersebut sudah dikoreksi: nilai CSS yang sekarang dipakai tidak boleh disebut ukuran/warna/style APK terverifikasi.
+
+Batas tindakan: row PIN belum diganti secara spekulatif. Sumber yang tersedia membuktikan bentuk row BBID native, tetapi belum membuktikan field identitas web yang pantas ditampilkan atau perilaku edit yang aman. Jangan mengganti PIN dengan email, nama, atau identifier lain sampai mapping akun dan sumber label/callback native terverifikasi. Tidak ada perubahan runtime, backend, database, atau deployment pada koreksi audit ini.
