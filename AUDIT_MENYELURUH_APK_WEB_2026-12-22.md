@@ -268,3 +268,22 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - Live ledger memiliki 7 entri: `friend_lookup_by_email_or_pin`, `profile_avatars`, `profile_status_text_permissions`, `0021_delivered_and_realtime`, `group_chat_foreign_keys`, `group_picture_storage_access`, dan `message_type_ping`. Nama-nama tersebut cocok dengan local migration 0017, 0018, 0020, 0021, 0022, 0023, dan 0024.
 - Local `0019_security_hardening.sql` tidak muncul sebagai entri ledger. Namun efek pentingnya tampak pada live (helper PIN/trigger tidak dapat dieksekusi browser roles; sebagian besar exposed SECURITY DEFINER RPC memakai search_path kosong). Ini dapat berarti migration pernah diterapkan manual atau dimasukkan ke baseline; ledger saja tidak cukup untuk memastikan sejarahnya.
 - Migration 0001–0016 juga tidak tercatat sebagai entri terpisah pada live ledger yang diperiksa. Tidak ada migration baru yang dijalankan. Rekonsiliasi harus membandingkan baseline schema, fungsi, policy, trigger, grant, dan bukti penerapan sebelum mengubah ledger atau membuat migration baru.
+
+### Koreksi DEX: FooterActionBar dan secondary slide menu
+Audit sebelumnya yang hanya membaca `view_footer_actionbar.xml` tidak cukup untuk melihat action yang ditambahkan programmatically. APK asli dari arsip Library kini berhasil diperiksa sampai `classes.dex`, dan temuan berikut menggantikan asumsi lama:
+
+- `ConversationActivity.initMessagingFooterActionBar()` memanggil `removeAllActions()`, lalu menambahkan action index 0 `invite_more` / `Undang Lainnya`, index 1 `attach` / `Lampirkan`, index 2 `selector_send_action` / `Kirim`; kemudian mengaktifkan overflow dan memasang listener.
+- `FooterActionBar.removeAllActions()` hanya menghapus action dinamis dari map action; Back dan Overflow bawaan tetap ada. `onClick()` membedakan Back, Overflow, dan action index.
+- Jadi footer native percakapan adalah **Back + Invite More + Attach + Send + Overflow**, bukan hanya Back + Overflow. Tombol web “Aksi” dan popup overflow terpisah sebelumnya tidak sesuai native.
+- `updateActionBarSendButtonEnabledState()` mengaktifkan action index 2 berdasarkan `isSendEnabled()`; native Send aktif bila teks composer tidak kosong atau ada file attachment yang masih menunggu dikirim.
+- Resource footer: tinggi `actionbar_height=64dp`, `weightSum=1000`, Back weight 208, Overflow weight 200, divider 15dp; action dinamis berbagi sisa lebar. TextAppearance BottomActionBar 10sp dengan padding vertikal 5dp.
+- Resource visual yang dipakai: `actions_bar`, `back`, `actionbar_back_divider`, `ic_tab_actionoverflow_centered`, `invite_more`, `attach`, `selector_send_action`, `actionbar_highlight`, dan `actionbar_back_highlight`. File PNG yang digunakan pada web cocok dengan file APK sumber.
+- Web kini menampilkan Back, divider, tiga quick action, dan overflow; overflow membuka secondary slide menu langsung. Tombol “Aksi” non-native dan popup menu duplikat dihapus.
+- Secondary slide menu native memiliki lima action utama private chat (Invite More, Attach, Send, Ping, Copy Chat), row Leave Chat untuk group, dan action **End Chat terpisah di bagian bawah**. Web kini memisahkan End Chat sebagai bottom action, menampilkannya untuk private chat, dan menyembunyikannya untuk group. Group Leave Chat tetap di luar scope karena group masih placeholder.
+- Label menu disesuaikan dengan resource Indonesia: Lampirkan, Kirim, Salin Obrolan, Akhiri Obrolan.
+- Web belum meniru state pending attachment untuk Send; attachment web saat ini memakai alur upload tersendiri. Invite More dan End Chat masih placeholder yang memberi pemberitahuan, bukan fungsi native penuh.
+- Native shadow 10dp dan threshold gesture masih belum terverifikasi sama; screenshot parity dan runtime HP tetap terbuka.
+
+**Perubahan web dan verifikasi**
+- Commit kode `f2c0989231a7383cad6e6ae4e1ec3df9cdd83d92` memuat port FooterActionBar, secondary menu bottom action, checker baru, dan cache `bbmate-v81`.
+- GitHub Actions run #2325 sukses pada commit tersebut: JavaScript syntax, required app assets, repository consistency, dan SQL envelope.
