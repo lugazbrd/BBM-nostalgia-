@@ -879,8 +879,11 @@ let recentMessages = [];
 let activeChatId = null;
 let activeGroupId = null;
 function syncConversationSecondaryMenuContext() {
-  const leaveAction = document.getElementById('menuLeaveChatSecondaryAction');
-  if (leaveAction) leaveAction.hidden = Boolean(activeGroupId);
+  const endChatAction = document.getElementById('menuEndChatSecondaryAction');
+  const bottomAction = document.getElementById('conversationMenuBottom');
+  const isGroupConversation = Boolean(activeGroupId);
+  if (endChatAction) endChatAction.hidden = isGroupConversation;
+  if (bottomAction) bottomAction.hidden = isGroupConversation;
 }
 let chatLoadSequence = 0;
 let conversationChannel = null;
@@ -1244,12 +1247,16 @@ function createChatShell() {
       </button>
     </div>
     <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Aksi tambahan" hidden>
-      <button type="button" role="menuitem" id="menuInviteMoreSecondaryAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Undang Lainnya</span></button>
-      <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Attach</span></button>
-      <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Send</span></button>
-      <button type="button" role="menuitem" id="sendPingAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
-      <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Copy Chat</span></button>
-      <button type="button" role="menuitem" id="menuLeaveChatSecondaryAction" hidden><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Akhiri Obrolan</span></button>
+      <div class="bbm-conversation-menu-list">
+        <button type="button" role="menuitem" id="menuInviteMoreSecondaryAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Undang Lainnya</span></button>
+        <button type="button" role="menuitem" id="menuAttachAction"><img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt=""><span>Lampirkan</span></button>
+        <button type="button" role="menuitem" id="menuSendAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" alt=""><span>Kirim</span></button>
+        <button type="button" role="menuitem" id="sendPingAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_ping.png" alt=""><span>Ping</span></button>
+        <button type="button" role="menuitem" id="copyChatAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_copy_chat.png" alt=""><span>Salin Obrolan</span></button>
+      </div>
+      <div class="bbm-conversation-menu-bottom" id="conversationMenuBottom">
+        <button type="button" role="menuitem" id="menuEndChatSecondaryAction"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_delete.png" alt=""><span>Akhiri Obrolan</span></button>
+      </div>
     </div>
     <nav class="bbm-tab-bar" aria-label="Navigasi BBM">
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-left" id="leftTabMenuButton" type="button" aria-expanded="false" aria-controls="mainSlideMenu" aria-label="Buka menu"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_taboverflow.png" alt=""></button>
@@ -1447,7 +1454,7 @@ function createChatShell() {
     closeConversationMenu();
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
   });
-  document.getElementById('menuLeaveChatSecondaryAction').addEventListener('click', () => {
+  document.getElementById('menuEndChatSecondaryAction').addEventListener('click', () => {
     closeConversationMenu();
     showConversationNotice('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.');
   });
