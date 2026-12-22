@@ -2267,7 +2267,7 @@ async function showBlockedContacts() {
     const ids = [...new Set((blocks || []).map((item) => item.blocked_id).filter(Boolean))];
     let profilesById = new Map();
     if (ids.length) {
-      const result = await window.bbmSupabase.from('profiles').select('id,display_name,pin').in('id', ids);
+      const result = await window.bbmSupabase.from('profiles').select('id,display_name').in('id', ids);
       if (!result.error) profilesById = new Map((result.data || []).map((item) => [item.id, item]));
     }
     list.replaceChildren();
@@ -2286,7 +2286,7 @@ async function showBlockedContacts() {
       const name = document.createElement('strong');
       name.textContent = person?.display_name || 'Kontak BBM';
       const pin = document.createElement('span');
-      pin.textContent = person?.pin ? `PIN: ${person.pin}` : 'Profil tidak tersedia';
+      pin.textContent = 'Kontak diblokir';
       details.append(name, pin);
       const unblock = document.createElement('button');
       unblock.type = 'button';
