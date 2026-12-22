@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   height: 48px;
-  background: linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%); /* exact sampled APK colors, recreated in CSS */
+  background: linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%); /* fallback only; bbm-shell.css replaces this with the original APK bitmap */
   color: #ffffff;
   box-sizing: border-box;
   position: relative;
