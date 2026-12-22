@@ -4185,9 +4185,19 @@ async function openChat(friendId, options = {}) {
         showConversationError('Rekaman melebihi batas lampiran 10 MB. Silakan rekam ulang lebih singkat.');
         return;
       }
-      const extension = type.includes('ogg') ? 'ogg' : (type.includes('mp4') ? 'm4a' : 'webm');
+      const uploadType = type.split(';', 1)[0].trim().toLowerCase();
+      if (!['audio/webm', 'audio/ogg'].includes(uploadType)) {
+        voiceNoteState = 'idle';
+        updateVoiceNoteUI();
+        showConversationError('Format rekaman browser ini belum didukung penyimpanan. Gunakan browser yang mendukung WebM atau Ogg.');
+        return;
+      }
+      const extension = uploadType === 'audio/ogg' ? 'ogg' : 'webm';
       try {
-        voiceNoteFile = new File([blob], 'Voice Note.' + extension, { type });
+        // Supabase's private chat bucket allows audio/webm and audio/ogg,
+        // not codec-parameter MIME strings such as audio/webm;codecs=opus.
+        // Keep the original Blob bytes; normalize only the uploaded File MIME.
+        voiceNoteFile = new File([blob], 'Voice Note.' + extension, { type: uploadType });
         voiceNoteObjectUrl = URL.createObjectURL(blob);
         const audio = document.getElementById('voiceNotePreview');
         audio.src = voiceNoteObjectUrl;
