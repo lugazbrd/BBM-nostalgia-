@@ -906,6 +906,7 @@ let voiceNoteStartedAt = 0;
 let voiceNoteDurationMs = 0;
 let voiceNoteTimer = 0;
 let voiceNoteSending = false;
+let voiceNoteTooLarge = false;
 let activeProfileBackAction = null;
 let notificationAudioContext = null;
 let pingAudioElement = null;
@@ -1441,6 +1442,28 @@ function createChatShell() {
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
   });
   document.getElementById('footerSendAction').addEventListener('click', () => void sendMsg());
+  document.getElementById('voiceNoteRecordButton').addEventListener('click', handleVoiceNoteRecordButton);
+  document.getElementById('footerVoiceCancelAction').addEventListener('click', cancelVoiceNoteRecorder);
+  document.getElementById('footerVoiceRerecordAction').addEventListener('click', () => void startVoiceNoteRecording());
+  document.getElementById('footerVoiceSendAction').addEventListener('click', () => void sendVoiceNote());
+  const voiceNotePreview = document.getElementById('voiceNotePreview');
+  voiceNotePreview.addEventListener('timeupdate', updateVoiceNoteProgress);
+  voiceNotePreview.addEventListener('loadedmetadata', updateVoiceNoteProgress);
+  voiceNotePreview.addEventListener('ended', () => {
+    if (voiceNoteMode) {
+      voiceNoteState = 'ready';
+      updateVoiceNoteUI();
+    }
+  });
+  document.querySelector('.bbm-voice-note-progress-track').addEventListener('click', (event) => {
+    const audio = document.getElementById('voiceNotePreview');
+    const track = event.currentTarget;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const bounds = track.getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    audio.currentTime = fraction * audio.duration;
+    updateVoiceNoteProgress();
+  });
 
   // Native secondary menu uses a right-edge margin gesture. Keep the gesture
   // passive so ordinary vertical scrolling and browser navigation remain intact.
@@ -3909,6 +3932,350 @@ async function openChat(friendId, options = {}) {
       offset = match.index + match[0].length;
     }
     if (offset < canonical.length) editor.append(document.createTextNode(canonical.slice(offset)));
+  }
+
+  function setVoiceNoteFooterMode(active) {
+    const footer = document.getElementById('conversationFooter');
+    if (!footer) return;
+    footer.classList.toggle('is-voice-note-activity', Boolean(active));
+    ['footerInviteMoreAction', 'footerAttachAction', 'footerSendAction', 'conversationMore'].forEach((id) => {
+      const action = document.getElementById(id);
+      if (action) action.hidden = Boolean(active);
+    });
+    ['footerVoiceCancelAction', 'footerVoiceRerecordAction', 'footerVoiceSendAction'].forEach((id) => {
+      const action = document.getElementById(id);
+      if (action) action.hidden = !active;
+    });
+  }
+
+  function formatVoiceNoteDuration(milliseconds) {
+    const totalSeconds = Math.max(0, Math.floor((Number(milliseconds) || 0) / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+  }
+
+  function clearVoiceNotePreview() {
+    const audio = document.getElementById('voiceNotePreview');
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    if (voiceNoteObjectUrl) {
+      URL.revokeObjectURL(voiceNoteObjectUrl);
+      voiceNoteObjectUrl = '';
+    }
+  }
+
+  function updateVoiceNoteFooter() {
+    const ready = Boolean(voiceNoteFile && voiceNoteState === 'ready');
+    const cancel = document.getElementById('footerVoiceCancelAction');
+    const rerecord = document.getElementById('footerVoiceRerecordAction');
+    const send = document.getElementById('footerVoiceSendAction');
+    if (cancel) cancel.disabled = voiceNoteSending;
+    if (rerecord) {
+      rerecord.disabled = !ready || voiceNoteSending;
+      const icon = rerecord.querySelector('img');
+      if (icon) icon.src = ready ? icon.dataset.enabledSrc : icon.dataset.disabledSrc;
+    }
+    if (send) {
+      send.disabled = !ready || voiceNoteSending;
+      const icon = send.querySelector('img');
+      if (icon) icon.src = ready ? icon.dataset.enabledSrc : icon.dataset.disabledSrc;
+    }
+  }
+
+  function updateVoiceNoteProgress() {
+    const audio = document.getElementById('voiceNotePreview');
+    const fill = document.getElementById('voiceNoteProgressFill');
+    const current = document.getElementById('voiceNoteCurrentTime');
+    const durationLabel = document.getElementById('voiceNoteDuration');
+    if (!audio || !fill || !current || !durationLabel) return;
+    const elapsed = voiceNoteState === 'recording'
+      ? Math.max(0, (Date.now() - voiceNoteStartedAt) / 1000)
+      : (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
+    const duration = Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : (voiceNoteState === 'recording' ? 0 : voiceNoteDurationMs / 1000);
+    current.textContent = formatVoiceNoteDuration(elapsed * 1000);
+    durationLabel.textContent = formatVoiceNoteDuration(duration * 1000);
+    fill.style.width = duration > 0 ? Math.min(100, (elapsed / duration) * 100) + '%' : '0%';
+  }
+
+  function updateVoiceNoteUI() {
+    const button = document.getElementById('voiceNoteRecordButton');
+    const image = button?.querySelector('img');
+    const status = document.getElementById('voiceNoteStatus');
+    const labels = {
+      idle: ['assets/original-apk/res/drawable-xhdpi/voicenote_record.png', 'Mulai merekam', 'Tekan tombol untuk mulai merekam'],
+      requesting: ['assets/original-apk/res/drawable-xhdpi/voicenote_record.png', 'Meminta izin mikrofon', 'Meminta izin mikrofon…'],
+      recording: ['assets/original-apk/res/drawable-xhdpi/voicenote_stop.png', 'Hentikan rekaman', 'Sedang merekam ' + formatVoiceNoteDuration(Date.now() - voiceNoteStartedAt)],
+      processing: ['assets/original-apk/res/drawable-xhdpi/voicenote_stop.png', 'Menyiapkan rekaman', 'Menyiapkan rekaman…'],
+      ready: ['assets/original-apk/res/drawable-xhdpi/voicenote_play.png', 'Putar rekaman', 'Rekaman siap. Putar untuk memeriksa.'],
+      playing: ['assets/original-apk/res/drawable-xhdpi/voicenote_stop.png', 'Hentikan pemutaran', 'Memutar catatan suara…']
+    };
+    const state = labels[voiceNoteState] || labels.idle;
+    if (image) image.src = state[0];
+    if (button) {
+      button.disabled = voiceNoteState === 'requesting' || voiceNoteState === 'processing' || voiceNoteSending;
+      button.setAttribute('aria-label', state[1]);
+    }
+    if (status) status.textContent = state[2];
+    updateVoiceNoteProgress();
+    updateVoiceNoteFooter();
+  }
+
+  function showVoiceNoteRecorder() {
+    if (!activeChatId || activeGroupId) {
+      showConversationError('Catatan suara hanya tersedia di obrolan pribadi.');
+      return;
+    }
+    const panel = document.getElementById('voiceNoteRecorderPanel');
+    const composer = document.getElementById('composer');
+    const footer = document.getElementById('conversationFooter');
+    if (!panel || !composer || !footer) return;
+    voiceNoteSession += 1;
+    voiceNoteMode = true;
+    voiceNoteState = 'idle';
+    voiceNoteChunks = [];
+    voiceNoteFile = null;
+    voiceNoteDurationMs = 0;
+    voiceNoteTooLarge = false;
+    voiceNoteSending = false;
+    clearVoiceNotePreview();
+    panel.hidden = false;
+    composer.hidden = true;
+    footer.classList.remove('is-profile-activity', 'is-attachment-activity');
+    setVoiceNoteFooterMode(true);
+    updateVoiceNoteUI();
+  }
+
+  function cancelVoiceNoteRecorder() {
+    voiceNoteSession += 1;
+    if (voiceNoteTimer) window.clearInterval(voiceNoteTimer);
+    voiceNoteTimer = 0;
+    const recorder = voiceNoteMediaRecorder;
+    voiceNoteMediaRecorder = null;
+    if (recorder && recorder.state === 'recording') {
+      try { recorder.stop(); } catch (_) {}
+    }
+    if (voiceNoteStream) voiceNoteStream.getTracks().forEach((track) => track.stop());
+    voiceNoteStream = null;
+    voiceNoteChunks = [];
+    voiceNoteFile = null;
+    voiceNoteDurationMs = 0;
+    voiceNoteTooLarge = false;
+    voiceNoteSending = false;
+    voiceNoteState = 'idle';
+    clearVoiceNotePreview();
+    voiceNoteMode = false;
+    const panel = document.getElementById('voiceNoteRecorderPanel');
+    const composer = document.getElementById('composer');
+    const footer = document.getElementById('conversationFooter');
+    if (panel) panel.hidden = true;
+    if (composer) composer.hidden = false;
+    if (footer) footer.classList.remove('is-voice-note-activity');
+    setVoiceNoteFooterMode(false);
+    updateFooterSendActionState();
+  }
+
+  async function startVoiceNoteRecording() {
+    if (!voiceNoteMode || voiceNoteSending) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder !== 'function') {
+      showConversationError('Perekam suara tidak didukung browser ini atau halaman belum memakai koneksi aman.');
+      return;
+    }
+    if (voiceNoteMediaRecorder?.state === 'recording') return;
+    const session = ++voiceNoteSession;
+    if (voiceNoteTimer) window.clearInterval(voiceNoteTimer);
+    voiceNoteTimer = 0;
+    if (voiceNoteStream) voiceNoteStream.getTracks().forEach((track) => track.stop());
+    voiceNoteStream = null;
+    clearVoiceNotePreview();
+    voiceNoteChunks = [];
+    voiceNoteFile = null;
+    voiceNoteDurationMs = 0;
+    voiceNoteTooLarge = false;
+    voiceNoteState = 'requesting';
+    updateVoiceNoteUI();
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      if (session !== voiceNoteSession || !voiceNoteMode) return;
+      voiceNoteState = 'idle';
+      updateVoiceNoteUI();
+      showConversationError('Izin mikrofon tidak diberikan: ' + (error?.message || 'Periksa izin mikrofon browser.'));
+      return;
+    }
+    if (session !== voiceNoteSession || !voiceNoteMode) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+
+    voiceNoteStream = stream;
+    const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+    const mimeType = mimeCandidates.find((type) =>
+      typeof window.MediaRecorder.isTypeSupported === 'function' && window.MediaRecorder.isTypeSupported(type)
+    );
+    let recorder;
+    try {
+      recorder = new window.MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    } catch (error) {
+      stream.getTracks().forEach((track) => track.stop());
+      voiceNoteStream = null;
+      voiceNoteState = 'idle';
+      updateVoiceNoteUI();
+      showConversationError('Perekam suara gagal disiapkan: ' + (error?.message || 'Format audio tidak didukung.'));
+      return;
+    }
+
+    voiceNoteMediaRecorder = recorder;
+    recorder.ondataavailable = (event) => {
+      if (session !== voiceNoteSession || !voiceNoteMode || !event.data?.size) return;
+      voiceNoteChunks.push(event.data);
+      const totalBytes = voiceNoteChunks.reduce((total, chunk) => total + chunk.size, 0);
+      if (totalBytes > 10 * 1024 * 1024) {
+        voiceNoteTooLarge = true;
+        stopVoiceNoteRecording();
+      }
+    };
+    recorder.onerror = (event) => {
+      if (session !== voiceNoteSession || !voiceNoteMode) return;
+      if (voiceNoteTimer) window.clearInterval(voiceNoteTimer);
+      voiceNoteTimer = 0;
+      if (voiceNoteStream) voiceNoteStream.getTracks().forEach((track) => track.stop());
+      voiceNoteStream = null;
+      voiceNoteMediaRecorder = null;
+      voiceNoteState = 'idle';
+      updateVoiceNoteUI();
+      showConversationError('Perekaman suara terhenti: ' + (event.error?.message || 'Coba lagi.'));
+    };
+    recorder.onstop = () => {
+      if (session !== voiceNoteSession || !voiceNoteMode) return;
+      if (voiceNoteTimer) window.clearInterval(voiceNoteTimer);
+      voiceNoteTimer = 0;
+      if (voiceNoteStream) voiceNoteStream.getTracks().forEach((track) => track.stop());
+      voiceNoteStream = null;
+      voiceNoteMediaRecorder = null;
+      voiceNoteDurationMs = Math.max(0, Date.now() - voiceNoteStartedAt);
+      if (voiceNoteTooLarge) {
+        voiceNoteState = 'idle';
+        voiceNoteChunks = [];
+        updateVoiceNoteUI();
+        showConversationError('Rekaman melebihi batas lampiran 10 MB. Silakan rekam ulang lebih singkat.');
+        return;
+      }
+      const type = recorder.mimeType || voiceNoteChunks[0]?.type || 'audio/webm';
+      const blob = new Blob(voiceNoteChunks, { type });
+      if (!blob.size) {
+        voiceNoteState = 'idle';
+        updateVoiceNoteUI();
+        showConversationError('Rekaman kosong. Coba rekam ulang.');
+        return;
+      }
+      if (blob.size > 10 * 1024 * 1024) {
+        voiceNoteState = 'idle';
+        updateVoiceNoteUI();
+        showConversationError('Rekaman melebihi batas lampiran 10 MB. Silakan rekam ulang lebih singkat.');
+        return;
+      }
+      const extension = type.includes('ogg') ? 'ogg' : (type.includes('mp4') ? 'm4a' : 'webm');
+      try {
+        voiceNoteFile = new File([blob], 'Voice Note.' + extension, { type });
+        voiceNoteObjectUrl = URL.createObjectURL(blob);
+        const audio = document.getElementById('voiceNotePreview');
+        audio.src = voiceNoteObjectUrl;
+        audio.load();
+        voiceNoteState = 'ready';
+        updateVoiceNoteUI();
+      } catch (error) {
+        voiceNoteState = 'idle';
+        updateVoiceNoteUI();
+        showConversationError('Pratinjau rekaman gagal dibuat: ' + (error?.message || 'Coba lagi.'));
+      }
+    };
+
+    voiceNoteStartedAt = Date.now();
+    voiceNoteState = 'recording';
+    try {
+      recorder.start(1000);
+    } catch (error) {
+      if (voiceNoteStream) voiceNoteStream.getTracks().forEach((track) => track.stop());
+      voiceNoteStream = null;
+      voiceNoteMediaRecorder = null;
+      voiceNoteState = 'idle';
+      updateVoiceNoteUI();
+      showConversationError('Perekaman tidak dapat dimulai: ' + (error?.message || 'Coba lagi.'));
+      return;
+    }
+    voiceNoteTimer = window.setInterval(updateVoiceNoteUI, 250);
+    updateVoiceNoteUI();
+  }
+
+  function stopVoiceNoteRecording() {
+    if (!voiceNoteMediaRecorder || voiceNoteMediaRecorder.state !== 'recording') return;
+    voiceNoteState = 'processing';
+    if (voiceNoteTimer) window.clearInterval(voiceNoteTimer);
+    voiceNoteTimer = 0;
+    updateVoiceNoteUI();
+    try {
+      voiceNoteMediaRecorder.stop();
+    } catch (error) {
+      voiceNoteState = 'idle';
+      updateVoiceNoteUI();
+      showConversationError('Rekaman tidak dapat dihentikan: ' + (error?.message || 'Coba lagi.'));
+    }
+  }
+
+  async function playVoiceNotePreview() {
+    const audio = document.getElementById('voiceNotePreview');
+    if (!audio || !voiceNoteObjectUrl || voiceNoteState !== 'ready') return;
+    try {
+      await audio.play();
+      voiceNoteState = 'playing';
+      updateVoiceNoteUI();
+    } catch (error) {
+      showConversationError('Pratinjau suara tidak dapat diputar: ' + (error?.message || 'Coba lagi.'));
+    }
+  }
+
+  function pauseVoiceNotePreview() {
+    const audio = document.getElementById('voiceNotePreview');
+    if (audio) audio.pause();
+    voiceNoteState = 'ready';
+    updateVoiceNoteUI();
+  }
+
+  function handleVoiceNoteRecordButton() {
+    if (voiceNoteState === 'recording') {
+      stopVoiceNoteRecording();
+      return;
+    }
+    if (voiceNoteState === 'ready') {
+      void playVoiceNotePreview();
+      return;
+    }
+    if (voiceNoteState === 'playing') {
+      pauseVoiceNotePreview();
+      return;
+    }
+    if (voiceNoteState === 'idle') void startVoiceNoteRecording();
+  }
+
+  async function sendVoiceNote() {
+    if (!voiceNoteFile || voiceNoteState !== 'ready' || voiceNoteSending) return;
+    voiceNoteSending = true;
+    updateVoiceNoteUI();
+    const sent = await uploadAttachment(voiceNoteFile);
+    voiceNoteSending = false;
+    if (sent) {
+      cancelVoiceNoteRecorder();
+      return;
+    }
+    updateVoiceNoteUI();
   }
 
   function updateFooterSendActionState() {
