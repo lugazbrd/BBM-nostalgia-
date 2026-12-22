@@ -893,6 +893,19 @@ let profileStatusRefreshTimer = null;
 let profileStatusRefreshUserId = null;
 let profileStatusRefreshInFlight = false;
 let activeAttachmentUpload = null;
+let voiceNoteMode = false;
+let pendingVoiceNoteOpen = false;
+let voiceNoteSession = 0;
+let voiceNoteMediaRecorder = null;
+let voiceNoteStream = null;
+let voiceNoteChunks = [];
+let voiceNoteFile = null;
+let voiceNoteObjectUrl = '';
+let voiceNoteState = 'idle';
+let voiceNoteStartedAt = 0;
+let voiceNoteDurationMs = 0;
+let voiceNoteTimer = 0;
+let voiceNoteSending = false;
 let activeProfileBackAction = null;
 let notificationAudioContext = null;
 let pingAudioElement = null;
@@ -1176,19 +1189,31 @@ function bindBbmHistory() {
   if (bbmHistoryBound) return;
   bbmHistoryBound = true;
   window.addEventListener('popstate', (event) => {
+    if (voiceNoteMode) cancelVoiceNoteRecorder();
     const state = event.state;
     if (state?.bbmView === 'chat' && state.bbmFriendId) {
-      void openChat(state.bbmFriendId, { fromHistory: true });
+      void openChat(state.bbmFriendId, { fromHistory: true }).then(() => {
+        if (pendingVoiceNoteOpen) {
+          pendingVoiceNoteOpen = false;
+          showVoiceNoteRecorder();
+        }
+      }).catch((error) => {
+        pendingVoiceNoteOpen = false;
+        showConversationError('Catatan suara tidak dapat dibuka: ' + (error?.message || 'Coba lagi.'));
+      });
       return;
     }
     if (state?.bbmView === 'contact-profile' && state.bbmFriendId) {
+      pendingVoiceNoteOpen = false;
       openContactProfile(state.bbmFriendId, { fromHistory: true });
       return;
     }
     if (state?.bbmView === 'attachment' && state.bbmFriendId) {
+      pendingVoiceNoteOpen = false;
       openAttachmentActivity(state.bbmFriendId, { fromHistory: true });
       return;
     }
+    pendingVoiceNoteOpen = false;
     if (activeChatId) {
       activeChatId = null;
       activeGroupId = null;
@@ -1217,6 +1242,20 @@ function createChatShell() {
         <span class="bbm-emoticon-page"></span>
       </div>
     </div>
+    <div class="bbm-voice-note-recorder" id="voiceNoteRecorderPanel" hidden>
+      <div class="bbm-voice-note-title">Catatan Suara</div>
+      <div class="bbm-voice-note-control">
+        <button class="bbm-voice-note-record-button" id="voiceNoteRecordButton" type="button" aria-label="Mulai merekam">
+          <img src="assets/original-apk/res/drawable-xhdpi/voicenote_record.png" alt="" width="30" height="30">
+        </button>
+        <p class="bbm-voice-note-status" id="voiceNoteStatus" role="status" aria-live="polite">Tekan tombol untuk mulai merekam</p>
+      </div>
+      <div class="bbm-voice-note-progress">
+        <div class="bbm-voice-note-progress-track"><span id="voiceNoteProgressFill"></span></div>
+        <div class="bbm-voice-note-times"><span id="voiceNoteCurrentTime">00:00</span><span id="voiceNoteDuration">00:00</span></div>
+      </div>
+      <audio id="voiceNotePreview" preload="metadata" hidden></audio>
+    </div>
     <div class="bbm-input-bar" id="composer" hidden>
       <input id="fileInput" type="file" accept="image/*,.pdf,.txt,.zip,.mp3,.ogg,.webm" hidden>
       <div id="messageInput" class="bbm-composer-editable" contenteditable="true" role="textbox" aria-label="Masukkan pesan" aria-multiline="false" data-placeholder="Masukkan pesan"></div>
@@ -1240,6 +1279,18 @@ function createChatShell() {
       </button>
       <button class="bbm-footer-actionbar-item" id="footerSendAction" type="button" disabled>
         <img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send_grey.png" data-enabled-src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" data-disabled-src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send_grey.png" alt="" width="40" height="40">
+        <span>Kirim</span>
+      </button>
+      <button class="bbm-footer-actionbar-item bbm-footer-actionbar-voice-item" id="footerVoiceCancelAction" type="button" hidden>
+        <img src="assets/original-apk/res/drawable-xhdpi/voicenote_cancel.png" alt="" width="40" height="40">
+        <span>Batal</span>
+      </button>
+      <button class="bbm-footer-actionbar-item bbm-footer-actionbar-voice-item" id="footerVoiceRerecordAction" type="button" disabled hidden>
+        <img src="assets/original-apk/res/drawable-xhdpi/voicenote_rerecord_disabled.png" data-enabled-src="assets/original-apk/res/drawable-xhdpi/voicenote_rerecord.png" data-disabled-src="assets/original-apk/res/drawable-xhdpi/voicenote_rerecord_disabled.png" alt="" width="40" height="40">
+        <span>Rekam Ulang</span>
+      </button>
+      <button class="bbm-footer-actionbar-item bbm-footer-actionbar-voice-item" id="footerVoiceSendAction" type="button" disabled hidden>
+        <img src="assets/original-apk/res/drawable-xhdpi/voicenote_send_disabled.png" data-enabled-src="assets/original-apk/res/drawable-xhdpi/voicenote_send.png" data-disabled-src="assets/original-apk/res/drawable-xhdpi/voicenote_send_disabled.png" alt="" width="40" height="40">
         <span>Kirim</span>
       </button>
       <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
@@ -1484,6 +1535,10 @@ function createChatShell() {
   });
   document.getElementById('footerBack').addEventListener('click', () => {
     closeConversationMenu();
+    if (voiceNoteMode) {
+      cancelVoiceNoteRecorder();
+      return;
+    }
     if (document.getElementById('attachmentActivity')) {
       window.history.back();
       return;
@@ -3297,8 +3352,9 @@ async function openChat(friendId, options = {}) {
     const footer = document.getElementById('conversationFooter');
     if (footer) {
       footer.hidden = false;
-      footer.classList.remove('is-profile-activity', 'is-attachment-activity');
+      footer.classList.remove('is-profile-activity', 'is-attachment-activity', 'is-voice-note-activity');
     }
+    setVoiceNoteFooterMode(false);
     updateFooterSendActionState();
     activeProfileBackAction = null;
     const profileMore = document.getElementById('conversationMore');
@@ -3464,7 +3520,18 @@ async function openChat(friendId, options = {}) {
     const items = [
       { label: 'Mengambil Gambar', icon: 'ic_attach_picture.png', accept: 'image/*', capture: 'environment' },
       { label: 'Pilih dari Galeri', icon: 'ic_attach_picture.png', accept: 'image/*' },
-      { label: 'Catatan Suara — Segera Hadir', icon: 'ic_attach_voicenote.png', disabled: true }
+      {
+        label: 'Catatan Suara',
+        icon: 'ic_attach_voicenote.png',
+        action: () => {
+          if (!navigator.mediaDevices?.getUserMedia || typeof window.MediaRecorder !== 'function') {
+            showConversationError('Perekam suara tidak didukung browser ini atau halaman belum memakai koneksi aman.');
+            return;
+          }
+          pendingVoiceNoteOpen = true;
+          window.history.back();
+        }
+      }
     ];
     const list = document.createElement('div');
     list.id = 'attachmentActivity';
