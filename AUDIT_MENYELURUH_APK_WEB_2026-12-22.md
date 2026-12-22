@@ -325,3 +325,7 @@ Pemeriksaan `pg_trigger` pada live project menunjukkan satu trigger `auth.users`
 ### Cakupan RLS dan privilege tabel public — 23 Desember 2026 (read-only)
 
 Pemeriksaan katalog live pada seluruh tabel/partitioned table di schema `public` menunjukkan 12 tabel: `blocks`, `chat_groups`, `feed_posts`, `friendships`, `group_members`, `group_messages`, `groups`, `message_reactions`, `messages`, `profiles`, `reports`, dan `status_posts`. Semuanya memiliki RLS aktif; tidak ada yang memberi SELECT langsung kepada role `anon` pada snapshot privilege yang diperiksa. Hak SELECT `authenticated` berbeda per tabel dan tidak boleh disimpulkan hanya dari RLS aktif. RLS tidak dipaksa (`FORCE ROW LEVEL SECURITY` false) pada tabel-tabel tersebut; ini tidak otomatis salah, tetapi owner/bypass roles tetap berada di luar pembatasan RLS normal. Tidak ada perubahan privilege atau policy dilakukan.
+
+### Indeks PIN profil — 23 Desember 2026 (read-only)
+
+Pemeriksaan constraint/index `public.profiles` menemukan constraint unik `profiles_pin_key` yang sudah membuat unique index `profiles_pin_key`, serta satu unique partial index tambahan `profiles_pin_unique` pada kolom `pin` dengan kondisi `pin IS NOT NULL`. Karena constraint unik sudah melindungi nilai PIN dan nilai aktif tidak NULL, partial index kedua tampak redundant untuk lookup equality PIN. Tidak dihapus karena perubahan index/backend belum diizinkan; pastikan tidak ada ketergantungan operasional sebelum optimasi.
