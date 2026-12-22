@@ -617,5 +617,8 @@ if (!headers.includes('Permissions-Policy: camera=(), microphone=(self), geoloca
   fail('Permissions-Policy must keep camera and geolocation disabled while allowing same-origin microphone access for Voice Note.');
 }
 
+if (!headers.includes('media-src \'self\' blob: https://ixvemxtjztenhvswmwsz.supabase.co')) {
+  fail('Content-Security-Policy must permit local preview audio and signed Supabase attachment playback.');
+}
 if (!app.includes('function createVerifiedBadge(isVerified)') || !app.includes('is_verified') || !app.includes('bbm-verified-badge') || !profileCss.includes('.bbm-verified-badge')) fail('Verified badge must be driven by profiles.is_verified and styled consistently');
 if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows and browser Voice Note recorder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
