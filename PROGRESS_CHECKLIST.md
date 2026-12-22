@@ -461,3 +461,12 @@ Catatan ini dipertahankan untuk jejak perubahan, bukan status implementasi terba
 - [ ] Setelah UI/fungsi selesai: audit keamanan menyeluruh sebelum rilis. Tidak ada deploy sampai disetujui pemilik.
 
 Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47eef3fb851ee56f76c43c34d013eed`, `432d9c5fc6a03368ad35d75829ff2898c9cb9514`.
+
+### Verifikasi CI setelah perbaikan ActionBar — 22 Desember 2026
+- [x] Commit `4362f4a570518cf1e33d6aabd53061d1fcb768b7` pada branch preview memicu workflow `BBMate static checks` run #2273 (`51033833493`).
+- [x] Job `syntax` selesai dengan conclusion `success`.
+- [x] Langkah `Check JavaScript syntax` lulus.
+- [x] Langkah `Check required app assets` lulus.
+- [x] Langkah `Run repository consistency checks` lulus; false-positive komentar CSS ActionBar sudah tidak terjadi.
+- [x] Langkah `Check consolidated SQL transaction envelope` lulus.
+- [ ] Browser/device runtime, screenshot parity, dan pengujian dua akun tetap belum dilakukan; CI hijau bukan bukti parity visual atau fungsi end-to-end.
