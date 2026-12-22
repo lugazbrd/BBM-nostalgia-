@@ -290,15 +290,23 @@ if (!/\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s.test(shellCss)) fail('N
 if (!/\.bbm-contacts-items\.is-grid\s*\{[^}]*background:\s*transparent/s.test(contactsCss)) fail('Original contact grid must keep its transparent GridView background');
 if (composerJs.includes('id="conversationAttach"') || composerJs.includes('assets/inputbar/attach.png') || composerJs.includes('>📎</button>')) fail('Native BBM composer must not contain an inline attachment button; attachments open in a separate activity');
 if (!composerJs.includes('openAttachmentActivity') || !composerJs.includes('assets/attach/')) fail('Attachment menu must open the separate APK-style attachment activity using extracted APK drawables');
-if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'") || !composerJs.includes("disabled: true")) fail('Private AttachActivity must retain Camera/Gallery and a disabled Voice Note placeholder');
+if (!composerJs.includes("label: 'Catatan Suara'") || !composerJs.includes("label: 'Mengambil Gambar'") || !composerJs.includes("label: 'Pilih dari Galeri'")) fail('Private AttachActivity must retain Camera/Gallery and the enabled Voice Note action');
 if (["label: 'Lokasi'", "label: 'Kontak'", "label: 'File'"].some((row) => composerJs.includes(row))) fail('Non-native Location, Contact, and File rows must not be inserted into the private AttachActivity list');
-if (!composerJs.includes("label: 'Catatan Suara — Segera Hadir'") ||
-    !composerJs.includes('button.disabled = Boolean(item.disabled);') ||
-    !composerJs.includes("button.setAttribute('aria-disabled', 'true');")) {
-  fail('Voice Note must remain a disabled placeholder and must not start microphone capture from the UI');
+if (!composerJs.includes('id="voiceNoteRecorderPanel"') ||
+    !composerJs.includes('id="voiceNoteRecordButton"') ||
+    !composerJs.includes('id="footerVoiceCancelAction"') ||
+    !composerJs.includes('id="footerVoiceRerecordAction"') ||
+    !composerJs.includes('id="footerVoiceSendAction"') ||
+    !composerJs.includes('navigator.mediaDevices.getUserMedia') ||
+    !composerJs.includes('new window.MediaRecorder') ||
+    !composerJs.includes('async function sendVoiceNote()') ||
+    !composerJs.includes("startsWith('audio/')")) {
+  fail('Voice Note must include microphone capture, preview, cancel/re-record/send controls, and audio message playback.');
 }
-if (/getUserMedia|MediaRecorder|activeVoiceRecording|openVoiceNoteRecorder|cancelActiveVoiceRecording/.test(composerJs)) {
-  fail('Voice Note placeholder must not include microphone capture or recording code.');
+if (!composerJs.includes("file.size > 10 * 1024 * 1024") ||
+    !composerJs.includes("voiceNoteTooLarge") ||
+    !composerJs.includes("URL.revokeObjectURL")) {
+  fail('Voice Note must enforce the existing 10 MB attachment limit and release temporary audio resources.');
 }
 
 const inputCss = read('input-bar.css');
@@ -606,4 +614,4 @@ for (const required of ['Content-Security-Policy:', 'X-Content-Type-Options: nos
   if (!headers.includes(required)) fail(`Missing deployment security header: ${required}`);
 }
 if (!app.includes('function createVerifiedBadge(isVerified)') || !app.includes('is_verified') || !app.includes('bbm-verified-badge') || !profileCss.includes('.bbm-verified-badge')) fail('Verified badge must be driven by profiles.is_verified and styled consistently');
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows plus disabled Voice Note placeholder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows and browser Voice Note recorder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
