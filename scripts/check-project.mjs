@@ -321,6 +321,11 @@ if (!composerJs.includes("new File([blob], 'Voice Note.' + extension") ||
     !composerJs.includes("audio.src = data.signedUrl")) {
   fail('Voice Note must become an uploadable audio file and render with authenticated signed-URL playback.');
 }
+if (!composerJs.includes("const uploadType = type.split(';', 1)[0].trim().toLowerCase()") ||
+    !composerJs.includes("['audio/webm', 'audio/ogg'].includes(uploadType)") ||
+    !composerJs.includes("{ type: uploadType }")) {
+  fail('Voice Note upload MIME must match the private chat bucket allowlist (audio/webm or audio/ogg).');
+}
 
 const inputCss = read('input-bar.css');
 const bubbleCss = read('chat-bubble.css');
