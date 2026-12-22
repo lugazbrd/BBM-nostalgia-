@@ -250,3 +250,8 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - Sebelas fungsi memakai `search_path` kosong. `mark_message_delivered` memakai `search_path=public`, tetapi referensi tabelnya memakai schema `public` secara eksplisit; tetap menjadi hardening item, bukan bukti eksploit.
 - Tidak ditemukan public view pada schema public.
 - Body `edit_message`, `find_profile_by_email`, `find_profile_by_pin`, `get_my_bbm_pin`, `mark_message_delivered`, dan `retract_message` diperiksa: autentikasi/otorisasi pembatasan kepemilikan terlihat pada definisi yang diperiksa. Audit fungsi lainnya dan grant/revoke tetap terbuka.
+
+### Audit trigger pembuatan profil
+- Katalog trigger live menunjukkan hanya satu trigger aktif pada `auth.users`: `auth_user_profile` menjalankan `new_profile()`. Trigger `protect_profile_verification` aktif pada `public.profiles`.
+- Fungsi SECURITY DEFINER `handle_new_user()` masih ada, tetapi tidak dipasang sebagai trigger aktif. Karena itu tidak ada bukti dua trigger signup memasukkan profil bersamaan.
+- `new_profile()` menghasilkan PIN 8 karakter dari UUID akun dan melakukan upsert profil. Jalur legacy `handle_new_user()` serta privilege/RPC `generate_bbm_pin()` masih perlu ditinjau sebelum penghapusan atau perubahan.
