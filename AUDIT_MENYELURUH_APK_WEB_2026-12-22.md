@@ -257,3 +257,9 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - `new_profile()` menghasilkan PIN 8 karakter dari UUID akun dan melakukan upsert profil. Jalur legacy `handle_new_user()` serta privilege/RPC `generate_bbm_pin()` masih perlu ditinjau sebelum penghapusan atau perubahan.
 
 - Audit lanjutan menunjukkan `generate_bbm_pin()` bukan SECURITY DEFINER, memakai `search_path` kosong, dan tidak dapat dieksekusi oleh anon/authenticated. `handle_new_user()` juga tidak dapat dieksekusi oleh kedua role tersebut dan tidak terpasang sebagai trigger aktif. Tidak ditemukan jalur RPC publik untuk helper legacy ini.
+
+### Supabase Advisors terbaru (read-only)
+- Security checks selesai: Leaked Password Protection masih disabled (warning); 9 fungsi SECURITY DEFINER dapat dieksekusi authenticated (tidak ada anon EXECUTE).
+- Performance: 31 temuan `auth_rls_initplan`, 2 tabel dengan multiple permissive SELECT policies (`group_members`, `profiles`), 14 foreign key tanpa covering index, dan 2 index yang belum digunakan.
+- Health checks selesai tanpa temuan yang dikembalikan.
+- Tidak ada optimasi otomatis dilakukan. Index/policy harus dinilai terhadap beban nyata; temuan unused index bukan alasan cukup untuk menghapus index.
