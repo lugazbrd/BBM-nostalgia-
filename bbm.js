@@ -2379,9 +2379,9 @@ async function showSettings() {
   list.setAttribute('aria-live', 'polite');
   list.innerHTML = `
     <div class="bbm-settings-blackberryid"><div class="bbm-settings-blackberryid-row"><div>
-      <div class="bbm-settings-blackberryid-label">PIN BBM Anda</div>
-      <div class="bbm-settings-blackberryid-value">${escapeHtml(profile.pin || 'Tidak tersedia')}</div>
-    </div><button class="bbm-settings-button" id="settingsCopyPin" type="button">Salin PIN</button></div></div>
+      <div class="bbm-settings-blackberryid-label">BlackBerry ID</div>
+      <div class="bbm-settings-blackberryid-value">Identitas BlackBerry ID tidak tersedia di web</div>
+    </div></div></div>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Tampilkan Negara dan Waktu Saya</span><span class="bbm-settings-unavailable">Tidak tersedia di web</span></div>
     <div class="bbm-settings-divider"></div>
@@ -2408,14 +2408,6 @@ async function showSettings() {
     <div class="bbm-settings-about-row"><span>Platform</span><span>BBM Nostalgia Web</span></div>
     <button class="bbm-settings-button bbm-settings-wide-button" type="button" disabled title="Informasi hukum belum disiapkan.">Hukum</button>
     <button class="bbm-settings-button bbm-settings-wide-button" id="settingsReportProblem" type="button">Laporkan Masalah</button>`;
-  document.getElementById('settingsCopyPin').addEventListener('click', async (event) => {
-    if (!profile.pin) return;
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard tidak tersedia.');
-      await navigator.clipboard.writeText(profile.pin);
-      event.currentTarget.title = 'PIN berhasil disalin';
-    } catch (error) { showChatError(`PIN belum dapat disalin: ${error.message}`); }
-  });
   const layout = document.getElementById('contactLayoutSetting');
   layout.value = contactLayout;
   layout.addEventListener('change', () => {
