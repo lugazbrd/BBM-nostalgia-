@@ -482,7 +482,7 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Perbaiki .app-screen.bbm-screen di bbm-shell.css agar seluruh app shell memakai Roboto, "Droid Sans", sans-serif; login/setup tetap memakai Arial sesuai keputusan freeze.
 - [x] Tambahkan static guard pada scripts/check-project.mjs untuk mencegah regresi font app shell.
 - [x] Naikkan cache Service Worker dari bbmate-v76 ke bbmate-v77.
-- [ ] CI untuk commit font/cache terbaru harus sukses sebelum perbaikan ini dicentang lulus otomatis.
+- [x] CI run #2284 attempt 2 pada commit kode c5e99a9f405500a0d1625f02759304dcb3df00aa sukses: syntax, assets, repository consistency, dan SQL envelope seluruhnya lulus.
 - [ ] Font hasil render dan metrik teks tetap perlu dibandingkan dengan APK pada perangkat/viewport sama.
 
 ### Refresh status verifikasi kontak — 22 Desember 2026
@@ -490,5 +490,5 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Perbaiki pembanding agar is_verified ikut menentukan perubahan data kontak dan memicu render ulang.
 - [x] Tambahkan static guard untuk memastikan badge diverifikasi ulang secara independen dari presence/status text.
 - [x] Naikkan Service Worker ke bbmate-v78 dan selaraskan exact-version guard pada scripts/check-project.mjs.
-- [ ] CI pada HEAD terbaru harus sukses; run 2283 sebelum guard cache diselaraskan gagal karena checker masih mengunci v76, bukan karena sintaks JavaScript atau aset.
+- [x] CI run #2284 attempt 2 pada commit kode c5e99a9f405500a0d1625f02759304dcb3df00aa sukses setelah exact-version guard diselaraskan ke v78. Run #2283 sebelumnya gagal hanya karena checker masih mengunci v76.
 - [ ] Uji perubahan badge pada dua akun/browser nyata masih belum tersedia.
