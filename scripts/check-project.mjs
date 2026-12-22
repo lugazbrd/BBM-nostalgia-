@@ -35,6 +35,9 @@ if (!composerJs.includes('<div class="bbm-settings-blackberryid-label">BlackBerr
     composerJs.includes('PIN BBM Anda')) {
   fail('Settings first row must represent the decoded BlackBerry ID identity row, not duplicate the profile PIN.');
 }
+if (!/\\.app-screen\\.bbm-screen\\s*\\{[^}]*font-family:\\s*Roboto,\\s*"Droid Sans",\\s*sans-serif/s.test(shellCss)) {
+  fail('The active app shell must inherit Android Roboto; setup/login retains its separate approved font.');
+}
 if (!contactProfileCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
     !settingsCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
     /font-family:\s*Arial/.test(contactProfileCss) ||
