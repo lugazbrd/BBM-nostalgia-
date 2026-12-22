@@ -151,7 +151,7 @@ const localStylesheets = [...index.matchAll(/<link\s+rel="stylesheet"\s+href="([
 for (const stylesheet of localStylesheets) {
   const css = read(stylesheet).replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, asset] of css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) {
-    const reference = asset.trim();
+    const reference = asset.trim().replace(/^['"]|['"]$/g, '');
     if (!reference || /^(?:data:|https?:|\/\/|#)/i.test(reference)) continue;
     const assetPath = path.resolve(root, path.dirname(stylesheet), reference.split(/[?#]/, 1)[0]);
     const relative = path.relative(root, assetPath);
