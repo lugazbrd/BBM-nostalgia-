@@ -287,3 +287,19 @@ Audit sebelumnya yang hanya membaca `view_footer_actionbar.xml` tidak cukup untu
 **Perubahan web dan verifikasi**
 - Commit kode `f2c0989231a7383cad6e6ae4e1ec3df9cdd83d92` memuat port FooterActionBar, secondary menu bottom action, checker baru, dan cache `bbmate-v81`.
 - GitHub Actions run #2325 sukses pada commit tersebut: JavaScript syntax, required app assets, repository consistency, dan SQL envelope.
+
+### Pemeriksaan ulang RLS dan block — 23 Desember 2026 (read-only)
+
+Kebijakan live dibaca ulang langsung dari `pg_policies`; tidak ada perubahan database.
+
+- `messages_read_participant` hanya membatasi sender/recipient, belum memeriksa tabel `blocks`.
+- `messages_send_to_contact` mewajibkan friendship accepted, tetapi tidak memeriksa tabel `blocks`.
+- `profiles_read_linked` memeriksa relasi friendship dan status friendship bukan `blocked`, tetapi tidak memeriksa tabel `blocks` yang terpisah.
+- `profile_avatars_read_linked` memiliki pola serupa: memeriksa friendship, tidak memeriksa tabel `blocks`.
+- `chat_files_read_participants` memberi akses pada sender dan recipient berdasarkan row message; tidak ada predicate block.
+- Tabel `blocks` sendiri memiliki policy authenticated untuk insert milik blocker, delete milik blocker, dan select milik blocker.
+- Pemeriksaan penuh string `blocks` pada `bbm.js` hanya menemukan daftar blokir dan aksi buka blokir. Tidak ditemukan handler frontend untuk membuat block baru. Jadi daftar/unblock tersedia di UI, tetapi alur block baru belum terbukti tersedia.
+
+**Dampak:** jika record block dibuat melalui API/alat lain, policy pesan/profil/avatar/attachment saat ini tidak secara konsisten menegakkan block. UI saja tidak cukup sebagai batas keamanan. Ini adalah temuan backend prioritas tinggi, tetapi tidak diperbaiki karena perubahan RLS/schema/backend belum diizinkan.
+
+**Rekomendasi untuk tahap backend setelah izin:** tentukan semantik satu arah vs dua arah block; terapkan aturan yang konsisten ke message SELECT/INSERT, profile SELECT, avatar SELECT, dan attachment SELECT; lalu jalankan negative tests dua akun untuk kedua arah. Jangan menyalin predicate secara membabi buta karena perlu menghindari recursion RLS; evaluasi helper function yang aman, grants, dan search_path terlebih dahulu.
