@@ -234,3 +234,8 @@ Pemeriksaan dilakukan read-only langsung terhadap katalog dan policy database li
 4. Uji daftar/buka blokir dari browser setelah hak akses diperbaiki.
 
 Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, Edge Functions, atau deployment pada pemeriksaan ini.
+
+**Catatan desain RLS penting sebelum perbaikan block**
+- Policy SELECT pada `public.blocks` hanya menampilkan row dengan `blocker_id = auth.uid()`. Karena itu, menambahkan `NOT EXISTS (SELECT ... FROM blocks ...)` langsung ke policy pesan/profil tidak otomatis mendeteksi block yang dibuat oleh pihak lawan; RLS pada subquery dapat menyembunyikan row tersebut.
+- Perbaikan harus menegakkan block dua arah tanpa membocorkan daftar block pihak lain. Jangan menambah grant SELECT luas atau membuat fungsi `SECURITY DEFINER` tanpa desain otorisasi yang eksplisit, `search_path` aman, schema yang tepat, dan pengujian negatif.
+- Policy INSERT saat ini hanya memeriksa `blocker_id = auth.uid()`; jika grant kelak ditambahkan, validasi self-block (`blocked_id <> blocker_id`) juga perlu dipertimbangkan.
