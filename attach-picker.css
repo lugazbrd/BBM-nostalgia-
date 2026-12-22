@@ -139,6 +139,104 @@
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back {
   flex: 1 1 0;
 }
+.bbm-footer-actionbar-item[hidden],
+.bbm-footer-actionbar-overflow[hidden] {
+  display: none;
+}
+.bbm-footer-actionbar.is-voice-note-activity .bbm-footer-actionbar-item:not(.bbm-footer-actionbar-voice-item),
+.bbm-footer-actionbar.is-voice-note-activity .bbm-footer-actionbar-overflow {
+  display: none;
+}
+.bbm-footer-actionbar.is-voice-note-activity .bbm-footer-actionbar-voice-item {
+  display: flex;
+  flex: 264 1 0;
+}
+.bbm-voice-note-recorder {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 0 20px;
+  border-top: 1px solid #b8b8b8;
+  background: #f2f2f2;
+  color: #333;
+}
+.bbm-voice-note-recorder[hidden] {
+  display: none;
+}
+.bbm-voice-note-title {
+  margin-top: 20px;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.bbm-voice-note-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.bbm-voice-note-record-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid #8b8b8b;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff 0%, #dedede 100%);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.8), 0 1px 2px rgba(0,0,0,.18);
+}
+.bbm-voice-note-record-button img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.bbm-voice-note-record-button:disabled {
+  opacity: .55;
+}
+.bbm-voice-note-record-button:focus-visible {
+  outline: 2px solid #0074bc;
+  outline-offset: 3px;
+}
+.bbm-voice-note-status {
+  min-height: 20px;
+  margin: 0;
+  color: #555;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+.bbm-voice-note-progress {
+  margin: 10px 10px 0;
+}
+.bbm-voice-note-progress-track {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #b8b8b8;
+  touch-action: manipulation;
+}
+.bbm-voice-note-progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #087fbd;
+  transition: width 80ms linear;
+}
+.bbm-voice-note-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  color: #555;
+  font-size: 12px;
+  line-height: 16px;
+}
 
 /* Native SlidingMenu secondary page: RIGHT mode, 80% width, below the 48dp ActionBar. */
 .app-screen.bbm-screen {
