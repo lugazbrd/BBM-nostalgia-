@@ -439,12 +439,24 @@ if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
-const nativeSecondaryMenuMarkup = composerJs.match(/<div class="bbm-conversation-menu"[^>]*>[\s\S]*?<\/div>/)?.[0] || '';
-const nativeSecondaryMenuOrder = ['menuInviteMoreSecondaryAction', 'menuAttachAction', 'menuSendAction', 'sendPingAction', 'copyChatAction', 'menuLeaveChatSecondaryAction'];
+const nativeSecondaryMenuStart = composerJs.indexOf('<div class="bbm-conversation-menu"');
+const nativeSecondaryMenuEnd = composerJs.indexOf('<nav class="bbm-tab-bar"', nativeSecondaryMenuStart);
+const nativeSecondaryMenuMarkup = nativeSecondaryMenuStart >= 0 && nativeSecondaryMenuEnd > nativeSecondaryMenuStart
+  ? composerJs.slice(nativeSecondaryMenuStart, nativeSecondaryMenuEnd)
+  : '';
+const nativeSecondaryMenuList = nativeSecondaryMenuMarkup.match(/<div class="bbm-conversation-menu-list">[\s\S]*?<\/div>/)?.[0] || '';
+const nativeSecondaryMenuBottom = nativeSecondaryMenuMarkup.match(/<div class="bbm-conversation-menu-bottom" id="conversationMenuBottom">[\s\S]*?<\/div>/)?.[0] || '';
+const nativeSecondaryMenuOrder = ['menuInviteMoreSecondaryAction', 'menuAttachAction', 'menuSendAction', 'sendPingAction', 'copyChatAction'];
 if (nativeSecondaryMenuOrder.some((id, index) =>
-  !nativeSecondaryMenuMarkup.includes('id="' + id + '"') ||
-  (index > 0 && nativeSecondaryMenuMarkup.indexOf('id="' + id + '"') <= nativeSecondaryMenuMarkup.indexOf('id="' + nativeSecondaryMenuOrder[index - 1] + '"')))) {
-  fail('Native secondary slide-menu must retain the six decoded rows in APK order');
+  !nativeSecondaryMenuList.includes('id="' + id + '"') ||
+  (index > 0 && nativeSecondaryMenuList.indexOf('id="' + id + '"') <= nativeSecondaryMenuList.indexOf('id="' + nativeSecondaryMenuOrder[index - 1] + '"')))) {
+  fail('Native secondary slide-menu list must retain the five private-chat rows in APK order');
+}
+if (!nativeSecondaryMenuBottom.includes('id="menuEndChatSecondaryAction"') ||
+    !nativeSecondaryMenuBottom.includes('Akhiri Obrolan') ||
+    !composerJs.includes('endChatAction.hidden = isGroupConversation;') ||
+    !composerJs.includes('bottomAction.hidden = isGroupConversation;')) {
+  fail('Native End Chat must be a separate bottom action shown for private chats and hidden for group chats.');
 }
 for (const asset of ['invite_more.png', 'attach.png', 'ic_overflow_send.png', 'ic_overflow_ping.png', 'ic_overflow_copy_chat.png', 'ic_overflow_delete.png']) {
   if (!nativeSecondaryMenuMarkup.includes('assets/original-apk/res/drawable-xhdpi/' + asset)) {
@@ -452,14 +464,20 @@ for (const asset of ['invite_more.png', 'attach.png', 'ic_overflow_send.png', 'i
   }
 }
 if (!composerJs.includes('function syncConversationSecondaryMenuContext()') ||
-    !composerJs.includes('leaveAction.hidden = Boolean(activeGroupId);') ||
+    !composerJs.includes('const isGroupConversation = Boolean(activeGroupId);') ||
     !composerJs.includes('syncConversationSecondaryMenuContext();')) {
-  fail('Secondary-menu Leave Chat visibility must follow the native private-chat/group condition');
+  fail('Secondary-menu End Chat bottom-action visibility must follow the native private-chat/group condition');
 }
 if (!composerJs.includes('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.')) fail('Akhiri Obrolan must remain a visible, non-destructive placeholder until its behavior is explicitly implemented');
 if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.includes('.bbm-conversation-menu button img')) fail('Broadcast recipient picker and conversation action menu styles are missing');
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
-if (!attachmentCss.includes('.bbm-conversation-menu button[hidden]') || !attachmentCss.includes('display: none;')) fail('Conditional native Leave Chat row must be hidden in group conversations');
+if (!attachmentCss.includes('.bbm-conversation-menu-list') ||
+    !attachmentCss.includes('.bbm-conversation-menu-bottom') ||
+    !attachmentCss.includes('flex: 0 0 57px') ||
+    !attachmentCss.includes('border-top: 1px solid #282828') ||
+    !attachmentCss.includes('.bbm-conversation-menu button[hidden]')) {
+  fail('Native slide menu must keep its scrollable action list and separate fixed bottom End Chat row.');
+}
 if (!attachmentCss.includes('assets/original-apk/res/drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('height: 2px;') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the original 2dp APK divider and preserve xhdpi picture-icon density sizing');
 if (!attachmentCss.includes('.bbm-footer-actionbar-item') ||
     !attachmentCss.includes('.bbm-footer-actionbar-divider') ||
