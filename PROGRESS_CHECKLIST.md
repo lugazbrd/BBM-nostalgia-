@@ -536,3 +536,9 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 
 - [x] Audit trigger live: hanya satu trigger aktif pada auth.users, yaitu auth_user_profile -> new_profile(); protect_profile_verification aktif pada profiles. handle_new_user() masih ada sebagai fungsi SECURITY DEFINER tetapi tidak terpasang sebagai trigger, jadi tidak terjadi dua insert profil bersamaan pada signup.
 - [x] Audit legacy helper: generate_bbm_pin() bukan SECURITY DEFINER dan tidak executable oleh anon/authenticated; handle_new_user() tidak executable oleh anon/authenticated serta tidak terpasang sebagai trigger. Tidak ditemukan jalur RPC publik untuk keduanya.
+
+### Supabase Advisors terbaru — 22 Desember 2026
+- [x] Security checks complete: Leaked Password Protection disabled (warning); 9 authenticated-executable SECURITY DEFINER functions (reviewed separately; no anon EXECUTE).
+- [x] Performance checks complete: 31 auth_rls_initplan findings; 2 multiple-permissive-policy findings (group_members SELECT, profiles SELECT); 14 unindexed foreign keys; 2 unused indexes.
+- [x] Health checks complete with no returned health findings.
+- [ ] Performance tuning/index changes ditahan sampai ada workload evidence dan izin backend; jangan menghapus index atau mengubah policy otomatis.
