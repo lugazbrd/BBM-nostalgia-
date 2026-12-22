@@ -29,6 +29,12 @@ const attachmentCss = read('attach-picker.css');
 const chatBubbleCss = read('chat-bubble.css');
 const settingsCss = read('settings-screen.css');
 const composerJs = read('bbm.js');
+if (!composerJs.includes('<div class="bbm-settings-blackberryid-label">BlackBerry ID</div>') ||
+    !composerJs.includes('Identitas BlackBerry ID tidak tersedia di web') ||
+    composerJs.includes('id="settingsCopyPin"') ||
+    composerJs.includes('PIN BBM Anda')) {
+  fail('Settings first row must represent the decoded BlackBerry ID identity row, not duplicate the profile PIN.');
+}
 if (!contactProfileCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
     !settingsCss.includes('font-family: Roboto, "Droid Sans", sans-serif;') ||
     /font-family:\s*Arial/.test(contactProfileCss) ||
@@ -463,7 +469,7 @@ if (!composerJs.includes('const dndActive = isDoNotDisturbActive();') ||
     !composerJs.includes("dndActive ? '' : 'disabled hidden'")) {
   fail('Do Not Disturb must not expose the inactive-status option as a selectable no-op.');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v73';")) fail('Service worker cache must be bumped when profile and Ping runtime assets change');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v74';")) fail('Service worker cache must be bumped when the Settings identity row changes');
 if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
 for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
   if (!fs.existsSync(path.join(root, asset))) fail('Missing original Ping asset: ' + asset);
