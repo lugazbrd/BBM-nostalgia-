@@ -6,7 +6,7 @@
 ## Status ringkas
 
 - **Branch kerja:** \`preview/bbm-original-ui-fixes\`
-- **HEAD saat pembaruan:** \`c7c32cd26b9eb448804e77007331bd3e88a357a0\`
+- **Source revision untuk pembaruan ini:** \`047a133a3e205b998b5f66bfde22079d13422cc0\` (checklist diperbarui setelahnya).
 - **Target:** port web BBM klasik; bukan APK.
 - **Deployment:** belum dilakukan.
 - **Backend Supabase:** tidak diubah selama pekerjaan ini.
@@ -28,6 +28,7 @@
 - [x] AttachActivity pribadi: Mengambil Gambar, Pilih dari Galeri, Catatan Suara.
 - [x] Upload attachment memiliki preview, progress, cancel, batas 10 MB, dan cleanup.
 - [x] Voice Note browser: izin mikrofon saat diminta, rekam, preview, scrub, batal, rekam ulang, kirim, dan playback audio dari pesan.
+- [x] MIME Voice Note dinormalisasi dari `audio/webm;codecs=opus` menjadi `audio/webm` (atau `audio/ogg`) agar sesuai allowlist bucket privat; isi Blob tidak diubah.
 - [x] CSP mengizinkan audio lokal \`blob:\` dan audio signed URL dari Supabase; Permissions-Policy hanya membuka mikrofon untuk origin sendiri. Kamera/geolokasi tetap diblokir.
 - [x] Ping web menggunakan tipe pesan aplikasi dan aset/suara yang dipetakan; ini bukan implementasi protokol PingMessage BBM asli.
 - [x] Emoticon picker dan alias AutoText telah diaudit pada source dan dibekukan.
@@ -45,10 +46,10 @@
 - [x] Repository consistency checker lulus pada commit \`15476f37d30b7c00005b1350e7c8aac5c5885c05\`.
 - [x] SQL transaction envelope check lulus pada CI tersebut.
 - [x] Checker memvalidasi struktur footer/menu, Voice Note, batas ukuran, izin mikrofon, CSP audio, dan cache service worker.
-- [x] Ditambahkan regression checks untuk stylesheet Voice Note, aturan tampilan recorder, precache offline, pembentukan file audio, dan playback signed URL (commit \`c7c32cd\`).
+- [x] Ditambahkan regression checks untuk stylesheet Voice Note, aturan tampilan recorder, precache offline, pembentukan file audio, playback signed URL, dan MIME yang cocok dengan bucket (commit \`047a133\`).
 - [x] Service Worker cache saat ini \`bbmate-v82\`.
-- [x] CI terakhir yang terkonfirmasi lulus: run #2362 pada commit \`38ea9bf52dda65f4df6e5af5a009339194133d51\`.
-- [ ] CI untuk commit terbaru \`c7c32cd26b9eb448804e77007331bd3e88a357a0\` belum terkonfirmasi; regression checks baru belum boleh dinyatakan lulus.
+- [x] CI terakhir yang terkonfirmasi lulus: run #2364 pada commit checklist \`95d402e63162458dcdafd287caf7179edf3c17a5\`.
+- [ ] CI untuk perubahan MIME dan regression checks pada commit \`047a133a3e205b998b5f66bfde22079d13422cc0\` belum terkonfirmasi saat checklist ini diperbarui.
 
 ## 4. Uji yang belum dilakukan
 
