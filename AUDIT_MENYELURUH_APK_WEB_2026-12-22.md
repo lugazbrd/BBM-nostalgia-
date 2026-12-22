@@ -329,3 +329,11 @@ Pemeriksaan katalog live pada seluruh tabel/partitioned table di schema `public`
 ### Indeks PIN profil — 23 Desember 2026 (read-only)
 
 Pemeriksaan constraint/index `public.profiles` menemukan constraint unik `profiles_pin_key` yang sudah membuat unique index `profiles_pin_key`, serta satu unique partial index tambahan `profiles_pin_unique` pada kolom `pin` dengan kondisi `pin IS NOT NULL`. Karena constraint unik sudah melindungi nilai PIN dan nilai aktif tidak NULL, partial index kedua tampak redundant untuk lookup equality PIN. Tidak dihapus karena perubahan index/backend belum diizinkan; pastikan tidak ada ketergantungan operasional sebelum optimasi. Trigger aktif `new_profile()` mengambil delapan karakter awal UUID sebagai PIN dan tidak memiliki retry khusus jika terjadi collision; unique constraint akan menolak insert profile dan berpotensi menggagalkan signup pada collision. Karena ruang PIN hanya 32-bit, risikonya meningkat seiring jumlah akun (birthday effect); jumlah akun saat ini dan dampak aktual belum dihitung. Perlu desain generator collision-safe yang tetap sesuai format PIN native sebelum perubahan backend.
+
+### Supabase performance advisor — 23 Desember 2026 (read-only)
+
+Security/Performance Issues endpoint mengembalikan:
+- 31 temuan `auth_rls_initplan`: beberapa policy memanggil `auth.uid()`/fungsi auth langsung sehingga dapat dievaluasi per row; advisor menyarankan pola scalar subquery `(select auth.uid())` pada policy yang sesuai.
+- 2 temuan multiple permissive SELECT policies: `group_members` dan `profiles`.
+- Temuan foreign key tanpa supporting index dan unused index yang telah dicatat pada audit sebelumnya masih perlu ditimbang berdasarkan query workload.
+- Ini adalah saran performa, bukan bukti kebocoran data. Tidak ada policy/index yang diubah; perlu regression test dan izin backend sebelum optimasi.
