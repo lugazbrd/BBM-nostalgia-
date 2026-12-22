@@ -196,3 +196,10 @@ Addendum ini bersifat source-level/read-only untuk data APK dan Supabase. Peruba
 
 ### Batas yang tetap berlaku
 Tidak ada perubahan `main`, database/Supabase, Auth, RLS, Storage, Edge Functions, atau deployment. Audit visual/runtime dan temuan block enforcement tetap terbuka.
+
+### Addendum precache dan static asset scan — 22 Desember 2026
+- Scan 20 stylesheet awal (41 referensi CSS lokal) menemukan seluruh aset CSS benar-benar ada di Git tree; static checker kini memvalidasi seluruh referensi url(...) lokal dan menolak path keluar root proyek.
+- Pemeriksaan silang index.html dengan SHELL_ASSETS menemukan contact-profile.css belum diprecache. File tersebut sudah ditambahkan ke Service Worker; cache sekarang bbmate-v79.
+- Static checker kini memastikan semua 21 stylesheet dan 2 script lokal yang dipanggil index.html tersedia dalam daftar precache.
+- CI run #2290 attempt 2 (commit d6a0d08) dan run #2293 attempt 2 (commit 4149bb8) sukses seluruh langkah utama. Run #2293 menguji guard precache baru serta cache v79.
+- Ini memperkuat pemeriksaan aset/offline shell; belum membuktikan offline runtime penuh atau tampilan visual.
