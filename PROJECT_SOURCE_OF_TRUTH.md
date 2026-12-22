@@ -52,6 +52,7 @@ Temuan teknis APK/Shunt dari Claude sudah ditinjau dan dirangkum pada `CLAUDE_AP
 
 - Binary XML `activity_settings.xml` didekode langsung dari resource APK. Row pertama adalah identitas BlackBerry ID dengan dua TextView dan ImageButton `onEditBlackberryIDClicked`; bukan row PIN. String table untuk label dan pemetaan semua kontrol belum tersedia di subset resource, sehingga jangan mengarang label atau callback.
 - Runtime Settings web masih belum 1:1. Row PIN + Salin PIN di Settings adalah gap yang tercatat; PIN tetap tersedia di Profil Saya. Jangan mengganti row dengan email yang disebut BBID tanpa bukti.
+- Pemeriksaan langsung `showSettings()` mengonfirmasi markup runtime memang merender `profile.pin` dan tombol Salin PIN pada posisi row BBID native. Komentar `settings-screen.css` yang sebelumnya mengklaim ukuran/warna/style terverifikasi dari `resources.arsc` sudah dikoreksi karena resource table tidak tersedia pada subset repo. Tidak ada penggantian identitas spekulatif.
 - Opsi DND `Sedang aktif` yang sebelumnya dapat dipilih sebagai no-op saat timer mati kini dinonaktifkan/disembunyikan. Status aktif hanya ditampilkan saat timer benar-benar berjalan.
 - `scripts/check-project.mjs` mengunci perilaku tersebut; cache service worker v73. Parse V8 lulus, browser test dan full CI masih belum terverifikasi.
 
