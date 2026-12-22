@@ -157,3 +157,25 @@
   letter-spacing: 0.08em;
   user-select: text;
 }
+
+
+/* Owner-only verified account badge; rendered only from profiles.is_verified. */
+.bbm-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #1688f5;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 1px;
+  flex: 0 0 14px;
+  box-sizing: border-box;
+}
+.bbm-ownprofile-verified { margin-left: 2px; }
