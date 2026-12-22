@@ -533,3 +533,6 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Audit ulang katalog fungsi live: 12 fungsi SECURITY DEFINER di schema public; 9 dapat dieksekusi authenticated, 0 dapat dieksekusi anon, dan 3 hanya trigger/internal. Sebelas menggunakan search_path kosong; mark_message_delivered memakai search_path=public tetapi seluruh tabel dirujuk dengan schema public secara eksplisit.
 - [x] Audit katalog view schema public: tidak ditemukan public view.
 - [ ] Lanjutkan review body fungsi SECURITY DEFINER satu per satu dan verifikasi grant/revoke setelah rekonsiliasi; jangan menghapus SECURITY DEFINER tanpa memahami kebutuhan RLS/trigger.
+
+- [x] Audit trigger live: hanya satu trigger aktif pada auth.users, yaitu auth_user_profile -> new_profile(); protect_profile_verification aktif pada profiles. handle_new_user() masih ada sebagai fungsi SECURITY DEFINER tetapi tidak terpasang sebagai trigger, jadi tidak terjadi dua insert profil bersamaan pada signup.
+- [ ] Tinjau dan dokumentasikan fungsi legacy handle_new_user() serta generate_bbm_pin() untuk memastikan tidak ada jalur RPC/privilege yang tidak diperlukan.
