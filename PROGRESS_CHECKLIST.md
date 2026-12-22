@@ -579,7 +579,8 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Static checker diperbarui agar memverifikasi recorder dan bukan lagi menuntut placeholder disabled.
 - [x] Service Worker dinaikkan ke `bbmate-v82`.
 - [x] `_headers` kini mengizinkan mikrofon hanya untuk origin aplikasi sendiri; kamera dan geolokasi tetap ditolak, dan browser tetap meminta izin pengguna.
-- [ ] CI run #2336 pada commit `178fbf9a4089ed3d68b9b50936998e344d4dfcab` sedang berjalan saat checklist ini ditulis.
+- [x] CSP kini mengizinkan audio preview lokal (`blob:`) dan pemutaran lampiran audio dari Supabase Storage; media eksternal lain tetap dibatasi.
+- [x] CI run #2343 pada commit `15476f37d30b7c00005b1350e7c8aac5c5885c05` sukses: syntax, assets, repository consistency, dan SQL envelope.
 - [ ] Belum ada uji browser/HP untuk izin mikrofon, rekam, preview, batal, rekam ulang, upload, dan playback dua akun.
 - [ ] Browser menghasilkan WebM/Ogg, bukan codec AMR asli BBM; native byte-level codec parity tidak tercapai.
 - [ ] Tampilan recorder belum diverifikasi screenshot-parity dengan APK; ukuran/animasi masih perlu uji visual.
