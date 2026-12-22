@@ -172,6 +172,16 @@ for (const file of ['index.html', 'bbm.js', 'config.js', 'sw.js', 'manifest.webm
   if (!fs.existsSync(path.join(root, file))) fail(`Missing required project file: ${file}`);
 }
 
+const appAssetReferences = new Set(
+  [...app.matchAll(/['"](assets\/[^'"]+)['"]/g)].map((match) => match[1])
+);
+for (const reference of appAssetReferences) {
+  if (reference.endsWith('/') || reference.endsWith('_')) continue;
+  if (!fs.existsSync(path.join(root, reference))) {
+    fail('Missing static asset referenced by bbm.js: ' + reference);
+  }
+}
+
 const shellMatch = worker.match(/const SHELL_ASSETS = \[([\s\S]*?)\];/);
 if (!shellMatch) fail('Service worker shell asset list is missing');
 else {
