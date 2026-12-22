@@ -303,3 +303,12 @@ Kebijakan live dibaca ulang langsung dari `pg_policies`; tidak ada perubahan dat
 **Dampak:** jika record block dibuat melalui API/alat lain, policy pesan/profil/avatar/attachment saat ini tidak secara konsisten menegakkan block. UI saja tidak cukup sebagai batas keamanan. Ini adalah temuan backend prioritas tinggi, tetapi tidak diperbaiki karena perubahan RLS/schema/backend belum diizinkan.
 
 **Rekomendasi untuk tahap backend setelah izin:** tentukan semantik satu arah vs dua arah block; terapkan aturan yang konsisten ke message SELECT/INSERT, profile SELECT, avatar SELECT, dan attachment SELECT; lalu jalankan negative tests dua akun untuk kedua arah. Jangan menyalin predicate secara membabi buta karena perlu menghindari recursion RLS; evaluasi helper function yang aman, grants, dan search_path terlebih dahulu.
+
+### Audit trigger pembuatan profil — 23 Desember 2026 (read-only)
+
+Pemeriksaan `pg_trigger` pada live project menunjukkan satu trigger `auth.users` yang aktif: `auth_user_profile` menjalankan `public.new_profile()` setelah INSERT. Tidak ditemukan trigger aktif yang menjalankan `handle_new_user()`.
+
+- `new_profile()` membuat row `profiles` memakai `new.id`, `new.email`, PIN dari delapan karakter awal UUID tanpa tanda hubung (uppercase), dan display name dari bagian email sebelum `@` (fallback `BBM User`). Konflik ID hanya memperbarui email.
+- `handle_new_user()` adalah fungsi SECURITY DEFINER yang masih ada tetapi tidak terpasang sebagai trigger. Ia menggunakan `raw_user_meta_data.username` dan `generate_bbm_pin()`; jangan menganggapnya sebagai alur signup aktif.
+- `generate_bbm_pin()` menggunakan `random()` untuk membuat PIN numerik 8 digit dan memeriksa duplikasi, tetapi tidak dipanggil oleh trigger aktif yang teramati.
+- Fungsi-fungsi tersebut tidak diubah. Perbedaan implementasi legacy vs trigger aktif dicatat agar perubahan signup/PIN berikutnya tidak salah mengedit fungsi yang tidak dipakai.
