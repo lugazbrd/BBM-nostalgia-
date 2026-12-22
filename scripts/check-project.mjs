@@ -289,11 +289,12 @@ if (!composerJs.includes('assets/tabicons/ic_tab_chats.png') ||
 }
 if (!composerJs.includes('assets/inputbar/emoticon_button.png') ||
     !emoticonCss.includes('assets/inputbar/emoticon_button_selected.png')) fail('Composer emoticon toggle must use original normal and selected APK bitmap assets');
-if (!actionBarCss.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') ||
-    actionBarCss.includes('assets/settings/actionbar_background.png') ||
-    actionBarCss.includes('assets/actionbar/ic_top_new_chat.png') ||
-    actionBarCss.includes('assets/contacts/ic_busy_tiny.png')) {
-  fail('ActionBar gradient and controls must be recreated with CSS, not original BBM media');
+const actionBarCssRuntime = actionBarCss.replace(/\/\*[\s\S]*?\*\//g, '');
+if (!actionBarCssRuntime.includes('linear-gradient(180deg, #0074BC 0%, #0D8DC6 100%)') ||
+    actionBarCssRuntime.includes('assets/settings/actionbar_background.png') ||
+    actionBarCssRuntime.includes('assets/actionbar/ic_top_new_chat.png') ||
+    actionBarCssRuntime.includes('assets/contacts/ic_busy_tiny.png')) {
+  fail('ActionBar fallback CSS must not embed APK media; the verified APK background and controls are applied by bbm-shell.css.');
 }
 if (!shellCss.includes('background-image: url("assets/settings/actionbar_background.png")') ||
     !shellCss.includes('background-image: url("assets/actionbar/ic_top_new_chat.png")')) {
