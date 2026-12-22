@@ -535,4 +535,4 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [ ] Lanjutkan review body fungsi SECURITY DEFINER satu per satu dan verifikasi grant/revoke setelah rekonsiliasi; jangan menghapus SECURITY DEFINER tanpa memahami kebutuhan RLS/trigger.
 
 - [x] Audit trigger live: hanya satu trigger aktif pada auth.users, yaitu auth_user_profile -> new_profile(); protect_profile_verification aktif pada profiles. handle_new_user() masih ada sebagai fungsi SECURITY DEFINER tetapi tidak terpasang sebagai trigger, jadi tidak terjadi dua insert profil bersamaan pada signup.
-- [ ] Tinjau dan dokumentasikan fungsi legacy handle_new_user() serta generate_bbm_pin() untuk memastikan tidak ada jalur RPC/privilege yang tidak diperlukan.
+- [x] Audit legacy helper: generate_bbm_pin() bukan SECURITY DEFINER dan tidak executable oleh anon/authenticated; handle_new_user() tidak executable oleh anon/authenticated serta tidak terpasang sebagai trigger. Tidak ditemukan jalur RPC publik untuk keduanya.
