@@ -567,3 +567,18 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [ ] Send state web belum mendukung pending attachment seperti native; web saat ini upload attachment melalui alur terpisah.
 - [ ] Native shadow 10dp dan threshold gesture belum dibuktikan sama persis.
 - [ ] Group-only Leave Chat row tidak dibuat karena fitur group tetap placeholder.
+
+### Voice Note browser recorder — 23 Desember 2026
+- [x] Mengaktifkan baris Catatan Suara pada AttachActivity; Camera dan Galeri tetap tersedia, baris non-native Lokasi/Kontak/File tidak ditambahkan.
+- [x] Menambahkan layar perekam dengan tombol Rekam, indikator waktu/progress, preview playback, dan scrub timeline.
+- [x] Menggunakan `getUserMedia({audio:true})` + `MediaRecorder`; MIME dipilih dari WebM/Opus atau Ogg/Opus yang didukung browser.
+- [x] Menambahkan aksi footer Batal, Rekam Ulang, dan Kirim menggunakan ikon PNG dari APK.
+- [x] Menggunakan jalur upload lampiran Storage dan tabel messages yang sudah ada; tidak mengubah schema, RLS, Auth, Edge Functions, atau konfigurasi backend.
+- [x] Membatasi file rekaman maksimal 10 MB; menolak private chat yang tidak aktif/group placeholder; membersihkan object URL dan menghentikan microphone tracks saat batal/keluar.
+- [x] Renderer pesan yang sudah ada mendukung pemutaran audio untuk `attachment_type` berawalan `audio/`.
+- [x] Static checker diperbarui agar memverifikasi recorder dan bukan lagi menuntut placeholder disabled.
+- [x] Service Worker dinaikkan ke `bbmate-v82`.
+- [ ] CI run #2336 pada commit `178fbf9a4089ed3d68b9b50936998e344d4dfcab` sedang berjalan saat checklist ini ditulis.
+- [ ] Belum ada uji browser/HP untuk izin mikrofon, rekam, preview, batal, rekam ulang, upload, dan playback dua akun.
+- [ ] Browser menghasilkan WebM/Ogg, bukan codec AMR asli BBM; native byte-level codec parity tidak tercapai.
+- [ ] Tampilan recorder belum diverifikasi screenshot-parity dengan APK; ukuran/animasi masih perlu uji visual.
