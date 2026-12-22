@@ -499,4 +499,11 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [ ] CI harus lulus pada commit yang memuat guard CSS asset terbaru.
 
 - [x] Perbaiki parser guard CSS setelah run #2289 menunjukkan false-positive: regex menangkap tanda kutip sebagai bagian path; normalisasi kutip tunggal/ganda kini dilakukan sebelum pemeriksaan path.
-- [ ] Run ulang CI pada commit checker setelah koreksi parser; jangan centang guard CSS lulus sebelum job consistency sukses.
+- [x] CI run #2290 attempt 2 pada commit d6a0d080c7c6f74da21de7f1eb0ff742d398cf7f sukses seluruh langkah, termasuk repository consistency; parser CSS sudah terbukti berjalan tanpa false-positive.
+
+### Koreksi precache stylesheet detail kontak — 22 Desember 2026
+- [x] Bandingkan semua stylesheet index.html dengan SHELL_ASSETS: contact-profile.css adalah satu-satunya stylesheet yang belum diprecache.
+- [x] Tambahkan contact-profile.css ke Service Worker dan naikkan cache ke bbmate-v79.
+- [x] Tambahkan static guard agar seluruh 21 stylesheet dan 2 script lokal yang dirujuk index.html wajib masuk SHELL_ASSETS.
+- [x] Verifikasi ulang: 21 stylesheet + 2 script lokal, tidak ada yang tertinggal dari precache.
+- [x] CI run #2293 attempt 2 pada commit 4149bb80edc2e3ba93b02870cfc921c5b9c55030 sukses seluruh langkah, termasuk syntax, assets, repository consistency, dan SQL envelope.
