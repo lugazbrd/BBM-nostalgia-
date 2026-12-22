@@ -181,6 +181,16 @@ else {
     }
   }
 }
+if (shellMatch) {
+  const shellAssets = new Set([...shellMatch[1].matchAll(/'([^']+)'/g)]
+    .map(([, asset]) => asset.replace(/^\.\//, '')));
+  const localScripts = [...index.matchAll(/<script\s+src="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((script) => !script.startsWith('http'));
+  for (const required of [...localStylesheets, ...localScripts].map((asset) => asset.replace(/^\.\//, ''))) {
+    if (!shellAssets.has(required)) fail('App shell asset is not precached: ' + required);
+  }
+}
 const cacheVersion = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
 if (!cacheVersion || Number(cacheVersion[1]) < 33) fail('Service worker cache version must be v33 or later');
 if (!app.includes("navigator.serviceWorker.register('./sw.js')")) fail('Service worker registration is missing');
@@ -494,7 +504,7 @@ if (!composerJs.includes('const dndActive = isDoNotDisturbActive();') ||
     !composerJs.includes("dndActive ? '' : 'disabled hidden'")) {
   fail('Do Not Disturb must not expose the inactive-status option as a selectable no-op.');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v78';")) fail('Service worker cache must be bumped for the verified badge UI update');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v79';")) fail('Service worker cache must be bumped for the verified badge UI update');
 if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
 for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
   if (!fs.existsSync(path.join(root, asset))) fail('Missing original Ping asset: ' + asset);
