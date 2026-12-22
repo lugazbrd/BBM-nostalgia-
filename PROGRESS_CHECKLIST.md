@@ -253,9 +253,9 @@ Rujukan: `AUDIT_TEKNIS_APK_vs_WEB.md`.
 - [x] Resolve native shadow width to 10dp and shadow drawable to `slidingmenu_shadow`.
 - [x] Confirm behind scroll scale 0, fade degree 0.35, and library smooth-scroll duration cap 200ms.
 - [x] Confirm `showSecondaryMenu()` moves to above-content page index 2 (right-side secondary page).
-- [ ] Implement the evidenced right-side sliding panel in web without disturbing the separately implemented main left drawer.
+- [x] Implementasi panel geser kanan sudah tercatat pada bagian **Web secondary-panel implementation** di bawah; item ini ditutup berdasarkan source CSS/JS, bukan klaim parity visual.
 - [ ] Verify browser geometry/gesture and screenshot against the native APK; exact margin-edge threshold remains library-default and needs visual/runtime confirmation.
-- **Runtime status:** the web conversation menu remains an anchored popup until the implementation and validation step is completed. No unverified geometry was applied.
+- **Runtime status (historis; superseded):** keterangan bahwa menu masih popup sudah tidak berlaku setelah implementasi panel geser kanan dan gesture pada bagian berikutnya. Uji fisik dan screenshot parity tetap terbuka.
 
 
 ### Web secondary-panel implementation — 18 December 2026
@@ -470,3 +470,9 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Langkah `Run repository consistency checks` lulus; false-positive komentar CSS ActionBar sudah tidak terjadi.
 - [x] Langkah `Check consolidated SQL transaction envelope` lulus.
 - [ ] Browser/device runtime, screenshot parity, dan pengujian dua akun tetap belum dilakukan; CI hijau bukan bukti parity visual atau fungsi end-to-end.
+
+### Klarifikasi audit ulang — 22 Desember 2026
+- [x] Dua pemanggilan `startProfileStatusRefresh(user.id)` di `showChats()` bukan duplikasi dalam satu jalur: pemanggilan pertama hanya untuk cabang tanpa teman (`friendIds.length === 0`) yang langsung `return`; pemanggilan kedua hanya tercapai setelah profil/pesan teman berhasil dimuat.
+- [ ] Refresh presence dan perpindahan sesi tetap perlu uji browser nyata.
+- [x] Verifikasi CI commit `4362f4a570518cf1e33d6aabd53061d1fcb768b7`: workflow run #2273 sukses pada seluruh 7 langkah utama, termasuk syntax, assets, repository consistency, dan SQL transaction envelope.
+- [ ] Uji browser/device, screenshot parity, dan end-to-end dua akun tetap belum dilakukan.
