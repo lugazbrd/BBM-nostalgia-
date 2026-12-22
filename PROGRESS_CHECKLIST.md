@@ -64,6 +64,7 @@
 - [x] Trigger signup aktif dipastikan: `auth.users` menjalankan `new_profile()`; `handle_new_user()` dan `generate_bbm_pin()` bukan jalur trigger aktif yang teramati.
 - [x] Seluruh 12 tabel di schema `public` memiliki RLS aktif; role `anon` tidak memiliki SELECT langsung pada snapshot privilege yang diperiksa.
 - [x] Security Advisor terbaru menandai leaked-password protection nonaktif dan 9 fungsi SECURITY DEFINER untuk review individual.
+- [x] Performance Advisor mencatat 31 RLS initplan dan 2 multiple-permissive-policy warnings; rekomendasi dicatat tanpa mengubah policy.
 - [x] Indeks PIN unik ganda dan risiko collision PIN 32-bit pada trigger signup aktif dicatat untuk perbaikan backend terencana.
 - [ ] UI saat ini hanya menampilkan daftar blokir dan aksi buka blokir; handler untuk membuat block baru belum ditemukan.
 - [x] Temuan risiko block policy dicatat: message send dan profile/avatar read policies belum sepenuhnya mempertimbangkan blocks.
