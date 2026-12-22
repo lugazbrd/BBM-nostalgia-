@@ -1226,14 +1226,22 @@ function createChatShell() {
         <img class="bbm-footer-actionbar-back-image" src="assets/actionbar/back.png" alt="" width="40" height="40">
         <span>Kembali</span>
       </button>
-      <button class="bbm-footer-actionbar-tools" id="conversationTools" type="button" aria-label="Aksi tambahan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">Aksi</button>
-      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationOverflowMenu" aria-expanded="false">
-        <span class="bbm-footer-actionbar-overflow-glyph" aria-hidden="true">⋮</span>
+      <img class="bbm-footer-actionbar-divider" src="assets/original-apk/res/drawable-mdpi/actionbar_back_divider.png" alt="" width="15" height="62">
+      <button class="bbm-footer-actionbar-item" id="footerInviteMoreAction" type="button">
+        <img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt="" width="40" height="40">
+        <span>Undang Lainnya</span>
       </button>
-    </div>
-    <div class="bbm-conversation-overflow-menu" id="conversationOverflowMenu" role="menu" aria-label="Menu percakapan" hidden>
-      <button type="button" role="menuitem" id="menuInviteMoreAction">Undang Lainnya</button>
-      <button type="button" role="menuitem" id="menuLeaveChatAction">Akhiri Obrolan</button>
+      <button class="bbm-footer-actionbar-item" id="footerAttachAction" type="button">
+        <img src="assets/original-apk/res/drawable-xhdpi/attach.png" alt="" width="40" height="40">
+        <span>Lampirkan</span>
+      </button>
+      <button class="bbm-footer-actionbar-item" id="footerSendAction" type="button" disabled>
+        <img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send_grey.png" data-enabled-src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png" data-disabled-src="assets/original-apk/res/drawable-xhdpi/ic_overflow_send_grey.png" alt="" width="40" height="40">
+        <span>Kirim</span>
+      </button>
+      <button class="bbm-footer-actionbar-overflow" id="conversationMore" type="button" aria-label="Menu percakapan" aria-haspopup="menu" aria-controls="conversationMenu" aria-expanded="false">
+        <img class="bbm-footer-actionbar-overflow-image" src="assets/original-apk/res/drawable-mdpi/ic_tab_actionoverflow_centered.png" alt="" width="4" height="17">
+      </button>
     </div>
     <div class="bbm-conversation-menu" id="conversationMenu" role="menu" aria-label="Aksi tambahan" hidden>
       <button type="button" role="menuitem" id="menuInviteMoreSecondaryAction"><img src="assets/original-apk/res/drawable-xhdpi/invite_more.png" alt=""><span>Undang Lainnya</span></button>
@@ -1343,8 +1351,6 @@ function createChatShell() {
   const conversationFooter = document.getElementById('conversationFooter');
   const conversationMenu = document.getElementById('conversationMenu');
   const conversationMore = document.getElementById('conversationMore');
-  const conversationTools = document.getElementById('conversationTools');
-  const conversationOverflowMenu = document.getElementById('conversationOverflowMenu');
   let conversationMenuFrame = 0;
   let conversationMenuCloseTimer = 0;
   const openConversationMenu = () => {
@@ -1353,12 +1359,12 @@ function createChatShell() {
     conversationMenuFrame = window.requestAnimationFrame(() => {
       app.classList.add('bbm-secondary-menu-open');
     });
-    conversationTools.setAttribute('aria-expanded', 'true');
+    conversationMore.setAttribute('aria-expanded', 'true');
   };
   const closeConversationMenu = () => {
     window.cancelAnimationFrame(conversationMenuFrame);
     app.classList.remove('bbm-secondary-menu-open');
-    conversationTools.setAttribute('aria-expanded', 'false');
+    conversationMore.setAttribute('aria-expanded', 'false');
     window.clearTimeout(conversationMenuCloseTimer);
     if (!conversationMenu.hidden) {
       conversationMenuCloseTimer = window.setTimeout(() => {
@@ -1366,21 +1372,17 @@ function createChatShell() {
       }, 220);
     }
   };
-  const closeConversationOverflowMenu = () => {
-    conversationOverflowMenu.hidden = true;
-    conversationMore.setAttribute('aria-expanded', 'false');
-  };
   conversationMore.addEventListener('click', () => {
-    closeConversationMenu();
-    const opening = conversationOverflowMenu.hidden;
-    conversationOverflowMenu.hidden = !opening;
-    conversationMore.setAttribute('aria-expanded', String(opening));
-  });
-  conversationTools.addEventListener('click', () => {
-    closeConversationOverflowMenu();
     if (conversationMenu.hidden) openConversationMenu();
     else closeConversationMenu();
   });
+  document.getElementById('footerInviteMoreAction').addEventListener('click', () => {
+    showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
+  });
+  document.getElementById('footerAttachAction').addEventListener('click', () => {
+    if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
+  });
+  document.getElementById('footerSendAction').addEventListener('click', () => void sendMsg());
 
   // Native secondary menu uses a right-edge margin gesture. Keep the gesture
   // passive so ordinary vertical scrolling and browser navigation remain intact.
@@ -1423,14 +1425,10 @@ function createChatShell() {
 
   document.addEventListener('click', (event) => {
     if (Date.now() - secondaryMenuGestureAt < 400) return;
-    if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationTools')) closeConversationMenu();
-    if (!event.target.closest('#conversationOverflowMenu') && !event.target.closest('#conversationMore')) closeConversationOverflowMenu();
+    if (!event.target.closest('#conversationMenu') && !event.target.closest('#conversationMore')) closeConversationMenu();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeConversationMenu();
-      closeConversationOverflowMenu();
-    }
+    if (event.key === 'Escape') closeConversationMenu();
   });
   document.getElementById('sendPingAction').addEventListener('click', () => {
     closeConversationMenu();
@@ -1445,20 +1443,12 @@ function createChatShell() {
     closeConversationMenu();
     if (activeChatId && !activeGroupId) openAttachmentActivity(activeChatId);
   });
-  document.getElementById('menuInviteMoreAction').addEventListener('click', () => {
-    closeConversationOverflowMenu();
-    showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
-  });
   document.getElementById('menuInviteMoreSecondaryAction').addEventListener('click', () => {
     closeConversationMenu();
     showConversationError('Undang peserta tambahan belum tersedia di versi web ini.');
   });
   document.getElementById('menuLeaveChatSecondaryAction').addEventListener('click', () => {
     closeConversationMenu();
-    showConversationNotice('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.');
-  });
-  document.getElementById('menuLeaveChatAction').addEventListener('click', () => {
-    closeConversationOverflowMenu();
     showConversationNotice('Akhiri Obrolan belum diaktifkan; tidak ada percakapan yang dihapus.');
   });
   document.getElementById('copyChatAction').addEventListener('click', async () => {
@@ -3302,6 +3292,7 @@ async function openChat(friendId, options = {}) {
       footer.hidden = false;
       footer.classList.remove('is-profile-activity', 'is-attachment-activity');
     }
+    updateFooterSendActionState();
     activeProfileBackAction = null;
     const profileMore = document.getElementById('conversationMore');
     if (profileMore) profileMore.disabled = false;
@@ -3546,6 +3537,7 @@ async function openChat(friendId, options = {}) {
       draw(data);
       updateRecentMessage(data);
       input.replaceChildren();
+      updateFooterSendActionState();
       input.focus();
     } catch (error) {
       showConversationError(`Pesan gagal dikirim: ${error?.message || 'Coba lagi.'}`);
@@ -3843,9 +3835,23 @@ async function openChat(friendId, options = {}) {
     if (offset < canonical.length) editor.append(document.createTextNode(canonical.slice(offset)));
   }
 
+  function updateFooterSendActionState() {
+    const editor = document.getElementById('messageInput');
+    const enabled = Boolean(activeChatId && !activeGroupId && editor && composerToCanonical(editor).trim());
+    const footerAction = document.getElementById('footerSendAction');
+    const menuAction = document.getElementById('menuSendAction');
+    if (footerAction) {
+      footerAction.disabled = !enabled;
+      const icon = footerAction.querySelector('img');
+      if (icon) icon.src = enabled ? icon.dataset.enabledSrc : icon.dataset.disabledSrc;
+    }
+    if (menuAction) menuAction.disabled = !enabled;
+  }
+
   function handleComposerInput(event) {
     const editor = event.currentTarget;
     const canonical = composerToCanonical(editor);
+    updateFooterSendActionState();
     BBM_AUTOTEXT_PATTERN.lastIndex = 0;
     if (!BBM_AUTOTEXT_PATTERN.test(canonical)) return;
     BBM_AUTOTEXT_PATTERN.lastIndex = 0;
