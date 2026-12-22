@@ -701,6 +701,17 @@ const BBM_AUTOTEXT_ALIASES = new Map(BBM_EMOTICON_SOURCE.flatMap(([code, , texts
 const escapeBbmRegExp = (value) => value.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
 const BBM_AUTOTEXT_PATTERN = new RegExp('\\[bbm:(0x[0-9a-f]{2})\\]|(' + [...BBM_AUTOTEXT_ALIASES.keys()].sort((a, b) => b.length - a.length).map(escapeBbmRegExp).join('|') + ')', 'gi');
 
+function createVerifiedBadge(isVerified) {
+  if (isVerified !== true) return null;
+  const badge = document.createElement('span');
+  badge.className = 'bbm-verified-badge';
+  badge.textContent = '✓';
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', 'Akun terverifikasi');
+  badge.title = 'Akun terverifikasi';
+  return badge;
+}
+
 function renderBbmEmoticonText(element, value, imageClass = 'bbm-message-emoticon') {
   const source = String(value || '');
   const supported = new Set(BBM_EMOTICONS.map(([code]) => code));
@@ -937,7 +948,7 @@ function startProfileStatusRefresh(userId) {
     try {
       const { data, error } = await window.bbmSupabase
         .from('profiles')
-        .select('id,status,status_text')
+        .select('id,status,status_text,is_verified')
         .in('id', friendIds);
       if (error) throw error;
       if (profileStatusRefreshUserId !== userId || activeUserId !== userId) return;
@@ -951,7 +962,7 @@ function startProfileStatusRefresh(userId) {
         const nextStatusText = latest.status_text || '';
         if (friend.presence === nextPresence && (friend.status_text || '') === nextStatusText) return friend;
         changed = true;
-        return { ...friend, presence: nextPresence, status_text: nextStatusText };
+        return { ...friend, presence: nextPresence, status_text: nextStatusText, is_verified: latest.is_verified === true };
       });
 
       if (changed) {
@@ -1523,7 +1534,7 @@ function renderMainActionBar() {
     <button class="bbm-home-profile" id="homeProfileButton" type="button" aria-label="Buka profil saya">
       <span class="bbm-home-avatar">${avatar}</span>
       <span class="bbm-home-profile-text">
-        <span class="bbm-home-profile-name">${escapeHtml(name)}</span>
+        <span class="bbm-home-profile-name">${escapeHtml(name)}${profile.is_verified ? ' <span class="bbm-verified-badge" role="img" aria-label="Akun terverifikasi" title="Akun terverifikasi">✓</span>' : ''}</span>
         <span class="bbm-home-profile-status">${escapeHtml(status)}</span>
       </span>
     </button>
@@ -1541,6 +1552,8 @@ function updateDrawerProfile() {
   const avatar = document.getElementById('drawerAvatar');
   if (name && status && avatar) {
     name.textContent = profile.display_name || '';
+    const verifiedBadge = createVerifiedBadge(profile.is_verified);
+    if (verifiedBadge) name.append(verifiedBadge);
     status.textContent = profile.status_text || (profile.status === 'Busy' ? 'Sibuk' : 'Tersedia');
     avatar.replaceChildren();
     if (profile.avatar_signed_url) {
@@ -1730,6 +1743,8 @@ function renderContacts(list, people) {
       const label = document.createElement('span');
       label.className = 'bbm-contact-grid-label';
       label.textContent = name;
+      const verifiedBadge = createVerifiedBadge(friend.is_verified);
+      if (verifiedBadge) label.append(verifiedBadge);
       const busy = document.createElement('span');
       busy.className = 'bbm-contact-grid-busy';
       busy.hidden = friend.presence !== 'Busy';
@@ -1741,6 +1756,8 @@ function renderContacts(list, people) {
       const title = document.createElement('span');
       title.className = 'bbm-contact-list-title';
       title.textContent = name;
+      const verifiedBadge = createVerifiedBadge(friend.is_verified);
+      if (verifiedBadge) title.append(verifiedBadge);
       const subtitle = document.createElement('span');
       subtitle.className = 'bbm-contact-list-subtitle';
       subtitle.textContent = status;
@@ -1883,6 +1900,8 @@ function renderChatRows(friends, messages, userId) {
     const title = document.createElement('div');
     title.className = 'bbm-chat-title';
     title.textContent = name;
+    const verifiedBadge = createVerifiedBadge(friend.is_verified);
+    if (verifiedBadge) title.append(verifiedBadge);
     const time = document.createElement('div');
     time.className = 'bbm-chat-date';
     time.textContent = latest ? formatChatTime(latest.created_at) : '';
@@ -1920,7 +1939,7 @@ async function loadOwnProfile(userId = activeUserId) {
   const [profileResult, pinResult] = await Promise.all([
     window.bbmSupabase
       .from('profiles')
-      .select('id,display_name,avatar_url,status,status_text')
+      .select('id,display_name,avatar_url,status,status_text,is_verified')
       .eq('id', userId)
       .maybeSingle(),
     window.bbmSupabase.rpc('get_my_bbm_pin')
@@ -1984,6 +2003,7 @@ async function editProfile() {
   actionBar.innerHTML = `
     <div class="bbm-ownprofile-actionbar-avatar" id="ownProfileActionAvatar" aria-hidden="true"></div>
     <input class="bbm-ownprofile-actionbar-name" id="ownProfileName" type="text" aria-label="Nama profil" autocomplete="off">
+    ${ownProfile.is_verified ? '<span class="bbm-verified-badge bbm-ownprofile-verified" role="img" aria-label="Akun terverifikasi" title="Akun terverifikasi">✓</span>' : ''}
     <span class="bbm-ownprofile-actionbar-edit" aria-hidden="true">✎</span>`;
 
   list.className = 'bbm-screen-body';
@@ -2563,7 +2583,7 @@ async function showChats(user) {
     }
 
     const [profilesResult, messagesResult] = await Promise.all([
-      window.bbmSupabase.from('profiles').select('id,display_name,avatar_url,status,status_text').in('id', friendIds),
+      window.bbmSupabase.from('profiles').select('id,display_name,avatar_url,status,status_text,is_verified').in('id', friendIds),
       window.bbmSupabase.from('messages')
         .select('id,sender_id,recipient_id,body,created_at,message_type,attachment_name,attachment_type')
         .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
@@ -2637,7 +2657,7 @@ async function loadFriends(userId = activeUserId) {
   }
   const { data: profiles, error: profileError } = await window.bbmSupabase
     .from('profiles')
-    .select('id,display_name,avatar_url,status,status_text')
+    .select('id,display_name,avatar_url,status,status_text,is_verified')
     .in('id', friendIds);
   if (!isCurrentRequest()) return;
   if (profileError) {
@@ -2953,7 +2973,7 @@ async function loadFeed() {
   if (userIds.length) {
     const { data: people, error: peopleError } = await window.bbmSupabase
       .from('profiles')
-      .select('id,display_name,avatar_url')
+      .select('id,display_name,avatar_url,is_verified')
       .in('id', userIds);
     if (sequence !== feedLoadSequence || currentTab !== 'feeds') return;
     if (peopleError) {
@@ -2975,6 +2995,7 @@ async function loadFeed() {
       }
       peopleById.set(person.id, {
         display_name: person.display_name || 'Pengguna BBM',
+        is_verified: person.is_verified === true,
         avatar_signed_url
       });
     }
@@ -3010,7 +3031,10 @@ async function loadFeed() {
     title.className = 'bbm-update-title';
     const author = document.createElement('b');
     author.textContent = name;
-    title.append(author, document.createTextNode(` membagikan status: ${status.body || ''}`));
+    title.append(author);
+    const verifiedBadge = createVerifiedBadge(person.is_verified);
+    if (verifiedBadge) title.append(verifiedBadge);
+    title.append(document.createTextNode(` membagikan status: ${status.body || ''}`));
     const date = document.createElement('div');
     date.className = 'bbm-update-date';
     const createdAt = new Date(status.created_at);
@@ -3142,7 +3166,7 @@ function openContactProfile(friendId, options = {}) {
     <div class="bbm-actionbar-contact${friend.presence === 'Busy' ? ' is-busy' : ''}">
       <span class="bbm-actionbar-contact-avatar-wrap"><span class="bbm-actionbar-contact-avatar">${avatar}</span></span>
       <span class="bbm-actionbar-contact-text">
-        <span class="bbm-actionbar-contact-name">${escapeHtml(name)}</span>
+        <span class="bbm-actionbar-contact-name">${escapeHtml(name)}${friend.is_verified ? ' <span class="bbm-verified-badge" role="img" aria-label="Akun terverifikasi" title="Akun terverifikasi">✓</span>' : ''}</span>
         <span class="bbm-actionbar-contact-status">${escapeHtml(contactStatusText(friend))}</span>
       </span>
     </div>`;
