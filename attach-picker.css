@@ -6,14 +6,16 @@
   height: 64px;
   width: 100%;
   align-items: stretch;
-  background: linear-gradient(180deg, #3c3c3c 0%, #222222 100%);
+  background-color: #323232;
+  background-image: url("assets/tabbar-original/actions_bar.png");
+  background-repeat: repeat-x;
+  background-size: 100% 100%;
   color: #fff;
 }
 
 .bbm-footer-actionbar-back,
 .bbm-footer-actionbar-item,
-.bbm-footer-actionbar-overflow,
-.bbm-footer-actionbar-tools {
+.bbm-footer-actionbar-overflow {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -30,10 +32,17 @@
 }
 
 .bbm-footer-actionbar-back {
-  flex-grow: 1.05;
+  flex: 208 1 0;
 }
-.bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-back {
-  display: none;
+.bbm-footer-actionbar-divider {
+  display: block;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 62px;
+  object-fit: fill;
+}
+.bbm-footer-actionbar-item {
+  flex: 197.333 1 0;
 }
 .bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-item {
   display: flex;
@@ -47,28 +56,17 @@
 .bbm-footer-actionbar.is-profile-activity .bbm-footer-actionbar-overflow {
   display: flex;
 }
-.bbm-footer-actionbar-tools {
-  flex: 0 0 52px;
-  width: 52px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  font-size: 11px;
-}
-.bbm-footer-actionbar-tools:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -3px;
-}
+
 .bbm-footer-actionbar .bbm-footer-actionbar-overflow:disabled {
   opacity: .45;
   cursor: default;
 }
-.bbm-footer-actionbar:not(.is-attachment-activity) .bbm-footer-actionbar-overflow {
-  flex: 0 0 44px;
-  width: 44px;
+.bbm-footer-actionbar-overflow {
+  flex: 200 1 0;
+  width: auto;
+  padding: 0;
 }
-/* Legacy FooterActionBar action icons are intentionally not used. */
+
 
 .bbm-footer-actionbar-back-image {
   display: block;
@@ -94,8 +92,24 @@
 }
 
 .bbm-footer-actionbar-item:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+  cursor: default;
+}
+.bbm-footer-actionbar-item:disabled span {
+  color: #909090;
+}
+
+
+.bbm-footer-actionbar-back:active {
+  background-image: url("assets/original-apk/res/drawable-mdpi/actionbar_back_highlight.png");
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 62px 62px;
+}
+.bbm-footer-actionbar-item:active {
+  background-image: url("assets/original-apk/res/drawable-mdpi/actionbar_highlight.png");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 62px 62px;
 }
 
 .bbm-footer-actionbar-back:focus-visible,
@@ -105,24 +119,25 @@
   outline-offset: -3px;
 }
 
-.bbm-footer-actionbar-overflow-glyph {
+.bbm-footer-actionbar-overflow-image {
   display: block;
-  width: 44px;
-  height: 40px;
-  line-height: 34px;
-  text-align: center;
-  color: #ffffff;
-  font-size: 26px;
+  flex: 0 0 4px;
+  width: 4px;
+  height: 17px;
+  object-fit: contain;
 }
 
 /* AttachActivity shares the original footer shell, but not conversation-only actions. */
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back {
   display: flex;
 }
+.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-divider,
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-item,
-.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-tools,
 .bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-overflow {
   display: none;
+}
+.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back {
+  flex: 1 1 0;
 }
 
 /* Native SlidingMenu secondary page: RIGHT mode, 80% width, below the 48dp ActionBar. */
@@ -130,32 +145,6 @@
   position: relative;
 }
 
-.bbm-conversation-overflow-menu {
-  position: absolute;
-  z-index: 50;
-  right: 6px;
-  bottom: 70px;
-  width: min(240px, 82vw);
-  padding: 4px 0;
-  background: #f4f4f4;
-  border: 1px solid #9a9a9a;
-  box-shadow: 0 3px 10px rgba(0,0,0,.35);
-}
-.bbm-conversation-overflow-menu button {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  background: transparent;
-  color: #202020;
-  text-align: left;
-  font: inherit;
-  font-size: 15px;
-}
-.bbm-conversation-overflow-menu button + button { border-top: 1px solid #d1d1d1; }
-.bbm-conversation-overflow-menu button:active,
-.bbm-conversation-overflow-menu button:focus-visible { background: #dceef6; outline: none; }
 .bbm-conversation-menu {
   position: absolute;
   z-index: 40;
