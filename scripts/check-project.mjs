@@ -176,6 +176,10 @@ if (!app.includes('const authStorage = {') ||
   fail('Login must define session storage, bind the login form to Supabase Auth, and handle password recovery.');
 }
 if (!app.includes("message_type: 'ping'") || !app.includes("message.message_type === 'ping'")) fail('Ping must be persisted and rendered as a distinct message type');
+if (!app.includes('const nextVerified = latest.is_verified === true;') ||
+    !app.includes('friend.is_verified === nextVerified')) {
+  fail('Contact status refresh must update verified badges even when presence and status text are unchanged.');
+}
 if (!app.includes('function startProfileStatusRefresh(userId)') ||
     !app.includes('function stopProfileStatusRefresh()') ||
     !app.includes('window.setInterval(() => { void refresh(); }, 60000)') ||
