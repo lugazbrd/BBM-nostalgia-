@@ -6,7 +6,7 @@
 ## Status ringkas
 
 - **Branch kerja:** \`preview/bbm-original-ui-fixes\`
-- **Source revision untuk pembaruan ini:** \`047a133a3e205b998b5f66bfde22079d13422cc0\` (checklist diperbarui setelahnya).
+- **Source revision yang diuji:** \`047a133a3e205b998b5f66bfde22079d13422cc0\`; checklist-only follow-up: \`6b942ec82d553c931876b927797bfeaa26282ce4\`.
 - **Target:** port web BBM klasik; bukan APK.
 - **Deployment:** belum dilakukan.
 - **Backend Supabase:** tidak diubah selama pekerjaan ini.
@@ -48,8 +48,8 @@
 - [x] Checker memvalidasi struktur footer/menu, Voice Note, batas ukuran, izin mikrofon, CSP audio, dan cache service worker.
 - [x] Ditambahkan regression checks untuk stylesheet Voice Note, aturan tampilan recorder, precache offline, pembentukan file audio, playback signed URL, dan MIME yang cocok dengan bucket (commit \`047a133\`).
 - [x] Service Worker cache saat ini \`bbmate-v82\`.
-- [x] CI terakhir yang terkonfirmasi lulus: run #2364 pada commit checklist \`95d402e63162458dcdafd287caf7179edf3c17a5\`.
-- [ ] CI untuk perubahan MIME dan regression checks pada commit \`047a133a3e205b998b5f66bfde22079d13422cc0\` belum terkonfirmasi saat checklist ini diperbarui.
+- [x] CI run #2366 lulus pada commit \`047a133a3e205b998b5f66bfde22079d13422cc0\`: JavaScript syntax, required assets, repository consistency, dan SQL envelope semuanya sukses.
+- [x] Perubahan checklist terakhir ada di commit \`6b942ec82d553c931876b927797bfeaa26282ce4\`; tidak mengubah runtime code.
 
 ## 4. Uji yang belum dilakukan
 
