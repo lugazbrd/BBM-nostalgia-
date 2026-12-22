@@ -737,3 +737,12 @@ Batas tindakan: row PIN belum diganti secara spekulatif. Sumber yang tersedia me
 - Static guard ditambahkan untuk mencegah row PIN kembali muncul di Settings. Cache service worker dinaikkan ke v74.
 - Belum ada uji browser/perangkat; screenshot parity dan pemetaan nilai BBID tetap **BELUM DIVERIFIKASI**.
 - Perubahan hanya pada branch preview; tidak mengubah login/Auth, Supabase, database/RLS, main, atau deployment production.
+
+
+## Owner verified badge — 22 December 2026
+
+- Supabase account `lugas.firdaus01@gmail.com` maps to profile UUID `96094b26-e949-4529-9c10-c2b2341901ca`; `profiles.is_verified` is already `true`.
+- Authenticated role has SELECT but no UPDATE privilege on `profiles.is_verified`; `has_column_privilege(..., 'UPDATE')` returned false. Existing self-profile update policy therefore does not allow a user to self-assign the verified flag.
+- Preview UI reads `is_verified` from the profile row and renders a blue check badge on the owner profile/action bar, drawer, Chats, Contacts, contact profile and status feed where the profile is loaded. The flag is not inferred from an email string in frontend code.
+- Preview frontend/CSS/static guard changed on preview branch only; cache key advanced to v75. No database, schema, RLS, Auth, main, or production deployment changes.
+- Browser/device visual test and CI success remain unverified.
