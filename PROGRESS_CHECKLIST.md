@@ -64,11 +64,13 @@
 - [x] Trigger signup aktif dipastikan: `auth.users` menjalankan `new_profile()`; `handle_new_user()` dan `generate_bbm_pin()` bukan jalur trigger aktif yang teramati.
 - [x] Seluruh 12 tabel di schema `public` memiliki RLS aktif; role `anon` tidak memiliki SELECT langsung pada snapshot privilege yang diperiksa.
 - [x] Security Advisor terbaru menandai leaked-password protection nonaktif dan 9 fungsi SECURITY DEFINER untuk review individual.
+- [x] Indeks PIN unik ganda dan risiko collision PIN 32-bit pada trigger signup aktif dicatat untuk perbaikan backend terencana.
 - [ ] UI saat ini hanya menampilkan daftar blokir dan aksi buka blokir; handler untuk membuat block baru belum ditemukan.
 - [x] Temuan risiko block policy dicatat: message send dan profile/avatar read policies belum sepenuhnya mempertimbangkan blocks.
 - [x] Temuan SECURITY DEFINER, leaked password protection, index/FK, serta migration ledger dicatat untuk review terpisah.
 - [ ] Rancang dan uji kebijakan block yang konsisten untuk pesan, profil, dan avatar sebelum mengubah backend.
 - [ ] Review fungsi SECURITY DEFINER satu per satu, grants, dan migration history sebelum perubahan.
+- [ ] Perbaiki desain generator PIN agar collision-safe dan pertimbangkan rate limit pada pencarian PIN/email setelah format PIN native dipastikan.
 - [ ] Audit keamanan menyeluruh dan negative tests dua akun sebelum rilis.
 
 ## 6. Batas perubahan dan rilis
