@@ -111,6 +111,13 @@ Belum dilakukan uji browser/perangkat Android yang membuktikan:
 7. Rekonsiliasi migration ledger dengan file migration sebelum ada perubahan schema.
 8. Baru lakukan audit final, test lintas perangkat, dan paket ZIP siap upload.
 
+## Perbaikan frontend yang dilakukan setelah temuan
+
+- Query Kontak Terblokir sekarang hanya meminta `id,display_name`; kolom `profiles.pin` yang memang dilindungi tidak lagi diminta.
+- Baris kontak terblokir menampilkan label `Kontak diblokir`, bukan PIN milik pengguna lain.
+- Service worker dinaikkan ke cache `bbmate-v76`; static cache guard diselaraskan.
+- Commit frontend: `596c835bde5c354918ada98475a21059813a22e2`, `af77c0a0bb72b29cbd7b760b912054826c39b130`, `7ca0b7516b281f685a4ed29c9db1270e1acd93a4`.
+
 ## Catatan perubahan
 
-Audit ini bersifat read-only terhadap Supabase dan produksi. Tidak ada migration, policy, data, auth setting, bucket, Edge Function, atau deployment yang diubah. Dokumen ini mencatat temuan yang terbukti dan gap yang belum terverifikasi; bukan sertifikasi keamanan atau klaim parity penuh.
+Audit Supabase/produksi bersifat read-only. Tidak ada migration, policy, data, auth setting, bucket, Edge Function, atau deployment yang diubah. Perbaikan yang dilakukan hanya di frontend pada branch preview. Dokumen ini mencatat temuan yang terbukti dan gap yang belum terverifikasi; bukan sertifikasi keamanan atau klaim parity penuh.
