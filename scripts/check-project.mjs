@@ -145,6 +145,23 @@ for (const match of index.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)
     fail(`Missing stylesheet referenced by index.html: ${match[1]}`);
   }
 }
+const localStylesheets = [...index.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)]
+  .map((match) => match[1])
+  .filter((stylesheet) => !stylesheet.startsWith('http'));
+for (const stylesheet of localStylesheets) {
+  const css = read(stylesheet).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, asset] of css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) {
+    const reference = asset.trim();
+    if (!reference || /^(?:data:|https?:|\/\/|#)/i.test(reference)) continue;
+    const assetPath = path.resolve(root, path.dirname(stylesheet), reference.split(/[?#]/, 1)[0]);
+    const relative = path.relative(root, assetPath);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
+      fail('Stylesheet asset escapes the project root: ' + stylesheet + ' -> ' + reference);
+    } else if (!fs.existsSync(assetPath)) {
+      fail('Missing local asset referenced by stylesheet: ' + stylesheet + ' -> ' + reference);
+    }
+  }
+}
 for (const match of index.matchAll(/<script\s+src="([^"]+)"/g)) {
   if (!match[1].startsWith('http') && !fs.existsSync(path.join(root, match[1]))) {
     fail(`Missing script referenced by index.html: ${match[1]}`);
