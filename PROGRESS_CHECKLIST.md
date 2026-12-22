@@ -492,3 +492,8 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Naikkan Service Worker ke bbmate-v78 dan selaraskan exact-version guard pada scripts/check-project.mjs.
 - [x] CI run #2284 attempt 2 pada commit kode c5e99a9f405500a0d1625f02759304dcb3df00aa sukses setelah exact-version guard diselaraskan ke v78. Run #2283 sebelumnya gagal hanya karena checker masih mengunci v76.
 - [ ] Uji perubahan badge pada dua akun/browser nyata masih belum tersedia.
+
+### Audit referensi aset CSS — 22 Desember 2026
+- [x] Scan 20 stylesheet yang dipanggil index.html; 41 referensi lokal url(...) ditemukan, seluruh path ada di Git tree branch preview (0 missing).
+- [x] Tambahkan pemeriksaan otomatis pada scripts/check-project.mjs untuk menghapus komentar CSS, membaca semua url(...) lokal, menolak path keluar root proyek, dan menggagalkan CI bila aset tidak ditemukan.
+- [ ] CI harus lulus pada commit yang memuat guard CSS asset terbaru.
