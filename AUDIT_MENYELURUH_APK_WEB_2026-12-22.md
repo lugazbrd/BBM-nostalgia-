@@ -167,3 +167,32 @@ Referensi yang diminta pemilik: commit `86575a5e52f5e40e23b00a476ea20e42161b15c7
 Warna ActionBar, sumber font utama, provenance aset Ping, dan data/renderer emoticon lebih kuat buktinya daripada yang tersirat pada audit sebelumnya. Namun parity penuh belum boleh diklaim: PIN kontak/Settings tidak seperti klaim ringkasan, outgoing Ping sound belum ada pada jalur kirim yang diperiksa, Settings masih mengadaptasi BlackBerry ID sebagai unavailable, dan screenshot/runtime QA belum tersedia.
 
 Addendum ini bersifat source-level/read-only untuk data APK dan Supabase. Perubahan kode dalam addendum ini hanya memperbaiki komentar fallback di `action-bar.css`; tidak ada perubahan backend, data, RLS, Auth, atau deployment.
+
+## Addendum re-audit source dan CI — 22 Desember 2026 (malam)
+
+### Font inheritance app shell
+- Source cascade menemukan `.bbm-screen` pada `phone-frame.css` menetapkan Arial. Aturan `body { font-family: Roboto }` di `bbm-shell.css` tidak mengalahkan selector class tersebut, sehingga komponen aplikasi yang tidak punya font override masih mewarisi Arial.
+- Perbaikan pada `bbm-shell.css` menetapkan `font-family: Roboto, "Droid Sans", sans-serif` langsung pada `.app-screen.bbm-screen`. Login/setup tetap menggunakan Arial melalui override `.bbm-setup-screen`, sesuai keputusan freeze.
+- Static checker sekarang mengunci aturan font app shell.
+
+### Badge verifikasi kontak saat refresh
+- Sebelumnya refresh berkala hanya menganggap data kontak berubah jika presence atau status_text berubah. Jika hanya `is_verified` berubah, objek teman tidak diperbarui dan badge dapat tertinggal.
+- `startProfileStatusRefresh()` kini membandingkan `is_verified` secara terpisah dan memicu render ulang bila status verifikasi berubah.
+- Static checker memiliki guard khusus untuk perilaku ini.
+
+### Klarifikasi dua pemanggilan refresh
+- Dua call site `startProfileStatusRefresh(user.id)` di `showChats()` berada pada cabang saling eksklusif: cabang tanpa teman melakukan `return`; call site kedua hanya dicapai setelah pemuatan profil/pesan berhasil. Tidak ada pemanggilan ganda dalam satu eksekusi `showChats()`.
+
+### Status panel sekunder
+- Source CSS/JS branch preview saat ini sudah mengimplementasikan panel geser kanan 80%, pergeseran konten, transisi 200ms, tombol buka/tutup, dan gesture tepi kanan.
+- Catatan historis yang menyebut panel masih berupa popup sudah superseded. Namun shadow native 10dp belum diterapkan sebagai hasil visual terverifikasi, threshold gesture web belum dibuktikan sama dengan default native, dan screenshot/browser parity masih terbuka.
+
+### CI dan commit
+- Perbaikan kode terakhir mencakup commit `09041a9` (font app shell), `5bc879c` (refresh badge), `60bc1b1` (static guard), `9508791` (cache v78), dan `c5e99a9` (exact cache guard v78).
+- Service Worker sekarang `bbmate-v78`.
+- GitHub Actions run #2284, attempt 2, pada commit kode `c5e99a9f405500a0d1625f02759304dcb3df00aa` **success**: JavaScript syntax, required app assets, repository consistency, dan SQL transaction envelope seluruhnya lulus.
+- Run #2283 sebelumnya gagal karena static checker masih mengharuskan cache v76 setelah cache dinaikkan; guard kemudian diselaraskan ke v78 dan run #2284 lulus.
+- CI sukses tidak membuktikan screenshot parity, uji browser/perangkat, uji dua akun, atau keamanan backend.
+
+### Batas yang tetap berlaku
+Tidak ada perubahan `main`, database/Supabase, Auth, RLS, Storage, Edge Functions, atau deployment. Audit visual/runtime dan temuan block enforcement tetap terbuka.
