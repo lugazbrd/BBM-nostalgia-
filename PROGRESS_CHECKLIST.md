@@ -484,3 +484,11 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Naikkan cache Service Worker dari bbmate-v76 ke bbmate-v77.
 - [ ] CI untuk commit font/cache terbaru harus sukses sebelum perbaikan ini dicentang lulus otomatis.
 - [ ] Font hasil render dan metrik teks tetap perlu dibandingkan dengan APK pada perangkat/viewport sama.
+
+### Refresh status verifikasi kontak — 22 Desember 2026
+- [x] Audit menemukan refresh berkala hanya memperbarui is_verified ketika presence atau status_text berubah; akibatnya badge verifikasi dapat tertinggal jika hanya is_verified yang berubah.
+- [x] Perbaiki pembanding agar is_verified ikut menentukan perubahan data kontak dan memicu render ulang.
+- [x] Tambahkan static guard untuk memastikan badge diverifikasi ulang secara independen dari presence/status text.
+- [x] Naikkan Service Worker ke bbmate-v78 dan selaraskan exact-version guard pada scripts/check-project.mjs.
+- [ ] CI pada HEAD terbaru harus sukses; run 2283 sebelum guard cache diselaraskan gagal karena checker masih mengunci v76, bukan karena sintaks JavaScript atau aset.
+- [ ] Uji perubahan badge pada dua akun/browser nyata masih belum tersedia.
