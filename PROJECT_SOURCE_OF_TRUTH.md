@@ -357,3 +357,7 @@ Atas izin eksplisit pemilik, branch preview/bbm-original-ui-fixes memperbaiki al
 ## Settings identity row correction — 22 December 2026
 
 The preview Settings first row now represents **BlackBerry ID**, matching the decoded native activity_settings.xml row and its onEditBlackberryIDClicked callback. It displays an explicit unavailable-in-web note because the account's BBID value/edit flow is not mapped. The PIN remains in My Profile, not duplicated in Settings. No Supabase email or guessed identifier is presented as BBID. Static guard added; service-worker cache is v74. Browser/device visual verification remains pending. Preview branch only; no Auth, database, RLS, main, or production deployment changes.
+
+
+### Owner verified badge — 22 December 2026
+The owner account `lugas.firdaus01@gmail.com` is linked to the existing profile row whose `is_verified` value is already true. The authenticated role cannot UPDATE that column (verified by `has_column_privilege`), while SELECT is allowed. Preview UI reads the protected database flag and renders a blue verified badge; it does not trust a client-side email comparison. Preview branch only; no database/schema/RLS/Auth or production deployment changes. Cache v75. Browser/device and CI checks remain pending.
