@@ -476,3 +476,11 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [ ] Refresh presence dan perpindahan sesi tetap perlu uji browser nyata.
 - [x] Verifikasi CI commit `4362f4a570518cf1e33d6aabd53061d1fcb768b7`: workflow run #2273 sukses pada seluruh 7 langkah utama, termasuk syntax, assets, repository consistency, dan SQL transaction envelope.
 - [ ] Uji browser/device, screenshot parity, dan end-to-end dua akun tetap belum dilakukan.
+
+### Koreksi font global layar aplikasi — 22 Desember 2026
+- [x] Audit cascade menemukan selector .bbm-screen pada phone-frame.css menetapkan Arial dengan specificity lebih tinggi daripada aturan body Roboto; akibatnya sebagian komponen aplikasi yang tidak punya font override mewarisi Arial.
+- [x] Perbaiki .app-screen.bbm-screen di bbm-shell.css agar seluruh app shell memakai Roboto, "Droid Sans", sans-serif; login/setup tetap memakai Arial sesuai keputusan freeze.
+- [x] Tambahkan static guard pada scripts/check-project.mjs untuk mencegah regresi font app shell.
+- [x] Naikkan cache Service Worker dari bbmate-v76 ke bbmate-v77.
+- [ ] CI untuk commit font/cache terbaru harus sukses sebelum perbaikan ini dicentang lulus otomatis.
+- [ ] Font hasil render dan metrik teks tetap perlu dibandingkan dengan APK pada perangkat/viewport sama.
