@@ -60,6 +60,9 @@
 ## 5. Keamanan dan backend
 
 - [x] Audit Supabase dilakukan read-only; tidak ada schema, data, RLS, Auth, Storage, Edge Function, atau konfigurasi backend yang diubah.
+- [x] RLS block/message/profile/avatar/attachment policies diperiksa ulang dari `pg_policies`; temuan bahwa beberapa policy belum memeriksa tabel `blocks` dicatat.
+- [x] Trigger signup aktif dipastikan: `auth.users` menjalankan `new_profile()`; `handle_new_user()` dan `generate_bbm_pin()` bukan jalur trigger aktif yang teramati.
+- [ ] UI saat ini hanya menampilkan daftar blokir dan aksi buka blokir; handler untuk membuat block baru belum ditemukan.
 - [x] Temuan risiko block policy dicatat: message send dan profile/avatar read policies belum sepenuhnya mempertimbangkan blocks.
 - [x] Temuan SECURITY DEFINER, leaked password protection, index/FK, serta migration ledger dicatat untuk review terpisah.
 - [ ] Rancang dan uji kebijakan block yang konsisten untuk pesan, profil, dan avatar sebelum mengubah backend.
