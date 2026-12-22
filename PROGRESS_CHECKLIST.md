@@ -511,4 +511,6 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 ### Audit referensi aset JavaScript — 22 Desember 2026
 - [x] Scan literal path assets/ di bbm.js: 22 string unik; 20 adalah file konkret yang tersedia, 2 sisanya prefix dinamis yang membentuk path emoticon/attachment.
 - [x] Tambahkan static guard untuk memverifikasi semua literal aset konkret dalam bbm.js; prefix dinamis yang memang dirangkai saat runtime dikecualikan.
-- [ ] CI pada commit checker JavaScript terbaru harus sukses sebelum guard ini dinyatakan lulus.
+- [x] CI run #2297 pada commit f5942bf67e76be8df8adb295f734443ad15e5d70 sukses seluruh langkah utama, termasuk repository consistency yang menjalankan guard aset JavaScript.
+
+- [x] Run #2297 memverifikasi guard baru: seluruh literal aset statis bbm.js tersedia; dua prefix dinamis emoticon/attachment dikecualikan sesuai pembentukan path runtime.
