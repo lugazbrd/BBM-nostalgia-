@@ -746,3 +746,32 @@ Batas tindakan: row PIN belum diganti secara spekulatif. Sumber yang tersedia me
 - Preview UI reads `is_verified` from the profile row and renders a blue check badge on the owner profile/action bar, drawer, Chats, Contacts, contact profile and status feed where the profile is loaded. The flag is not inferred from an email string in frontend code.
 - Preview frontend/CSS/static guard changed on preview branch only; cache key advanced to v75. No database, schema, RLS, Auth, main, or production deployment changes.
 - Browser/device visual test and CI success remain unverified.
+
+## Addendum DEX disassembly — FooterActionBar (22 Desember 2026 malam)
+
+**Koreksi:** catatan sebelumnya yang menyebut footer percakapan hanya Back + Overflow berasal dari pembacaan layout XML tanpa memeriksa action yang ditambahkan melalui DEX. Setelah arsip APK asli tersedia, `classes.dex` berhasil diperiksa dan hasilnya:
+
+1. `ConversationActivity.initMessagingFooterActionBar()` memanggil `removeAllActions()`, lalu menambahkan tiga `ActionBarItem` secara berurutan:
+   - index 0: drawable `invite_more`, string `slide_menu_invite_more` → “Undang Lainnya”
+   - index 1: drawable `attach`, string `attach` → “Lampirkan”
+   - index 2: drawable `selector_send_action`, string `slide_menu_send` → “Kirim”
+   - setelahnya `setOverflowEnabled(true)` dan listener FooterActionBar dipasang.
+2. `FooterActionBar.removeAllActions()` hanya menghapus action dinamis yang disimpan dalam map; item Back dan Overflow bawaan tidak ikut dihapus.
+3. `FooterActionBar.onClick()` membedakan callback Back, Overflow, dan action berdasarkan index.
+4. `updateActionBarSendButtonEnabledState()` memanggil `setActionEnabled(2, isSendEnabled())`. `isSendEnabled()` memeriksa teks composer dan path file attachment yang menunggu dikirim.
+5. Resource layout `view_footer_actionbar.xml`: background `actions_bar`, tinggi 64dp, weightSum 1000, Back weight 208, Overflow weight 200, divider `actionbar_back_divider` 15dp. Sisa bobot dibagikan kepada action dinamis.
+6. `view_footer_actionbar_item.xml` memakai item icon di atas teks; style BottomActionBar 10sp dan padding vertikal 5dp.
+7. Resource footer overflow adalah `ic_tab_actionoverflow_centered` (4×17dp pada mdpi), bukan glyph tiga titik yang besar.
+
+**Secondary slide menu:**
+- `createSecondarySlideMenu()` membangun lima action utama private chat: Invite More, Attach, Send, Ping, Copy Chat, plus row Leave Chat untuk konteks group.
+- End Chat dibuat sebagai bottom item terpisah melalui `setOnBottomItemClickListener()`, bukan row terakhir dalam list utama.
+- `fragment_slide_menu.xml` mengunci bottom item di bagian bawah, dengan list scrollable di atasnya. Bottom item tinggi 55dp; list row 55dp; divider 1dp.
+- Untuk web yang belum mendukung group, lima row private-chat dan bottom End Chat adalah subset native yang tepat; group-only Leave Chat tetap tidak ditampilkan.
+
+**Web port branch preview:**
+- Footer sekarang memakai aset APK asli untuk actions_bar, Back, divider, Invite More, Attach, Send enabled/disabled, dan Overflow.
+- Tombol overflow membuka secondary slide menu langsung; kontrol “Aksi” dan popup overflow non-native telah dihapus.
+- End Chat dipindah ke bottom area tetap dan ditampilkan pada private chat.
+- CI run #2325 pada commit kode `f2c0989231a7383cad6e6ae4e1ec3df9cdd83d92` lulus seluruh static checks.
+- Screenshot parity, shadow 10dp, dan runtime Android masih belum diverifikasi.
