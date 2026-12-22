@@ -1,12 +1,12 @@
 # BBM Nostalgia — Master Progress Checklist
 
-**Status terakhir diperbarui:** 23 Desember 2026  
+**Status terakhir diperbarui:** 23 Desember 2026 (pembaruan lanjutan)  
 **Sumber status aktif:** dokumen ini. Catatan checkbox lama yang bertentangan telah diringkas; bukti teknis rinci tetap berada di \`APK_SOURCE_AUDIT.md\`, \`AUDIT_MENYELURUH_APK_WEB_2026-12-22.md\`, dan dokumen audit terkait.
 
 ## Status ringkas
 
 - **Branch kerja:** \`preview/bbm-original-ui-fixes\`
-- **HEAD saat pembaruan:** \`48a4d0282383118fa530e205e39733209e18c636\`
+- **HEAD saat pembaruan:** \`c7c32cd26b9eb448804e77007331bd3e88a357a0\`
 - **Target:** port web BBM klasik; bukan APK.
 - **Deployment:** belum dilakukan.
 - **Backend Supabase:** tidak diubah selama pekerjaan ini.
@@ -45,8 +45,10 @@
 - [x] Repository consistency checker lulus pada commit \`15476f37d30b7c00005b1350e7c8aac5c5885c05\`.
 - [x] SQL transaction envelope check lulus pada CI tersebut.
 - [x] Checker memvalidasi struktur footer/menu, Voice Note, batas ukuran, izin mikrofon, CSP audio, dan cache service worker.
+- [x] Ditambahkan regression checks untuk stylesheet Voice Note, aturan tampilan recorder, precache offline, pembentukan file audio, dan playback signed URL (commit \`c7c32cd\`).
 - [x] Service Worker cache saat ini \`bbmate-v82\`.
-- [ ] CI harus lulus lagi pada HEAD terbaru \`48a4d0282383118fa530e205e39733209e18c636\`; run #2345 masih pending saat pembaruan status ini dibuat.
+- [x] CI terakhir yang terkonfirmasi lulus: run #2362 pada commit \`38ea9bf52dda65f4df6e5af5a009339194133d51\`.
+- [ ] CI untuk commit terbaru \`c7c32cd26b9eb448804e77007331bd3e88a357a0\` belum terkonfirmasi; regression checks baru belum boleh dinyatakan lulus.
 
 ## 4. Uji yang belum dilakukan
 
