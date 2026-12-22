@@ -234,9 +234,10 @@ if (!composerJs.includes('function bindBbmHistory()') ||
     !composerJs.includes("state?.bbmView === 'attachment'")) {
   fail('Browser Back must restore chat, contact profile, and attachment navigation states');
 }
-if (!attachmentCss.includes('.bbm-footer-actionbar:not(.is-attachment-activity):not(.is-profile-activity) .bbm-footer-actionbar-back') ||
-    !attachmentCss.includes('.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back')) {
-  fail('Conversation footer actions and AttachActivity generic Back footer must be styled separately');
+if (!attachmentCss.includes('.bbm-footer-actionbar-back {') ||
+    !attachmentCss.includes('.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-back') ||
+    !attachmentCss.includes('.bbm-footer-actionbar.is-attachment-activity .bbm-footer-actionbar-divider')) {
+  fail('Native FooterActionBar Back, divider, and AttachActivity-only Back state must be styled');
 }
 if (!app.includes('bindNotificationAudioUnlock();\nstart();') ||
     !app.includes('function playNotificationTone(kind = \'message\')') ||
@@ -305,22 +306,44 @@ const bubbleCss = read('chat-bubble.css');
 if (!inputCss.includes('border: 1px solid #a6a6a6') || !inputCss.includes('padding: 8px 5px 8px 8px')) fail('Composer must recreate the native input field border and APK input-bar dimensions in CSS');
 if (!bubbleCss.includes('background: #dbdbdb')) fail('Conversation pane must use APK conversation_pane_background color');
 if (!bubbleCss.includes('font-size: 17px; /* ConversationSender = 17sp */') || !bubbleCss.includes('color: #262626; /* ConversationSender text color */') || !bubbleCss.includes('font-size: 13px; /* ConversationDate = 13sp */') || !bubbleCss.includes('color: #686868; /* ConversationDate text color */') || !bubbleCss.includes('color: #000000; /* conversation_chat_content = #ff000000 */')) fail('Conversation sender/date typography and message body color must match audit v2.');
-if (!composerJs.includes('id="conversationFooter"') || !composerJs.includes('id="footerBack"') || !composerJs.includes('id="conversationMore"') || ['footerInviteMoreAction','footerAttachAction','footerSendAction'].some((id) => composerJs.includes(id))) fail('Conversation footer must contain Back and overflow only; Invite More, Attach, and Send must not appear as footer actions.');
-if (!composerJs.includes('assets/actionbar/back.png') ||
-    !composerJs.includes('id="conversationTools"') ||
-    !composerJs.includes('id="conversationOverflowMenu"') ||
-    !attachmentCss.includes('linear-gradient(180deg, #3c3c3c 0%, #222222 100%)')) {
-  fail('Conversation footer must use the original Back bitmap and expose separate overflow and extra-action controls');
+const footerMarkup = composerJs.match(/<div class="bbm-footer-actionbar" id="conversationFooter"[\s\S]*?<\/div>/)?.[0] || '';
+const footerActionIds = ['footerBack','footerInviteMoreAction','footerAttachAction','footerSendAction','conversationMore'];
+const footerActionAssets = [
+  'assets/actionbar/back.png',
+  'assets/original-apk/res/drawable-mdpi/actionbar_back_divider.png',
+  'assets/original-apk/res/drawable-xhdpi/invite_more.png',
+  'assets/original-apk/res/drawable-xhdpi/attach.png',
+  'assets/original-apk/res/drawable-xhdpi/ic_overflow_send.png',
+  'assets/original-apk/res/drawable-xhdpi/ic_overflow_send_grey.png',
+  'assets/original-apk/res/drawable-mdpi/ic_tab_actionoverflow_centered.png'
+];
+if (footerActionIds.some((id) => !footerMarkup.includes('id="' + id + '"')) ||
+    footerActionAssets.some((asset) => !footerMarkup.includes(asset)) ||
+    !footerMarkup.includes('aria-controls="conversationMenu"') ||
+    composerJs.includes('id="conversationTools"') ||
+    composerJs.includes('id="conversationOverflowMenu"') ||
+    composerJs.includes('id="menuInviteMoreAction"') ||
+    composerJs.includes('id="menuLeaveChatAction"')) {
+  fail('Conversation FooterActionBar must contain native Back, Invite More, Attach, Send, divider, and overflow; overflow opens the secondary slide menu directly.');
 }
-const mainOverflow = composerJs.match(/<div class="bbm-conversation-overflow-menu" id="conversationOverflowMenu"[\s\S]*?<\/div>/)?.[0] || '';
-if (!mainOverflow.includes('Undang Lainnya') || !mainOverflow.includes('Akhiri Obrolan') ||
-    /<span|<img/.test(mainOverflow) || (mainOverflow.match(/role="menuitem"/g) || []).length !== 2) {
-  fail('Main conversation overflow must contain exactly two text-only items: Undang Lainnya and Akhiri Obrolan');
+if (!attachmentCss.includes('assets/tabbar-original/actions_bar.png') ||
+    !attachmentCss.includes('flex: 208 1 0') ||
+    !attachmentCss.includes('flex: 197.333 1 0') ||
+    !attachmentCss.includes('flex: 200 1 0') ||
+    !attachmentCss.includes('.bbm-footer-actionbar-overflow-image')) {
+  fail('FooterActionBar background, native action weights, and original overflow bitmap must be styled.');
 }
-const extraActions = composerJs.match(/<div class="bbm-conversation-menu" id="conversationMenu"[\s\S]*?<\/div>/)?.[0] || '';
-const extraActionIds = ['menuAttachAction','menuSendAction','sendPingAction','copyChatAction'];
-if (extraActionIds.some((id) => !extraActions.includes(`id="${id}"`)) || extraActionIds.some((id) => mainOverflow.includes(`id="${id}"`))) {
-  fail('Attach, Send, Ping, and Copy Chat must remain in the separate extra-actions panel, not the main overflow');
+if (!composerJs.includes("conversationMore.addEventListener('click', () => {") ||
+    !composerJs.includes('if (conversationMenu.hidden) openConversationMenu();') ||
+    !composerJs.includes('else closeConversationMenu();') ||
+    composerJs.includes('closeConversationOverflowMenu')) {
+  fail('Native overflow button must open/close the secondary slide menu without a separate popup.');
+}
+if (!composerJs.includes('function updateFooterSendActionState()') ||
+    !composerJs.includes('footerAction.disabled = !enabled;') ||
+    !composerJs.includes('menuAction.disabled = !enabled;') ||
+    !composerJs.includes('updateFooterSendActionState();')) {
+  fail('Footer and secondary-menu Send actions must mirror native enabled/disabled state.');
 }
 if (!composerJs.includes('assets/tabicons/ic_tab_chats.png') ||
     !composerJs.includes('assets/tabicons/ic_tab_contacts.png') ||
@@ -385,7 +408,7 @@ const composerEmoticonIndex = composerMarkup.indexOf('id="emojiToggle"');
 if (composerInputIndex < 0 || composerEmoticonIndex <= composerInputIndex) {
   fail('Composer order must match APK: message input followed by the emoticon ImageButton.');
 }
-if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show a Send button; secondary menu actions remain available separately.');
+if (composerJs.includes('id="sendBtn"') || composerJs.includes('id="backToChats"') || !composerJs.includes('id="menuInviteMoreSecondaryAction"') || !composerJs.includes('id="menuAttachAction"') || !composerJs.includes('id="menuSendAction"')) fail('Composer must not show a Send button; native secondary slide-menu actions remain available.');
 if (!composerJs.includes("event.key === 'Enter' && !event.shiftKey") || !composerJs.includes('event.preventDefault();') || !composerJs.includes('void sendMsg()') || composerJs.includes('sendGroupMsg')) fail('Composer must send private messages on Enter, preserve Shift+Enter, and contain no Group Chat send handler');
 const homeNavMarkup = composerJs.match(/<nav class="bbm-tab-bar"[\s\S]*?<\/nav>/)?.[0] || '';
 const nativeTabOrder = ['leftTabMenuButton', 'data-tab="invites"', 'data-tab="feeds"', 'data-tab="chats"', 'data-tab="contacts"', 'data-tab="groups"', 'rightTabMenuButton'];
@@ -416,14 +439,6 @@ if (!bottomNavCss.includes('width: 28.5px;') || !bottomNavCss.includes('height: 
 if (!composerJs.includes('id="menuBroadcast"') || !composerJs.includes('function broadcastDialog()')) fail('Broadcast must be accessible from the home Option menu');
 if (!composerJs.includes("from('messages')") || !composerJs.includes("sender_id: userId, recipient_id: recipientId, body")) fail('Broadcast must send independent private messages without a new database schema');
 if (!composerJs.includes('sentRecipients.has(id)')) fail('Broadcast retries must skip recipients whose message was already sent');
-const actionBarOverflowMarkup = composerJs.match(/<div class="bbm-conversation-overflow-menu"[\s\S]*?<\/div>/)?.[0] || '';
-const actionBarOverflowRows = [...actionBarOverflowMarkup.matchAll(/<button\b[^>]*role="menuitem"[^>]*>([\s\S]*?)<\/button>/g)];
-if (actionBarOverflowRows.length !== 2 ||
-    !actionBarOverflowMarkup.includes('id="menuInviteMoreAction">Undang Lainnya</button>') ||
-    !actionBarOverflowMarkup.includes('id="menuLeaveChatAction">Akhiri Obrolan</button>') ||
-    /<img|<span/.test(actionBarOverflowMarkup)) {
-  fail('ActionBar overflow resource must remain exactly two text-only items: Undang Lainnya and Akhiri Obrolan');
-}
 const nativeSecondaryMenuMarkup = composerJs.match(/<div class="bbm-conversation-menu"[^>]*>[\s\S]*?<\/div>/)?.[0] || '';
 const nativeSecondaryMenuOrder = ['menuInviteMoreSecondaryAction', 'menuAttachAction', 'menuSendAction', 'sendPingAction', 'copyChatAction', 'menuLeaveChatSecondaryAction'];
 if (nativeSecondaryMenuOrder.some((id, index) =>
@@ -446,8 +461,13 @@ if (!attachmentCss.includes('.bbm-broadcast-recipients') || !attachmentCss.inclu
 if (!attachmentCss.includes('.bbm-conversation-menu button:active') || !attachmentCss.includes('#00a8df calc(100% - 1px)')) fail('Conversation secondary slide-menu pressed state must match the APK blue fill with 1dp bottom inset');
 if (!attachmentCss.includes('.bbm-conversation-menu button[hidden]') || !attachmentCss.includes('display: none;')) fail('Conditional native Leave Chat row must be hidden in group conversations');
 if (!attachmentCss.includes('assets/original-apk/res/drawable-mdpi/divider_attach_list.png') || !attachmentCss.includes('height: 2px;') || !attachmentCss.includes('width: 37.5px') || attachmentCss.includes('data-attach-icon="ic_camera.png"')) fail('Attachment list must use the original 2dp APK divider and preserve xhdpi picture-icon density sizing');
-if (attachmentCss.includes('.bbm-footer-actionbar-item .bbm-footer-actionbar-icon')) fail('Conversation footer must not style Invite More, Attach, or Send action items.');
-if (!attachmentCss.includes('.bbm-conversation-overflow-menu button') || !attachmentCss.includes('.bbm-footer-actionbar-tools')) fail('Main overflow popup and separate extra-actions control must be styled.');
+if (!attachmentCss.includes('.bbm-footer-actionbar-item') ||
+    !attachmentCss.includes('.bbm-footer-actionbar-divider') ||
+    !attachmentCss.includes('.bbm-footer-actionbar-overflow-image') ||
+    attachmentCss.includes('.bbm-conversation-overflow-menu') ||
+    attachmentCss.includes('.bbm-footer-actionbar-tools')) {
+  fail('Native FooterActionBar action items, divider, and overflow bitmap must be styled without non-native popup/Aksi controls.');
+}
 if (/bbm-menu-action-icon|bbm-ping-action-icon/.test(nativeSecondaryMenuMarkup)) {
   fail('Native secondary slide-menu rows must use original APK bitmap icons, not Unicode/glyph substitutes');
 }
