@@ -507,3 +507,8 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] Tambahkan static guard agar seluruh 21 stylesheet dan 2 script lokal yang dirujuk index.html wajib masuk SHELL_ASSETS.
 - [x] Verifikasi ulang: 21 stylesheet + 2 script lokal, tidak ada yang tertinggal dari precache.
 - [x] CI run #2293 attempt 2 pada commit 4149bb80edc2e3ba93b02870cfc921c5b9c55030 sukses seluruh langkah, termasuk syntax, assets, repository consistency, dan SQL envelope.
+
+### Audit referensi aset JavaScript — 22 Desember 2026
+- [x] Scan literal path assets/ di bbm.js: 22 string unik; 20 adalah file konkret yang tersedia, 2 sisanya prefix dinamis yang membentuk path emoticon/attachment.
+- [x] Tambahkan static guard untuk memverifikasi semua literal aset konkret dalam bbm.js; prefix dinamis yang memang dirangkai saat runtime dikecualikan.
+- [ ] CI pada commit checker JavaScript terbaru harus sukses sebelum guard ini dinyatakan lulus.
