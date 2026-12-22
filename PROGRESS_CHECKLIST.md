@@ -514,3 +514,14 @@ Commit runtime bug fix: `f96dc4fa3e70595f91fff404dbb49ff482a64a9a`, `516d6fb7c47
 - [x] CI run #2297 pada commit f5942bf67e76be8df8adb295f734443ad15e5d70 sukses seluruh langkah utama, termasuk repository consistency yang menjalankan guard aset JavaScript.
 
 - [x] Run #2297 memverifikasi guard baru: seluruh literal aset statis bbm.js tersedia; dua prefix dinamis emoticon/attachment dikecualikan sesuai pembentukan path runtime.
+
+### Audit read-only live RLS dan tabel blocks — 22 Desember 2026
+- [x] Baca ulang policy live untuk public.messages, public.profiles, public.friendships, public.blocks, dan storage.objects.
+- [x] Konfirmasi tabel public.blocks ada di database live dengan kolom blocker_id, blocked_id, created_at; composite primary key dan foreign key ke profiles.id.
+- [x] Konfirmasi RLS aktif dan tiga policy ada: Users view own blocks (SELECT), Users block others (INSERT), Users unblock (DELETE).
+- [x] Konfirmasi role authenticated tidak memiliki privilege SELECT, INSERT, atau DELETE pada public.blocks melalui information_schema.role_table_grants / has_table_privilege. Policy saja tidak memberi privilege tabel; UI daftar/buka blokir tidak dapat dianggap berfungsi.
+- [x] Konfirmasi public.blocks tidak ada di BBMate_ALL_IN_ONE.sql dan tidak tercantum dalam 24 migration lokal; objek live ini belum dapat direproduksi dari fresh-install SQL repo.
+- [x] Konfirmasi messages_send_to_contact tidak memeriksa public.blocks; profiles_read_linked dan profile_avatars_read_linked hanya memeriksa friendship.status <> 'blocked', bukan public.blocks.
+- [ ] Rekonsiliasi asal-usul tabel blocks dan tambahkan migration yang benar setelah skema live/local dibandingkan.
+- [ ] Rancang grant minimum + RLS yang saling konsisten untuk block, pesan, profil, dan avatar; lakukan negative test dua akun.
+- **Batas:** seluruh pemeriksaan di atas read-only. Tidak ada grant, policy, table, migration, data, atau backend yang diubah.
