@@ -3790,21 +3790,21 @@ async function openChat(friendId, options = {}) {
   async function uploadAttachment(fileOverride = null) {
     const input = document.getElementById('fileInput');
     const file = fileOverride || input?.files?.[0];
-    if (!file) return;
+    if (!file) return false;
     if (!activeChatId || activeGroupId) {
       showConversationError('Lampiran hanya dapat dikirim dalam obrolan pribadi.');
       if (input) input.value = '';
-      return;
+      return false;
     }
     if (file.size > 10 * 1024 * 1024) {
       showConversationError('Ukuran maksimal lampiran adalah 10 MB.');
       if (input) input.value = '';
-      return;
+      return false;
     }
     if (activeAttachmentUpload) {
       showConversationError('Selesaikan atau batalkan upload lampiran sebelumnya terlebih dahulu.');
       if (input) input.value = '';
-      return;
+      return false;
     }
 
     const recipientId = activeChatId;
@@ -3850,10 +3850,12 @@ async function openChat(friendId, options = {}) {
       }
       if (activeChatId === recipientId) draw(data);
       updateRecentMessage(data);
+      return true;
     } catch (error) {
       if (error?.name !== 'AbortError' && !request.cancelled) {
         showConversationError('Lampiran gagal dikirim: ' + (error?.message || 'Coba lagi.'));
       }
+      return false;
     } finally {
       request.row?.remove();
       if (activeAttachmentUpload === request) activeAttachmentUpload = null;
