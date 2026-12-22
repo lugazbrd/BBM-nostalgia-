@@ -727,3 +727,13 @@ Pemeriksaan runtime `showSettings()` pada `bbm.js` branch preview memastikan row
 Pemeriksaan ulang `settings-screen.css` menemukan komentar lama yang menyebut ukuran, warna, dan style sebagai hasil verifikasi `resources.arsc`. Namun `resources.arsc`, values XML, dan string table tidak ada pada subset `assets/original-apk/` yang tersedia di branch ini. Komentar tersebut sudah dikoreksi: nilai CSS yang sekarang dipakai tidak boleh disebut ukuran/warna/style APK terverifikasi.
 
 Batas tindakan: row PIN belum diganti secara spekulatif. Sumber yang tersedia membuktikan bentuk row BBID native, tetapi belum membuktikan field identitas web yang pantas ditampilkan atau perilaku edit yang aman. Jangan mengganti PIN dengan email, nama, atau identifier lain sampai mapping akun dan sumber label/callback native terverifikasi. Tidak ada perubahan runtime, backend, database, atau deployment pada koreksi audit ini.
+
+
+### Implementasi koreksi row identitas Settings — 22 Desember 2026
+
+- Row pertama Settings web kini menampilkan **BlackBerry ID** dan keterangan bahwa identitas BBID belum tersedia di web; row tidak lagi menyamar sebagai PIN dan tidak lagi memiliki aksi Salin PIN.
+- PIN tetap berada pada Profil Saya, tempat PIN memang menjadi bagian dari identitas profil web.
+- Perubahan mengikuti bukti activity_settings.xml: row native berisi dua TextView dan ImageButton dengan callback onEditBlackberryIDClicked. Nilai BBID akun web dan perilaku edit belum terpetakan, sehingga sengaja tidak diganti dengan email Supabase atau ID tebakan.
+- Static guard ditambahkan untuk mencegah row PIN kembali muncul di Settings. Cache service worker dinaikkan ke v74.
+- Belum ada uji browser/perangkat; screenshot parity dan pemetaan nilai BBID tetap **BELUM DIVERIFIKASI**.
+- Perubahan hanya pada branch preview; tidak mengubah login/Auth, Supabase, database/RLS, main, atau deployment production.
