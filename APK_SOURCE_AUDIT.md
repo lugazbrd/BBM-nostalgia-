@@ -319,7 +319,7 @@ Koreksi density penting: ikon kamera web bukan alias xhdpi; blob-nya identik den
 - File memakai file input yang sama dengan `accept="*/*"`.
 - Setelah file dipilih, runtime kembali ke percakapan lalu mengunggah ke Supabase Storage bucket `chat-attachments`; metadata path/nama/MIME dimasukkan ke row `messages`. Batas web yang terlihat adalah 10 MB. Ini adalah adaptasi web; tidak ada bukti dari layout XML bahwa batas atau alur native sama.
 - Location meminta `navigator.geolocation.getCurrentPosition` dan mengirim URL Google Maps sebagai attachment note. `_headers` menetapkan `Permissions-Policy: ... geolocation=()`, sehingga kebijakan respons saat ini melarang geolocation pada halaman. Handler tersedia, tetapi opsi lokasi tidak dapat bekerja selama header itu tetap berlaku.
-- Voice Note memakai `getUserMedia({audio:true})` + `MediaRecorder`, membentuk file WebM/OGG, lalu mengunggahnya sebagai attachment. `_headers` menetapkan `microphone=()`, sehingga akses mikrofon dilarang oleh kebijakan respons saat ini. Handler tersedia, tetapi perekaman tidak dapat bekerja selama header itu tetap berlaku.
+- **Catatan historis (sebelum port recorder aktif):** implementasi Voice Note WebM/OGG pernah tertahan karena `_headers` menetapkan `microphone=()`. Kondisi ini sudah diperbaiki pada addendum Voice Note 23 Desember 2026: mikrofon kini diizinkan hanya untuk origin sendiri, dan CSP `media-src` mengizinkan blob preview serta Supabase audio.
 - Contact memakai `navigator.contacts.select(['name','tel','email'])`. Jika Contact Picker API tidak tersedia, runtime menampilkan pesan bahwa fitur belum didukung. Ini adalah API browser opsional; kompatibilitasnya perlu diuji di browser target.
 - `_headers` juga menetapkan `camera=()`. Camera runtime memakai file input + capture hint, bukan `getUserMedia`; belum ada uji runtime yang memastikan apakah capture hint tetap tersedia di seluruh browser/perangkat.
 
@@ -422,7 +422,7 @@ Arsip APK sumber di Library memuat `classes.dex` dan `resources.arsc`. Pemeriksa
 - Camera dan Gallery memakai drawable `ic_attach_picture`; Voice Note memakai `ic_attach_voicenote`. Drawable `ic_camera` bukan ikon yang dipakai oleh daftar AttachActivity ini.
 - Handler Camera membuka intent `android.media.action.IMAGE_CAPTURE`; Gallery membuka `android.intent.action.PICK` dengan MIME `image/*`; Voice Note mengembalikan hasil dengan extra `is_voicenote`.
 
-Karena itu Location, Contacts, dan File bukan baris pada daftar AttachActivity pribadi yang dibuktikan DEX. Runtime web telah diselaraskan ke tiga baris native untuk percakapan pribadi; Voice Note tetap placeholder visual tanpa izin mikrofon. Aset Location/Contacts/File tetap dipertahankan di arsip APK repository, tetapi tidak dipaksakan menjadi baris Attachment. Mode conference belum menjadi ruang lingkup runtime karena chat grup dibekukan sebagai placeholder.
+Karena itu Location, Contacts, dan File bukan baris pada daftar AttachActivity pribadi yang dibuktikan DEX. Runtime web telah diselaraskan ke tiga baris native untuk percakapan pribadi; status Voice Note yang sebelumnya placeholder telah digantikan recorder browser sebagaimana dijelaskan pada addendum 23 Desember 2026. Aset Location/Contacts/File tetap dipertahankan di arsip APK repository, tetapi tidak dipaksakan menjadi baris Attachment. Mode conference belum menjadi ruang lingkup runtime karena chat grup dibekukan sebagai placeholder.
 
 
 ### Resolusi dimensi FooterActionBar dari resources.arsc APK sumber — 17 Desember 2026
