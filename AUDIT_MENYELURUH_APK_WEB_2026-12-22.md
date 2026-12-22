@@ -263,3 +263,8 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - Performance: 31 temuan `auth_rls_initplan`, 2 tabel dengan multiple permissive SELECT policies (`group_members`, `profiles`), 14 foreign key tanpa covering index, dan 2 index yang belum digunakan.
 - Health checks selesai tanpa temuan yang dikembalikan.
 - Tidak ada optimasi otomatis dilakukan. Index/policy harus dinilai terhadap beban nyata; temuan unused index bukan alasan cukup untuk menghapus index.
+
+### Rekonsiliasi awal migration ledger
+- Live ledger memiliki 7 entri: `friend_lookup_by_email_or_pin`, `profile_avatars`, `profile_status_text_permissions`, `0021_delivered_and_realtime`, `group_chat_foreign_keys`, `group_picture_storage_access`, dan `message_type_ping`. Nama-nama tersebut cocok dengan local migration 0017, 0018, 0020, 0021, 0022, 0023, dan 0024.
+- Local `0019_security_hardening.sql` tidak muncul sebagai entri ledger. Namun efek pentingnya tampak pada live (helper PIN/trigger tidak dapat dieksekusi browser roles; sebagian besar exposed SECURITY DEFINER RPC memakai search_path kosong). Ini dapat berarti migration pernah diterapkan manual atau dimasukkan ke baseline; ledger saja tidak cukup untuk memastikan sejarahnya.
+- Migration 0001–0016 juga tidak tercatat sebagai entri terpisah pada live ledger yang diperiksa. Tidak ada migration baru yang dijalankan. Rekonsiliasi harus membandingkan baseline schema, fungsi, policy, trigger, grant, dan bukti penerapan sebelum mengubah ledger atau membuat migration baru.
