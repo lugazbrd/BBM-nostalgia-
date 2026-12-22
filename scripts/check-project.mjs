@@ -534,7 +534,7 @@ if (!composerJs.includes('const dndActive = isDoNotDisturbActive();') ||
     !composerJs.includes("dndActive ? '' : 'disabled hidden'")) {
   fail('Do Not Disturb must not expose the inactive-status option as a selectable no-op.');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v79';")) fail('Service worker cache must be bumped for the verified badge UI update');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v80';")) fail('Service worker cache must be bumped for the verified badge UI update');
 if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
 for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
   if (!fs.existsSync(path.join(root, asset))) fail('Missing original Ping asset: ' + asset);
