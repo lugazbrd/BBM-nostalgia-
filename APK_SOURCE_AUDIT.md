@@ -787,6 +787,7 @@ The native APK DEX audit confirms that private AttachActivity contains Camera (c
 - Send uses the existing private attachment upload path and `messages` attachment columns; the existing message renderer recognizes `audio/*` and plays a signed Storage URL.
 - 10 MiB upload limit is enforced; temporary object URLs are revoked and microphone tracks are stopped on cancel/exit.
 - The previous `_headers` policy explicitly disabled microphone access. It is now `microphone=(self)`, while camera and geolocation remain disabled. The browser still asks the user for microphone permission, and capture begins only from the explicit Record action.
+- CSP `media-src` explicitly allows same-origin, `blob:` preview audio, and the project's Supabase Storage origin for signed audio playback; other media origins remain blocked.
 - No Supabase schema, data, RLS, Auth, Edge Function, or project settings were modified.
 
-**Verification:** static CI run #2337 passed on Voice Note implementation commit `9b5dc51eeee0e7213b0921f4d672d600b780b5f4`; run #2338 passed on same-origin microphone policy commit `392d24862e2c926da125bc29f819d75e5b0b5013`. Run #2339 is checking the added policy guard. Physical Android browser tests and screenshot comparison with the APK remain outstanding.
+**Verification:** static CI run #2337 passed on Voice Note implementation commit `9b5dc51eeee0e7213b0921f4d672d600b780b5f4`; run #2338 passed on same-origin microphone policy commit `392d24862e2c926da125bc29f819d75e5b0b5013`. Run #2339 is checking the added policy guard. Static CI run #2343 passed on CSP commit `15476f37d30b7c00005b1350e7c8aac5c5885c05`. Physical Android browser tests and screenshot comparison with the APK remain outstanding.
