@@ -244,3 +244,9 @@ Tidak ada perubahan database, grants, policies, migration, data, Auth, Storage, 
 - Query katalog read-only menemukan 0 base table pada schema public tanpa RLS.
 - Query kedua menemukan 0 base table RLS-enabled yang tidak memiliki policy.
 - Ini adalah pemeriksaan cakupan policy, bukan pembuktian bahwa setiap policy benar; temuan block di atas tetap berlaku. Views, functions, dan seluruh jalur privilege memerlukan audit terpisah.
+
+### Inventaris fungsi privileged dan views live
+- Katalog read-only menemukan 12 fungsi SECURITY DEFINER pada schema public: 9 dapat dieksekusi role authenticated, 0 dapat dieksekusi anon, dan 3 trigger/internal yang tidak dapat dieksekusi kedua role tersebut.
+- Sebelas fungsi memakai `search_path` kosong. `mark_message_delivered` memakai `search_path=public`, tetapi referensi tabelnya memakai schema `public` secara eksplisit; tetap menjadi hardening item, bukan bukti eksploit.
+- Tidak ditemukan public view pada schema public.
+- Body `edit_message`, `find_profile_by_email`, `find_profile_by_pin`, `get_my_bbm_pin`, `mark_message_delivered`, dan `retract_message` diperiksa: autentikasi/otorisasi pembatasan kepemilikan terlihat pada definisi yang diperiksa. Audit fungsi lainnya dan grant/revoke tetap terbuka.
