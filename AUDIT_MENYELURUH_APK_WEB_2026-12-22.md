@@ -337,3 +337,10 @@ Security/Performance Issues endpoint mengembalikan:
 - 2 temuan multiple permissive SELECT policies: `group_members` dan `profiles`.
 - Temuan foreign key tanpa supporting index dan unused index yang telah dicatat pada audit sebelumnya masih perlu ditimbang berdasarkan query workload.
 - Ini adalah saran performa, bukan bukti kebocoran data. Tidak ada policy/index yang diubah; perlu regression test dan izin backend sebelum optimasi.
+
+### Badge verified dan friendship otomatis — 23 Desember 2026
+
+- Web merender badge dari `profiles.is_verified` pada daftar/profil; realtime profile update juga membawa field tersebut.
+- Live DB memiliki trigger `protect_profile_verification` pada UPDATE `profiles`; bila `auth.uid()` bukan NULL dan nilai `is_verified` berubah, trigger menolak perubahan. Ini melindungi dari perubahan oleh user authenticated biasa, tetapi tidak membuktikan proses admin/owner dashboard tertentu; jalur privileged tetap perlu kontrol akses terpisah.
+- Signup trigger `new_profile()` tidak membuat friendship. Source web membuat friendship lewat alur permintaan kontak/accept secara eksplisit; tidak ditemukan auto-friend dua arah saat akun baru dibuat.
+- Jadi tampilan badge sudah ada dan proteksi perubahan user biasa teramati, tetapi penetapan badge oleh owner dan fitur auto-friend dua arah belum dinyatakan selesai. Implementasi auto-friend memerlukan desain identitas akun owner dan perubahan backend/trigger, sehingga ditahan sampai audit serta izin backend.
