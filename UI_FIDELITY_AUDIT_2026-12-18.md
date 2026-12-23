@@ -133,3 +133,31 @@ Addendum ini mengoreksi catatan historis di atas setelah pemeriksaan ulang runti
 - Pilihan DND `Sedang aktif` adalah status, bukan durasi. Saat DND tidak aktif, pilihan itu kini tidak dapat dipilih; user harus memilih durasi yang benar-benar menjalankan timer atau Tidak Aktif. Saat timer berjalan, status tetap terlihat.
 - `bbm.js` dan `scripts/check-project.mjs` lolos parse V8 setelah perubahan. Browser runtime dan penyimpanan localStorage di perangkat belum diuji.
 - Service worker cache dinaikkan ke v73 untuk memuat perubahan terbaru.
+
+
+## Audit lanjutan halaman Pengaturan — 23 Desember 2026
+
+Pemeriksaan source terbaru pada branch preview, bukan screenshot:
+
+### Yang terkonfirmasi ada di runtime web
+- `showSettings()` membangun isi halaman melalui `list.innerHTML`; source tidak mengosongkan halaman.
+- Baris BlackBerry ID, Notifikasi, bagian Obrolan, bagian Kontak, Kontak Terblokir, dan bagian Tentang dirender.
+- Tata letak Kontak mempunyai pilihan Kotak/Daftar dan menyimpan pilihan melalui localStorage.
+- Toggle “Tampilkan Bar Tindakan Dengan Keyboard” tersambung ke `appSettings` dan `saveAppSettings()`.
+- “Notifikasi” membuka layar terpisah `showNotificationSettings()`; layar itu memiliki toggle notifikasi/getar, pilihan nada dering, Jangan Ganggu, serta permintaan izin browser.
+- Footer Back disiapkan dan `activeProfileBackAction` dikembalikan ke tab sebelumnya.
+- Handler “Edit Kontak Terblokir” dan “Laporkan Masalah” terpasang.
+
+### Gap UI/fidelity yang terlihat dari source
+- CSS `settings-screen.css` sendiri menyatakan ukuran, warna, style, padding, dan divider masih nilai styling web yang belum diverifikasi terhadap resource APK.
+- Baris BlackBerry ID web menampilkan keterangan “Identitas BlackBerry ID tidak tersedia di web”, bukan identitas atau aksi edit native.
+- Beberapa pengaturan native sengaja ditampilkan sebagai unavailable/disabled, termasuk Negara/Waktu, Musik, Simpan Riwayat, Privasi Status Teman, Tambah Kontak Saat Ketukan, dan Pertanyaan Keamanan.
+- “Hapus Riwayat Obrolan” dan “Hukum” saat ini disabled; jangan menyebutnya fitur aktif.
+- Layout Kontak web memakai HTML select; kesamaan visual dan perilaku dengan Spinner native belum dibuktikan.
+- Layar Notifikasi web merupakan adaptasi permission browser; belum terbukti sama dengan seluruh opsi native.
+
+### Kesimpulan status
+- **SOURCE-LEVEL: TERKONFIRMASI** — fungsi render halaman Settings dan Notification Settings ada; klaim bahwa source saat ini menghasilkan halaman kosong tidak didukung oleh source yang diperiksa.
+- **VISUAL PARITY: BELUM DIVERIFIKASI** — tidak tersedia screenshot web dan APK pada viewport/density/font scale yang sama.
+- **CACHE: BELUM DIBUKTIKAN** — service worker lama mungkin menjelaskan screenshot lama, tetapi harus diuji dengan versi preview terbaru, cache dibersihkan, dan hasil aktual dicatat.
+- Tidak ada perubahan runtime pada tahap audit ini. Jangan menambahkan opsi atau mengganti label/warna/ukuran tanpa bukti resource APK yang sesuai.
