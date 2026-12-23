@@ -298,7 +298,8 @@ body {
   border: 0;
   border-radius: 3px;
   padding: 6px 9px;
-  background: #0d8dc6;
+  /* Native send/ping button asset is a gray nine-patch; flat CSS color is a documented approximation. */
+  background: #bababa;
   color: #ffffff;
   font: inherit;
   cursor: pointer;
