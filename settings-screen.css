@@ -1,12 +1,10 @@
 /*
  * BBM Nostalgia — Settings Screen
- * Bukti yang tersedia pada branch ini:
- *  - Struktur view berasal dari decode binary XML res/layout/activity_settings.xml.
- *  - resources.arsc, styles, dimens, colors, dan string table tidak tersedia
- *    pada subset assets/original-apk yang ter-track di branch ini.
- *  - Karena itu nilai ukuran, warna, style, dan label di bawah bukan klaim
- *    hasil verifikasi resource table. Pertahankan sebagai styling web saat ini
- *    sampai nilai sumber APK dapat diperiksa ulang.
+ * Struktur dan resource native diverifikasi dari BBM_apkasli(1).zip
+ * SHA-256 c30480eb9371e05a54823fa33acb2461aa8ae6cd0e999dcc3931dbd6cd27093b.
+ * resources.arsc tidak disimpan di assets/original-apk pada branch, tetapi
+ * resource table arsip sumber berhasil dibaca langsung. Nilai yang belum
+ * ditentukan oleh XML/style native tetap ditandai sebagai perkiraan.
  */
 
 .bbm-settings-screen {
@@ -26,7 +24,8 @@
 .bbm-settings-blackberryid {
   display: flex;
   flex-direction: column;
-  padding: 10px;
+  margin-top: 5px; /* layout_marginTop APK */
+  padding: 0 10px; /* settings_item_padding_left/right APK */
 }
 .bbm-settings-blackberryid-row {
   display: flex;
@@ -38,30 +37,32 @@
   color: #676767;  /* warna CSS saat ini; warna resource APK belum diverifikasi */
 }
 .bbm-settings-blackberryid-value {
-  font-size: 16px; /* nilai CSS saat ini; style APK belum diverifikasi */
-  color: #000000;  /* warna CSS saat ini; style APK belum diverifikasi */
+  font-size: 16px; /* Common.Label: fontSizeMedium = 16sp */
+  color: #000000;  /* Common.Label: lableColor = #FF000000 */
 }
 .bbm-settings-drilldown {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 25px; /* drill_down_button 50x49px at xhdpi = 25x24.5dp */
+  height: 25px;
   border: none;
-  background: transparent;
-  color: #777777;
-  font-size: 22px;
-  line-height: 1;
+  padding: 0;
+  background-color: transparent;
+  background-image: url('assets/original-apk/res/drawable-xhdpi/drill_down_button.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 25px 24.5px;
   flex-shrink: 0;
 }
 .bbm-settings-drilldown::after {
-  content: '›';
+  content: none;
 }
 
 .bbm-settings-divider {
   height: 1px;
-  background: #b9b9b9; /* warna CSS saat ini; drawable sumber belum diverifikasi */
-  margin: 5px 0; /* nilai CSS saat ini; dimen APK belum diverifikasi */
+  background: #b9b9b9; /* divider_one_px.png: 1x1 px, grayscale 185 (#b9b9b9) */
+  margin: 5px 0; /* include divider_common: marginTop/Bottom = 5dp */
 }
 
 /* Header kecil tiap section ("Notifications", "Chats", "Contacts") — ListHeaderView */
@@ -79,7 +80,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px; /* nilai CSS saat ini; padding Switch APK belum diverifikasi */
-  font-size: 16px; /* style/Common.Label reused, Switch pakai text style serupa */
+  font-size: 16px; /* Common.Switch inherits Common.Label = 16sp */
+  color: #000000; /* Common.Label lableColor = #FF000000 */
 }
 .bbm-settings-switch-toggle {
   position: relative;
@@ -116,8 +118,8 @@
   justify-content: space-between;
   margin: 10px; /* nilai CSS saat ini; margin APK belum diverifikasi */
   padding: 10px;
-  background: #ebebeb; /* warna CSS saat ini; drawable sumber belum diverifikasi */
-  border-radius: 3px;
+  background: #ebebeb; /* center fill of APK own_profile_status_current_background_normal.9.png */
+  border-radius: 3px; /* browser approximation; native uses normal/pressed 9-patch selector */
   font-size: 14px;
 }
 
@@ -126,11 +128,13 @@
   display: block;
   width: 120px; /* nilai CSS saat ini; lebar APK belum diverifikasi */
   margin: 10px;
-  padding: 8px 12px;
-  background: #ebebeb;
-  border: 1px solid #cccccc;
+  padding: 8px 25px; /* CascadesButton horizontal padding = 25dp */
+  min-width: 120px; /* SettingsButton overrides native minWidth to 120dp */
+  min-height: 43.5px; /* CascadesButton minHeight */
+  background: #ebebeb; /* fill approximation; native uses selector_cascades_button_bg 9-patch */
+  border: 1px solid #cccccc; /* browser approximation; pressed/disabled states not pixel-matched */
   border-radius: 3px;
-  font-size: 14px;
+  font-size: 15px; /* CascadesButton textSize = 15sp */
   color: #000000;
   text-align: center;
   cursor: pointer;
@@ -139,8 +143,9 @@
 .bbm-settings-about-row {
   display: flex;
   justify-content: space-between;
-  padding: 10px;
-  font-size: 16px;
+  margin-top: 5px; /* native RelativeLayout layout_marginTop */
+  padding: 0 10px; /* settings_item_padding_left/right */
+  font-size: 16px; /* Common.Label */
 }
 
 
@@ -267,3 +272,18 @@
   outline: 2px solid #00a8df;
   outline-offset: -2px;
 }
+
+/* Native Report Problem button has horizontal margins only (no vertical margin). */
+#settingsReportProblem { margin: 0 10px; }
+
+/*
+ * Remaining visual gaps (not guessed into code):
+ * - ListHeaderView is a custom native view; its internal text metrics are not
+ *   exposed by activity_settings.xml.
+ * - Native Spinner uses own_profile_status_current_background selector and
+ *   xhdpi normal/pressed 9-patch assets; the flat browser fill is only an
+ *   approximation until same-device screenshots are compared.
+ * - Native Buttons use selector_cascades_button_bg (normal/pressed/disabled
+ *   9-patch assets); the browser fallback above is not pixel-identical.
+ * - Android Switch track/thumb rendering is platform-version dependent.
+ */
