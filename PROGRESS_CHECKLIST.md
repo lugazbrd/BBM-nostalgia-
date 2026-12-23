@@ -6,7 +6,7 @@
 ## Status ringkas
 
 - **Branch kerja:** \`preview/bbm-original-ui-fixes\`
-- **Source revision yang diuji:** \`047a133a3e205b998b5f66bfde22079d13422cc0\`; checklist-only follow-up: \`6b942ec82d553c931876b927797bfeaa26282ce4\`.
+- **Source revision runtime yang diuji:** \`047a133a3e205b998b5f66bfde22079d13422cc0\` (CI #2366 lulus); dokumentasi Settings audit ditambahkan pada \`b7b50da51b3863ca5dfe6bc9ffce2456c49c7da7\`.
 - **Target:** port web BBM klasik; bukan APK.
 - **Deployment:** belum dilakukan.
 - **Backend Supabase:** tidak diubah selama pekerjaan ini.
@@ -33,6 +33,7 @@
 - [x] Ping web menggunakan tipe pesan aplikasi dan aset/suara yang dipetakan; ini bukan implementasi protokol PingMessage BBM asli.
 - [x] Emoticon picker dan alias AutoText telah diaudit pada source dan dibekukan.
 - [x] Settings, profil, daftar kontak, chat, update/feed, dan tab utama telah dipetakan pada tingkat source/layout.
+- [x] Source-level audit Settings dan Notification Settings diulang pada HEAD 97ce738; renderer dan handler ditemukan, sedangkan nilai styling dan parity visual tetap belum diverifikasi. Rincian di `UI_FIDELITY_AUDIT_2026-12-18.md`.
 - [ ] Invite More dan End Chat masih placeholder; belum menjadi aksi native penuh.
 - [ ] Voice Note web memakai WebM/Ogg, bukan codec AMR native; tampilan dan hasil rekaman belum diuji di HP.
 - [ ] Send belum mendukung pending attachment dalam composer seperti native; attachment web memakai alur terpisah.
