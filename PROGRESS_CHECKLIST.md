@@ -34,7 +34,7 @@
 - [x] Emoticon picker dan alias AutoText telah diaudit pada source dan dibekukan.
 - [x] Settings, profil, daftar kontak, chat, update/feed, dan tab utama telah dipetakan pada tingkat source/layout.
 - [x] Source-level audit Settings dan Notification Settings diulang pada HEAD 97ce738; renderer dan handler ditemukan, sedangkan nilai styling dan parity visual tetap belum diverifikasi. Rincian di `UI_FIDELITY_AUDIT_2026-12-18.md`.
-- [ ] Invite More dan End Chat masih placeholder; belum menjadi aksi native penuh.
+- [ ] Invite More dan End Chat masih placeholder; belum menjadi aksi native penuh (source: `bbm.js` baris 1438, 1527–1534; alasan/gap: `UI_FIDELITY_AUDIT_2026-12-18.md`, bagian Audit aksi Invite More dan End Chat — 23 Desember 2026).
 - [ ] Voice Note web memakai WebM/Ogg, bukan codec AMR native; tampilan dan hasil rekaman belum diuji di HP.
 - [ ] Send belum mendukung pending attachment dalam composer seperti native; attachment web memakai alur terpisah.
 - [ ] Group tetap placeholder; jangan menambahkan CRUD/chat group.
