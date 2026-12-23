@@ -161,3 +161,25 @@ Pemeriksaan source terbaru pada branch preview, bukan screenshot:
 - **VISUAL PARITY: BELUM DIVERIFIKASI** — tidak tersedia screenshot web dan APK pada viewport/density/font scale yang sama.
 - **CACHE: BELUM DIBUKTIKAN** — service worker lama mungkin menjelaskan screenshot lama, tetapi harus diuji dengan versi preview terbaru, cache dibersihkan, dan hasil aktual dicatat.
 - Tidak ada perubahan runtime pada tahap audit ini. Jangan menambahkan opsi atau mengganti label/warna/ukuran tanpa bukti resource APK yang sesuai.
+
+
+## Audit aksi Invite More dan End Chat — 23 Desember 2026
+
+### Source web yang diperiksa
+- `bbm.js` pada branch preview, blob SHA `37b62607e46b267278771e79d1abf5a7cdebc4ff`.
+- Footer merender tombol `footerInviteMoreAction` dan secondary menu merender `menuInviteMoreSecondaryAction` serta `menuEndChatSecondaryAction` (source sekitar baris 1273–1310).
+- Handler footer Invite More pada baris 1438 hanya memanggil `showConversationError('Undang peserta tambahan belum tersedia di versi web ini.')`.
+- Handler Invite More pada secondary menu baris 1527–1529 melakukan hal yang sama.
+- Handler End Chat pada baris 1531–1534 hanya menutup menu dan menampilkan pemberitahuan bahwa aksi belum aktif; tidak ada mutasi percakapan, pesan, atau pertemanan.
+
+### Bukti native yang tersedia dan batasnya
+- Pemetaan DEX/resource di bagian "Addendum DEX disassembly — FooterActionBar" dan "Conversation secondary-menu symbolic mapping" dalam `APK_SOURCE_AUDIT.md` membuktikan adanya Invite More pada action percakapan dan End Chat sebagai bottom action terpisah pada secondary menu. Resource/menu dan urutan item sudah dipetakan.
+- Bukti yang tersedia di repository belum menunjukkan body callback native untuk Invite More maupun callback bottom-item End Chat sampai ke efek akhirnya (misalnya pemilihan peserta, pembuatan conference, penghapusan/penutupan chat, atau dampaknya pada riwayat). Nama item dan posisi menu tidak cukup untuk menyimpulkan perilaku tersebut.
+- Implementasi Invite More yang mengundang peserta tambahan berpotensi membuat conference/group. Fitur Groups secara eksplisit dibekukan sebagai placeholder; membangun alur conference sekarang akan melanggar batas pekerjaan.
+- Implementasi End Chat dengan menghapus row lokal, menghapus pesan, menghapus friendship, atau mengubah status percakapan tanpa bukti native dan tanpa audit izin/data berisiko merusak data. Backend/schema/RLS/data juga berada di luar ruang lingkup pass UI ini.
+
+### Keputusan dan status
+- **BELUM SELESAI.** Kedua aksi tetap placeholder. Tidak ada runtime code yang diubah pada audit ini.
+- Jangan menebak semantik End Chat dan jangan mengimplementasikan Invite More sebagai fitur group terselubung.
+- Untuk menyelesaikan, diperlukan bukti callback native yang utuh (method body dan jalur intent/result untuk Invite More; bottom-item callback untuk End Chat), lalu keputusan pemilik tentang semantik web yang aman dan kompatibel dengan larangan Groups/backend. Setelah itu baru implementasi dapat dirancang tanpa menyentuh backend.
+- Status ini bukan bukti bahwa aksi native mustahil dibuat; hanya berarti perilaku native yang diperlukan belum dibuktikan dari artefak yang tersedia pada pemeriksaan ini.
