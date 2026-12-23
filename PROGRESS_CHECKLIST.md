@@ -23,7 +23,7 @@
 ## 2. UI dan fitur web
 
 - [x] Port FooterActionBar percakapan: Back, Invite More, Attach, Send, Overflow.
-- [x] Send footer mengikuti status teks composer; ikon enabled/disabled memakai aset APK.
+- [x] Send footer mengikuti status teks composer; ikon enabled/disabled memakai aset APK. Latar tombol Send/Ping memakai pendekatan flat `#bababa` sesuai warna native; nine-patch asli `chat_send_button.9.png` belum diterapkan, jadi bentuk/tekstur tombol masih approximation.
 - [x] Overflow membuka secondary slide menu; End Chat ditempatkan sebagai bottom action terpisah dan disembunyikan untuk group placeholder.
 - [x] AttachActivity pribadi: Mengambil Gambar, Pilih dari Galeri, Catatan Suara.
 - [x] Upload attachment memiliki preview, progress, cancel, batas 10 MB, dan cleanup.
