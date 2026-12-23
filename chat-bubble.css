@@ -122,7 +122,8 @@
   height: 16px;
   flex: 0 0 16px;
   border-radius: 50%;
-  background: #0D8DC6;
+  /* Native send/ping button asset is gray (#bababa); flat CSS is an approximation. */
+  background: #bababa;
   color: #ffffff;
   font-size: 11px;
   line-height: 16px;
