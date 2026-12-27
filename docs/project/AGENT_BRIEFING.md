@@ -1,6 +1,6 @@
 # Instruksi Agent — BBM Nostalgia Web
 
-**Baca `PROJECT_SOURCE_OF_TRUTH.md` dan `PROGRESS_CHECKLIST.md` sebelum menyentuh kode.** Dokumen ini adalah ringkasan kerja aktif, bukan pengganti bukti APK.
+**Baca `../../PROJECT_SOURCE_OF_TRUTH.md` dan `../../PROGRESS_CHECKLIST.md` sebelum menyentuh kode.** Dokumen ini adalah ringkasan kerja aktif, bukan pengganti bukti APK.
 
 ## Aturan wajib
 - Kerja hanya pada branch `preview/bbm-original-ui-fixes`; jangan sentuh `main`.
@@ -31,16 +31,16 @@
 - Bug pemuatan Obrolan `startProfileStatusRefresh is not defined` sudah diberi helper refresh dan cleanup sesi. Parse JavaScript lulus; browser test masih pending.
 - Bug pilihan DND no-op diperbaiki: opsi status `Sedang aktif` disembunyikan/dinonaktifkan ketika timer DND tidak berjalan. Static guard ditambahkan.
 - Owner badge dan auto-friend dua arah real-time **BELUM SELESAI** pada runtime. Jangan klaim aktif dan jangan ubah database sebelum identitas owner, policy, dan alur aman terverifikasi.
-- Audit Claude tentang Shunt/native transport diringkas di `CLAUDE_APK_AUDIT_REVIEW.md`. Temuan itu bukan instruksi membangun APK atau mengekspos TCP plaintext ke browser.
+- Audit Claude tentang Shunt/native transport diringkas di `../audits/CLAUDE_APK_AUDIT_REVIEW.md`. Temuan itu bukan instruksi membangun APK atau mengekspos TCP plaintext ke browser.
 - Parse V8 untuk `bbm.js` dan `scripts/check-project.mjs` lulus. GitHub Actions masih gagal sebelum runner menjalankan step (runner_id 0, tanpa steps); ini bukan bukti source test gagal atau lulus.
 - Service worker cache saat ini v73. Uji browser nyata dan deployment preview setelah commit terbaru belum dikonfirmasi.
 
 ## Dokumen wajib
-1. `PROJECT_SOURCE_OF_TRUTH.md`
-2. `PROGRESS_CHECKLIST.md`
-3. `UI_FIDELITY_AUDIT_2026-12-18.md`
-4. `APK_SOURCE_AUDIT.md`
-5. `APK_ASSET_AUDIT_2026-12-16.md`
-6. `CLAUDE_APK_AUDIT_REVIEW.md`
+1. `../../PROJECT_SOURCE_OF_TRUTH.md`
+2. `../../PROGRESS_CHECKLIST.md`
+3. `../audits/UI_FIDELITY_AUDIT_2026-12-18.md`
+4. `../audits/APK_SOURCE_AUDIT.md`
+5. `../audits/APK_ASSET_AUDIT_2026-12-16.md`
+6. `../audits/CLAUDE_APK_AUDIT_REVIEW.md`
 
 Dokumen `bbmate-ui-README.md` dan `bbmate-ui-INSTRUKSI_UNTUK_CHATGPT.md` adalah catatan paket lama, bukan instruksi aktif.
