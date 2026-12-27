@@ -46,9 +46,11 @@
   box-sizing: border-box;
   border: none;
   outline: none;
+  font-family: inherit;
   font-size: 16px; /* native mood EditText textSize = 16sp */
   margin-top: 4px; /* own_profile_mood_margin_top 4dip (verified) */
   padding: 4px 0;
+  resize: none;
 }
 .bbm-ownprofile-mood::placeholder { color: #999999; }
 
@@ -57,12 +59,21 @@
   box-sizing: border-box;
   height: 40px; /* native spinner height is a 40dp control */
   margin-top: 5px; /* native spinner top margin = 5dp */
-  background: #ebebeb; /* own_profile_status_current_background_normal.9.png, pixel asli (verified) */
-  border: none;
-  border-radius: 2px;
+  background: #ebebeb;
+  border-style: solid;
+  border-width: 3px;
+  border-color: transparent;
+  border-image-source: url("assets/settings/spinner_bg_normal_clean.png");
+  border-image-slice: 6 6 6 6 fill;
+  border-image-width: 3px;
+  border-image-repeat: stretch;
   padding: 0 10px;
+  font-family: inherit;
   font-size: 12px;
   color: #333333;
+}
+.bbm-ownprofile-spinner:active {
+  border-image-source: url("assets/settings/spinner_bg_pressed_clean.png");
 }
 
 .bbm-ownprofile-pin-row {
@@ -80,13 +91,28 @@
 .bbm-ownprofile-pin-copy {
   width: 120px; /* style/SettingsButton width = 120dp */
   min-height: 36px;
-  padding: 8px 12px;
+  padding: 6px 12px;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 400;
-  border: 1px solid #cccccc;
-  background: #ebebeb;
+  background: transparent;
+  border-style: solid;
+  border-width: 3px;
+  border-color: transparent;
+  border-image-source: url("assets/settings/button_bg_normal_clean.png");
+  border-image-slice: 6 6 6 6 fill;
+  border-image-width: 3px;
+  border-image-repeat: stretch;
   color: #000000;
-  border-radius: 3px;
+  cursor: pointer;
+}
+.bbm-ownprofile-pin-copy:active:not(:disabled) {
+  border-image-source: url("assets/settings/button_bg_pressed_clean.png");
+}
+.bbm-ownprofile-pin-copy:disabled {
+  border-image-source: url("assets/settings/button_bg_disabled_clean.png");
+  color: #666666;
+  cursor: default;
 }
 
 .bbm-ownprofile-location {
@@ -183,8 +209,12 @@
 }
 .bbm-profile-update-row {
   padding: 0 10px 8px;
-  border-bottom: 1px solid #dedede;
-  background: #ffffff;
+  border-bottom: 0;
+  background-color: #ffffff;
+  background-image: url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: repeat-x;
+  background-size: 1px 1px;
+  background-position: left bottom;
 }
 .bbm-profile-update-text {
   margin-top: 4px;

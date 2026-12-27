@@ -70,8 +70,12 @@
   font-size: 13px; /* approx, ListHeaderView custom view — belum diverifikasi persis style-nya */
   color: #676767;
   font-weight: bold;
-  padding: 10px 10px 4px;
+  padding: 10px 10px 6px;
   text-transform: uppercase;
+  background-image: url("assets/original-apk/res/drawable-xhdpi/list_header_blue_divider.png");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 100% 2px;
 }
 
 /* Baris switch on/off (Switch Android bawaan) */
@@ -111,33 +115,55 @@
   padding: 0 10px 10px;
 }
 
-/* Spinner (dropdown) — mis. pilihan durasi "Do Not Disturb" */
+/* Spinner (dropdown) — own_profile_status_current_background_normal/pressed 9-patch (1px guide cropped) */
 .bbm-settings-spinner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 10px; /* nilai CSS saat ini; margin APK belum diverifikasi */
-  padding: 10px;
-  background: #ebebeb; /* center fill of APK own_profile_status_current_background_normal.9.png */
-  border-radius: 3px; /* browser approximation; native uses normal/pressed 9-patch selector */
+  margin: 10px;
+  padding: 6px 10px;
+  background: #ebebeb;
+  border-style: solid;
+  border-width: 3px;
+  border-color: transparent;
+  border-image-source: url("assets/settings/spinner_bg_normal_clean.png");
+  border-image-slice: 6 6 6 6 fill;
+  border-image-width: 3px;
+  border-image-repeat: stretch;
   font-size: 14px;
 }
+.bbm-settings-spinner:active {
+  border-image-source: url("assets/settings/spinner_bg_pressed_clean.png");
+}
 
-/* Tombol full-width (Save Chat History toggle row dipakai sbg switch, tapi Delete/Legal/Report pakai Button) */
+/* Tombol full-width — CascadesButton / invite_button_*.9.png (1px guide cropped) */
 .bbm-settings-button {
   display: block;
-  width: 120px; /* nilai CSS saat ini; lebar APK belum diverifikasi */
+  width: 120px;
   margin: 10px;
-  padding: 8px 25px; /* CascadesButton horizontal padding = 25dp */
+  padding: 8px 22px; /* CascadesButton horizontal padding = 25dp minus 3dp border */
   min-width: 120px; /* SettingsButton overrides native minWidth to 120dp */
   min-height: 43.5px; /* CascadesButton minHeight */
-  background: #ebebeb; /* fill approximation; native uses selector_cascades_button_bg 9-patch */
-  border: 1px solid #cccccc; /* browser approximation; pressed/disabled states not pixel-matched */
-  border-radius: 3px;
+  background: transparent;
+  border-style: solid;
+  border-width: 3px;
+  border-color: transparent;
+  border-image-source: url("assets/settings/button_bg_normal_clean.png");
+  border-image-slice: 6 6 6 6 fill;
+  border-image-width: 3px;
+  border-image-repeat: stretch;
   font-size: 15px; /* CascadesButton textSize = 15sp */
   color: #000000;
   text-align: center;
   cursor: pointer;
+}
+.bbm-settings-button:active:not(:disabled) {
+  border-image-source: url("assets/settings/button_bg_pressed_clean.png");
+}
+.bbm-settings-button:disabled {
+  border-image-source: url("assets/settings/button_bg_disabled_clean.png");
+  color: #666666;
+  cursor: default;
 }
 
 .bbm-settings-about-row {

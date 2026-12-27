@@ -1319,8 +1319,8 @@ function createChatShell() {
       <button class="bbm-tab bbm-tab-main bbm-tab-groups" type="button" data-tab="groups"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabicons/ic_tab_groups.png" alt=""><span class="bbm-tab-label">Grup</span></button>
       <button class="bbm-tab bbm-tab-overflow bbm-tab-overflow-right" id="rightTabMenuButton" type="button" aria-expanded="false" aria-controls="rightTabMenu" aria-label="Menu aksi"><img class="bbm-tab-icon bbm-tab-icon-image" src="assets/tabbar-original/ic_tab_actionoverflow_centered.png" alt=""></button>
       <div class="bbm-tab-menu bbm-tab-menu-right" id="rightTabMenu" hidden role="menu">
-        <button type="button" role="menuitem" id="menuAddContact">Tambah kontak</button>
-        <button type="button" role="menuitem" id="menuBroadcast"><span class="bbm-menu-action-icon" aria-hidden="true">↗</span><span>Broadcast</span></button>
+        <button type="button" role="menuitem" id="menuAddContact"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_invite.png" alt=""><span>Tambah kontak</span></button>
+        <button type="button" role="menuitem" id="menuBroadcast"><img src="assets/original-apk/res/drawable-xhdpi/ic_overflow_broadcast.png" alt=""><span>Broadcast</span></button>
         <button type="button" role="menuitem" id="menuProfile">Profil</button>
         <button type="button" role="menuitem" id="menuSignOut">Keluar</button>
       </div>
@@ -1334,7 +1334,7 @@ function createChatShell() {
         </div>
       </div>
       <div class="bbm-slidemenu-divider-top"></div>
-      <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
+      <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSettings"><div class="bbm-slidemenu-item-icon-wrap"><div class="bbm-slidemenu-item-icon settings" aria-hidden="true"></div></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Pengaturan</div></div></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerSignOut"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Keluar</div></div></div>
       <div class="bbm-slidemenu-item" role="button" tabindex="0" id="drawerReportProblem"><div class="bbm-slidemenu-item-icon-wrap"></div><div class="bbm-slidemenu-item-text"><div class="bbm-slidemenu-item-title">Laporkan Masalah</div></div></div>
     </aside>`;
@@ -1704,6 +1704,17 @@ function renderTabContent() {
   }
 }
 
+function createBbmEmptyIllustration(src, width, height) {
+  const image = document.createElement('img');
+  image.className = 'bbm-empty-illustration';
+  image.src = src;
+  image.alt = '';
+  image.width = width;
+  image.height = height;
+  image.setAttribute('aria-hidden', 'true');
+  return image;
+}
+
 function renderPeople() {
   const list = document.getElementById('chatList');
   if (!list) return;
@@ -1719,10 +1730,16 @@ function renderPeople() {
     return;
   }
   if (people.length === 0) {
+    const emptyWrap = document.createElement('div');
+    emptyWrap.className = 'bbm-empty-state';
     const empty = document.createElement('p');
     empty.className = 'bbm-chat-empty';
     empty.textContent = 'Tidak ada undangan baru.';
-    list.replaceChildren(empty);
+    emptyWrap.append(
+      createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_invitations.png', 89, 80),
+      empty
+    );
+    list.replaceChildren(emptyWrap);
   } else {
     const fragment = document.createDocumentFragment();
     for (const friend of people) {
@@ -1782,7 +1799,11 @@ function renderContacts(list, people) {
   search.type = 'search';
   search.placeholder = 'Search contacts';
   search.setAttribute('aria-label', 'Search contacts');
-  searchWrap.append(search);
+  const clearSearch = document.createElement('button');
+  clearSearch.className = 'bbm-search-clear';
+  clearSearch.type = 'button';
+  clearSearch.setAttribute('aria-label', 'Clear search');
+  searchWrap.append(search, clearSearch);
   searchBar.append(searchWrap);
 
   const divider = document.createElement('div');
@@ -1860,11 +1881,16 @@ function renderContacts(list, people) {
   addButton.type = 'button';
   addButton.textContent = 'Add Contact';
   addButton.addEventListener('click', addFriendDialog);
-  empty.append(emptyText, addButton);
+  empty.append(
+    createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_contacts_guy.png', 91, 91),
+    emptyText,
+    addButton
+  );
   contactItems.append(empty);
 
   const filterContacts = () => {
     const query = search.value.trim().toLowerCase();
+    searchBar.classList.toggle('has-text', Boolean(search.value));
     let visibleCount = 0;
     for (const item of contactItems.querySelectorAll('[data-search-text]')) {
       item.hidden = !item.dataset.searchText.includes(query);
@@ -1873,6 +1899,11 @@ function renderContacts(list, people) {
     emptyText.textContent = people.length ? 'No matching contacts.' : 'No contacts yet.';
     empty.classList.toggle('is-visible', visibleCount === 0);
   };
+  clearSearch.addEventListener('click', () => {
+    search.value = '';
+    filterContacts();
+    search.focus();
+  });
   search.addEventListener('input', filterContacts);
   filterContacts();
 
@@ -1941,10 +1972,16 @@ function renderChatRows(friends, messages, userId) {
   });
 
   if (rows.length === 0) {
+    const emptyWrap = document.createElement('div');
+    emptyWrap.className = 'bbm-empty-state';
     const empty = document.createElement('p');
     empty.className = 'bbm-chat-empty';
     empty.textContent = 'Tidak ada obrolan.';
-    list.replaceChildren(empty);
+    emptyWrap.append(
+      createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_chats_guy.png', 88, 80),
+      empty
+    );
+    list.replaceChildren(emptyWrap);
     return;
   }
 
@@ -2295,16 +2332,40 @@ async function editProfile() {
   const pinFeedback = list.querySelector('#profilePinFeedback');
   copyPin.addEventListener('click', async () => {
     if (!ownPin) return;
+    const copyViaFallback = () => {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = ownPin;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.append(helper);
+        helper.select();
+        const copied = document.execCommand('copy');
+        helper.remove();
+        return copied;
+      } catch {
+        return false;
+      }
+    };
     if (!navigator.clipboard?.writeText) {
-      if (pinFeedback) pinFeedback.textContent = 'Fitur salin tidak tersedia di browser ini.';
+      if (pinFeedback) {
+        pinFeedback.textContent = copyViaFallback()
+          ? 'PIN berhasil disalin.'
+          : 'Fitur salin tidak tersedia di browser ini.';
+      }
       return;
     }
     try {
       await navigator.clipboard.writeText(ownPin);
       if (pinFeedback) pinFeedback.textContent = 'PIN berhasil disalin.';
     } catch (error) {
-      if (pinFeedback) pinFeedback.textContent = 'PIN belum dapat disalin. Periksa izin browser.';
-      console.error('PIN could not be copied:', error);
+      if (copyViaFallback()) {
+        if (pinFeedback) pinFeedback.textContent = 'PIN berhasil disalin.';
+      } else {
+        if (pinFeedback) pinFeedback.textContent = 'PIN belum dapat disalin. Periksa izin browser.';
+        console.error('PIN could not be copied:', error);
+      }
     }
   });
   detailTab.addEventListener('click', () => showProfileTab('detail'));
@@ -2351,10 +2412,16 @@ async function showBlockedContacts() {
     }
     list.replaceChildren();
     if (!blocks?.length) {
+      const emptyWrap = document.createElement('div');
+      emptyWrap.className = 'bbm-empty-state';
       const empty = document.createElement('p');
       empty.className = 'bbm-settings-empty';
       empty.textContent = 'Tidak ada kontak yang diblokir.';
-      list.append(empty);
+      emptyWrap.append(
+        createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_blocked_guy.png', 91, 91),
+        empty
+      );
+      list.append(emptyWrap);
       return;
     }
     for (const block of blocks) {
@@ -2382,10 +2449,16 @@ async function showBlockedContacts() {
         }
         row.remove();
         if (!list.querySelector('.bbm-blocked-contact-row')) {
+          const emptyWrap = document.createElement('div');
+          emptyWrap.className = 'bbm-empty-state';
           const empty = document.createElement('p');
           empty.className = 'bbm-settings-empty';
           empty.textContent = 'Tidak ada kontak yang diblokir.';
-          list.append(empty);
+          emptyWrap.append(
+            createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_blocked_guy.png', 91, 91),
+            empty
+          );
+          list.append(emptyWrap);
         }
       });
       row.append(details, unblock);
@@ -2486,7 +2559,7 @@ async function showSettings() {
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Pembaruan Status Musik</span><span class="bbm-settings-unavailable">Tidak tersedia di web</span></div>
     <div class="bbm-settings-divider"></div>
-    <button class="bbm-settings-navigation-row" id="openNotificationSettings" type="button"><span>Notifikasi</span><span>Pengaturan notifikasi browser</span><b aria-hidden="true">›</b></button>
+    <button class="bbm-settings-navigation-row" id="openNotificationSettings" type="button"><span>Notifikasi</span><span>Pengaturan notifikasi browser</span><span class="bbm-settings-drilldown" aria-hidden="true"></span></button>
     <div class="bbm-settings-divider"></div>
     <div class="bbm-settings-header">Obrolan</div>
     <div class="bbm-settings-switch" aria-disabled="true"><span>Simpan Riwayat Obrolan</span><span class="bbm-settings-unavailable">Selalu tersimpan di akun</span></div>
@@ -3080,10 +3153,16 @@ async function loadFeed() {
     }
   }
   if (!updates.length) {
+    const emptyWrap = document.createElement('div');
+    emptyWrap.className = 'bbm-empty-state';
     const empty = document.createElement('p');
     empty.className = 'bbm-chat-empty';
     empty.textContent = 'Belum ada pembaruan aktif. Bagikan status untuk memulai.';
-    content.replaceChildren(empty);
+    emptyWrap.append(
+      createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_updates_image.png', 91, 74),
+      empty
+    );
+    content.replaceChildren(emptyWrap);
     return;
   }
   const fragment = document.createDocumentFragment();
@@ -3184,10 +3263,7 @@ async function loadGroups() {
   if (!list || currentTab !== 'groups') return;
   const panel = document.createElement('div');
   panel.className = 'bbm-groups-placeholder';
-  const icon = document.createElement('div');
-  icon.className = 'bbm-groups-placeholder-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = '♧';
+  const icon = createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_groups.png', 91, 91);
   const title = document.createElement('div');
   title.className = 'bbm-groups-placeholder-title';
   title.textContent = 'Grup BBM';
@@ -4478,11 +4554,21 @@ function renderMessageTimestamp(container, message) {
     if (message.sender_id === activeUserId) {
       const status = document.createElement('span');
       status.className = 'bbm-message-status';
-      status.textContent = message.read_at ? '✓✓' : (message.delivered_at ? '✓✓' : '✓');
+      const stateLabel = message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent');
+      const iconFile = message.read_at
+        ? 'ic_item_message_r.png'
+        : (message.delivered_at ? 'ic_item_message_delivered.png' : 'ic_item_message_sent.png');
+      const icon = document.createElement('img');
+      icon.className = 'bbm-message-status-icon';
+      icon.src = 'assets/original-apk/res/drawable-xhdpi/' + iconFile;
+      icon.alt = '';
+      icon.width = 14;
+      icon.height = 14;
+      status.append(icon);
       status.classList.toggle('is-read', Boolean(message.read_at));
       status.classList.toggle('is-delivered', Boolean(message.delivered_at) && !message.read_at);
-      status.setAttribute('aria-label', message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent'));
-      status.title = message.read_at ? 'Read' : (message.delivered_at ? 'Delivered' : 'Sent');
+      status.setAttribute('aria-label', stateLabel);
+      status.title = stateLabel;
       container.append(status);
     }
   }

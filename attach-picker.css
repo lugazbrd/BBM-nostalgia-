@@ -12,6 +12,19 @@
   background-size: 100% 100%;
   color: #fff;
 }
+.bbm-footer-actionbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 7.5px; /* actionbar_drop_shadow.png 1x15px at xhdpi = 7.5dp */
+  background-image: url("assets/original-apk/res/drawable-xhdpi/actionbar_drop_shadow.png");
+  background-repeat: repeat-x;
+  background-size: 100% 100%;
+  pointer-events: none;
+  z-index: 4;
+}
 
 .bbm-footer-actionbar-back,
 .bbm-footer-actionbar-item,

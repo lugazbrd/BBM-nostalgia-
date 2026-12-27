@@ -163,7 +163,7 @@
   white-space: nowrap;
 }
 
-/* Compact text-based Sent / Delivered / Read markers; no original APK bitmap assets. */
+/* Original APK Sent / Delivered (D) / Read (R) receipt bitmaps at 14dp (28px xhdpi). */
 .bbm-timestamp {
   display: flex;
   align-items: center;
@@ -174,21 +174,17 @@
   display: inline-block;
 }
 .bbm-message-status {
-  display: inline-block;
-  min-width: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
   height: 14px;
-  flex: 0 0 auto;
-  color: #777777;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 14px;
-  letter-spacing: -2px;
-  text-align: center;
+  flex: 0 0 14px;
   vertical-align: middle;
 }
-.bbm-message-status.is-read {
-  color: #00A8DF;
-}
-.bbm-message-status.is-delivered {
-  color: #777777;
+.bbm-message-status-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
 }

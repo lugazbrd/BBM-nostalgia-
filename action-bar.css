@@ -79,9 +79,15 @@
   flex-shrink: 0;
 }
 .bbm-actionbar-contact-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%; height: 100%;
   border-radius: 4px;
   background: #cfcfcf;
+  color: #333333;
+  font-size: 16px;
+  font-weight: 600;
   overflow: hidden;
 }
 .bbm-actionbar-contact-avatar img {
@@ -100,13 +106,23 @@
   display: none;
 }
 .bbm-actionbar-contact.is-busy .bbm-actionbar-contact-busy { display: block; }
-.bbm-actionbar-contact-text { min-width: 0; flex: 1; }
+.bbm-actionbar-contact-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+  margin-left: 10px;
+}
 .bbm-actionbar-contact-name {
+  display: flex;
+  align-items: center;
   font-size: 19px; /* ActionBarTitleTextStyle = 19sp */
   color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bbm-actionbar-contact-status {
+  display: block;
   font-size: 13px; /* top_main_action_bar_subtext_text_size = 13sp */
   color: #ffffff; /* color/white (verified) */
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

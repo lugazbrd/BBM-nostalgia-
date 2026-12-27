@@ -578,7 +578,25 @@ if (!composerJs.includes('const dndActive = isDoNotDisturbActive();') ||
     !composerJs.includes("dndActive ? '' : 'disabled hidden'")) {
   fail('Do Not Disturb must not expose the inactive-status option as a selectable no-op.');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v82';")) fail('Service worker cache must be bumped for the Voice Note recorder UI update');
+if (!worker.includes("const CACHE_NAME = 'bbmate-v83';")) fail('Service worker cache must be bumped to bbmate-v83 for the APK UI fidelity pass');
+if (!app.includes('ic_item_message_r.png') || !app.includes('ic_item_message_delivered.png') || !app.includes('ic_item_message_sent.png')) {
+  fail('Private chat message receipts must render original APK Sent/D/R bitmap assets');
+}
+for (const emptyAsset of ['no_chats_guy.png', 'no_contacts_guy.png', 'no_groups.png', 'no_invitations.png', 'no_blocked_guy.png', 'no_updates_image.png']) {
+  if (!app.includes(emptyAsset)) fail('Missing APK empty-state illustration in bbm.js: ' + emptyAsset);
+}
+if (!settingsCss.includes('list_header_blue_divider.png') || !contactsCss.includes('list_header_blue_divider.png')) {
+  fail('Settings and Contacts headers must use the original APK blue ListHeaderView divider');
+}
+if (!settingsCss.includes('assets/settings/spinner_bg_normal_clean.png') || !settingsCss.includes('assets/settings/button_bg_normal_clean.png') || !ownProfileCss.includes('assets/settings/button_bg_normal_clean.png')) {
+  fail('Settings and Own Profile spinners/buttons must use the clean APK nine-patch assets');
+}
+if (!attachmentCss.includes('actionbar_drop_shadow.png')) {
+  fail('FooterActionBar must include the original APK drop shadow drawable');
+}
+if (!contactsCss.includes('contact_search_cancel_mark.png') || !contactsCss.includes('list_item_default_divider.9.png')) {
+  fail('Contacts screen must use original APK search clear mark and list item divider');
+}
 if (!worker.includes('./assets/ping/ic_item_message_ping.png') || !worker.includes('./assets/sounds/beep.ogg')) fail('Service worker must precache the original Ping drawable and beep.ogg audio');
 for (const asset of ['assets/ping/ic_item_message_ping.png', 'assets/sounds/beep.ogg']) {
   if (!fs.existsSync(path.join(root, asset))) fail('Missing original Ping asset: ' + asset);

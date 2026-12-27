@@ -37,20 +37,20 @@
 .bbm-search-clear {
   position: absolute;
   right: 6px;
-  width: 16px;
-  height: 16px;
-  background: transparent;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  background-color: transparent;
+  background-image: url("assets/original-apk/res/drawable-xhdpi/contact_search_cancel_mark.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 21px 21px;
   border: none;
   cursor: pointer;
   display: none; /* tampil hanya saat ada teks di input */
 }
 .bbm-search-clear::before {
-  content: '×';
-  display: block;
-  color: #777777;
-  font-size: 20px;
-  line-height: 16px;
-  text-align: center;
+  content: none;
 }
 .bbm-search-bar.has-text .bbm-search-clear {
   display: block;
@@ -86,6 +86,10 @@
   padding: 8px 10px; /* contacts_status_padding = 8sp */
   font-size: 18px; /* contacts_status_text_size = 18sp */
   color: #262626; /* color/message (verified) */
+  background-image: url("assets/original-apk/res/drawable-xhdpi/list_header_blue_divider.png");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 100% 2px;
 }
 .bbm-contacts-grid {
   display: grid;
@@ -312,14 +316,20 @@
   padding: 0 10px 1px 0; /* contact_list_item_padding_right/bottom */
   border: 0;
   border-radius: 0;
-  background: #ffffff;
+  background-color: #ffffff;
+  background-image: url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: repeat-x;
+  background-size: 1px 1px;
+  background-position: left bottom;
   color: #000000;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .bbm-contact-list-item:active {
-  background: #e8e8e8;
+  background-color: transparent;
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
 }
 .bbm-contact-list-avatar {
   position: relative;
@@ -381,10 +391,10 @@
 }
 .bbm-settings-contact-layout select {
   min-width: 112px;
-  padding: 5px 24px 5px 8px;
-  border: 1px solid #b9b9b9;
-  border-radius: 2px;
-  background: #ffffff;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: #262626;
   font: inherit;
   text-align: right;
