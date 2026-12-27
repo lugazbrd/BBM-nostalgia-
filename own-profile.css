@@ -128,7 +128,7 @@
   border-top: 1px solid #cccccc; /* drawable/profile_list_background.xml, top=1dp #FFCCCCCC (verified) */
   padding: 5px 0; /* native top/bottom padding = 5dp */
   font-size: 11px;
-  color: #555555;
+  color: #000000; /* res/values color/own_profile_location_container_text_color = #ff000000 (verified) */
 }
 
 /* Runtime avatar content: keep the APK-derived avatar frame and clip the

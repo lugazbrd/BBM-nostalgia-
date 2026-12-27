@@ -34,7 +34,7 @@
 }
 .bbm-settings-blackberryid-label {
   font-size: 12px; /* nilai CSS saat ini; ukuran APK belum diverifikasi */
-  color: #676767;  /* warna CSS saat ini; warna resource APK belum diverifikasi */
+  color: #676767;  /* res/values color/settings_activity_blackberry_id_label_color = #ff676767 (verified) */
 }
 .bbm-settings-blackberryid-value {
   font-size: 16px; /* Common.Label: fontSizeMedium = 16sp */

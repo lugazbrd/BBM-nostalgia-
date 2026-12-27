@@ -108,6 +108,8 @@
   justify-content: center;
   gap: 6px;
   min-width: 54px;
+  color: #ff0000; /* res/values color/pingText = #ffff0000 (verified from BBM_apkasli.zip) */
+  font-weight: bold;
 }
 .bbm-ping-symbol {
   display: block;
