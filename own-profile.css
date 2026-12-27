@@ -196,16 +196,19 @@
   border-bottom-color: #ffffff;
 }
 .bbm-ownprofile-actionbar-edit {
-  flex: 0 0 22px;
-  width: 22px;
-  height: 22px;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 10px 0 0;
-  color: #ffffff;
-  font-size: 22px;
-  line-height: 1;
+}
+.bbm-ownprofile-actionbar-edit img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 .bbm-profile-update-row {
   padding: 0 10px 8px;

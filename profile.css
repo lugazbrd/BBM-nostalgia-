@@ -40,7 +40,11 @@
   padding: 10px; /* own_profile_status_list_item_padding = 10dp. */
   font-size: 16px; /* own_profile_status_current_text_size = 16sp asli — dipakai langsung karena sp umumnya tidak diskalakan density */
   color: #000000; /* belum diverifikasi warna spesifik teks status, pakai hitam default */
-  border-bottom: 1px solid #e0e0e0; /* belum diverifikasi */
+  border-bottom: 0;
+  background-image: url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: repeat-x;
+  background-size: 1px 1px;
+  background-position: left bottom;
 }
 
 .bbm-change-status-row {

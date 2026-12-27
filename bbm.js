@@ -2120,7 +2120,7 @@ async function editProfile() {
     <div class="bbm-ownprofile-actionbar-avatar" id="ownProfileActionAvatar" aria-hidden="true"></div>
     <input class="bbm-ownprofile-actionbar-name" id="ownProfileName" type="text" aria-label="Nama profil" autocomplete="off">
     ${ownProfile.is_verified ? '<span class="bbm-verified-badge bbm-ownprofile-verified" role="img" aria-label="Akun terverifikasi" title="Akun terverifikasi">✓</span>' : ''}
-    <span class="bbm-ownprofile-actionbar-edit" aria-hidden="true">✎</span>`;
+    <span class="bbm-ownprofile-actionbar-edit" aria-hidden="true"><img src="assets/original-apk/res/drawable-xhdpi-v4/ic_edit_profile_name.png" alt="" width="24" height="24"></span>`;
 
   list.className = 'bbm-screen-body';
   list.removeAttribute('role');
