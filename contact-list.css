@@ -18,7 +18,9 @@
 }
 
 .bbm-contact-row:active {
-  background: #e8e8e8; /* placeholder press state — belum diverifikasi (list_item_default_background selector tidak di-decode detail) */
+  background-color: transparent;
+  outline: 2px solid #00a8df;
+  outline-offset: -2px;
 }
 
 .bbm-contact-avatar-wrap {

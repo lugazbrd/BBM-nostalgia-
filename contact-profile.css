@@ -34,7 +34,11 @@
 
 .bbm-contact-divider {
   height: 1px; /* profile_divider_height = 1dp. */
-  background: #e0e0e0; /* warna divider belum diverifikasi */
+  background-color: transparent;
+  background-image: url("assets/original-apk/res/drawable-mdpi/list_item_default_divider.9.png");
+  background-repeat: repeat-x;
+  background-size: 1px 1px;
+  background-position: left bottom;
 }
 
 .bbm-contact-location {
@@ -92,10 +96,24 @@
 
 .bbm-contact-profile-chat {
   min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid #b8b8b8;
-  border-radius: 3px;
-  background: linear-gradient(#ffffff, #e9e9e9);
-  color: #222222;
+  padding: 6px 16px;
+  background: transparent;
+  border-style: solid;
+  border-width: 3px;
+  border-color: transparent;
+  border-image-source: url("assets/settings/button_bg_normal_clean.png");
+  border-image-slice: 6 6 6 6 fill;
+  border-image-width: 3px;
+  border-image-repeat: stretch;
+  color: #000000;
   font: inherit;
+  cursor: pointer;
+}
+.bbm-contact-profile-chat:active:not(:disabled) {
+  border-image-source: url("assets/settings/button_bg_pressed_clean.png");
+}
+.bbm-contact-profile-chat:disabled {
+  border-image-source: url("assets/settings/button_bg_disabled_clean.png");
+  color: #666666;
+  cursor: default;
 }

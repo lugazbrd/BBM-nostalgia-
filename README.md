@@ -1,39 +1,54 @@
 # BBM Nostalgia
 
-BBM Nostalgia adalah proyek port web messenger yang berusaha mereproduksi BBM Android klasik berdasarkan APK sumber yang diberikan. Proyek independen dan tidak berafiliasi dengan BlackBerry.
+Port web messenger **BBM Android klasik (2013)** berdasarkan aset, layout XML, dan resource APK sumber. Proyek independen dan tidak berafiliasi dengan BlackBerry.
 
-## Status proyek
+## Aturan & Status Saat Ini
 
-**Belum final dan belum siap rilis.** Pengerjaan aktif berada di branch `preview/bbm-original-ui-fixes`. Branch `main` tidak boleh disentuh.
+- **Biaya wajib Rp0** — tidak boleh ada billing, paket berbayar, atau layanan berbayar.
+- **Branch kerja:** `preview/bbm-original-ui-fixes` (`main` tidak boleh disentuh tanpa izin pemilik).
+- **Dibekukan / jangan disentuh:** form login & flow auth, database/Supabase, konfigurasi Cloudflare (`_headers`, `.assetsignore`), dan emotikon.
+- **Fokus utama:** tampilan & aset asli BBM 2013 serta fungsi inti (**Profil, Kontak, Chat, PIN, Ping**).
+- **Grup:** tetap placeholder saja (tidak ada CRUD/chat grup).
+- **Status rilis:** belum final — masih tahap penyelarasan visual/parity UI dan pengujian perangkat nyata.
 
-Login dan emotikon sudah disetujui pemilik dan dibekukan. Fitur grup tetap placeholder. Audit aset dan pemetaan UI APK masih berlangsung. Jangan menganggap file aset yang sudah ada otomatis sudah digunakan atau tampil akurat di browser.
+## Struktur Repo
 
-## Mulai membaca dokumentasi
+```text
+.
+├── index.html                  # Entry point aplikasi web
+├── bbm.js                      # Logika runtime utama
+├── config.js                   # Konfigurasi runtime (jangan ubah Supabase/env)
+├── sw.js                       # Service worker & precache offline
+├── manifest.webmanifest        # Web app manifest (PWA)
+├── *.css                       # Stylesheet komponen UI BBM (tetap di root untuk SW & CI)
+├── assets/                     # Aset asli APK, ikon, suara, emotikon, 9-patch bersih
+├── demos/                      # Halaman demo-*.html dan screen-*.html terisolasi
+├── docs/                       # Semua dokumentasi terkelompok (lihat docs/README.md)
+│   ├── audits/                 # Audit APK, aset, dan UI fidelity
+│   ├── project/                # Briefing agent, author, donasi, owner badge
+│   └── legacy/                 # Dokumen lama (arsip, bukan status aktif)
+├── scripts/check-project.mjs   # Checker konsistensi repo, aset, SW, dan CSS
+├── supabase/                   # SQL schema & migrations (dibekukan)
+└── .github/workflows/          # CI static checks & export ZIP
+```
 
-- **[PROJECT_SOURCE_OF_TRUTH.md](PROJECT_SOURCE_OF_TRUTH.md)** — aturan kerja, keputusan pemilik, status teknis, dan urutan kerja. Ini dokumen utama.
-- [AGENT_BRIEFING.md](AGENT_BRIEFING.md) — instruksi singkat untuk AI/coding agent.
-- [PROGRESS_CHECKLIST.md](PROGRESS_CHECKLIST.md) — status setiap gerbang.
-- [ROADMAP.md](ROADMAP.md) — urutan tahap pengerjaan.
-- [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) — inventaris aset dan hasil pemeriksaan.
-- [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md) — daftar kekurangan import.
-- [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md) — bukti teknis dari layout/menu/bytecode APK.
-- [UI_FIDELITY_AUDIT_2026-12-18.md](UI_FIDELITY_AUDIT_2026-12-18.md) — perbandingan UI APK vs web dan gap yang masih terbuka.
-- [CLAUDE_APK_AUDIT_REVIEW.md](CLAUDE_APK_AUDIT_REVIEW.md) — review audit transport/Shunt dari Claude; bukan instruksi membangun APK.
-- [DEPLOY.md](DEPLOY.md) — catatan deployment; deployment tetap memerlukan izin pemilik.
+## Dokumentasi Penting
 
-Dokumen UI lama diberi label **LEGACY** dan tidak boleh digunakan sebagai instruksi status runtime saat ini.
+- **[PROGRESS_CHECKLIST.md](PROGRESS_CHECKLIST.md)** — status setiap fitur, UI, dan pengujian.
+- **[PROJECT_SOURCE_OF_TRUTH.md](PROJECT_SOURCE_OF_TRUTH.md)** — aturan kerja & keputusan pemilik.
+- **[ROADMAP.md](ROADMAP.md)** — tahapan pengembangan.
+- **[DEPLOY.md](DEPLOY.md)** — catatan deployment (perlu izin pemilik).
+- **[docs/README.md](docs/README.md)** — indeks lengkap audit APK, catatan proyek, dan arsip lama.
 
-## Prinsip porting
+## Cek Cepat Lokal
 
-1. Aset, layout, warna, ukuran, ikon, suara, dan perilaku harus ditelusuri ke APK.
-2. Jangan membuat substitusi atau mengklaim kesesuaian tanpa bukti.
-3. Adaptasi web untuk auth/backend/security harus dicatat sebagai adaptasi platform.
-4. Bedakan aset yang ada di APK, tersalin ke repository, digunakan runtime, dan lolos verifikasi visual/fungsi.
-5. Login dan emotikon tetap dibekukan; grup tetap placeholder.
+```bash
+node scripts/check-project.mjs
+node --check bbm.js && node --check config.js && node --check sw.js
+```
 
-## Pengembang dan biaya
+## Pengembang
 
-- Pengembang: Lugas Firdaus.
-- Donasi opsional: [Saweria](https://saweria.co/Lugas).
-- Target biaya operasional: Rp0. Jangan mengaktifkan billing atau layanan berbayar.
-- Aset dan merek BBM merupakan milik pemegang haknya; proyek ini independen dan tidak mengklaim kepemilikan atasnya.
+- Pengembang: Lugas Firdaus
+- Donasi opsional: [Saweria](https://saweria.co/Lugas)
+- Merek dan aset BBM adalah milik pemegang haknya; proyek ini bersifat independen.

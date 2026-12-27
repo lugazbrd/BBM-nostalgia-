@@ -578,7 +578,8 @@ if (!composerJs.includes('const dndActive = isDoNotDisturbActive();') ||
     !composerJs.includes("dndActive ? '' : 'disabled hidden'")) {
   fail('Do Not Disturb must not expose the inactive-status option as a selectable no-op.');
 }
-if (!worker.includes("const CACHE_NAME = 'bbmate-v83';")) fail('Service worker cache must be bumped to bbmate-v83 for the APK UI fidelity pass');
+const cacheVersionMatch = worker.match(/const CACHE_NAME = 'bbmate-v(\d+)';/);
+if (!cacheVersionMatch || Number(cacheVersionMatch[1]) < 84) fail('Service worker cache must be bumped to at least bbmate-v84 for the APK UI fidelity pass');
 if (!app.includes('ic_item_message_r.png') || !app.includes('ic_item_message_delivered.png') || !app.includes('ic_item_message_sent.png')) {
   fail('Private chat message receipts must render original APK Sent/D/R bitmap assets');
 }
