@@ -885,6 +885,9 @@ function syncConversationSecondaryMenuContext() {
   if (endChatAction) endChatAction.hidden = isGroupConversation;
   if (bottomAction) bottomAction.hidden = isGroupConversation;
 }
+// Private chat history uses bounded pages to avoid unbounded message reads.
+const privatePageSize = 50;
+let privateOffset = 0;
 let chatLoadSequence = 0;
 let conversationChannel = null;
 let inboxChannel = null;

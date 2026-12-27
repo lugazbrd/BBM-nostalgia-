@@ -29,6 +29,9 @@ const attachmentCss = read('attach-picker.css');
 const chatBubbleCss = read('chat-bubble.css');
 const settingsCss = read('settings-screen.css');
 const composerJs = read('bbm.js');
+if (!app.includes('const privatePageSize = 50;') || !app.includes('let privateOffset = 0;')) {
+  fail('Private chat history pagination must declare its page size and offset before use.');
+}
 if (!composerJs.includes('<div class="bbm-settings-blackberryid-label">BlackBerry ID</div>') ||
     !composerJs.includes('Identitas BlackBerry ID tidak tersedia di web') ||
     composerJs.includes('id="settingsCopyPin"') ||
