@@ -48,9 +48,10 @@
 - [x] SQL transaction envelope check lulus pada CI tersebut.
 - [x] Checker memvalidasi struktur footer/menu, Voice Note, batas ukuran, izin mikrofon, CSP audio, dan cache service worker.
 - [x] Ditambahkan regression checks untuk stylesheet Voice Note, aturan tampilan recorder, precache offline, pembentukan file audio, playback signed URL, dan MIME yang cocok dengan bucket (commit \`047a133\`).
-- [x] Service Worker cache saat ini \`bbmate-v82\`.
-- [x] CI run #2366 lulus pada commit \`047a133a3e205b998b5f66bfde22079d13422cc0\`: JavaScript syntax, required assets, repository consistency, dan SQL envelope semuanya sukses.
-- [x] Perubahan checklist terakhir ada di commit \`6b942ec82d553c931876b927797bfeaa26282ce4\`; tidak mengubah runtime code.
+- [x] Service Worker cache saat ini `bbmate-v87`.
+- [x] Repo & dokumentasi dirapikan: audit/catatan/legacy dipindah ke `docs/` (`docs/README.md`), demo HTML dipindah ke `demos/` dengan 0 broken link, dan `README.md` diringkas.
+- [x] Selaraskan UI inti dengan `BBM_apkasli.zip`: ikon edit profil putih (`ic_edit_profile_name.png`), segmented control `Detail`/`Pembaruan`, kotak mood, divider `list_item_default_divider.9.png` & `1dp`, tombol nine-patch bersih di profil kontak, outline biru `#00A8DF` di kontak, serta perbaikan double-counted padding nine-patch pada bubble chat.
+- [x] CI run #2366 lulus pada commit `047a133a3e205b998b5f66bfde22079d13422cc0`: JavaScript syntax, required assets, repository consistency, dan SQL envelope semuanya sukses.
 
 ## 4. Uji yang belum dilakukan
 

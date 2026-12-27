@@ -63,14 +63,16 @@
   border-image-source: url("assets/chat_bubble_incoming_clean.png");
   border-image-slice: 24 50 55 75 fill;
   border-width: 12px 25px 27.5px 37.5px;
-  padding: 11px 20px 24.5px 35px;
+  /* border-width already reserves the nine-patch inset; adding padding double-counts it */
+  padding: 0;
 }
 
 .bbm-bubble.outgoing {
   border-image-source: url("assets/chat_bubble_outgoing_clean.png");
   border-image-slice: 24 75 55 50 fill;
   border-width: 12px 37.5px 27.5px 25px;
-  padding: 11px 37.5px 24.5px 20px;
+  /* border-width already reserves the nine-patch inset; adding padding double-counts it */
+  padding: 0;
 }
 
 .bbm-sender-name {
