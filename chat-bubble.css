@@ -28,7 +28,9 @@
 }
 
 .bbm-message-row.outgoing {
-  flex-direction: row; /* BBM 1.0 list_item_message_outgoing.xml: avatar left, grey bubble tail points left */
+  /* Outgoing rows have no avatar node in bbm.js, so align the single bubble to the right. */
+  flex-direction: row;
+  justify-content: flex-end;
 }
 
 .bbm-avatar {
