@@ -21,13 +21,14 @@
 
 .bbm-message-row {
   display: flex;
+  flex-direction: row-reverse; /* BBM 1.0 list_item_message_incoming.xml: avatar right, blue bubble tail points right */
   align-items: flex-end;
   padding: 8px; /* conversation_chat_bubble_padding = 8dip */
   gap: 6px;
 }
 
 .bbm-message-row.outgoing {
-  flex-direction: row-reverse;
+  flex-direction: row; /* BBM 1.0 list_item_message_outgoing.xml: avatar left, grey bubble tail points left */
 }
 
 .bbm-avatar {

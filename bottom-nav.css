@@ -104,6 +104,13 @@
 }
 
 .bbm-tab-icon-image { object-fit: contain; }
+.bbm-tab > img {
+  display: block;
+  max-width: 26px;
+  max-height: 26px;
+  margin: 8px auto 2px;
+  object-fit: contain;
+}
 
 .bbm-tab-invites .bbm-tab-icon-image,
 .bbm-tab-updates .bbm-tab-icon-image {
