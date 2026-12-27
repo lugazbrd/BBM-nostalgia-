@@ -103,12 +103,9 @@
   transform: translateX(-50%);
 }
 
-.bbm-tab-icon-image { object-fit: contain; }
-.bbm-tab > img {
+.bbm-tab-icon-image {
   display: block;
-  max-width: 26px;
-  max-height: 26px;
-  margin: 8px auto 2px;
+  margin: 0;
   object-fit: contain;
 }
 
