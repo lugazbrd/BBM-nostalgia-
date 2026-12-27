@@ -11,10 +11,14 @@
  * "Tambah Kontak via PIN" di profile.css (itu untuk invite orang lain).
  */
 
-/* --- Segmented control "Detail" / "Pembaruan" --- */
+/* --- Segmented control "Detail" / "Pembaruan" (segmented_control_background.xml & segmented_control_item_background.xml) --- */
 .bbm-ownprofile-segmented {
   display: flex;
   width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 2px solid #cccccc;
+  border-radius: 2px;
 }
 .bbm-ownprofile-segmented button {
   flex: 1;
@@ -22,14 +26,17 @@
   padding: 5px 2px;
   font-size: 15px; /* view_profile_fragment_selector textSize = 15sp */
   font-weight: 400;
-  border: 0;
-  border-radius: 0;
-  background: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
   color: #000000; /* native selector textColor literal black */
   cursor: pointer;
 }
-.bbm-ownprofile-segmented button.active {
-  background: #e6e6e6; /* CSS recreation; no original 9-patch image */
+.bbm-ownprofile-segmented button.active,
+.bbm-ownprofile-segmented button:active {
+  background: transparent;
+  border: 1px solid #999999;
+  border-radius: 6px;
   color: #000000;
 }
 .bbm-ownprofile-divider {
@@ -44,12 +51,14 @@
 .bbm-ownprofile-mood {
   width: 100%;
   box-sizing: border-box;
-  border: none;
+  border: 1px solid #aaaaaa; /* own_profile_mood_background.xml stroke */
+  border-radius: 3px; /* own_profile_mood_background.xml corners */
+  background: transparent;
   outline: none;
   font-family: inherit;
   font-size: 16px; /* native mood EditText textSize = 16sp */
   margin-top: 4px; /* own_profile_mood_margin_top 4dip (verified) */
-  padding: 4px 0;
+  padding: 6px 8px;
   resize: none;
 }
 .bbm-ownprofile-mood::placeholder { color: #999999; }
@@ -116,7 +125,7 @@
 }
 
 .bbm-ownprofile-location {
-  border-top: 0.5px solid #cccccc; /* drawable/profile_list_background.xml, literal #FFCCCCCC (verified) */
+  border-top: 1px solid #cccccc; /* drawable/profile_list_background.xml, top=1dp #FFCCCCCC (verified) */
   padding: 5px 0; /* native top/bottom padding = 5dp */
   font-size: 11px;
   color: #555555;
