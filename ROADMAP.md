@@ -22,7 +22,7 @@ Status dan aturan proyek yang mengikat berada di [PROJECT_SOURCE_OF_TRUTH.md](PR
 - [x] Dokumentasikan konversi browser nine-patch ke PNG web beserta bukti pixel RGBA.
 - [x] Pertahankan audit provenance terpisah dari pemeriksaan pemakaian aset di UI runtime.
 
-Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK_IMPORT_GAPS.md](APK_IMPORT_GAPS.md).
+Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](docs/audits/APK_ASSET_AUDIT_2026-12-16.md) dan [APK_IMPORT_GAPS.md](docs/audits/APK_IMPORT_GAPS.md).
 
 ### Tahap 2 — Pemetaan UI APK
 **STATUS: SEBAGIAN — struktur native dan snapshot runtime sudah dipetakan; fidelity visual dan beberapa state/event masih terbuka.**
@@ -47,7 +47,7 @@ Rujukan: [APK_ASSET_AUDIT_2026-12-16.md](APK_ASSET_AUDIT_2026-12-16.md) dan [APK
 - [ ] Tentukan gap PingMessage web tanpa mengubah schema/backend yang dilindungi.
 - Jangan menggunakan demo HTML lama sebagai bukti struktur native atau mengarang markup/CSS yang belum terbukti.
 
-Rujukan teknis: [APK_SOURCE_AUDIT.md](APK_SOURCE_AUDIT.md).
+Rujukan teknis: [APK_SOURCE_AUDIT.md](docs/audits/APK_SOURCE_AUDIT.md).
 
 ### Tahap 3 — Implementasi terisolasi
 **STATUS: SEBAGIAN — owner meminta pengerjaan pada 17 Desember 2026.**
