@@ -1,15 +1,16 @@
 # BBM Nostalgia — Master Progress Checklist
 
-**Status terakhir diperbarui:** 23 Desember 2026 (pembaruan lanjutan)  
+**Status terakhir diperbarui:** 28 Desember 2026 (verifikasi independen Claude dari source GitHub langsung)  
 **Sumber status aktif:** dokumen ini. Catatan checkbox lama yang bertentangan telah diringkas; bukti teknis rinci tetap berada di \`APK_SOURCE_AUDIT.md\`, \`AUDIT_MENYELURUH_APK_WEB_2026-12-22.md\`, dan dokumen audit terkait.
 
 ## Status ringkas
 
 - **Branch kerja:** \`preview/bbm-original-ui-fixes\`
-- **Source revision runtime yang diuji:** \`047a133a3e205b998b5f66bfde22079d13422cc0\` (CI #2366 lulus); dokumentasi Settings audit ditambahkan pada \`b7b50da51b3863ca5dfe6bc9ffce2456c49c7da7\`.
+- **Source revision runtime yang diuji:** \`87dbf874f0a346d1b801638a9b36611b94d3df75\` (diverifikasi langsung: \`node --check\` bbm.js/config.js/sw.js lulus, \`node scripts/check-project.mjs\` lulus).
 - **Target:** port web BBM klasik; bukan APK.
-- **Deployment:** belum dilakukan.
+- **Deployment:** Cloudflare Pages preview deployment sukses untuk HEAD ini (auto-deploy branch preview; bukan production/custom domain).
 - **Backend Supabase:** tidak diubah selama pekerjaan ini.
+- **Perbandingan dengan \`main\`:** diverged — preview 1.137 commit lebih maju, 59 commit tertinggal dari main; merge-base \`dd7c51a14635da78bdf89629d542539be87c0e6e\`. 49 file aset yang ditambahkan di commit main \`da109eb\` sudah ada semua (49/49, dicocokkan hash blob satu per satu) di preview dengan path berbeda — tidak perlu disalin ulang. PR #14 (preview → main) tetap draft, jangan merge.
 - **Status rilis:** BELUM SIAP — QA browser/Android nyata, screenshot parity, audit keamanan lanjutan, dan uji dua akun masih terbuka.
 
 ## 1. Sumber APK dan pemetaan UI
@@ -39,6 +40,8 @@
 - [ ] Send belum mendukung pending attachment dalam composer seperti native; attachment web memakai alur terpisah.
 - [ ] Group tetap placeholder; jangan menambahkan CRUD/chat group.
 - [ ] Opsi Settings yang belum didukung harus tetap dinyatakan belum aktif, bukan dibuat seolah berfungsi.
+- [x] Bug regresi \`privatePageSize\`/\`privateOffset\` tidak dideklarasikan (menyebabkan chat 1-on-1 gagal dimuat, "ReferenceError") sudah diperbaiki pada commit \`87dbf87\` — \`let privateOffset = 0\` dan \`const privatePageSize = 50\` dideklarasikan di baris 889-890, dipakai konsisten di 4 titik pagination. Diverifikasi langsung dari source, bukan hanya laporan.
+- [ ] PIN kontak (teman) belum ditampilkan di profil kontak. \`loadFriends()\` tidak meminta kolom \`pin\`, dan markup profil kontak tidak punya baris PIN sama sekali. Ini terkunci oleh keputusan backend: kolom \`profiles.pin\` saat ini tidak punya privilege SELECT untuk role \`authenticated\` (hanya REFERENCES) — perlu GRANT SELECT pada kolom itu (dibatasi row-level policy yang sudah ada, aman untuk teman/diri sendiri) sebelum PIN kontak bisa ditampilkan. Menunggu persetujuan eksplisit owner, jangan ubah backend tanpa itu.
 
 ## 3. Pemeriksaan kode dan CI
 
@@ -48,7 +51,8 @@
 - [x] SQL transaction envelope check lulus pada CI tersebut.
 - [x] Checker memvalidasi struktur footer/menu, Voice Note, batas ukuran, izin mikrofon, CSP audio, dan cache service worker.
 - [x] Ditambahkan regression checks untuk stylesheet Voice Note, aturan tampilan recorder, precache offline, pembentukan file audio, playback signed URL, dan MIME yang cocok dengan bucket (commit \`047a133\`).
-- [x] Service Worker cache saat ini `bbmate-v87`.
+- [x] Service Worker cache saat ini `bbmate-v90`.
+- [ ] GitHub Actions workflow "BBMate static checks" gagal pada run terbaru (#2389, commit `87dbf87`) — BUKAN karena bug kode. Diverifikasi langsung dari log run: job `syntax` tidak pernah mendapat runner (`steps: []`, `runner_id: 0`), dengan annotation persis: "The job was not started because recent account payments have failed or your spending limit needs to be increased." Ini masalah billing akun GitHub, bukan source code, dan konsisten dengan kebijakan proyek untuk tidak mengaktifkan billing apapun. Patokan validasi yang dipakai untuk sekarang: jalankan `node --check` dan `node scripts/check-project.mjs` secara manual/lokal — keduanya lulus pada `87dbf87`.
 - [x] Repo & dokumentasi dirapikan: audit/catatan/legacy dipindah ke `docs/` (`docs/README.md`), demo HTML dipindah ke `demos/` dengan 0 broken link, dan `README.md` diringkas.
 - [x] Selaraskan UI inti dengan `BBM_apkasli.zip`: ikon edit profil putih (`ic_edit_profile_name.png`), segmented control `Detail`/`Pembaruan`, kotak mood, divider `list_item_default_divider.9.png` & `1dp`, tombol nine-patch bersih di profil kontak, outline biru `#00A8DF` di kontak, serta perbaikan double-counted padding nine-patch pada bubble chat.
 - [x] CI run #2366 lulus pada commit `047a133a3e205b998b5f66bfde22079d13422cc0`: JavaScript syntax, required assets, repository consistency, dan SQL envelope semuanya sukses.
