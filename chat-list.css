@@ -109,6 +109,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Native ListItemSubtitleField uses a ColorStateList: listItemSubtitle (#7d7d7d)
+   normally, listItemSubtitle_selected (#ffffff) when the row is activated/selected
+   (colors.xml confirms both constants). Without this the subtitle is unreadable
+   on the #00a8df selected background. */
+.bbm-chat-row.selected .bbm-chat-subtitle {
+  color: #ffffff; /* listItemSubtitle_selected */
+}
 
 .bbm-chat-preview-emoticon {
   display: inline-block;
@@ -126,7 +133,8 @@
   flex-shrink: 0;
 }
 
-/* AUDIT STATUS:
+/* AUDIT STATUS (re-verified 2026-12-29 via decoded list_item_chat.xml +
+   resources.arsc, plus an isolated Playwright render of this CSS):
    - Avatar size 55dp and square style are confirmed by ListItemAvatar.
    - Busy indicator is 14dp, offset 10dp from the row top.
    - Title/subtitle sizes are 19sp/16sp; date is 12sp.
@@ -134,7 +142,18 @@
    - Native list_item_default_divider.9.png is used as the row divider.
    - Native selector decoded: default transparent; pressed transparent fill with
      2dp #00A8DF stroke; activated #00A8DF fill inset 1dp from the bottom.
-   - CSS mirrors those states; screenshot comparison remains outstanding.
-   - Android TextView font metrics and exact row clipping still need a
-     matching device screenshot; CSS values mirror resource dimensions.
+   - Decoded list_item_chat.xml shows the busy icon and the title are BOTH
+     layout_toRightOf="@id/avatar" + layout_alignParentTop="true" with no
+     width reserved for the icon — so the icon overlapping the start of the
+     title when busy is shown is faithful native behavior, not a bug.
+   - FIXED: when a row is selected/activated, native ListItemSubtitleField
+     switches to listItemSubtitle_selected (#ffffff) per colors.xml; the CSS
+     previously left the subtitle grey (#7d7d7d) on the #00a8df selected
+     background, making it unreadable. Title (always #000000) and date
+     (always #7c7e81, no "_selected" color exists for it) are unaffected.
+   - Rendered via an isolated Playwright screenshot of this exact CSS +
+     real assets: avatar/divider/busy-icon geometry and the selected-row fix
+     all confirmed visually, not just read from source.
+   - Still outstanding: a matching real-device screenshot for exact Android
+     TextView font-metrics/row-clipping comparison.
 */
