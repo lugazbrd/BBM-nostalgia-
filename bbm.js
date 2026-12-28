@@ -2738,7 +2738,7 @@ async function showChats(user) {
     }
 
     const [profilesResult, messagesResult] = await Promise.all([
-      window.bbmSupabase.from('profiles').select('id,display_name,avatar_url,status,status_text,is_verified').in('id', friendIds),
+      window.bbmSupabase.from('profiles').select('id,display_name,avatar_url,status,status_text,is_verified,pin').in('id', friendIds),
       window.bbmSupabase.from('messages')
         .select('id,sender_id,recipient_id,body,created_at,message_type,attachment_name,attachment_type')
         .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
@@ -3348,9 +3348,58 @@ function openContactProfile(friendId, options = {}) {
           <span class="bbm-contact-status-value">${escapeHtml(availability)}</span>
         </div>
         <div class="bbm-contact-divider" aria-hidden="true"></div>
+        <div class="bbm-ownprofile-pin-row">
+          <div class="bbm-ownprofile-pin-label" id="contactPinLabel">${friend.pin ? `PIN: ${escapeHtml(friend.pin)}` : 'PIN: belum tersedia'}</div>
+          <button class="bbm-ownprofile-pin-copy" id="copyContactPin" type="button"${friend.pin ? '' : ' disabled'}>Copy PIN</button>
+        </div>
+        <p class="bbm-profile-pin-feedback" id="contactPinFeedback" role="status" aria-live="polite"></p>
       </div>
     </section>
     <section class="tab-panel" id="contactUpdatesPanel" role="tabpanel" aria-labelledby="contactUpdatesTab" hidden></section>`;
+
+  const copyContactPin = list.querySelector('#copyContactPin');
+  const contactPinFeedback = list.querySelector('#contactPinFeedback');
+  if (copyContactPin) {
+    copyContactPin.addEventListener('click', async () => {
+      const pinValue = friend.pin;
+      if (!pinValue) return;
+      const copyViaFallback = () => {
+        try {
+          const helper = document.createElement('textarea');
+          helper.value = pinValue;
+          helper.setAttribute('readonly', '');
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.append(helper);
+          helper.select();
+          const copied = document.execCommand('copy');
+          helper.remove();
+          return copied;
+        } catch {
+          return false;
+        }
+      };
+      if (!navigator.clipboard?.writeText) {
+        if (contactPinFeedback) {
+          contactPinFeedback.textContent = copyViaFallback()
+            ? 'PIN berhasil disalin.'
+            : 'Fitur salin tidak tersedia di browser ini.';
+        }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(pinValue);
+        if (contactPinFeedback) contactPinFeedback.textContent = 'PIN berhasil disalin.';
+      } catch (error) {
+        if (copyViaFallback()) {
+          if (contactPinFeedback) contactPinFeedback.textContent = 'PIN berhasil disalin.';
+        } else {
+          if (contactPinFeedback) contactPinFeedback.textContent = 'PIN belum dapat disalin. Periksa izin browser.';
+          console.error('Contact PIN could not be copied:', error);
+        }
+      }
+    });
+  }
 
   const detailTab = list.querySelector('#contactDetailTab');
   const updatesTab = list.querySelector('#contactUpdatesTab');

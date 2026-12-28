@@ -41,7 +41,7 @@
 - [ ] Group tetap placeholder; jangan menambahkan CRUD/chat group.
 - [ ] Opsi Settings yang belum didukung harus tetap dinyatakan belum aktif, bukan dibuat seolah berfungsi.
 - [x] Bug regresi \`privatePageSize\`/\`privateOffset\` tidak dideklarasikan (menyebabkan chat 1-on-1 gagal dimuat, "ReferenceError") sudah diperbaiki pada commit \`87dbf87\` — \`let privateOffset = 0\` dan \`const privatePageSize = 50\` dideklarasikan di baris 889-890, dipakai konsisten di 4 titik pagination. Diverifikasi langsung dari source, bukan hanya laporan.
-- [ ] PIN kontak (teman) belum ditampilkan di profil kontak. \`loadFriends()\` tidak meminta kolom \`pin\`, dan markup profil kontak tidak punya baris PIN sama sekali. Ini terkunci oleh keputusan backend: kolom \`profiles.pin\` saat ini tidak punya privilege SELECT untuk role \`authenticated\` (hanya REFERENCES) — perlu GRANT SELECT pada kolom itu (dibatasi row-level policy yang sudah ada, aman untuk teman/diri sendiri) sebelum PIN kontak bisa ditampilkan. Menunggu persetujuan eksplisit owner, jangan ubah backend tanpa itu.
+- [x] PIN kontak (teman) sekarang ditampilkan di profil kontak (disetujui owner). Migration \`0025_grant_profiles_pin_select.sql\` memberi GRANT SELECT kolom \`pin\` ke role \`authenticated\` (dibatasi row-level policy \`profiles_read_linked\` yang sudah ada — hanya terlihat untuk diri sendiri atau teman accepted, bukan bebas untuk semua profil). \`loadFriends()\` sekarang meminta kolom \`pin\`, dan \`openContactProfile()\` menampilkan baris PIN + tombol Copy PIN (menyamai pola profil sendiri).
 
 ## 3. Pemeriksaan kode dan CI
 
@@ -75,6 +75,7 @@
 - [x] Security Advisor terbaru menandai leaked-password protection nonaktif dan 9 fungsi SECURITY DEFINER untuk review individual.
 - [x] Performance Advisor mencatat 31 RLS initplan dan 2 multiple-permissive-policy warnings; rekomendasi dicatat tanpa mengubah policy.
 - [x] Indeks PIN unik ganda dan risiko collision PIN 32-bit pada trigger signup aktif dicatat untuk perbaikan backend terencana.
+- [x] Migration `0025_grant_profiles_pin_select.sql` diterapkan ke project Supabase langsung (`ixvemxtjztenhvswmwsz`), disetujui owner. Diverifikasi lewat `information_schema.column_privileges`: role `authenticated` sekarang punya SELECT pada kolom `profiles.pin`. Tidak ada perubahan row-level policy, hanya privilege kolom — row visibility tetap dibatasi `profiles_read_linked` (diri sendiri atau teman accepted).
 - [ ] UI saat ini hanya menampilkan daftar blokir dan aksi buka blokir; handler untuk membuat block baru belum ditemukan.
 - [x] Badge verified dirender dari `profiles.is_verified`; trigger live menolak perubahan field oleh user authenticated biasa.
 - [ ] Tetapkan prosedur owner-only untuk memberi/mencabut badge dan uji jalur privileged.

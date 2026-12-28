@@ -111,7 +111,7 @@ const migrationDir = path.join(root, 'supabase/migrations');
 const migrationFiles = fs.readdirSync(migrationDir)
   .filter((file) => /^\d{4}_.+\.sql$/.test(file))
   .sort();
-if (migrationFiles.length !== 24) fail(`Expected 24 numbered migrations, found ${migrationFiles.length}`);
+if (migrationFiles.length !== 25) fail(`Expected 25 numbered migrations, found ${migrationFiles.length}`);
 migrationFiles.forEach((file, index) => {
   const expected = String(index + 1).padStart(4, '0');
   if (!file.startsWith(expected + '_')) fail(`Migration sequence gap before ${file}`);
@@ -661,4 +661,4 @@ if (!headers.includes('media-src \'self\' blob: https://ixvemxtjztenhvswmwsz.sup
   fail('Content-Security-Policy must permit local preview audio and signed Supabase attachment playback.');
 }
 if (!app.includes('function createVerifiedBadge(isVerified)') || !app.includes('is_verified') || !app.includes('bbm-verified-badge') || !profileCss.includes('.bbm-verified-badge')) fail('Verified badge must be driven by profiles.is_verified and styled consistently');
-if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0024, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows and browser Voice Note recorder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
+if (!process.exitCode) console.log('BBM Nostalgia checks passed: migrations 0001-0025, SQL bundles, app links, service worker, original seven-slot tab bitmaps, two-item text-only conversation overflow, separate Attach/Send/Ping/Copy Chat actions, native Camera/Gallery rows and browser Voice Note recorder, blocked-contact management, problem reports, original Attachment assets, upload preview/cancel, manifest, and security headers.');
