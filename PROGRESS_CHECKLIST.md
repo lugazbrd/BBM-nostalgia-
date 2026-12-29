@@ -20,6 +20,7 @@
 - [x] DEX telah diperiksa untuk perilaku yang dibuat secara programmatic, termasuk FooterActionBar dan secondary slide menu.
 - [x] Bukti aset APK yang digunakan dicatat di audit aset; jangan menganggap setiap tampilan sudah pixel-identik.
 - [ ] Resolve seluruh dimensi/resource yang belum tersedia dan verifikasi setiap layar aktif dengan screenshot native vs web pada viewport/density/font scale sama.
+- [x] **Bug ditemukan dari screenshot HP asli (29 Desember 2026) dan diperbaiki:** elemen \`#chatList\` tetap \`hidden=true\` (ditinggalkan oleh \`openChat()\`) saat pindah ke Settings/Notifikasi/Kontak Terblokir/Edit Profil langsung dari percakapan (mis. lewat Slide Menu), sehingga layar tampil blank putih walau action bar tetap render. \`showSettings\`, \`showNotificationSettings\`, \`showBlockedContacts\`, dan \`editProfile\` kini eksplisit set \`list.hidden = false\`. Perbaikan yang sama juga ditambahkan di \`renderTabContent()\` (dipakai \`switchTab\`, termasuk tombol "Kembali" dari percakapan) sebagai titik sentral, karena fungsi itu juga tidak pernah me-reset \`hidden\` sebelumnya — belum sempat terlihat sebagai bug karena pola navigasi yang dipakai sejauh ini.
 
 ## 2. UI dan fitur web
 

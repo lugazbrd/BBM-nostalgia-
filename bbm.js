@@ -1685,6 +1685,10 @@ function switchTab(tab) {
 function renderTabContent() {
   const list = document.getElementById('chatList');
   if (!list) return;
+  // chatList is hidden (list.hidden = true) while a conversation, settings
+  // screen, or profile is open; every normal tab render must unhide it or
+  // the tab bar / back button silently leaves the screen blank.
+  list.hidden = false;
   list.className = 'bbm-screen-body bbm-chat-list';
   list.setAttribute('role', 'list');
   list.setAttribute('aria-live', 'polite');
@@ -2105,6 +2109,7 @@ async function editProfile() {
   activeGroupId = null;
   chatLoadSequence += 1;
   removeConversationChannel();
+  list.hidden = false;
   if (conversation) conversation.hidden = true;
   if (composer) composer.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
@@ -2380,6 +2385,7 @@ async function showBlockedContacts() {
   const actionBar = document.getElementById('actionBar');
   const nav = document.querySelector('.bbm-tab-bar');
   if (!userId || !list || !actionBar) return;
+  list.hidden = false;
   if (nav) nav.hidden = true;
   activeChatId = null;
   activeGroupId = null;
@@ -2532,6 +2538,7 @@ async function showSettings() {
   activeGroupId = null;
   chatLoadSequence += 1;
   removeConversationChannel();
+  list.hidden = false;
   if (conversation) conversation.hidden = true;
   if (composer) composer.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
@@ -2618,6 +2625,7 @@ async function showNotificationSettings() {
   activeGroupId = null;
   chatLoadSequence += 1;
   removeConversationChannel();
+  list.hidden = false;
   if (conversation) conversation.hidden = true;
   if (composer) composer.hidden = true;
   if (emojiPanel) emojiPanel.hidden = true;
