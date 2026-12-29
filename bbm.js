@@ -1837,7 +1837,7 @@ function renderContacts(list, people) {
     const avatar = document.createElement('span');
     avatar.className = contactLayout === 'grid' ? 'bbm-contact-grid-avatar' : 'bbm-contact-list-avatar';
     const image = document.createElement('img');
-    image.src = friend.avatar_signed_url || 'assets/original-apk/res/drawable-xhdpi/default_avatar.png';
+    image.src = friend.avatar_signed_url || getOriginalDefaultAvatar(friend.id);
     image.alt = '';
     image.loading = 'lazy';
     avatar.append(image);
@@ -2975,6 +2975,17 @@ function lookupFriendIdentifier(identifier) {
   return window.bbmSupabase.rpc('find_profile_by_pin', { p_pin: value.toUpperCase().replace(/\s/g, '') });
 }
 
+function getOriginalDefaultAvatar(seed) {
+  const key = String(seed || '');
+  if (!key) return 'assets/original-apk/res/drawable-xhdpi/default_avatar.png';
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
+  }
+  const index = String(Math.abs(hash) % 15).padStart(2, '0');
+  return `assets/original-apk/assets/default_avatars/default_avatar_${index}.jpg`;
+}
+
 function addFriendDialog() {
   if (currentTab !== 'contacts') switchTab('contacts');
   const list = document.getElementById('chatList');
@@ -2982,6 +2993,25 @@ function addFriendDialog() {
   const section = document.createElement('form');
   section.className = 'bbm-pin-section';
   section.id = 'addFriendForm';
+  const methods = document.createElement('div');
+  methods.className = 'bbm-invite-methods';
+  methods.setAttribute('aria-hidden', 'true');
+  const methodItems = [
+    ['assets/original-apk/res/drawable-xhdpi/ic_overflow_invite.png', 'PIN'],
+    ['assets/original-apk/res/drawable-xhdpi/invite_by_email.png', 'Email'],
+    ['assets/original-apk/res/drawable-xhdpi/invite_by_barcode.png', 'Barcode']
+  ];
+  for (const [src, text] of methodItems) {
+    const chip = document.createElement('span');
+    chip.className = 'bbm-invite-method-chip';
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    const caption = document.createElement('span');
+    caption.textContent = text;
+    chip.append(img, caption);
+    methods.append(chip);
+  }
   const label = document.createElement('label');
   label.className = 'bbm-pin-label';
   label.htmlFor = 'friendIdentifier';
@@ -3009,7 +3039,7 @@ function addFriendDialog() {
   cancel.type = 'button';
   cancel.textContent = 'Batal';
   cancel.addEventListener('click', () => renderPeople());
-  section.append(label, input, divider, status, submit, cancel);
+  section.append(methods, label, input, divider, status, submit, cancel);
   list.replaceChildren(section);
 
   section.addEventListener('submit', async (event) => {
@@ -3266,14 +3296,52 @@ async function loadGroups() {
   if (!list || currentTab !== 'groups') return;
   const panel = document.createElement('div');
   panel.className = 'bbm-groups-placeholder';
-  const icon = createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_groups.png', 91, 91);
+
+  const header = document.createElement('div');
+  header.className = 'bbm-grouplobby-header';
+  const icon = createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_groups.png', 58, 58);
+  const titleWrap = document.createElement('div');
   const title = document.createElement('div');
   title.className = 'bbm-groups-placeholder-title';
   title.textContent = 'Grup BBM';
   const note = document.createElement('p');
   note.className = 'bbm-groups-placeholder-note';
-  note.textContent = 'Belum ada grup. Fitur grup akan hadir kembali.';
-  panel.append(icon, title, note);
+  note.textContent = 'Belum ada grup. Pratinjau tampilan Group Lobby — fitur grup akan hadir kembali.';
+  titleWrap.append(title, note);
+  header.append(icon, titleWrap);
+
+  const lobby = document.createElement('div');
+  lobby.className = 'bbm-grouplobby-grid';
+  lobby.setAttribute('aria-label', 'Pratinjau fitur Group Lobby BBM 2013');
+  const tiles = [
+    ['chat', 'Obrolan Grup', 'assets/original-apk/res/drawable-xhdpi/ic_groups_start_chat.png'],
+    ['pictures', 'Gambar Grup', 'assets/original-apk/res/drawable-xhdpi/ic_groups_add_picture.png'],
+    ['lists', 'Daftar Bersama', 'assets/original-apk/res/drawable-xhdpi/ic_groups_add_list.png'],
+    ['events', 'Acara Grup', 'assets/original-apk/res/drawable-xhdpi/ic_groups_add_event.png']
+  ];
+  for (const [kind, label, src] of tiles) {
+    const tile = document.createElement('div');
+    tile.className = `bbm-grouplobby-tile is-${kind}`;
+    const tileIcon = document.createElement('img');
+    tileIcon.src = src;
+    tileIcon.alt = '';
+    const tileLabel = document.createElement('span');
+    tileLabel.className = 'bbm-grouplobby-tile-label';
+    tileLabel.textContent = label;
+    tile.append(tileIcon, tileLabel);
+    lobby.append(tile);
+  }
+
+  const invitePreview = document.createElement('div');
+  invitePreview.className = 'bbm-grouplobby-invite-preview';
+  const inviteIcon = document.createElement('img');
+  inviteIcon.src = 'assets/original-apk/res/drawable-xhdpi/ic_groups_invite_to_group.png';
+  inviteIcon.alt = '';
+  const inviteText = document.createElement('span');
+  inviteText.textContent = 'Undang ke Grup (segera hadir)';
+  invitePreview.append(inviteIcon, inviteText);
+
+  panel.append(header, lobby, invitePreview);
   list.replaceChildren(panel);
 }
 

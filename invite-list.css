@@ -114,3 +114,30 @@
   color: #333333;
 }
 
+/* Original APK invite method chips shown in addFriendDialog */
+.bbm-invite-methods {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bbm-invite-method-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 68px;
+  padding: 8px 6px;
+  background: #f3f3f3;
+  border: 1px solid #c8c8c8;
+  border-radius: 2px;
+  color: #333333;
+  font-size: 11px;
+  font-weight: 600;
+}
+.bbm-invite-method-chip img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+

@@ -66,6 +66,15 @@
 .bbm-contact-row.is-busy .bbm-contact-busy-badge {
   display: block;
 }
+/* Ikon sibuk merah asli APK untuk tampilan grid kontak */
+.bbm-contact-grid-busy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  background: url('assets/original-apk/res/drawable-xhdpi/ic_busy_red.png') center / contain no-repeat;
+}
 
 .bbm-contact-text {
   display: flex;
