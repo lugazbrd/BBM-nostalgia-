@@ -170,9 +170,9 @@
 }
 .bbm-home-avatar {
   display: block;
-  flex: 0 0 55px;
-  width: 55px;
-  height: 55px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   margin-right: 10px;
   overflow: hidden;
   background: #ffffff;
