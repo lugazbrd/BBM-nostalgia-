@@ -20,7 +20,7 @@
   align-items: center;
   height: 55px; /* list_item_top_slide_menu: slide_menu_item_height = 55dp */
   padding-right: 10px; /* literal */
-  background: #202020; /* android:background="@android:...divider" sistem — belum diverifikasi presisi, approx gelap */
+  background: #333333; /* color/slide_menu_top_item (verified from resources.arsc) */
   box-sizing: border-box;
 }
 .bbm-slidemenu-header-avatar-wrap {
