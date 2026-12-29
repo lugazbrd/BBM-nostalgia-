@@ -2390,6 +2390,12 @@ async function showBlockedContacts() {
   activeChatId = null;
   activeGroupId = null;
   removeConversationChannel();
+  const blockedConversation = document.getElementById('conversation');
+  const blockedComposer = document.getElementById('composer');
+  const blockedEmoji = document.getElementById('emojiPanel');
+  if (blockedConversation) blockedConversation.hidden = true;
+  if (blockedComposer) blockedComposer.hidden = true;
+  if (blockedEmoji) blockedEmoji.hidden = true;
   actionBar.classList.remove('bbm-actionbar-home', 'bbm-actionbar-own-profile');
   actionBar.innerHTML = `
     <div class="bbm-actionbar-title-wrap"><div class="bbm-actionbar-title">Kontak Terblokir</div></div>`;
@@ -3126,6 +3132,7 @@ async function acceptFriendRequest(friend) {
 async function loadFeed() {
   const list = document.getElementById('chatList');
   if (!list || currentTab !== 'feeds') return;
+  list.hidden = false;
   const sequence = ++feedLoadSequence;
   const feed = document.createElement('div');
   feed.className = 'bbm-updates-list';
@@ -3302,6 +3309,7 @@ function statusDialog() {
 async function loadGroups() {
   const list = document.getElementById('chatList');
   if (!list || currentTab !== 'groups') return;
+  list.hidden = false;
   const panel = document.createElement('div');
   panel.className = 'bbm-groups-placeholder';
 
