@@ -1804,12 +1804,12 @@ function renderContacts(list, people) {
   const search = document.createElement('input');
   search.className = 'bbm-search-input';
   search.type = 'search';
-  search.placeholder = 'Search contacts';
-  search.setAttribute('aria-label', 'Search contacts');
+  search.placeholder = 'Cari kontak';
+  search.setAttribute('aria-label', 'Cari kontak');
   const clearSearch = document.createElement('button');
   clearSearch.className = 'bbm-search-clear';
   clearSearch.type = 'button';
-  clearSearch.setAttribute('aria-label', 'Clear search');
+  clearSearch.setAttribute('aria-label', 'Hapus pencarian');
   searchWrap.append(search, clearSearch);
   searchBar.append(searchWrap);
 
@@ -1818,7 +1818,7 @@ function renderContacts(list, people) {
   const header = document.createElement('div');
   header.className = 'bbm-contacts-header';
   const heading = document.createElement('span');
-  heading.textContent = 'Contacts';
+  heading.textContent = 'Kontak';
   header.append(heading);
   const count = document.createElement('span');
   count.className = 'bbm-contacts-count';
@@ -1883,10 +1883,10 @@ function renderContacts(list, people) {
   empty.className = 'bbm-contacts-empty';
   const emptyText = document.createElement('p');
   emptyText.className = 'bbm-contacts-empty-text';
-  emptyText.textContent = people.length ? 'No matching contacts.' : 'No contacts yet.';
+  emptyText.textContent = people.length ? 'Kontak tidak ditemukan.' : 'Belum ada kontak.';
   const addButton = document.createElement('button');
   addButton.type = 'button';
-  addButton.textContent = 'Add Contact';
+  addButton.textContent = 'Tambah Kontak';
   addButton.addEventListener('click', addFriendDialog);
   empty.append(
     createBbmEmptyIllustration('assets/original-apk/res/drawable-xhdpi/no_contacts_guy.png', 91, 91),
@@ -1903,7 +1903,7 @@ function renderContacts(list, people) {
       item.hidden = !item.dataset.searchText.includes(query);
       if (!item.hidden) visibleCount += 1;
     }
-    emptyText.textContent = people.length ? 'No matching contacts.' : 'No contacts yet.';
+    emptyText.textContent = people.length ? 'Kontak tidak ditemukan.' : 'Belum ada kontak.';
     empty.classList.toggle('is-visible', visibleCount === 0);
   };
   clearSearch.addEventListener('click', () => {
