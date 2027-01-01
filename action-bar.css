@@ -148,10 +148,18 @@
 
 
 
-/* Main BBM 1.0 profile strip: profile picture/name/status + new-chat action. */
+/* Main BBM 1.0 profile strip: profile picture/name/status + new-chat action.
+ * Ground truth: res/layout/view_actionbar_profile.xml specifies avatar_size = 55dp
+ * (confirmed via resources.arsc dimen extraction), which physically cannot fit inside
+ * a 48dp bar. resources.arsc also defines a dedicated actionbar_height = 64dp distinct
+ * from actionbar_minimal_height = 50dp (used for plain title-only bars, e.g. Settings) —
+ * 64dp is the variant sized to hold this 55dp avatar (64-55=9dp vertical breathing room,
+ * vs 0dp/overflow at 48dp). Previous fix (commit c9fd7fb) shrank the avatar to 40px to
+ * force-fit the wrong 48dp bar height; corrected here: bar grown to real 64dp, avatar
+ * restored to real 55dp. */
 .bbm-actionbar.bbm-actionbar-home {
-  height: 48px;
-  min-height: 48px;
+  height: 64px;
+  min-height: 64px;
   padding: 0 7px 0 5px;
 }
 .bbm-home-profile {
@@ -170,10 +178,10 @@
 }
 .bbm-home-avatar {
   display: block;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  margin-right: 10px;
+  flex: 0 0 55px; /* avatar_size = 55dp, verified via resources.arsc dimen extraction */
+  width: 55px;
+  height: 55px;
+  margin-right: 10px; /* profile_actionbar_avatar_margin_right = 10dp */
   overflow: hidden;
   background: #ffffff;
 }
@@ -238,7 +246,9 @@
   outline-offset: -2px;
 }
 
-/* ConversationActivity's contact-status ActionBar is 64dp high; the home/title ActionBar remains 48dp. */
+/* ConversationActivity's contact-status ActionBar is 64dp high. The home/profile
+ * ActionBar is also 64dp (see .bbm-actionbar-home above) — only the plain title-only
+ * bar (Settings, etc., no avatar) stays short, matching actionbar_minimal_height. */
 .bbm-actionbar:has(.bbm-actionbar-contact) {
   height: 64px;
   min-height: 64px;
